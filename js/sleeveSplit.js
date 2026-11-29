@@ -227,9 +227,11 @@
   //   · 두 장(Ⓥ): 선 양끝이 같은 조각 위여야 한다(다른 조각과 잇지 않음) · 결과는 그 조각만 — 다른 조각은 손대지 않는다.
   //   · 애매한 대체 구간(양쪽 길이 유사) · 자기교차 · 유지 외곽과 교차 · 폐곡선 무효는 몸판과 같은 판정(계약 그대로).
   //   미리보기일 뿐 — 원형·bodiceResult·sleeveResult·working.geometry 를 바꾸지 않고 sleeveResult·Design 완료/hash 에 들어가지 않는다.
-  function _bndReason(r) {
-    if (/다트 다리 위/.test(r)) return "대체선 끝점이 열린 다트 V 다리 위 — V 는 실제 외곽이라 그 다리에서 시작·끝내지 않습니다(V 밖 외곽에서 시작·끝내세요)";
-    if (/다트를 포함/.test(r)) return "대체할 구간이 열린 다트 V 를 품음 — V 는 실제 외곽이라 지우지 않습니다";
+  // 사유 고르기 = designLineTool 의 거부 code 로(화면 글자로 판정하지 않음 · i18n 0단계 · 2026-11-29).
+  function _bndReason(rr) {
+    const r = rr.reason, c = rr.code;
+    if (c === "end-on-dartleg") return "대체선 끝점이 열린 다트 V 다리 위 — V 는 실제 외곽이라 그 다리에서 시작·끝내지 않습니다(V 밖 외곽에서 시작·끝내세요)";
+    if (c === "arc-has-dart") return "대체할 구간이 열린 다트 V 를 품음 — V 는 실제 외곽이라 지우지 않습니다";
     return r;
   }
   // 순수: 소매 geometry 의 한 조각 외곽을 대체선으로 바꾼 결과. 반환 { ok, outline(닫힌 한 고리 · 새 세그먼트), piece, code?, reason }.
@@ -250,7 +252,7 @@
     if (!rb.ok) return { ok: false, code: "ring", reason: "소매 외곽 형태 미지원: " + rb.reason };
     rb.ring.forEach(r => { if (gr.darts[r.k]) r.source = "dartleg"; });
     const r = D.replaceArcOnRing(rb.ring, bndSegs, { onTol: tol, keepDartlegs: true });
-    if (!r.ok) return { ok: false, code: "replace", reason: _bndReason(r.reason) };
+    if (!r.ok) return { ok: false, code: "replace", reason: _bndReason(r) };
     return { ok: true, outline: r.outline, piece: gr.name };
   }
   // 대체선 상태(소매) — designLineTool.validateSelectedBoundary 가 소매 선에 부른다(상태 동기화 때만 · render 는 안 부른다).

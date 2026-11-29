@@ -375,7 +375,7 @@
       [["front", "앞판"], ["back", "뒤판"]].forEach(function (e) {
         var a = adaptDerived(fin[e[0]], b && b[e[0]]);
         add("bodice", e[0], e[1], "designResult.sleeve.derivedBodice." + e[0], a.outline,
-          { note: "소매와 함께 제도한 파생 몸판" + (a.notes.length ? " · " + a.notes.join(" · ") : ""), construction: a.construction });
+          { note: "소매와 함께 제도한 파생 몸판" + (a.notes.length ? " · " + a.notes.join(" · ") : ""), construction: a.construction, labelSuffix: "" });
       });
       info.push("최종 몸판 = 소매 파생 몸판 — 원래 몸판(bodiceResult) 앞·뒤는 중복이라 조각에 넣지 않았습니다");
       // 소매 Ⓡ~Ⓩ 엔진은 여밈 붙은 몸판을 받지 않는다(bodice-not-a) — 이 조합은 실제 엔진이 만들지 않는 경로라 합성 근거가 없다.
@@ -385,13 +385,13 @@
       var yoke = !!(b.frontYoke && b.frontBody && b.backYoke && b.backBody), sYoke = !!(b.shoulderYoke && b.frontBody && b.backBody),
         princess = !!(b.frontCenter && b.frontSide && b.backCenter && b.backSide), peplum = !!(b.frontPeplum || b.backPeplum);
       var modes = [yoke, sYoke, princess, peplum].filter(Boolean).length;
-      var bp = function (key, label) { add("bodice", key, label, "designResult.bodice." + key, b[key] && b[key].outline, { construction: b[key] && b[key].construction }); };
+      var bp = function (key, label, suffix) { add("bodice", key, label, "designResult.bodice." + key, b[key] && b[key].outline, suffix == null ? { construction: b[key] && b[key].construction } : { construction: b[key] && b[key].construction, labelSuffix: suffix }); };   // suffix = 조각 이름(앞판) 뒤에 붙는 말 — 좌우 쌍 이름(오른앞판…)을 글자 분석 없이 만든다
       if (modes > 1) missing.push({ id: "bodice-mixed", label: "몸판", reason: "분리 조각 종류가 둘 이상 겹친 몸판은 아직 읽지 않습니다(요크·프린세스·페플럼 조합)" });
       else if (yoke) { bp("frontYoke", "앞 요크"); bp("frontBody", "앞판(요크 아래)"); bp("backYoke", "뒤 요크"); bp("backBody", "뒤판(요크 아래)"); info.push("요크로 나뉜 몸판 — 나뉘기 전 앞·뒤 전체는 중복이라 조각에 넣지 않았습니다"); }
       else if (sYoke) { bp("shoulderYoke", "어깨 요크"); bp("frontBody", "앞판(요크 아래)"); bp("backBody", "뒤판(요크 아래)"); info.push("어깨 요크로 나뉜 몸판 — 나뉘기 전 앞·뒤 전체는 중복이라 조각에 넣지 않았습니다"); }
       else if (princess) { bp("frontCenter", "앞 중심판"); bp("frontSide", "앞 옆판"); bp("backCenter", "뒤 중심판"); bp("backSide", "뒤 옆판"); info.push("프린세스로 나뉜 몸판 — 나뉘기 전 앞·뒤 전체는 중복이라 조각에 넣지 않았습니다"); }
-      else if (peplum) { bp("front", "앞판(허리 위)"); bp("back", "뒤판(허리 위)"); if (b.frontPeplum) bp("frontPeplum", "앞 페플럼"); if (b.backPeplum) bp("backPeplum", "뒤 페플럼"); }
-      else { bp("front", "앞판"); bp("back", "뒤판"); }
+      else if (peplum) { bp("front", "앞판(허리 위)", "(허리 위)"); bp("back", "뒤판(허리 위)"); if (b.frontPeplum) bp("frontPeplum", "앞 페플럼"); if (b.backPeplum) bp("backPeplum", "뒤 페플럼"); }
+      else { bp("front", "앞판", ""); bp("back", "뒤판"); }
       if (b.placket) {
         if (!modes) out.forEach(function (c) { if (c.id === "front") { c.placket = b.placket; if (R.buttonholes) c.buttons = R.buttonholes; } });   // 나뉘지 않은 앞판 한 장 = 합성 대상(buildPieces) · 단춧구멍은 동결된 designResult.buttonholes 에서만, 합친 앞단 위에만
         else {
@@ -502,6 +502,7 @@
       if (c.outline) seenRef.push(c.outline);
       var n = normOutline(c.outline);
       var rec = { id: c.id, label: c.label, group: c.group, source: c.source, note: c.note || null };
+      if (typeof c.labelSuffix === "string") Object.defineProperty(rec, "labelSuffix", { value: c.labelSuffix, writable: true, enumerable: false });   // 열거 안 함 — 조각 데이터(JSON·지문)는 종전 바이트 그대로, 좌우 쌍 이름에만 쓴다
       if (c.vent) rec.vent = c.vent;
       if (c.pocket) rec.pocket = c.pocket;
       if (!n.ok) { rec.check = { ok: false, reason: n.reason }; rec.segs = []; pieces.push(rec); return; }
@@ -512,7 +513,7 @@
       if (c.placket) {
         var pc = composePlacket(n.segs, c.placket), pchk = pc.ok ? paperCheck(pc.segs) : null, w0 = measure(n.segs).widthCm;
         if (pc.ok && pchk.ok) {
-          n.segs = pc.segs; rec.placket = Object.assign({ widthBeforeCm: w0 }, pc.info); rec.label = c.label + "(여밈·안단 포함)";
+          n.segs = pc.segs; rec.placket = Object.assign({ widthBeforeCm: w0 }, pc.info); rec.label = c.label + "(여밈·안단 포함)"; if (typeof rec.labelSuffix === "string") rec.labelSuffix += "(여밈·안단 포함)";
           marks = marks.concat(placketMarks(pc.info));
           if (c.buttons) {   // 단춧구멍: 합친 앞판의 앞중심 가운데 수평선 · 착용자 오른쪽 앞판에만(displayOf 가 좌우 쌍에서 걸러 낸다)
             var bh = buttonholeMarks(c.buttons, pc.info);
@@ -1160,7 +1161,9 @@
   //   좌우 쌍 조각의 읽는 이름(앞판·커프스·트임 덧단·트임 바이어스·소매) — 소매 트임은 소매마다 한 장씩이라 소매와 같은 쌍(2026-11-21).
   function pairKindName(base) { return base === "front" ? "앞판" : base === "cuff" ? "커프스" : base === "vent-placket" ? "트임 덧단" : base === "vent-bias" ? "트임 바이어스" : "소매"; }
   function sideName(side, base) { var w = side === "R" ? "오른" : "왼"; return w + pairKindName(!base ? "front" : base); }
-  function sideLabel(label, side, base) { var nm = sideName(side, base); return base === "front" ? (/^앞판/.test(label) ? label.replace(/^앞판/, nm) : nm + " · " + label) : (nm + " · " + label); }
+  // 앞판 쌍 이름 = «오른/왼앞판» + 조각 이름 뒤에 붙은 말(labelSuffix · 조각을 만들 때 기록). 화면 글자(«앞판»으로 시작하는지)로 판정하지 않는다(i18n 0단계).
+  //   suffix 를 모르는 앞판(지금 경로엔 없음)은 «오른앞판 · 라벨» 로 — 이름을 잃지 않는 쪽.
+  function sideLabel(p, side, base) { var nm = sideName(side, base), label = p.label; return base === "front" && typeof p.labelSuffix === "string" ? nm + p.labelSuffix : (nm + " · " + label); }
   function pairOne(d, proj, base, q) {
     var out = { active: false, base: base, mirrorId: base + "~m", reason: null }, no = function (r) { out.reason = r; return out; };
     var p = (d.pieces || []).filter(function (x) { return x.id === base; })[0]; if (!p) return out;
@@ -1184,7 +1187,7 @@
     // 앞판: 앞중심이 오른쪽 끝 = 오른앞판. 소매·커프스: 원본 = 오른쪽 · 반사 = 왼쪽(제도 기준 관례 — 모양이 거울상일 뿐 재단·봉제는 두 장이 한 쌍으로 같다)
     var origSide = base === "front" ? (cfX > (bb.minX + bb.maxX) / 2 ? "R" : "L") : "R", mirSide = origSide === "R" ? "L" : "R";
     out.active = true; out.origSide = origSide; out.mirrorSide = mirSide; out.cfX = cfX; out.qtyExplicit = q.pieces[base] != null;
-    out.labels = {}; out.labels[base] = sideLabel(p.label, origSide, base); out.labels[out.mirrorId] = sideLabel(p.label, mirSide, base);
+    out.labels = {}; out.labels[base] = sideLabel(p, origSide, base); out.labels[out.mirrorId] = sideLabel(p, mirSide, base);
     out.viewerLeftFirst = origSide === "R";
     out.order = origSide === "R" ? [base, out.mirrorId] : [out.mirrorId, base];
     return out;
@@ -1267,13 +1270,14 @@
       if (t > 1e-9 && u >= -1e-9 && u <= 1 + 1e-9 && (!best || t < best.t)) best = { t: t, pt: { x: o.x + dir.x * t, y: o.y + dir.y * t } }; }
     return best;
   }
-  function chordDartFinal(q, seamPts) {
+  function chordDartFinal(q, seamPts, skipNotch) {   // skipNotch = 시접 3mm 이하 — 다리만 만들고 너치·시접 사유는 넣지 않음(사유는 부르는 쪽이 코드로 붙임)
     var legs = [], notches = [], why = [];
     [["A", q.newMouthA], ["B", q.newMouthB]].forEach(function (lg) {
       var m = lg[1], vx = m.x - q.apex.x, vy = m.y - q.apex.y, L = Math.hypot(vx, vy);
       if (!(L > 1e-6)) { why.push("다리 " + lg[0] + " 길이 0"); return; }
       var dir = { x: vx / L, y: vy / L }, id = "dart:" + q.edgeId + ":" + (q.legs || []).join("-") + ":" + lg[0];
       legs.push({ id: id, a: pt(q.apex), b: pt(m) });
+      if (skipNotch) return;
       if (!seamPts || seamPts.length < 3) { why.push("시접 미완 — 다트 너치 없음"); return; }
       var hit = rayHitPoly(m, dir, seamPts); if (!hit) { why.push("다리 " + lg[0] + " 연장선이 재단선과 만나지 않음 — 너치 없음"); return; }
       var len = Math.min(NOTCH_MAX_CM, hit.t), inner = hit.t <= NOTCH_MAX_CM ? pt(m) : { x: hit.pt.x - dir.x * len, y: hit.pt.y - dir.y * len };
@@ -1306,8 +1310,8 @@
       r.dartLegs = []; r.dartWhy = [];
       if (fin) {
         r.finalTrued = true; r.draftOutline = r.outline; r.outline = r.trued; r.trued = null;
-        fq.forEach(function (q) { var qe = (sm.edges || []).filter(function (x) { return x.id === q.edgeId; })[0], nar = qe && seamNarrow(qe.widthCm), f = chordDartFinal(q, sm.ok && !nar ? sm.points : null);
-          if (nar) { f.notches = []; f.why = f.why.filter(function (w) { return !/^시접 미완/.test(w); }).concat(["다트 너치 — " + narrowWhy(qe.widthCm, qe.kind)]); }
+        fq.forEach(function (q) { var qe = (sm.edges || []).filter(function (x) { return x.id === q.edgeId; })[0], nar = qe && seamNarrow(qe.widthCm), f = chordDartFinal(q, sm.ok && !nar ? sm.points : null, nar);
+          if (nar) { f.notches = []; f.why = f.why.concat(["다트 너치 — " + narrowWhy(qe.widthCm, qe.kind)]); }   // 시접 미완 사유는 애초에 안 만든다(글자로 걸러내지 않음 · i18n 0단계)
           f.legs.forEach(function (l) { r.dartLegs.push(l); if (unf) r.dartLegs.push({ id: l.id, a: u.M(l.a), b: u.M(l.b), mirrored: true }); });
           f.notches.forEach(function (n) { dartNotches.push(n); if (unf) dartNotches.push(Object.assign({}, n, { from: u.M(n.from), to: u.M(n.to), mirrored: true })); });
           f.why.forEach(function (w) { r.dartWhy.push(w); }); });
@@ -1515,7 +1519,7 @@
     var id = p.id, E = function (re) { return (p.edges || []).filter(function (e) { return re.test(e.id); })[0]; }, no = function (w) { return { angleDeg: null, why: w }; };
     if (id === "front" || id === "back") return { angleDeg: 90, basis: "앞·뒤 중심선과 평행 — " + GRAIN_P169 };
     if (id === "sleeve-sleeve") return { angleDeg: 90, basis: "소매 중심선과 평행 — " + GRAIN_P169 };
-    if (id === "pocket") return { angleDeg: 90, basis: "앞판 식서와 같은 세로 방향 — 앱 기본값(P.100 에는 식서 표시를 확인하지 못함)" };
+    if (id === "pocket") return { angleDeg: 90, basis: "앞판 식서와 같은 세로 방향 — 앱 기본값(P.100 에는 식서 표시를 확인하지 못함)", basisKind: "app" };
     if (id === "cuff") { var ce = E(/^attach-edge$/); if (!ce) return no("커프스 달림선을 찾지 못함"); var cd = edgeDir(p, ce); return { angleDeg: angleOfDir(cd.dx, cd.dy), basis: "커프스 길이 방향 — " + GRAIN_P169 }; }
     if (id === "collar-stand" || id === "collar-body") { var cb = E(/^cb(-|$)/); if (!cb) return no("뒤중심선을 찾지 못함"); var d = edgeDir(p, cb); if (Math.hypot(d.dx, d.dy) < 1e-6) return no("뒤중심선 길이 0");
       return { angleDeg: angleOfDir(-d.dy, d.dx), basis: "뒤중심과 직각(길이 방향) — " + GRAIN_P169 }; }
@@ -1564,7 +1568,7 @@
       if (!p.check.ok || !disp[p.id]) return;
       var r = disp[p.id], saved = q.pieces[p.id] || null, sig = grainSig(p), held = !!saved && saved.sig !== sig, mine = saved && !held ? saved : {}, def = defaultGrain(p), ang = "angleDeg" in mine ? mine.angleDeg : def.angleDeg;
       var o = { held: held, heldAngleDeg: held && "angleDeg" in saved ? saved.angleDeg : null, heldAt: held && saved.at ? { x: saved.at.x, y: saved.at.y } : null, tempDefault: held && ang != null,
-        heldWhy: held ? "조각 외곽이 이 식서를 정할 때와 달라짐" : null, ok: false, angleDeg: ang, defAngleDeg: def.angleDeg, basis: def.basis || null, why: def.why || null, explicitAngle: "angleDeg" in mine, explicitAt: "at" in mine, atStale: false, unfolded: !!r.unfolded };
+        heldWhy: held ? "조각 외곽이 이 식서를 정할 때와 달라짐" : null, ok: false, angleDeg: ang, defAngleDeg: def.angleDeg, basis: def.basis || null, basisKind: def.basis ? (def.basisKind || "book") : null, why: def.why || null, explicitAngle: "angleDeg" in mine, explicitAt: "at" in mine, atStale: false, unfolded: !!r.unfolded };
       out.pieces[p.id] = o; if (held) out.held.push(p.id);
       if (ang == null) { o.why = def.why; return; }
       var dispPoly = polyOf(r.outline), halfPoly = r.unfolded ? polyOf(p.segs) : dispPoly, g = null;

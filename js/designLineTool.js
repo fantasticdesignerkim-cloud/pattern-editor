@@ -516,7 +516,7 @@
     const pj0 = _bindJunction(projectOntoRing(B0, ring), ring), pj1 = _bindJunction(projectOntoRing(B1, ring), ring);
     if (pj0.dist > onTol) return { ok: false, reason: "대체선 시작점이 경계에서 벗어남" };
     if (pj1.dist > onTol) return { ok: false, reason: "대체선 끝점이 경계에서 벗어남" };
-    if (ring[pj0.i].source !== "outline" || ring[pj1.i].source !== "outline") return { ok: false, reason: "대체선 끝점이 다트 다리 위 — 후속 지원" };
+    if (ring[pj0.i].source !== "outline" || ring[pj1.i].source !== "outline") return { ok: false, code: "end-on-dartleg", reason: "대체선 끝점이 다트 다리 위 — 후속 지원" };
     if (pj0.i === pj1.i && Math.abs(pj0.t - pj1.t) < 1e-6) return { ok: false, reason: "대체선 양끝이 같은 지점" };
     const arcA = extractArcTagged(ring, pj0, pj1), arcB = extractArcTagged(ring, pj1, pj0);
     const lenA = _arcLen(arcA), lenB = _arcLen(arcB), mn = Math.min(lenA, lenB), mx = Math.max(lenA, lenB);
@@ -525,7 +525,7 @@
     const replaced = aShort ? arcA : arcB, kept = aShort ? arcB : arcA;
     const aPos = aShort ? { i: pj0.i, t: pj0.t } : { i: pj1.i, t: pj1.t };   // 대체 arc forward 시작
     const bPos = aShort ? { i: pj1.i, t: pj1.t } : { i: pj0.i, t: pj0.t };   //          forward 끝
-    if (replaced.some(o => o.source === "dartleg")) return { ok: false, reason: "대체 arc 가 다트를 포함 — 후속 지원" };
+    if (replaced.some(o => o.source === "dartleg")) return { ok: false, code: "arc-has-dart", reason: "대체 arc 가 다트를 포함 — 후속 지원" };
     const bFlat = flattenLine(boundarySegs);
     for (let i = 0; i < bFlat.length; i++) for (let j = i + 2; j < bFlat.length; j++) if (segCross(bFlat[i][0], bFlat[i][1], bFlat[j][0], bFlat[j][1])) return { ok: false, reason: "대체선이 자기 자신과 교차" };
     for (const o of kept) for (const kb of flattenSegment(o.seg)) for (const bs of bFlat) { const p = segCross(bs[0], bs[1], kb[0], kb[1]); if (p && !nearAny(p, [B0, B1], onTol)) return { ok: false, reason: "대체선이 유지 경계와 교차" }; }

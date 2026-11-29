@@ -65,7 +65,7 @@
         var ri = D[iid], lab = ri.label || p.label, paired = insts.length > 1, q = (paired && Q.inst && Q.inst[iid]) || Q.pieces[p.id] || {}, g = G.pieces[iid] || {};
         var row = { id: iid, base: p.id, label: lab, unfolded: !!ri.unfolded, paired: paired, side: paired ? ri.side : null,
           qty: { n: q.qty == null ? null : q.qty, kind: q.qty == null ? "none" : q.explicit ? "user" : "default", how: q.how || "" },
-          grain: { kind: g.held ? "held" : g.angleDeg == null ? "none" : !g.ok ? "unfit" : (g.explicitAngle || g.explicitAt) ? "user" : "default", angleDeg: g.angleDeg == null ? null : g.angleDeg, shown: !!g.ok, basis: g.basis || null, why: g.why || g.heldWhy || null } };
+          grain: { kind: g.held ? "held" : g.angleDeg == null ? "none" : !g.ok ? "unfit" : (g.explicitAngle || g.explicitAt) ? "user" : "default", angleDeg: g.angleDeg == null ? null : g.angleDeg, shown: !!g.ok, basis: g.basis || null, basisKind: g.basisKind || null, why: g.why || g.heldWhy || null } };
         out.rows.push(row);
         if (row.qty.kind === "none") out.attention.push("«" + lab + "» 재단 수량 미정 — 종이에 «수량 미정»으로 인쇄됩니다");
         if (row.grain.kind === "held") out.attention.push("«" + lab + "» 식서 보류 — " + (row.grain.shown ? "임시 기본 방향을 점선으로 인쇄합니다" : "화살표 없이 «식서 보류»로 인쇄합니다") + "(저장해 둔 설정은 적용하지 않음)");
@@ -157,7 +157,7 @@
     var bb = r.bbox, w = bb.maxX - bb.minX, h = bb.maxY - bb.minY, cx = (bb.minX + bb.maxX) / 2, cy = (bb.minY + bb.maxY) / 2, tall = h > w * 1.5 && w < 9;
     var room = tall ? w : h, fs = Math.max(0.3, Math.min(0.7, room / 6)), fs2 = Math.max(0.26, fs * 0.62);
     var ql = row.qty.kind === "none" ? "수량 미정" : "재단 " + row.qty.n + "장" + (row.qty.how ? " · " + row.qty.how : "") + (row.qty.kind === "default" ? " (기본)" : " (직접 지정)");
-    var gk = row.grain.kind, gl = gk === "default" ? "식서 " + row.grain.angleDeg + "° · " + (/앱 기본값/.test(row.grain.basis || "") ? "앱 기본" : "교재 기본") : gk === "user" ? "식서 " + row.grain.angleDeg + "° · 직접 지정" : gk === "held" ? (row.grain.shown ? "식서 보류 — 점선은 임시 기본" : "식서 보류 — 방향 미정") : gk === "none" ? "식서 미정" : "식서 표시 못함";
+    var gk = row.grain.kind, gl = gk === "default" ? "식서 " + row.grain.angleDeg + "° · " + (row.grain.basisKind === "app" ? "앱 기본" : "교재 기본") : gk === "user" ? "식서 " + row.grain.angleDeg + "° · 직접 지정" : gk === "held" ? (row.grain.shown ? "식서 보류 — 점선은 임시 기본" : "식서 보류 — 방향 미정") : gk === "none" ? "식서 미정" : "식서 표시 못함";
     var lines = [[plab, fs, "cp-name"], [ql, fs2, "cp-info"], ["완성 " + fmt(p.widthCm) + " × " + fmt(p.heightCm) + " cm" + (r.unfolded ? " · 골 펼친 한 장" : ""), fs2, "cp-info"], [gl, fs2, "cp-info"]];
     var rot = tall ? " transform=\"rotate(-90 " + n4(cx) + " " + n4(cy) + ")\"" : "", y = cy - fs * 0.6, wmax = 0;
     lines.forEach(function (ln, i) { o.push(txt(ln[2], cx, y, ln[1], ln[0], " text-anchor=\"middle\"" + rot)); y += (i === 0 ? fs2 * 1.5 : fs2 * 1.35); wmax = Math.max(wmax, String(ln[0]).length * ln[1]); });
@@ -299,7 +299,7 @@
     o.push("</svg><div>숫자 = 쪽 번호(왼쪽 위부터 행 순서)</div></div></div>");
     o.push("<h2>사전 점검 — 조각 · 수량 · 식서</h2><table><tr><th>조각</th><th>재단 수량</th><th>식서</th><th>비고</th></tr>");
     pre.rows.forEach(function (r) {
-      o.push("<tr><td>" + esc(r.label) + "</td><td>" + (r.qty.n == null ? "<span class=\"cp-warn\">미정</span>" : r.qty.n + "장 · " + QK[r.qty.kind]) + "</td><td>" + (r.grain.kind === "user" || r.grain.kind === "default" ? r.grain.angleDeg + "° · " + (r.grain.kind === "default" && /앱 기본값/.test(r.grain.basis || "") ? "앱 기본" : GK[r.grain.kind]) : "<span class=\"cp-warn\">" + GK[r.grain.kind] + (r.grain.kind === "held" && r.grain.shown ? "(점선 = 임시 기본 " + r.grain.angleDeg + "°)" : "") + "</span>") + "</td><td>" + (r.unfolded ? "골 펼친 한 장" : "") + "</td></tr>");
+      o.push("<tr><td>" + esc(r.label) + "</td><td>" + (r.qty.n == null ? "<span class=\"cp-warn\">미정</span>" : r.qty.n + "장 · " + QK[r.qty.kind]) + "</td><td>" + (r.grain.kind === "user" || r.grain.kind === "default" ? r.grain.angleDeg + "° · " + (r.grain.kind === "default" && r.grain.basisKind === "app" ? "앱 기본" : GK[r.grain.kind]) : "<span class=\"cp-warn\">" + GK[r.grain.kind] + (r.grain.kind === "held" && r.grain.shown ? "(점선 = 임시 기본 " + r.grain.angleDeg + "°)" : "") + "</span>") + "</td><td>" + (r.unfolded ? "골 펼친 한 장" : "") + "</td></tr>");
     });
     o.push("</table>");
     var notes = pre.attention.concat(pre.warnings);
@@ -379,7 +379,7 @@
     if (pre.rows && pre.rows.length) {
       o.push("<div class=\"cut-print-h\">사전 점검 — 수량·식서가 기본값인지 직접 정한 값인지</div><table class=\"cut-print-table\"><tr><th>조각</th><th>수량</th><th>식서</th></tr>");
       pre.rows.forEach(function (r) {
-        o.push("<tr><td>" + esc(r.label) + (r.unfolded ? " <small>(골 펼친 한 장)</small>" : "") + "</td><td" + (r.qty.kind === "none" ? " class=\"is-warn\"" : "") + ">" + (r.qty.n == null ? "미정" : r.qty.n + "장 · " + QK[r.qty.kind]) + "</td><td" + (/held|none|unfit/.test(r.grain.kind) ? " class=\"is-warn\"" : "") + ">" + (r.grain.angleDeg == null ? "" : r.grain.angleDeg + "° · ") + (r.grain.kind === "default" && /앱 기본값/.test(r.grain.basis || "") ? "앱 기본" : GK[r.grain.kind]) + (r.grain.kind === "held" && r.grain.shown ? "(임시 기본을 점선으로)" : "") + "</td></tr>");
+        o.push("<tr><td>" + esc(r.label) + (r.unfolded ? " <small>(골 펼친 한 장)</small>" : "") + "</td><td" + (r.qty.kind === "none" ? " class=\"is-warn\"" : "") + ">" + (r.qty.n == null ? "미정" : r.qty.n + "장 · " + QK[r.qty.kind]) + "</td><td" + (/held|none|unfit/.test(r.grain.kind) ? " class=\"is-warn\"" : "") + ">" + (r.grain.angleDeg == null ? "" : r.grain.angleDeg + "° · ") + (r.grain.kind === "default" && r.grain.basisKind === "app" ? "앱 기본" : GK[r.grain.kind]) + (r.grain.kind === "held" && r.grain.shown ? "(임시 기본을 점선으로)" : "") + "</td></tr>");
       });
       o.push("</table>");
     }

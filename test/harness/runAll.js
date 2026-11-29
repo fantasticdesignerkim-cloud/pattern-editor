@@ -236,6 +236,8 @@ const suites = [
   { file: "designButtonsCheck.js", golden: false },
   // 단추 지름 11.5mm · 단춧구멍 13mm(2026-11-23): 구멍 좌표 · 완료본/hash(구멍 적용 때만) · 오른앞판 한 조각 · 일반/AAMA DXF 실제 13mm · 쌍 아님 사유.
   { file: "designButtonHoleCheck.js", golden: false },
+  // 다국어 0단계(2026-11-29): 화면 글자로 동작을 판정하던 곳 → 상태값·code 판정 · 보류 목록
+  { file: "i18nLogicTextCheck.js", golden: false },
 ];
 
 const tailLines = (buf, n) => (buf || "").toString().trim().split("\n").slice(-n).join("\n");

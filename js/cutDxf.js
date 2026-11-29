@@ -112,7 +112,7 @@
       var h1 = Math.max(0.25, Math.min(0.6, room / 9)), h2 = Math.max(0.2, h1 * 0.7), gk = row.grain.kind;
       var lines = [["PIECE " + it.pname, h1], [it.label, h2],
         [row.qty.kind === "none" ? "QTY UNSET" : "QTY " + row.qty.n + (row.qty.kind === "default" ? " (DEFAULT)" : " (USER)"), h2],
-        [gk === "default" ? "GRAIN " + row.grain.angleDeg + " DEG (" + (/앱 기본값/.test(row.grain.basis || "") ? "APP DEFAULT" : "BOOK DEFAULT") + ")" : gk === "user" ? "GRAIN " + row.grain.angleDeg + " DEG (USER)" : gk === "held" ? (row.grain.shown ? "GRAIN HELD - LINE ON GRAIN_HELD IS PROVISIONAL" : "GRAIN HELD - NO DIRECTION") : gk === "none" ? "GRAIN UNSET" : "GRAIN NOT DRAWN",  h2]];
+        [gk === "default" ? "GRAIN " + row.grain.angleDeg + " DEG (" + (row.grain.basisKind === "app" ? "APP DEFAULT" : "BOOK DEFAULT") + ")" : gk === "user" ? "GRAIN " + row.grain.angleDeg + " DEG (USER)" : gk === "held" ? (row.grain.shown ? "GRAIN HELD - LINE ON GRAIN_HELD IS PROVISIONAL" : "GRAIN HELD - NO DIRECTION") : gk === "none" ? "GRAIN UNSET" : "GRAIN NOT DRAWN",  h2]];
       if (it.face) lines.push(["FACE " + it.face + " (" + (it.face === "OUTER" ? "SHELL" : "LINING") + ")", h2]);
       if (r.unfolded) lines.push(["FOLD OPENED - ONE FULL PIECE", h2]); else if (foldN) lines.push(["CUT ON FOLD", h2]);
       var off = -(lines.length - 1) * h2 * 0.8;
@@ -189,7 +189,7 @@
       T.push("Piece Name: " + asc(it.pname).replace(/\\U\+[0-9A-F]{4}/g, "?"), "Size: BASE");
       if (row.qty.kind !== "none") T.push("Quantity: " + row.qty.n); else notes.push("«" + it.label + "» 수량 미정 — Quantity 항목을 넣지 않았습니다");
       T.push("Annotation: " + (r.unfolded ? "FULL PIECE (FOLD OPENED)" : foldN ? "CUT ON FOLD" : (r.pair || r.instMirrored) ? (r.side === "R" ? "RIGHT" : "LEFT") + " (WEARER) MIRROR PAIR" : "SINGLE PIECE") + (row.qty.kind === "default" ? " / QTY DEFAULT" : row.qty.kind === "user" ? " / QTY USER" : " / QTY UNSET") +
-        (it.face ? " / FACE " + it.face + " (" + (it.face === "OUTER" ? "SHELL" : "LINING") + ")" : "") + (gk === "default" ? " / GRAIN " + row.grain.angleDeg + (/앱 기본값/.test(row.grain.basis || "") ? " APP DEFAULT" : " BOOK DEFAULT") : gk === "user" ? " / GRAIN " + row.grain.angleDeg + " USER" : gk === "held" ? " / GRAIN HELD - NOT EXPORTED" : gk === "none" ? " / GRAIN UNSET" : " / GRAIN NOT DRAWN"));
+        (it.face ? " / FACE " + it.face + " (" + (it.face === "OUTER" ? "SHELL" : "LINING") + ")" : "") + (gk === "default" ? " / GRAIN " + row.grain.angleDeg + (row.grain.basisKind === "app" ? " APP DEFAULT" : " BOOK DEFAULT") : gk === "user" ? " / GRAIN " + row.grain.angleDeg + " USER" : gk === "held" ? " / GRAIN HELD - NOT EXPORTED" : gk === "none" ? " / GRAIN UNSET" : " / GRAIN NOT DRAWN"));
       if (gk === "held") notes.push("«" + p.label + "» 식서 보류 — 식서선(레이어 7)을 넣지 않았습니다(임시 기본 방향을 확정된 것처럼 내보내지 않음)");
       else if (gk === "none" || gk === "unfit") notes.push("«" + p.label + "» 식서 없음 — 식서선(레이어 7)이 없습니다");
       var off = -(T.length - 1) * h * 0.8;

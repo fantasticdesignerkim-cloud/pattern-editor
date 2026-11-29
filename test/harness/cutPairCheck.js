@@ -148,6 +148,7 @@ const verts = e => e.verts.map(v => ({ x: Number(v.f["10"][0]), y: Number(v.f["2
   const origSide = cfX > midX ? "R" : "L";
   ok(F.side === origSide && Mi.side === (origSide === "R" ? "L" : "R"), "2: 좌우 이름 = 착용자 기준(앞중심이 조각 오른쪽이면 오른앞판) · 원본 쪽 " + origSide);
   ok(/오른앞판/.test(F.side === "R" ? F.label : Mi.label) && /왼앞판/.test(F.side === "L" ? F.label : Mi.label), "2: 조각 이름에 왼앞판 · 오른앞판");
+  ok((F.side === "R" ? F.label : Mi.label) === "오른앞판(여밈·안단 포함)" && (F.side === "L" ? F.label : Mi.label) === "왼앞판(여밈·안단 포함)", "2: 좌우 이름 정확히 «오른/왼앞판(여밈·안단 포함)»(바꾸기 전과 같음 · i18n 0단계 — 라벨 글자 대신 조각에 기록한 suffix 로 만들어도 종전과 같음)");
   const leftmost = bF.x0 < bM.x0 ? "front" : "front~m";
   ok(D[leftmost].side === "R", "2: 화면 왼쪽 조각 = 착용자 오른쪽(겉에서 정면)");
 
