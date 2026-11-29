@@ -42,13 +42,19 @@
   };
 
   // ── busy 파생: 저장하지 않고 실제 DOM에서 읽는다 ──
+  // 다트 이동 버튼의 진행 상태 = data-state(dartMove.js setBtn 이 글자와 함께 세팅) — 화면 글자 «취소» 로 판정하지 않는다(i18n 0단계).
+  function dartBtnBusy() {
+    const b = document.getElementById("btnDartMove");
+    return !!(b && b.getAttribute && b.getAttribute("data-state") === "busy");
+  }
   function isDartBusy() {
-    if (text("btnDartMove") === "취소") return true;
+    if (dartBtnBusy()) return true;
     const row = document.getElementById("dartSideRow");
     return !!(row && row.style.display !== "none");
   }
   function isCurveBusy() {
-    return ["btnArmEdit", "btnNeckEdit", "btnSleeveEdit"].some(id => text(id) === "편집 종료");
+    // 곡선 편집 중 = state 의 편집 모드 값(handles.js toggle*Edit 가 버튼 글자와 함께 바꾸는 값) — 화면 글자로 판정하지 않는다(i18n 0단계).
+    return !!(typeof state !== "undefined" && state && (state.armEditMode || state.neckEditMode || state.sleeveEditMode));
   }
   function busyTool() {
     if (isDartBusy())  return "dart";
@@ -4237,11 +4243,11 @@
     if (src) setText("dartPropSource", degText(s.sourceApertureBeforeRad));
   }
 
-  // ── btnDartMove 라벨: 별도 boolean 없이 실제 DOM 텍스트에서 파생 ──
+  // ── btnDartMove 라벨: 별도 boolean 없이 버튼의 data-state 에서 파생 ──
   function syncDartLabel() {
     const b = document.getElementById("btnDartMove");
     if (!b) return;
-    const label = b.textContent.trim() === "취소" ? "다트 이동 종료" : "다트 이동 시작";
+    const label = dartBtnBusy() ? "다트 이동 종료" : "다트 이동 시작";
     b.setAttribute("aria-label", label);
     b.setAttribute("title", label);
   }

@@ -1210,9 +1210,10 @@ function drawPatternLines(svg,f,p,dr,darts_,B,W,BL,showBase,showDart,showDep,sho
     gPat.querySelectorAll('text').forEach(el=>{
       const fill = el.getAttribute('fill') || '';
       const txt = (el.textContent || '').trim();
+      // 치수 글자(주황 fill 치수 · 숫자만)만 남긴다. 안내점 이름(FSP·GG·다트시작…)은 lbl() 로 그려 fill 이 없고 숫자도 아니라
+      //   아래 조건만으로 이미 지워진다 — 예전의 이름 정규식(isGuideText)은 결과가 같아 뺐다(i18n 0단계 · 화면 글자로 판정하지 않음).
       const isDimText = fill === '#e07800' || /^-?\d+(\.\d+)?$/.test(txt);
-      const isGuideText = /^(FSP|GG|G|F|BSP|SNP|BND|BP|다트시작|다트끝|안내점|A|B|C|D|E)$/.test(txt);
-      if(!isDimText || isGuideText) el.remove();
+      if(!isDimText) el.remove();
     });
   }
   // 편집 모드가 아닐 때는 핸들과 핸들 연결선을 숨긴다.

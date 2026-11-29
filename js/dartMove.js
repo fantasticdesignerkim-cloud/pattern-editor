@@ -2216,7 +2216,7 @@ function startDartMove() {
   dartMoveState.evaluation    = null;   // (C6) 평가 스냅샷도 함께 폐기 (stale 재사용 방지)
   dartMoveState.rotatePts     = null;
   dartMoveState.fixedPts      = null;
-  setBtn("취소", "#cc3333");
+  setBtn("취소", "#cc3333", true);
   setApplyEnabled(false);
   setHint("앞판 / 뒤판을 선택하세요");
   setSideRowVisible(true);
@@ -2524,7 +2524,7 @@ function applyDartMove() {
   dartMoveState.fixedHit      = null;
   dartMoveState.rotateHit     = null;
   const sideLabel = appliedSide === "back" ? "뒤판" : "앞판";
-  setBtn("취소", "#cc3333");
+  setBtn("취소", "#cc3333", true);
   setApplyEnabled(false);
   setSideRowVisible(true);
   setSideActive(null);
@@ -3192,9 +3192,11 @@ function setApplyEnabled(enabled) {
   if (b) b.disabled = !enabled;
 }
 
-function setBtn(txt, bg) {
+// busy = 다트 이동 진행 중(버튼이 «취소»일 때). 판정은 화면 글자가 아니라 data-state 로 한다(i18n 0단계 · 2026-11-29).
+//   data-state 를 글자보다 먼저 바꾼다 — 버튼 글자 MutationObserver(ui.js)가 새 상태를 읽게.
+function setBtn(txt, bg, busy) {
   const b = document.getElementById("btnDartMove");
-  if (b) { b.textContent = txt; b.style.background = bg; }
+  if (b) { if (b.setAttribute) b.setAttribute("data-state", busy ? "busy" : "idle"); b.textContent = txt; b.style.background = bg; }
 }
 
 function setHint(txt) {
