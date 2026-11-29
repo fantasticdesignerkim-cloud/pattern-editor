@@ -198,7 +198,7 @@
             placeRot = { apex: ap1, angleRad: pAng };
             base.shoulder = rot(SP, ap1, pAng); base.underarm = rot(U, ap1, pAng); base.underarmBlock = base.underarm;
             base.placement = { kind: "front-dart-closed-by-moving-lower-side", apex: ap1, angleRad: pAng, legsApartCm: dist(upM, loM),
-              note: "측정 복사본만 BP 축 회전(배치 정규화) — 몸판 geometry·진동 길이 불변" };
+              note: t("note.design-sleeve-a.note-1") };
           }
         }
       }
@@ -237,7 +237,7 @@
           var carried = wrapPi(Math.atan2(nkMouth.y - sApex.y, nkMouth.x - sApex.x) - Math.atan2(neckEnd.y - sApex.y, neckEnd.x - sApex.x));
           base.underarmBlock = rot(U, sApex, -carried);
           base.placement = { kind: "back-shoulder-dart-already-closed", apex: sApex, closedAngleRad: carried, spanGapCm: dist(neckEnd, M),
-            note: "이미 닫힌 어깨 다트 — 다시 닫지 않음 · 원형 등가 아랫점은 가드 비교용(측정 복사본)" };
+            note: t("note.design-sleeve-a.note-2") };
         }
         mi = -1;
       }
@@ -327,7 +327,7 @@
       });
       return { ok: true, piece: outPc, armhole: outArm, forward: fwd, excludedCm: 0,
         restore: { kind: "flare-slash-undo", center: cp(P), angleDeg: fsRec.angleDeg, movedArmholeSegments: moved.length, excludedCm: 0, rule: fsRec.rule || null,
-          note: "플레어 절개(진동 기준점 pivot)의 회전을 아랫점 쪽 조각에만 되돌림 — 다트 닫힘은 이후 기존 판독이 처리" } };
+          note: t("note.design-sleeve-a.note-3") } };
     }
     // 허리 이음선 Ⓜ·Ⓝ
     var A = wsRec.apex, th = wsRec.dartAngleRad, T = wsRec.slashEnd, Tp = wsRec.slashEndRotated, e0 = wsRec.armholeEaseCm;
@@ -357,7 +357,7 @@
     return { ok: true, piece: outPc, armhole: outArm, forward: fwd, excludedCm: gapLen,
       restore: { kind: "waist-seam-undo", center: cp(A), angleDeg: th * 180 / Math.PI, dartId: wsRec.dartId || null, movedArmholeSegments: mv.length,
         excludedCm: gapLen, gapLine: { from: cp(arm[gaps[0]].from), to: cp(arm[gaps[0]].to) },
-        note: "허리 다트 닫힘 회전을 옆 조각에만 되돌림 · T′→T 틈 메움 직선은 다트 입구로 보아 봉제 진동에서 제외" } };
+        note: t("note.design-sleeve-a.note-4") } };
   }
   // 반환 { ok, bodice(측정 복사본 — 기록 없으면 원본 그대로), restore:{front,back}|null, forward:{front,back} } | { ok:false, reason, detail }
   function blockEquivalentBodice(bodiceResult) {

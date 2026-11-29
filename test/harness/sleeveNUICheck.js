@@ -2,6 +2,7 @@
 // sleeveNUICheck.js — 소매 Ⓝ(P.47 반소매 퍼프·소맷부리 턱, 화면 검토용 시안) 연결 회귀: 카탈로그 · sleeveNApply · 표시 줄 · 완료본 · 제작 정보(원래 종이 4조각·틈·턱 띠·사선·최종선) · 비교 도안 · 배선.
 //   node test/harness/sleeveNUICheck.js
 // ══════════════════════════════════════════════
+require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 const vm = require("vm");
 const fs = require("fs");
 const path = require("path");

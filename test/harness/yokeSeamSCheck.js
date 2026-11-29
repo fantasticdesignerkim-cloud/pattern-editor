@@ -4,6 +4,7 @@
 //       개더 폭 = 각 완성 이음선 길이×0.5(몸판에만) · 폐곡선·자기교차 0 · 체크포인트 독립 재계산·변조 거부 · 완료본/hash ·
 //       표시(라벨·bbox·중복 렌더 0) · 잠금 문구 · A~Ⓡ 바이트 불변(HEAD 12202c5 에서 측정한 sha256 앞 16자 / 완료본 hash).
 // 사용자 확정(2026-10-01): 뒤 어깨 다트는 도해처럼 요크에 열린 봉제 다트로 남긴다.
+require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 const vm = require("vm");
 const fs = require("fs");
 const path = require("path");

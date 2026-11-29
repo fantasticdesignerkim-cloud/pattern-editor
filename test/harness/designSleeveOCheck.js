@@ -6,6 +6,7 @@
 //   (4) 소매산·소맷부리 재단/봉제 길이 독립 실측 · 참고 W + 틈 합 구분 · 이세 = 접은 소매산 − AH (5) 박기 끝 (6) 입력 원문·결정성 (7) sweep
 //   node test/harness/designSleeveOCheck.js
 // ══════════════════════════════════════════════
+require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 const vm = require("vm");
 const fs = require("fs");
 const path = require("path");

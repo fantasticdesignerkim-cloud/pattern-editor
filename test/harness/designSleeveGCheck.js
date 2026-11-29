@@ -4,6 +4,7 @@
 //   (5) 길이: 봉제 = 재단 − 입구 = 접어서 다시 잰 값 · 이세 (6) 높이 +★ · 아래 몸통·소맷부리 Ⓐ 그대로 · b 단차 기록 (7) 입력·기하 가드·결정성 (8) sweep
 //   node test/harness/designSleeveGCheck.js
 // ══════════════════════════════════════════════
+require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 const vm = require("vm");
 const fs = require("fs");
 const path = require("path");

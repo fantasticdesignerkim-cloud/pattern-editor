@@ -6,6 +6,7 @@
 //   (6) 소맷부리 fairing · 외곽 (7) 입력·결정성 · ■ < 0 · 실제 기하 실패와 설정 한계(수치 가드·잠정 구간) 구분 (8) sweep(상승 0 포함)
 //   node test/harness/designSleeveMCheck.js
 // ══════════════════════════════════════════════
+require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 const vm = require("vm");
 const fs = require("fs");
 const path = require("path");

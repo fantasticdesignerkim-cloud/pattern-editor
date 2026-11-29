@@ -9,6 +9,7 @@
 //   §4 의도 게이트: 잔차 0.1/0.3 경계 · 목표 일치/불일치 · 입력 거부 시 무변경 · 의도 변경 = hash 변경·재완료 · 옛 완료본 자동 정상화 없음
 //      · 같은 길이 = 미설정 hash · 소매 완료본 무효화(출처 hash)
 "use strict";
+require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 const vm = require("vm");
 const fs = require("fs");
 const path = require("path");

@@ -1,6 +1,7 @@
 // bodyReflectCheck.js — «몸판 외곽으로 반영»(2026-11-06 김님 승인 UX): 선 그리기 → 한 번의 반영 → 몸판 모양 완료.
 //   node test/harness/bodyReflectCheck.js
 "use strict";
+require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 const vm = require("vm");
 const fs = require("fs");
 const path = require("path");

@@ -10,6 +10,7 @@
 //   (5) 입력 불변(deep-freeze·hash) · 반환 독립(공유 참조 없음) · 명시적 실패 reason · 스윕
 //   node test/harness/designSleeveBCheck.js
 // ══════════════════════════════════════════════
+require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 const vm = require("vm");
 const fs = require("fs");
 const path = require("path");

@@ -2,6 +2,7 @@
 // sleeveHUICheck.js — 소매 Ⓗ(P.44 퍼프, 화면 검토용 시안) 연결 회귀: 카탈로그 · sleeveHApply · 표시 줄 · 완료본 · 제작 정보 · 배선. 엔진은 designSleeveHCheck.
 //   node test/harness/sleeveHUICheck.js
 // ══════════════════════════════════════════════
+require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 const vm = require("vm");
 const fs = require("fs");
 const path = require("path");

@@ -62,7 +62,7 @@
   var BODY_KEYS = BODY_FIELDS.map(function (f) { return f.key; });
   var DART_SYMBOLS = ["a", "b", "d", "e"];   // [패턴학교]가 쓰는 봉제 허리다트 넷
 
-  var PENDING_NOTE = "제도 연산 준비 후 제공";
+  var PENDING_NOTE = t("note.bodice-presets.pending-note-1");
 
   function pendingVariant(id, symbol, label, page, referenceNote, blockedBy) {
     return { id: id, symbol: symbol, label: label, page: page, availability: "pending-op",
@@ -77,49 +77,49 @@
   var CATALOG = [
     { id: "boxy-line", order: 1, label: "박시 라인", symbol: "A", page: 14,
       availability: "available", note: null,
-      familyNote: "옆선을 밑단까지 수직으로 내린 상자형. 이 책의 **모든 몸판 패턴이 Ⓐ 에서 전개**된다.",
+      familyNote: t("note.bodice-presets.label-1"),
       variants: [
         availVariant("bunka-bodice-A", "A", "A · 기본 패턴(변형 없음)", 14),
         availVariant("bunka-bodice-B", "B", "B · 밑단에서 1cm 추가", 15)
       ] },
     { id: "shaped-line", order: 2, label: "셰이프트 라인", symbol: "C", page: 16,
       availability: "available", note: null,
-      familyNote: "허리를 줄여 몸매 라인을 표현. **쓰는 다트를 골라** 형태감과 여유분을 조절한다.",
+      familyNote: t("note.bodice-presets.label-2"),
       variants: [
         availVariant("bunka-bodice-C", "C", "C · 다트 a·e · 옆선 −1 · 밑단 +1", 16),
         availVariant("bunka-bodice-D", "D", "D · 다트 a·b·d(½)·e · 옆선 −1.5 · 밑단 +1", 17)
       ] },
     { id: "princess-line", order: 3, label: "프린세스 라인", symbol: "E", page: 18,
       availability: "available", note: null,
-      familyNote: "어깨(뒤는 다트 입구)에서 밑단까지 이음선으로 앞·뒤를 중심·옆 조각으로 나눈다. 앞 AH 다트는 BP 를 축으로 닫고, 허리 다트 a·e 는 이음선의 마름모가 된다(처리 방법 P.160).",
+      familyNote: t("note.bodice-presets.label-3"),
       variants: [
         availVariant("bunka-bodice-E", "E", "E · 프린세스 이음선(앞·뒤 중심/옆 4조각) · 다트 a·e · 옆선 −1 · 밑단 +1", 18),
         availVariant("bunka-bodice-F", "F", "F · 프린세스 이음선 · 다트 a +1 · e +1.5 · 옆선 −1.5 · 밑단 +1", 19)
       ] },
     { id: "flare-line", order: 4, label: "플레어 라인", symbol: "G", page: 20,
       availability: "available", note: null,
-      familyNote: "다트를 닫아 그 반동으로 밑단을 벌린다(처리 방법 161). Ⓗ 는 거기에 진동 가장 안쪽 기준점의 수직 절개를 더해 기준점을 잡고 벌린다(처리 방법 163).",
+      familyNote: t("note.bodice-presets.label-4"),
       variants: [
         availVariant("bunka-bodice-G", "G", "G · 밑단 폭 3cm 추가 · 다트를 닫아 밑단을 벌린다", 20),
         availVariant("bunka-bodice-H", "H", "H · Ⓖ 방법 + 진동 가장 안쪽에서 밑단까지 수직 절개를 넣어 플레어 분량을 더 벌린다", 21)
      ] },
     { id: "neck-tuck", order: 5, label: "목둘레에 턱을 넣는다", symbol: "I", page: 22,
       availability: "available", note: null,
-      familyNote: "다트를 닫아 그 반동으로 목둘레를 벌려 턱을 만든다(처리 방법 161). Ⓘ = 목둘레 호 1/3·2/3 두 절개에 닫는 다트각을 균등하게 나눠 벌린다. Ⓙ = Ⓘ + 앞·뒤 중심 평행 띠.",
+      familyNote: t("note.bodice-presets.label-5"),
       variants: [
         availVariant("bunka-bodice-I", "I", "I · 밑단 폭을 1cm 추가 · 다트를 닫아 목둘레를 벌린다", 22),
         availVariant("bunka-bodice-J", "J", "J · 밑단 폭 1cm 추가 · 다트를 닫아 목둘레를 벌리고 중심에 턱 분량(평행 띠)을 추가", 23)
       ] },
     { id: "neck-gather", order: 6, label: "목둘레에 개더를 넣는다", symbol: "K", page: 24,
       availability: "available", note: null,
-      familyNote: "턱 대신 개더로 분량을 소화한다. Ⓚ = 다트를 닫아 목둘레 절개 1곳(SNP 에서 호를 따라 앞 4cm · 뒤 3cm)을 벌리고, 틈을 개더로 줄인다(앞 ●×1 · 뒤 ∅×0.5). 개더 구간은 절개 지점부터 앞·뒤중심까지(SNP 쪽 4/3cm 제외). 개더는 표시이며 geometry 는 열린 V 하나다. Ⓛ = Ⓚ 방법 + 앞·뒤 중심에 평행 띠(☒ = 총 개더 분량 − 쐐기 틈)를 더해 총 분량 앞 ●×2 · 뒤 ∅×1.5 를 개더로 줄인다(봉제 목둘레는 원래 목둘레와 같다).",
+      familyNote: t("note.bodice-presets.label-6"),
       variants: [
         availVariant("bunka-bodice-K", "K", "K · 밑단 폭을 1cm 추가 · 다트를 닫아 목둘레를 벌리고 개더로 줄인다", 24),
         availVariant("bunka-bodice-L", "L", "L · Ⓚ 방법 + 중심에 개더 분량을 평행으로 추가", 25)
       ] },
     { id: "waist-seam", order: 7, label: "허리 이음선", symbol: "M", page: 26,
       availability: "available", note: null,
-      familyNote: "허리에서 잘라 페플럼을 붙인다. 몸판(상)과 페플럼(하)은 **별개의 조각**이다.",
+      familyNote: t("note.bodice-presets.label-7"),
       variants: [
         availVariant("bunka-bodice-M", "M", "M · 옆선 −1.5 · 밑단 +1 · 다트 b·d 를 닫고 페플럼은 맞댄다", 26),
         availVariant("bunka-bodice-N", "N", "N · Ⓜ 방법 + 페플럼은 맞대면서 플레어 분량을 벌린다", 27),
@@ -128,21 +128,21 @@
       ] },
     { id: "yoke-seam-1", order: 8, label: "요크 이음선 ①", symbol: "Q", page: 30,
       availability: "available", note: null,
-      familyNote: "다트 끝을 지나는 수평 이음선으로 요크와 몸판을 나눈다. 앞뒤 요크와 몸판은 **별개의 조각**이다.",
+      familyNote: t("note.bodice-presets.label-8"),
       variants: [
         availVariant("bunka-bodice-Q", "Q", "Q · 박시 몸판 + 이음선(다트 끝 높이) · 앞 AH·뒤 어깨 다트를 이음선에 흡수 · 밑단 +1", 30),
         availVariant("bunka-bodice-R", "R", "R · Ⓠ 방법 + 이음선 아래 몸판 중심에 개더 분량 추가(뒤 10cm · 앞 다트끝 거리−1cm)", 31)
       ] },
     { id: "yoke-seam-2", order: 9, label: "요크 이음선 ②", symbol: "S", page: 32,
       availability: "available", note: null,
-      familyNote: "앞은 BP 를 지나는 꺾인 이음선(AH 다트를 닫는다), 뒤는 BL 5cm 아래 수평 이음선. 뒤 어깨 다트는 요크에 열린 봉제 다트로 남는다. Ⓢ 는 몸판 중심에 이음선 길이 ½ 의 개더 분량을 추가하고, Ⓣ 는 몸판을 절개해 밑단만 벌린다.",
+      familyNote: t("note.bodice-presets.label-9"),
       variants: [
         availVariant("bunka-bodice-S", "S", "S · 박시 몸판 + 이음선(뒤 BL−5 · 앞 BP 경유 사선) · 앞 AH 다트 흡수 · 뒤 어깨 다트 보존 · 중심 개더 = 이음선×½ · 밑단 +1", 32),
         availVariant("bunka-bodice-T", "T", "T · Ⓢ 요크·이음선 + 몸판 절개 2곳 밑단 벌림(∅ = BL 폭×½−2.5) · 밑단 +2.5", 33)
       ] },
     { id: "yoke-seam-3", order: 10, label: "요크 이음선 ③", symbol: "U", page: 34,
       availability: "available", note: null,
-      familyNote: "처리 방법 P.159「2곳 이상 맞댄다」의 워크 예시가 이 몸판 Ⓤ 요크다: 뒤 요크 다트를 먼저 맞대고, 그다음 앞 요크와 어깨선에서 맞대어 «어깨 요크» 한 장으로 만든다. 앞 이음선은 어깨선과 평행, 앞 AH 다트는 몸판에서 닫아 이음선에 쐐기(개더)를 벌린다. Ⓥ(P.35)는 Ⓤ 에 개더만 키운다 — 뒤 ∅×1 · 앞은 BP→밑단 수직 절개를 평행으로 벌려 총 ●×1.2.",
+      familyNote: t("note.bodice-presets.label-10"),
       variants: [
         availVariant("bunka-bodice-U", "U", "U · 박시 몸판 + 어깨 요크 한 장(뒤 다트를 먼저 닫아 앞 요크와 어깨선에서 맞댐) · 앞 이음선 어깨 평행 −6 · 앞 AH 다트 몸판에서 닫아 쐐기 개더 · 뒤 중심 개더 ∅×0.5 · 밑단 +1", 34),
         availVariant("bunka-bodice-V", "V", "V · Ⓤ 방법 + 앞뒤 개더 분량 추가 · 뒤 중심 개더 ∅×1 · 앞 BP→밑단 수직 절개를 평행으로 벌려 총 개더 ●×1.2 · 밑단 +1", 35)
@@ -155,8 +155,8 @@
   var RECORDS = [
     {
       id: "bunka-bodice-A", label: "교재 A 기본 패턴", familyId: "boxy-line", symbol: "A", page: 14,
-      description: "박시 라인 기본형 — 원형에 변형을 주지 않는다",
-      source: "[패턴학교] 박시 라인 Ⓐ(P.14)",
+      description: t("note.bodice-presets.description-1"),
+      source: t("note.bodice-presets.source-1"),
       baseMethod: "bunka-bodice-A-v1",
       // ※ 교재 Ⓐ 는 다트 a·b·d·e 만 쓰지만(82%), 우리 원형은 [학교책] 기준이라 c(옆선)·f(뒤중심)까지
       //   포함한다. 그래서 **우리 Ⓐ 는 교재보다 허리가 조금 더 조인다**(완성 70.9 vs 교재 74.5).
@@ -169,16 +169,16 @@
     },
     {
       id: "bunka-bodice-B", label: "교재 B 밑단 추가", familyId: "boxy-line", symbol: "B", page: 15,
-      description: "박시 라인 + 밑단에서 1cm 추가(엉덩이 둘레 여유 확보)",
-      source: "[패턴학교] 박시 라인 Ⓑ(P.15)",
+      description: t("note.bodice-presets.description-2"),
+      source: t("note.bodice-presets.source-2"),
       baseMethod: "bunka-bodice-B-v1",
       // 교재: "오버 블라우스의 경우 엉덩이선에 8cm 이상의 여유분이 들어가 있는지 확인하자"
       body: { hemExtensionBelowWaistCm: 20, hemSideOffsetCm: 1 }
     },
     {
       id: "bunka-bodice-G", label: "교재 G 플레어", familyId: "flare-line", symbol: "G", page: 20,
-      description: "허리 다트를 없애고 앞 AH·뒤 어깨 다트를 닫아 밑단을 벌린다 · 밑단 폭 3cm 추가",
-      source: "[패턴학교] 플레어 라인 Ⓖ(P.20)",
+      description: t("note.bodice-presets.description-3"),
+      source: t("note.bodice-presets.source-3"),
       baseMethod: "bunka-bodice-G-v1",
       // ★ 허리 다트 배분 0 이 **필수**다 — 플레어가 그 조임을 대신하고(교재 도해에도 허리 다트가
       //   없다), 절개선이 앞판 다트 a 를 관통한다(a 의 apex 가 BP 바로 아래). designFlare 는
@@ -188,8 +188,8 @@
     },
     {
       id: "bunka-bodice-H", label: "교재 H 플레어 + 절개", familyId: "flare-line", symbol: "H", page: 21,
-      description: "Ⓖ 방법 + 진동 가장 안쪽 기준점에서 밑단까지 수직 절개 1개(앞·뒤) · 벌림 ∅ = min(●−(3+■), ■) · 허리 다트 없음",
-      source: "[패턴학교] 플레어 라인 Ⓗ(P.21) · 처리 방법 닫는다·벌린다(P.161) · 기준점을 잡고 잘라서 벌린다(P.163)",
+      description: t("note.bodice-presets.description-4"),
+      source: t("note.bodice-presets.source-4"),
       baseMethod: "bunka-bodice-H-v1",
       // Ⓖ 와 같은 몸판(허리 다트 0 · 밑단 +3 · 다트 닫기) + flareSlash. ∅ 는 교재 «■ 까지가 최대» 를 산식보다 우선해 clamp 한다(사용자 확정).
       body: { hemExtensionBelowWaistCm: 20, hemSideOffsetCm: 3,
@@ -197,40 +197,40 @@
     },
     {
       id: "bunka-bodice-I", label: "교재 I 목둘레 턱", familyId: "neck-tuck", symbol: "I", page: 22,
-      description: "Ⓑ 몸판(허리 다트 없음 · 밑단 +1) · 앞 AH·뒤 어깨 다트를 닫아 목둘레 호 1/3·2/3 두 절개를 균등(각 θ/2)으로 벌린다 · 턱은 바깥쪽 · 박기 끝 2cm",
-      source: "[패턴학교] 목둘레 턱 Ⓘ(P.22) · 처리 방법 닫는다·벌린다(P.161) — 절개 위치·배분·깊이는 사용자 확정(책에 수치 없음)",
+      description: t("note.bodice-presets.description-5"),
+      source: t("note.bodice-presets.source-5"),
       baseMethod: "bunka-bodice-I-v1",
       body: { hemExtensionBelowWaistCm: 20, hemSideOffsetCm: 1,
               waistDartScales: { a: 0, b: 0, d: 0, e: 0 }, neckTuck: true }
     },
     {
       id: "bunka-bodice-J", label: "교재 J 목둘레 턱 + 중심 턱 분량", familyId: "neck-tuck", symbol: "J", page: 23,
-      description: "Ⓘ 와 같이 목둘레 호 1/3·2/3 두 절개를 균등(각 θ/2)으로 벌린 뒤, 앞·뒤 중심에 평행 띠(폭 = 앞 목둘레 틈 합)를 추가 · 턱은 중심 쪽 · 박기 끝 새 중심선에서 2cm",
-      source: "[패턴학교] 목둘레 턱 Ⓙ(P.23) · 처리 방법 닫는다·벌린다(P.161)·평행으로 잘라서 벌린다(P.162) — 절개는 Ⓘ 확정 규칙, 띠 폭·박기 끝·방향은 사용자 확정(2026-10-04)",
+      description: t("note.bodice-presets.description-6"),
+      source: t("note.bodice-presets.source-6"),
       baseMethod: "bunka-bodice-J-v1",
       body: { hemExtensionBelowWaistCm: 20, hemSideOffsetCm: 1,
               waistDartScales: { a: 0, b: 0, d: 0, e: 0 }, neckTuck: "J" }
     },
     {
       id: "bunka-bodice-K", label: "교재 K 목둘레 개더", familyId: "neck-gather", symbol: "K", page: 24,
-      description: "Ⓑ 몸판(허리 다트 없음 · 밑단 +1) · 앞 AH·뒤 어깨 다트를 전부 닫아 목둘레 절개 1곳(SNP 에서 앞 4cm · 뒤 3cm)을 벌린다 · 개더 분량 앞 ●×1 · 뒤 ∅×0.5 · 개더 구간 = 절개 지점부터 중심까지",
-      source: "[패턴학교] 목둘레 개더 Ⓚ(P.24) · 처리 방법 닫는다·벌린다(P.161) — 개더 구간은 사용자 확정(2026-10-04, 책에 양끝 수치 없음)",
+      description: t("note.bodice-presets.description-7"),
+      source: t("note.bodice-presets.source-7"),
       baseMethod: "bunka-bodice-K-v1",
       body: { hemExtensionBelowWaistCm: 20, hemSideOffsetCm: 1,
               waistDartScales: { a: 0, b: 0, d: 0, e: 0 }, neckGather: true }
     },
     {
       id: "bunka-bodice-L", label: "교재 L 목둘레 개더 + 중심 개더 분량", familyId: "neck-gather", symbol: "L", page: 25,
-      description: "Ⓚ 와 같이 다트를 전부 닫아 목둘레 절개 1곳(SNP 에서 앞 4cm · 뒤 3cm)을 벌린 뒤, 앞·뒤 중심에 평행 띠(☒ = 총 개더 분량 − 쐐기 틈)를 추가 · 총 개더 분량 앞 ●×2 · 뒤 ∅×1.5 · 개더 구간 = 절개 지점부터 새 중심까지",
-      source: "[패턴학교] 목둘레 개더 Ⓛ(P.25) · 처리 방법 닫는다·벌린다(P.161) — ■ = 쐐기 틈 해석·개더 구간은 사용자 확정(2026-10-04). 뒤 도해 «5 정도»는 산식과 양립하지 않아 미사용",
+      description: t("note.bodice-presets.description-8"),
+      source: t("note.bodice-presets.source-8"),
       baseMethod: "bunka-bodice-L-v1",
       body: { hemExtensionBelowWaistCm: 20, hemSideOffsetCm: 1,
               waistDartScales: { a: 0, b: 0, d: 0, e: 0 }, neckGatherBand: true }
     },
     {
       id: "bunka-bodice-M", label: "교재 M 허리 이음선", familyId: "waist-seam", symbol: "M", page: 26,
-      description: "허리에서 몸판/페플럼 분리 · 옆선 1.5cm 줄임 · 밑단 1cm 추가 · 몸판은 b·d 를 닫고 페플럼은 a·b·d·e 를 맞댄다",
-      source: "[패턴학교] 허리 이음선 Ⓜ(P.26)",
+      description: t("note.bodice-presets.description-9"),
+      source: t("note.bodice-presets.source-9"),
       baseMethod: "bunka-bodice-M-v1",
       // 조합 연산(js/designWaistSeam.js): 몸판 = a·e 유지, b(앞)·d(뒤) 닫아 그 반동을 진동 둘레 여유분으로.
       //   페플럼 = a·b·d·e 를 몸판과 같은 분량으로 잡아 designJoin.buttJoin 으로 다트마다 맞댄다.
@@ -240,8 +240,8 @@
     },
     {
       id: "bunka-bodice-N", label: "교재 N 허리 이음선 + 페플럼 플레어", familyId: "waist-seam", symbol: "N", page: 27,
-      description: "Ⓜ 방법 + 페플럼은 허리선에서 맞대어 밑단에 플레어 분량을 넣는다(플레어 = 허리 완성치수 × 0.9 − 1)",
-      source: "[패턴학교] 허리 이음선 Ⓝ(P.27) · 처리 방법 맞대면서 벌린다(P.158)",
+      description: t("note.bodice-presets.description-10"),
+      source: t("note.bodice-presets.source-10"),
       baseMethod: "bunka-bodice-N-v1",
       // Ⓜ 과 몸판이 같다. 페플럼만 다르다: 맞댄 뒤 앞·뒤 각각의 완성 허리길이(●+■) × 0.9 − 1cm 가 총 플레어 ∅ 이고,
       //   절개(다트 자리) 수로 균등 분배해(교재 도해 2곳 각 ∅/2) 허리선 입 점을 고정한 채 밑단 끝을 벌린다.
@@ -250,8 +250,8 @@
     },
     {
       id: "bunka-bodice-O", label: "교재 O 허리 이음선 + 페플럼 절개 벌림", familyId: "waist-seam", symbol: "O", page: 28,
-      description: "박시 몸판(허리 다트 없음 · 옆선 수직) + 페플럼은 WL 3등분 수직 절개 2곳을 벌린다(플레어 = 허리 완성치수 × 0.4 − 2 · 밑단 +2)",
-      source: "[패턴학교] 허리 이음선 Ⓞ(P.28) · 처리 방법 기준점을 잡고 잘라서 벌린다(P.163)",
+      description: t("note.bodice-presets.description-11"),
+      source: t("note.bodice-presets.source-11"),
       baseMethod: "bunka-bodice-O-v1",
       // 몸판 = 박시 Ⓐ: 허리 다트 a·b·d·e 는 없고(배율 0) 옆선은 WL 까지 수직(−1.5 조정 없음). 앞 AH·뒤 어깨 다트는 원형 그대로다.
       //   페플럼: WL 을 3등분한 점에서 수직 절개 2곳 → 중심 조각 고정 · 중간·옆 조각을 바깥으로 순차 회전 ·
@@ -260,8 +260,8 @@
     },
     {
       id: "bunka-bodice-P", label: "교재 P 허리 이음선(WL 아래 5cm) + 페플럼 절개 벌림", familyId: "waist-seam", symbol: "P", page: 29,
-      description: "박시 몸판 · 이음선은 WL 에서 5cm 아래 · 페플럼(15cm)은 수직 절개 2곳을 벌린다(플레어 = 이음선 완성 둘레 × 0.3 − 1.5 · 밑단 +1.5)",
-      source: "[패턴학교] 허리 이음선 Ⓟ(P.29) · 처리 방법 기준점을 잡고 잘라서 벌린다(P.163)",
+      description: t("note.bodice-presets.description-12"),
+      source: t("note.bodice-presets.source-12"),
       baseMethod: "bunka-bodice-P-v1",
       // 사용자 확정(2026-09-30): 몸판 옆선은 WL~이음선 수직 · +1.5 는 이음선 아래 페플럼에만 · ● = 이음선 완성 둘레 ·
       //   전체 길이 WL 아래 20cm(페플럼 15cm) · 이음선·밑단 fairing. hemSideOffsetCm 은 쓰지 않는다(옆선 전체 기울기 아님).
@@ -269,8 +269,8 @@
     },
     {
       id: "bunka-bodice-Q", label: "교재 Q 요크 이음선 ①", familyId: "yoke-seam-1", symbol: "Q", page: 30,
-      description: "박시 몸판 · 앞뒤 다트 끝을 지나는 수평 이음선으로 요크·몸판 분리 · 앞 AH 다트와 뒤 어깨 다트는 이음선으로 전량 흡수 · 밑단 옆 +1cm",
-      source: "[패턴학교] 요크 이음선 ① Ⓠ(P.30) · 처리 방법 닫는다(P.160)",
+      description: t("note.bodice-presets.description-13"),
+      source: t("note.bodice-presets.source-13"),
       baseMethod: "bunka-bodice-Q-v1",
       // 사용자 확정(2026-09-30): 이음선 = 다트 apex 를 지나는 수평선(도해의 «11» 은 쓰지 않는다) · 앞·뒤 요크는 어깨에서
       //   합치지 않는 별도 조각 · 다트 전량 흡수(3cm·2cm 이동 조정은 이번 기본형에 없다) · 밑단 +1cm 는 앞·뒤 각각 옆선 방향.
@@ -278,16 +278,16 @@
     },
     {
       id: "bunka-bodice-R", label: "교재 R 요크 이음선 ① + 중심 개더", familyId: "yoke-seam-1", symbol: "R", page: 31,
-      description: "Ⓠ 방법 + 이음선 아래 몸판 중심 쪽에 개더 분량을 평행 추가 · 뒤 ⌀=10cm · 앞 ⊠=앞중심→AH 다트 끝 수평거리−1cm · 요크는 Ⓠ 와 동일",
-      source: "[패턴학교] 요크 이음선 ① Ⓡ(P.31) · 처리 방법 닫는다(P.160)",
+      description: t("note.bodice-presets.description-14"),
+      source: t("note.bodice-presets.source-14"),
       baseMethod: "bunka-bodice-R-v1",
       // 사용자 확정(2026-10-01): 개더 띠는 몸판에만(요크 geometry 불변) · 뒤 10cm 고정 · 앞 ⊠ = 앞중심→다트 끝 − 1cm · 주름 수·턱 형상은 책에 없어 만들지 않는다.
       body: { hemExtensionBelowWaistCm: 20, hemSideOffsetCm: 1, yokeSeam: true, yokeGather: true }
     },
     {
       id: "bunka-bodice-S", label: "교재 S 요크 이음선 ②", familyId: "yoke-seam-2", symbol: "S", page: 32,
-      description: "박시 몸판 · 뒤 이음선 BL 5cm 아래 수평 · 앞 이음선 CF→BP(BL 높이)→옆선 BL−5 사선 · 앞 AH 다트는 BP 축으로 닫아 요크에 흡수 · 뒤 어깨 다트는 요크에 열린 봉제 다트로 보존 · 이음선 아래 몸판 중심에 개더 분량(각 이음선 길이×0.5) · 밑단 옆 +1cm",
-      source: "[패턴학교] 요크 이음선 ② Ⓢ(P.32) · 처리 방법 닫는다(P.160)",
+      description: t("note.bodice-presets.description-15"),
+      source: t("note.bodice-presets.source-15"),
       baseMethod: "bunka-bodice-S-v1",
       // 사용자 확정(2026-10-01): 뒤 어깨 다트는 도해처럼 요크에 열린 봉제 다트로 남긴다(닫지도 이음선에 흡수하지도 않는다) · 개더 띠는 몸판에만 ·
       //   폭 = 앞·뒤 각자의 완성 이음선 전체 길이 × 0.5 · 주름 수·턱 형상은 책에 없어 만들지 않는다. yokeSeam "S" 는 개더 띠를 포함한다.
@@ -295,8 +295,8 @@
     },
     {
       id: "bunka-bodice-T", label: "교재 T 요크 이음선 ②(절개 벌림)", familyId: "yoke-seam-2", symbol: "T", page: 33,
-      description: "요크·이음선은 Ⓢ 와 동일(앞 AH 다트 흡수 · 뒤 어깨 다트 보존) · 몸판은 WL 3등분점 수직 절개 2곳으로 이음선 교점을 고정하고 밑단만 벌린다(총 ∅ = 앞/뒤 각 BL 수평폭 × 0.5 − 2.5, 절개당 ∅/2) · 밑단 옆 +2.5cm · 개더·턱 없음",
-      source: "[패턴학교] 요크 이음선 ② Ⓣ(P.33) · 처리 방법 닫는다(P.160) · 기준점을 잡고 잘라서 벌린다(P.163)",
+      description: t("note.bodice-presets.description-16"),
+      source: t("note.bodice-presets.source-16"),
       baseMethod: "bunka-bodice-T-v1",
       // 사용자 확정(2026-10-01): ● = Ⓐ 몸판 BL 수평폭(교재 도해 호의 시작점·본문 «가슴 완성 치수», 앞 24.447cm → ∅ 9.72cm · 이음선 전체 길이 해석은 쓰지 않는다) ·
       //   절개 2곳 = WL 3등분점의 수직선 · 각 절개 chord ∅/2 · 밑단 옆 +2.5(= «−2.5» 가 이미 차지한 몫) · 주름·턱은 책에 없어 만들지 않는다.
@@ -304,8 +304,8 @@
     },
     {
       id: "bunka-bodice-U", label: "교재 U 요크 이음선 ③", familyId: "yoke-seam-3", symbol: "U", page: 34,
-      description: "박시 몸판 · 어깨 요크 한 장(뒤 어깨 다트를 먼저 닫고 앞 요크와 어깨선에서 맞댄다) · 앞 이음선 = 어깨선과 평행 −6cm · 앞 AH 다트는 몸판에서 BP 축으로 닫아 이음선 쐐기가 개더 · 뒤 이음선 = 다트 끝 높이 수평 · 뒤 중심 개더 = (이음선−2)×0.5 · 밑단 옆 +1cm",
-      source: "[패턴학교] 요크 이음선 ③ Ⓤ(P.34) · 처리 방법 2곳 이상 맞댄다(P.159) · 닫는다·벌린다(P.161)",
+      description: t("note.bodice-presets.description-17"),
+      source: t("note.bodice-presets.source-17"),
       baseMethod: "bunka-bodice-U-v1",
       // 사용자 확정(2026-10-02): 어깨 요크는 뒤 어깨 다트를 먼저 닫아 붙이고 그다음 앞 요크를 어깨선으로 붙인 한 장 · 앞·뒤 몸판은 별도 조각 ·
       //   앞 «6» = 어깨선에서의 수직거리 · BP 절개 = BP 와 앞 이음선 호길이 1/2점의 직선(연직 투영 아님 — 김님 최종 확정 2026-10-02) · 앞 쐐기 = 개더(●×0.6 은 결과 비율로만 기록) · 뒤 ∅ = 이음선 − 2 · 주름 수·턱은 책에 없어 만들지 않는다.
@@ -313,24 +313,24 @@
     },
     {
       id: "bunka-bodice-V", label: "교재 V 요크 이음선 ③ 변형", familyId: "yoke-seam-3", symbol: "V", page: 35,
-      description: "Ⓤ 방법 + 앞뒤에서 개더 분량을 추가 · 어깨 요크·앞 이음선·BP→이음선 1/2점 절개·AH 쐐기는 Ⓤ 와 같다 · 뒤 중심 개더 띠 = ∅×1(∅ = 이음선 − 2) · 앞은 BP 에서 밑단까지 앞중심과 평행한 수직 절개를 넣어 앞중심 쪽 조각을 수평으로 평행 이동 — 총 앞 개더 = ● × 1.2(● = 이음선 − 양 끝 2cm×2) · 밑단 옆 +1. 도해 «5 정도» 는 평행 벌림 분량의 참고 결과(고정 5cm 가 아니다).",
-      source: "[패턴학교] 요크 이음선 ③ Ⓥ(P.35) · 처리 방법 2곳 이상 맞댄다(P.159) · 닫는다(P.160) · 평행으로 잘라서 벌린다(P.162)",
+      description: t("note.bodice-presets.description-18"),
+      source: t("note.bodice-presets.source-18"),
       baseMethod: "bunka-bodice-V-v1",
       // 책이 정한 공식만: 뒤 ∅×1 · 앞 ●×1.2(총 초과분). 평행 벌림 d 는 «1.2● − Ⓤ 쐐기 g» 가 이음선에 더해지도록 수평 이동량을 푼다(주름 수·턱은 책에 없어 만들지 않는다).
       body: { hemExtensionBelowWaistCm: 20, hemSideOffsetCm: 1, yokeSeam: "V" }
     },
     {
       id: "bunka-bodice-C", label: "교재 C 셰이프트(다트 2개)", familyId: "shaped-line", symbol: "C", page: 16,
-      description: "허리 다트 a·e 만 사용 · 옆선 1cm 줄임 · 밑단 1cm 추가",
-      source: "[패턴학교] 셰이프트 라인 Ⓒ(P.16)",
+      description: t("note.bodice-presets.description-19"),
+      source: t("note.bodice-presets.source-19"),
       baseMethod: "bunka-bodice-C-v1",
       // 교재 인쇄값: 허리둘레 여유분 17cm(기본 체형). 우리 계산과 차이가 있다 — docs/book/P016.md 참고.
       body: { hemExtensionBelowWaistCm: 20, waistSideOffsetCm: -1, hemSideOffsetCm: 1, waistDartScales: { a: 1, b: 0, d: 0, e: 1 } }
     },
     {
       id: "bunka-bodice-E", label: "교재 E 프린세스 라인", familyId: "princess-line", symbol: "E", page: 18,
-      description: "허리 다트 a·e 를 이음선으로 · 옆선 1cm 줄임 · 밑단 1cm 추가 · 앞 AH 다트는 BP 를 축으로 닫는다 · 앞·뒤 각각 중심·옆 2조각(총 4조각)",
-      source: "[패턴학교] 프린세스 라인 Ⓔ(P.18) · 처리 방법 닫는다(P.160)",
+      description: t("note.bodice-presets.description-20"),
+      source: t("note.bodice-presets.source-20"),
       baseMethod: "bunka-bodice-E-v1",
       // 사용자 확정(2026-10-03, 도해 실측 기준 A안): 앞 어깨 절개 시작점 = 목점에서 어깨 호길이 50% · 어깨→BP 이음선 = 기준 직선에서 진동 쪽으로 최대 0.5cm 곡선 ·
       //   뒤 = 기존 어깨 다트 입구에서 시작 · 허리 다트 a·e 마름모는 이음선 축(위쪽 다트 끝 x)에 맞춘다 · 앞 AH 다트만 BP 고정 기본각으로 닫는다 ·
@@ -339,8 +339,8 @@
     },
     {
       id: "bunka-bodice-F", label: "교재 F 프린세스 라인(더 줄임)", familyId: "princess-line", symbol: "F", page: 19,
-      description: "Ⓔ 와 같은 이음선·닫기 · 앞 다트 a + 1cm · 뒤 다트 e + 1.5cm · 옆선 각 1.5cm 줄임 · 밑단 1cm 추가(1개 이음선에서 줄일 수 있는 최대) · 앞·뒤 각각 중심·옆 2조각(총 4조각)",
-      source: "[패턴학교] 프린세스 라인 Ⓕ(P.19) · Ⓔ(P.18) · 처리 방법 닫는다(P.160)",
+      description: t("note.bodice-presets.description-21"),
+      source: t("note.bodice-presets.source-21"),
       baseMethod: "bunka-bodice-F-v1",
       // 책 문장: «Ⓔ 와 같은 방법으로 더 줄인 디자인. 앞은 다트 a + 1cm, 뒤는 다트 e + 1.5cm, 옆선에서 각각 1.5cm 줄인다.» 도해 실측(마름모 폭 ≈ a+1 · e+1.5)이 «폭에 더한다»로 읽힘을 확인.
       //   다트 폭 +cm 는 마름모를 이음선 축 둘레 대칭으로 키운다(Ⓔ 의 잠긴 마름모 규칙 그대로). 어깨·BP·닫기 규칙은 Ⓔ 와 동일. 문서: docs/book/P019.md
@@ -348,8 +348,8 @@
     },
     {
       id: "bunka-bodice-D", label: "교재 D 셰이프트(다트 4개)", familyId: "shaped-line", symbol: "D", page: 17,
-      description: "허리 다트 a·b·d·e 전부 사용(단 d 는 ½) · 옆선 1.5cm 줄임 · 밑단 1cm 추가",
-      source: "[패턴학교] 셰이프트 라인 Ⓓ(P.17)",
+      description: t("note.bodice-presets.description-22"),
+      source: t("note.bodice-presets.source-22"),
       baseMethod: "bunka-bodice-D-v1",
       // 교재 인쇄값: 허리둘레 여유분 7.8cm(기본 체형).
       body: { hemExtensionBelowWaistCm: 20, waistSideOffsetCm: -1.5, hemSideOffsetCm: 1, waistDartScales: { a: 1, b: 1, d: 0.5, e: 1 } }

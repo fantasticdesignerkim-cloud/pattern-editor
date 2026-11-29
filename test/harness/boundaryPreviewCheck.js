@@ -13,6 +13,7 @@
 //   §8 순수 엔진: 대조 사각 · 끝점 밖 · 모호(종전 계약) · 유지 외곽 교차 · 끊긴 외곽 · 몸판 기본 = 다트 입구 열림(종전)
 //   셋업(몸판·소매 적용·실제 핸들러·독립 계측 도우미)은 sleevePartSplitCheck.js 와 같은 구성이다.
 "use strict";
+require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 const vm = require("vm");
 const fs = require("fs");
 const path = require("path");

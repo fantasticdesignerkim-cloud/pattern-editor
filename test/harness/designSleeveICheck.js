@@ -4,6 +4,7 @@
 //   (4) 소매산 꺾임 3곳 재제도·길이/이세 (5) 소맷부리 truing(양 끝·변곡 없음·곡률 연속·파임/덧댐 독립) (6) 외곽·자기교차 (7) 입력·결정성 (8) sweep
 //   node test/harness/designSleeveICheck.js
 // ══════════════════════════════════════════════
+require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 const vm = require("vm");
 const fs = require("fs");
 const path = require("path");

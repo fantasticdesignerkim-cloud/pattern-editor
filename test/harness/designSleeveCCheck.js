@@ -7,6 +7,7 @@
 //   (6) 단일 외곽·자기교차  (7) 폐기된 가정 부재  (8) EL 파라미터·거부 사유  (9) 결정성·불변  (10) 입력 sweep
 //   node test/harness/designSleeveCCheck.js
 // ══════════════════════════════════════════════
+require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 const vm = require("vm");
 const fs = require("fs");
 const path = require("path");

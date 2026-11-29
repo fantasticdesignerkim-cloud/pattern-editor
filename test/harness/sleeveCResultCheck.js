@@ -6,6 +6,7 @@
 //   (4) Ⓒ → 카라 → Design 통합  (5) 전환: 기본/Ⓐ/Ⓑ ↔ Ⓒ  (6) 몸판 변경: 무효·재제도·재완료·지원 밖 차단  (7) 게이트  (8) 기존 완료본 byte-equivalent
 //   node test/harness/sleeveCResultCheck.js
 // ══════════════════════════════════════════════
+require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 const vm = require("vm");
 const fs = require("fs");
 const path = require("path");

@@ -941,7 +941,7 @@
     ["inpButtonStart", "inpButtonEnd", "inpButtonCount", "inpButtonDiameter", "inpButtonHole"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
     const nh = document.getElementById("chkButtonNoHole"); if (nh) nh.checked = false;
     if (typeof render === "function") render();
-    setButtonsNote("단추 제거됨"); syncButtonButtons();
+    setButtonsNote(t("note.ui.set-buttons-note-1")); syncButtonButtons();
     updateDesignResultUI(project);
   }
   function syncButtonButtons() {
@@ -951,7 +951,7 @@
     if (clear) clear.disabled = !(project && committedButtons(project).has);
   }
   function placketNoteFor(reason) {
-    if (reason === "invalid-overlap" || reason === "invalid-facing") return "여밈분·안단 폭은 0 이상이어야 합니다";
+    if (reason === "invalid-overlap" || reason === "invalid-facing") return t("note.ui.placket-note-for-1");
     if (reason === "no-placket") return "여밈분·안단 폭을 입력하세요";
     if (reason === "no-outline" || reason === "no-cf-edge" || reason === "degenerate-cf-edge") return "앞판 외곽에서 여밈을 만들 수 없습니다";
     return "여밈을 적용할 수 없습니다 · 값을 확인하세요";
@@ -960,7 +960,7 @@
     const project = designProjectNow();
     if (!project || !window.designPlacket) return;
     const st = readPlacketInputs();
-    if (!st.valid) { setPlacketNote("여밈분 0–10 · 안단 폭 0–15 범위를 확인하세요"); return; }
+    if (!st.valid) { setPlacketNote(t("note.ui.set-placket-note-1")); return; }
     const prevPk = project.working.frontPlacket, cb = committedButtons(project);
     const r = computeFrontPlacket(project, { overlapCm: st.overlap.v, facingWidthCm: st.facing.v, lengthMode: "full" });
     if (!r.ok) { setPlacketNote(placketNoteFor(r.reason)); if (typeof render === "function") render(); return; }
@@ -977,7 +977,7 @@
           const eo = document.getElementById("inpPlacketOverlap"), ef = document.getElementById("inpPlacketFacing");
           if (eo && typeof pp.overlapCm === "number") eo.value = String(pp.overlapCm); if (ef && typeof pp.facingWidthCm === "number") ef.value = String(pp.facingWidthCm);
           if (typeof render === "function") render();
-          setPlacketNote("여밈 변경을 취소했습니다 · 단춧구멍이 새 여밈에 맞지 않습니다"); syncPlacketButtons();
+          setPlacketNote(t("note.ui.set-placket-note-2")); syncPlacketButtons();
           return;
         }
       }
@@ -995,7 +995,7 @@
     onButtonsGone();
     ["inpPlacketOverlap", "inpPlacketFacing"].forEach(id => { const el = document.getElementById(id); if (el) el.value = "0"; });
     if (typeof render === "function") render();
-    setPlacketNote("여밈 제거됨"); syncPlacketButtons();
+    setPlacketNote(t("note.ui.set-placket-note-3")); syncPlacketButtons();
     updateBodiceCheckpointUI(project);
   }
   function onButtonsGone() { ["inpButtonStart", "inpButtonEnd", "inpButtonCount", "inpButtonDiameter", "inpButtonHole"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; }); const nh = document.getElementById("chkButtonNoHole"); if (nh) nh.checked = false; setButtonsNote(""); }
@@ -1819,9 +1819,9 @@
   // Ⓑ 적용(라인 적용·«소매 적용»/Enter 공용). 성공 시 Ⓐ 상태를 해제하고 true. 실패하면 이전 소매 유지.
   function applySleeveB(project) {
     const len = readNum("inpSleeveLength", 10, 90);
-    if (!len.valid || !(len.v > 0)) { setSleeveNote("소매길이 10–90 범위를 확인하세요"); return false; }
+    if (!len.valid || !(len.v > 0)) { setSleeveNote(t("note.ui.set-sleeve-note-1")); return false; }
     const palm = readPalm();
-    if (!palm.valid) { setSleeveNote("손바닥 둘레 10–40 범위를 확인하세요(비우면 기본 소맷부리 W×3/4)"); return false; }
+    if (!palm.valid) { setSleeveNote(t("note.ui.set-sleeve-note-2")); return false; }
     const b = window.sleeveBApply.apply(project, { sleeveLengthCm: len.v, palmCircumferenceCm: palm.v });
     if (!b.ok) { setSleeveNote("소매 Ⓑ 차단: " + b.text + " · 이전 소매 유지"); return false; }
     clearOtherSleeveLines(project, "B");   // 기본/Ⓐ/Ⓑ/Ⓒ 배타 — geometry.sleeve 는 Ⓑ 가 이미 덮어씀
@@ -1995,7 +1995,7 @@
   }
   function onApplySleevePreset() {
     const project = designProjectNow(); if (!project || !window.sleevePresets || !window.sleeveAApply) return;
-    if (!sleeveGateOk(project)) { setSleeveNote("몸판 완료 후 소매 라인을 적용할 수 있습니다"); return; }
+    if (!sleeveGateOk(project)) { setSleeveNote(t("note.ui.set-sleeve-note-3")); return; }
     const fid = selectedSleeveFamilyId();
     if (fid === SLEEVE_BASE) {
       if (!sleeveLineOn(project)) return;
@@ -2003,7 +2003,7 @@
       restoreBaseSleeve(project);
       relayoutSleeve();
       if (typeof render === "function") render();
-      setSleeveNote("원형 소매 기준으로 돌아옴 · 세션 전용");
+      setSleeveNote(t("note.ui.set-sleeve-note-4"));
       updateSleevePanel(project); updateSleeveEaseUI(project); updateSleeveCheckpointUI(project);
       return;
     }
@@ -2137,7 +2137,7 @@
       return;
     }
     const len = readNum("inpSleeveLength", 10, 90);
-    if (!len.valid || !(len.v > 0)) { setSleeveNote("소매길이 10–90 범위를 확인하세요"); noteSleeveKept(project, selSym); return; }
+    if (!len.valid || !(len.v > 0)) { setSleeveNote(t("note.ui.set-sleeve-note-1")); noteSleeveKept(project, selSym); return; }
     const cf = readCuffInputs();
     if (!cf.valid) { setSleeveNote("커프스 입력 확인: " + cf.why + " · 이전 소매 유지"); noteSleeveKept(project, selSym); return; }
     const eA = readElbowA();
@@ -2236,7 +2236,7 @@
     } else {
       d.capInvalid = false; d.capInvalidReason = null;
       project.working.geometry.sleeve = r.geometry; d.geometry = r.geometry; d.capLengths = r.capLengths;
-      setSleeveNote("소매산 직접 수정 중 · 재합성됨 · 진동밑 고정");
+      setSleeveNote(t("note.ui.set-sleeve-note-5"));
     }
     if (typeof render === "function") render();
     updateSleevePanel(project); updateSleeveEaseUI(project);
@@ -2245,19 +2245,19 @@
   function onSleeveCapManual() {
     const project = designProjectNow();
     if (!project || !window.designSleeve || !window.designLineTool) return;
-    if (!sleeveGateOk(project)) { setSleeveNote("몸판 완료 후 소매산을 직접 수정할 수 있습니다"); return; }
+    if (!sleeveGateOk(project)) { setSleeveNote(t("note.ui.set-sleeve-note-6")); return; }
     if (sleeveLineOn(project)) { setSleeveNote("소매 " + sleeveLineSymbol(project) + " 는 소매산 직접 수정에 연결되지 않았습니다 · 원형 소매 기준으로 돌아간 뒤 수정"); return; }
     const c = committedSleeve(project);
-    if (!c.has) { setSleeveNote("먼저 소매/소매산을 적용한 뒤 직접 수정할 수 있습니다"); return; }
+    if (!c.has) { setSleeveNote(t("note.ui.set-sleeve-note-7")); return; }
     const lc = window.designSleeve.capLineFromGeometry(project.working.geometry.sleeve);
-    if (!lc) { setSleeveNote("소매산을 관리선으로 변환할 수 없습니다"); return; }
+    if (!lc) { setSleeveNote(t("note.ui.set-sleeve-note-8")); return; }
     const ls = project.working.patternLines || (project.working.patternLines = []);
     const id = window.designLineTool.nextId(ls);
     ls.push({ id: id, piece: "sleeve", role: "boundary", managedBy: "sleeve-cap", splitAnchorIndex: lc.splitAnchorIndex, segments: lc.segments });
     const d = project.working.sleeveDraft;
     d.mode = "manual"; d.capLineId = id; d.capInvalid = false;
     if (typeof render === "function") render();
-    setSleeveNote("소매산 직접 수정 중 · 진동밑 고정 · SP·중간 anchor·핸들 편집");
+    setSleeveNote(t("note.ui.set-sleeve-note-9"));
     updateSleevePanel(project); updateSleeveEaseUI(project);
   }
   // 기본 소매산으로 돌아가기(manual → parametric): 관리선만 제거, 보존된 cap 파라미터로 재파생.
@@ -2269,7 +2269,7 @@
     project.working.patternLines = (project.working.patternLines || []).filter(l => l.id !== d.capLineId);   // 관리선만 제거(다른 사용자 선 보존)
     deriveSleeve(project, d.parameters.lower, d.parameters.cap);   // 보존된 parametric cap 재파생(mode parametric)
     if (typeof render === "function") render();
-    setSleeveNote("기본 소매산으로 복원됨 · 세션 전용");
+    setSleeveNote(t("note.ui.set-sleeve-note-10"));
     updateSleevePanel(project); updateSleeveEaseUI(project);
   }
   // «소매 적용» 버튼 옆 안내: 누르면 실제로 적용될 라인(onApplySleeve 의 분기와 같은 조건 — 동작은 바꾸지 않고 말만 한다).
@@ -2326,8 +2326,8 @@
   function onApplySleeve() {
     const project = designProjectNow();
     if (!project || !window.designSleeve) return;
-    if (!sleeveGateOk(project)) { setSleeveNote("몸판 완료 후 소매를 편집할 수 있습니다"); return; }
-    if (sleeveCapInvalid(project)) { setSleeveNote("소매산 편집이 무효입니다 · 복구 또는 기본 소매산으로 돌아간 뒤 적용"); return; }
+    if (!sleeveGateOk(project)) { setSleeveNote(t("note.ui.set-sleeve-note-11")); return; }
+    if (sleeveCapInvalid(project)) { setSleeveNote(t("note.ui.set-sleeve-note-12")); return; }
     // 2026-11-24: 켜진 라인이 없는데 드롭다운이 원형 소매 기준이 아닌 라인(예: 스트레이트 소매)을 가리키면 «소매 적용» = 그 «라인 적용».
     //   전에는 조용히 원형 소매 기준을 그려 중심선·EL 없는 소매가 완료됐다(재단·DXF 에서 빠짐). 이미 저장된 소매는 건드리지 않는다.
     if (sleeveApplyRoute(project) === "preset") { onApplySleevePreset(); return; }
@@ -2457,7 +2457,7 @@
     }
     if (sleeveAOn(project)) {   // 소매 Ⓐ: 소매길이만 입력 — 같은 몸판에서 다시 제도(부리·옆선·소매산 입력은 Ⓐ 에 해당 없음)
       const len = readNum("inpSleeveLength", 10, 90);
-      if (!len.valid || !(len.v > 0)) { setSleeveNote("소매길이 10–90 범위를 확인하세요"); return; }
+      if (!len.valid || !(len.v > 0)) { setSleeveNote(t("note.ui.set-sleeve-note-1")); return; }
       const cf = readCuffInputs();
       if (!cf.valid) { setSleeveNote("커프스 입력 확인: " + cf.why + " · 이전 소매 유지"); return; }
       const eA = readElbowA();
@@ -2470,7 +2470,7 @@
       updateSleevePanel(project); updateSleeveEaseUI(project); updateSleeveCheckpointUI(project); return;
     }
     const st = readSleeveInputs();
-    if (!st.valid) { setSleeveNote("소매길이 10–90 · 소매부리 완성둘레 8–60 범위를 확인하세요"); return; }
+    if (!st.valid) { setSleeveNote(t("note.ui.set-sleeve-note-13")); return; }
     // manual 이면 하부만 갱신하고 cap 은 관리선 재합성(deriveSleeve 로 parametric 회귀 방지).
     if (sleeveManual(project)) {
       const d = project.working.sleeveDraft;
@@ -2492,11 +2492,11 @@
   function onApplyCap() {
     const project = designProjectNow();
     if (!project || !window.designSleeve) return;
-    if (!sleeveGateOk(project)) { setSleeveNote("몸판 완료 후 소매산을 편집할 수 있습니다"); return; }
+    if (!sleeveGateOk(project)) { setSleeveNote(t("note.ui.set-sleeve-note-14")); return; }
     if (sleeveLineOn(project)) { setSleeveNote("소매 " + sleeveLineSymbol(project) + " 의 소매산은 몸판 진동둘레에서 정해집니다 · 원형 소매 기준으로 돌아간 뒤 변경"); return; }
-    if (sleeveManual(project)) { setSleeveNote("직접 수정 중에는 소매산 수치를 잠급니다 · 기본 소매산으로 돌아가기 후 변경"); return; }
+    if (sleeveManual(project)) { setSleeveNote(t("note.ui.set-sleeve-note-15")); return; }
     const st = readCapInputs();
-    if (!st.valid) { setSleeveNote("위팔 완성둘레 10–80 · 소매산 높이 3–30 범위를 확인하세요"); return; }
+    if (!st.valid) { setSleeveNote(t("note.ui.set-sleeve-note-16")); return; }
     const c = committedSleeve(project);
     const rv = refSleeveVals(project);
     const lower = c.lower || { sleeveLengthCm: rv.len, cuffCircumferenceCm: rv.cuff, sideShape: "straight" };
@@ -2521,7 +2521,7 @@
     project.working.geometry.sleeve = JSON.parse(JSON.stringify(project.referenceGeometry.sleeve));
     if (wasA) relayoutSleeve();   // 기본 경로의 «원형 소매로» 동작(카메라 포함)은 그대로 — Ⓐ 해제일 때만 재배치
     if (typeof render === "function") render();
-    setSleeveNote("원형 소매로 복원됨 · 세션 전용");
+    setSleeveNote(t("note.ui.set-sleeve-note-17"));
     syncSleeveLineUI(project);   // Ⓐ 해제 시 확인 정보·적용 버튼 갱신
     syncSleeveButtons(); updateSleeveEaseUI(project); updateSleeveCheckpointUI(project);
   }
@@ -2729,9 +2729,9 @@
       setSleeveNote(sb.blocked ? "소매 Ⓑ 차단: " + sb.blocked.text : "소매 Ⓑ · 소매 Ⓐ 기반 · 소매길이·손바닥 둘레(선택)만 입력");
     }
     else if (sleeveCapInvalid(project)) setSleeveNote("소매산 편집 무효 · " + capInvalidReasonStr(project.working.sleeveDraft.capInvalidReason) + " · 편집 복구 또는 기본 소매산으로 돌아가기");
-    else if (sleeveManual(project)) setSleeveNote("소매산 직접 수정 중 · 진동밑 고정 · SP·핸들 편집");
+    else if (sleeveManual(project)) setSleeveNote(t("note.ui.set-sleeve-note-18"));
     else if (!c.has) setSleeveNote(sleeveGateOk(project) ? "원형 소매 기준값 · 소매/소매산 적용으로 변형" : "몸판 완료 후 소매를 편집할 수 있습니다");
-    else if (!cap) setSleeveNote("소매산은 원형 · 소매산 적용으로 위팔·높이 변형");
+    else if (!cap) setSleeveNote(t("note.ui.set-sleeve-note-19"));
     syncSleeveLineUI(project);
     syncSleeveButtons();
     syncSleeveModeUI(project);
@@ -2930,7 +2930,7 @@
   }
   function collarSelectionStr(reason) {
     const m = { "unknown-collar-family": "카라 종류를 선택하세요", "unknown-collar-variant": "세부 제도형을 선택하세요",
-      "collar-none": "카라를 달지 않습니다 · «카라 없음 적용»으로 확정", "collar-preset-unavailable": (window.collarPresets ? window.collarPresets.PENDING_NOTE : "제도 자료 확인 후 제공"), "no-module": "" };
+      "collar-none": "카라를 달지 않습니다 · «카라 없음 적용»으로 확정", "collar-preset-unavailable": (window.collarPresets ? window.collarPresets.PENDING_NOTE : t("note.collar-presets.pending-note-1")), "no-module": "" };
     if (reason === "collar-preset-unavailable") { const n = pendingSlotNote(); if (n) return n; }
     return m[reason] != null ? m[reason] : "";
   }
@@ -3047,7 +3047,7 @@
       "break-start-out-of-neckline": "앞 직선 구간이 몸판 앞 목둘레선보다 깁니다",
       "attach-length-unreachable": "달림선을 목둘레 길이에 맞출 수 없습니다", "self-intersection": "스탠드 형상이 교차합니다 · 값을 조정하세요", "unknown-collar-preset": "알 수 없는 카라 프리셋", "unknown-collar-family": "알 수 없는 카라 종류",
       "unknown-collar-variant": "세부 제도형을 선택하세요", "collar-preset-unavailable": null, "no-module": "" };
-    if (reason === "collar-preset-unavailable") return pendingSlotNote() || (window.collarPresets ? window.collarPresets.PENDING_NOTE : "제도 자료 확인 후 제공");   // 호출부가 "적용 불가: " 를 붙인다
+    if (reason === "collar-preset-unavailable") return pendingSlotNote() || (window.collarPresets ? window.collarPresets.PENDING_NOTE : t("note.collar-presets.pending-note-1"));   // 호출부가 "적용 불가: " 를 붙인다
     return m[reason] || "카라를 적용할 수 없습니다";
   }
   // «카라 없음 적용»: 카라 초안·완료본·관리형 본체 선을 비우고 명시 선택을 남긴다(목 마감 형상 없음).
@@ -3056,7 +3056,7 @@
   function onApplyCollarNone(project) {
     const wasManual = collarBodyManual(project);
     const r = window.collarCheckpoint && window.collarCheckpoint.chooseNone ? window.collarCheckpoint.chooseNone(project) : { ok: false };
-    if (!r.ok) { setCollarNote("카라 없음을 적용할 수 없습니다"); return; }
+    if (!r.ok) { setCollarNote(t("note.ui.set-collar-note-1")); return; }
     const T = window.designLineTool;
     if (wasManual && T && T.getMode && T.getMode() === "select") T.setMode("off");   // 지운 관리선 선택·편집이 남지 않게
     if (window.designLayout) window.designLayout.afterCollar();
@@ -3065,12 +3065,12 @@
   }
   function onApplyCollar() {
     const project = designProjectNow(); if (!project) return;
-    if (!collarGateOk(project)) { setCollarNote("소매 완료 후 카라를 편집할 수 있습니다"); return; }
+    if (!collarGateOk(project)) { setCollarNote(t("note.ui.set-collar-note-2")); return; }
     if (collarNoneSelected()) { onApplyCollarNone(project); return; }
     if (selectedCollarKind() === "hood") {   // 후드: 머리 둘레·후드 치수만 편집값으로 받는다
       const hh = readNum("inpHoodHead", 30, 80), hmv = readNum("inpHoodMeasure", 20, 70);
-      if (!hh.valid) { setCollarNote("머리 둘레 범위를 확인하세요(30–80cm)"); return; }
-      if (!hmv.valid) { setCollarNote("후드 치수 범위를 확인하세요(20–70cm)"); return; }
+      if (!hh.valid) { setCollarNote(t("note.ui.set-collar-note-3")); return; }
+      if (!hmv.valid) { setCollarNote(t("note.ui.set-collar-note-4")); return; }
       const rh = deriveHood(project, hh.v, hmv.v);
       if (!rh.ok) { setCollarNote("적용 불가: " + collarFailStr(rh.reason)); return; }   // 실패 시 이전 유지
       if (window.designLayout) window.designLayout.afterCollar();
@@ -3080,8 +3080,8 @@
     }
     if (selectedCollarKind() !== "two-piece") { onCollarBaseM(); return; }   // 한 장/단독 스탠드: 교재 기본값 적용(수치 입력 없음)
     const h = readNum("inpCollarStandHeight", 1, 8), fr = readNum("inpCollarFrontRise", 0, 10);
-    if (!h.valid) { setCollarNote("밴드 폭 범위를 확인하세요(1–8cm)"); return; }
-    if (!fr.valid) { setCollarNote("앞 중심 올림 범위를 확인하세요(0–10cm)"); return; }
+    if (!h.valid) { setCollarNote(t("note.ui.set-collar-note-5")); return; }
+    if (!fr.valid) { setCollarNote(t("note.ui.set-collar-note-6")); return; }
     // 앞 끝선(⑪)은 입력이 없다 — 커밋값, 없으면 선택 제도형 기본값(교재 0.5).
     const pdNow = collarPresetDefaults(), cNow = committedCollar(project);
     // 앞 끝선도 같은 규칙 — 제도형이 바뀌면 옛 커밋값을 들고 가지 않는다.
@@ -3110,7 +3110,7 @@
   //   완료본은 지우지 않는다 — 형상이 바뀌면 collarCheckpoint 가 "카라 변경됨"으로 판정(기존 수명주기).
   function onCollarBaseM() {
     const project = designProjectNow(); if (!project || !window.designCollar || !window.bodiceCheckpoint || !window.collarPresets) return;
-    if (!collarGateOk(project)) { setCollarNote("소매 완료 후 카라를 편집할 수 있습니다"); return; }
+    if (!collarGateOk(project)) { setCollarNote(t("note.ui.set-collar-note-2")); return; }
     const sel = resolveCollarSelection();
     if (!sel.ok) { setCollarNote("적용 불가: " + collarFailStr(sel.reason)); return; }   // 미구현/알 수 없음 → M 으로 대체하지 않음
     const preset = window.collarPresets.get(sel.presetId);
@@ -3144,11 +3144,11 @@
     const m = onePieceMeasure(project), stale = collarStale(project);
     if (applyBtn) applyBtn.disabled = !gate || !pd.ok || collarBodyManual(project);
     if (resetBtn) resetBtn.disabled = !(project.working.collarDraft);
-    if (!gate) setCollarNote("소매 완료 후 카라를 편집할 수 있습니다");
+    if (!gate) setCollarNote(t("note.ui.set-collar-note-2"));
     else if (!pd.ok) setCollarNote(collarSelectionStr(pd.reason) + (m ? " · 현재 카라 형상은 그대로 유지" : ""));
-    else if (m && stale) setCollarNote("몸판 변경됨 · 카라 다시 적용 필요 · 세션 전용");
+    else if (m && stale) setCollarNote(t("note.ui.set-collar-note-7"));
     else if (m) setCollarNote(onePieceSummary(m));
-    else setCollarNote("교재 제도 기본값으로 한 장 셔츠 칼라를 만듭니다(달림선·꺾임선·외곽선 한 조각) · 세션 전용");
+    else setCollarNote(t("note.ui.set-collar-note-8"));
     syncCollarBodyModeUI(project);
     updateCollarCheckpointUI(project);
     updateCollarDraftSummary(project);
@@ -3171,11 +3171,11 @@
     syncCollarPresetLabel();
     if (applyBtn) applyBtn.disabled = !gate || !pd.ok;
     if (resetBtn) resetBtn.disabled = !(project.working.collarDraft);
-    if (!gate) setCollarNote("소매 완료 후 카라를 편집할 수 있습니다");
+    if (!gate) setCollarNote(t("note.ui.set-collar-note-2"));
     else if (!pd.ok) setCollarNote(collarSelectionStr(pd.reason) + (m ? " · 현재 카라 형상은 그대로 유지" : ""));
-    else if (m && stale) setCollarNote("몸판 변경됨 · 오픈 칼라 다시 적용 필요 · 세션 전용");
+    else if (m && stale) setCollarNote(t("note.ui.set-collar-note-9"));
     else if (m) setCollarNote(openCollarSummary(m));
-    else setCollarNote("몸판 목둘레선·앞 꺾임선을 읽어 오픈 칼라를 만듭니다(몸판 형상은 변경하지 않음) · 세션 전용");
+    else setCollarNote(t("note.ui.set-collar-note-10"));
     syncCollarBodyModeUI(project);
     updateCollarCheckpointUI(project);
     updateCollarDraftSummary(project);
@@ -3216,11 +3216,11 @@
     syncCollarPresetLabel();
     if (applyBtn) applyBtn.disabled = !gate || !pd.ok;
     if (resetBtn) resetBtn.disabled = !(project.working.collarDraft);
-    if (!gate) setCollarNote("소매 완료 후 카라를 편집할 수 있습니다");
+    if (!gate) setCollarNote(t("note.ui.set-collar-note-2"));
     else if (!pd.ok) setCollarNote(collarSelectionStr(pd.reason) + (m ? " · 현재 카라 형상은 그대로 유지" : ""));
-    else if (m && stale) setCollarNote("몸판 변경됨 · 세일러 칼라 다시 적용 필요 · 세션 전용");
+    else if (m && stale) setCollarNote(t("note.ui.set-collar-note-11"));
     else if (m) setCollarNote(sailorCollarSummary(m));
-    else setCollarNote("앞 목둘레를 V 로 파고(칼라 내부 파생) 어깨선을 겹쳐 한 장으로 제도합니다 · 세션 전용");
+    else setCollarNote(t("note.ui.set-collar-note-12"));
     syncCollarBodyModeUI(project);
     updateCollarCheckpointUI(project);
     updateCollarDraftSummary(project);
@@ -3243,11 +3243,11 @@
     syncCollarPresetLabel();
     if (applyBtn) applyBtn.disabled = !gate || !pd.ok;
     if (resetBtn) resetBtn.disabled = !(project.working.collarDraft);
-    if (!gate) setCollarNote("소매 완료 후 카라를 편집할 수 있습니다");
+    if (!gate) setCollarNote(t("note.ui.set-collar-note-2"));
     else if (!pd.ok) setCollarNote(collarSelectionStr(pd.reason) + (m ? " · 현재 카라 형상은 그대로 유지" : ""));
-    else if (m && stale) setCollarNote("몸판 변경됨 · 보 칼라 다시 적용 필요 · 세션 전용");
+    else if (m && stale) setCollarNote(t("note.ui.set-collar-note-13"));
     else if (m) setCollarNote(bowCollarSummary(m));
-    else setCollarNote("목둘레 치수를 수평선에 올려 직사각형 한 장으로 제도합니다(달림선 + 리본) · 세션 전용");
+    else setCollarNote(t("note.ui.set-collar-note-14"));
     syncCollarBodyModeUI(project);
     updateCollarCheckpointUI(project);
     updateCollarDraftSummary(project);
@@ -3271,11 +3271,11 @@
     syncCollarPresetLabel();
     if (applyBtn) applyBtn.disabled = !gate || !pd.ok;
     if (resetBtn) resetBtn.disabled = !(project.working.collarDraft);
-    if (!gate) setCollarNote("소매 완료 후 카라를 편집할 수 있습니다");
+    if (!gate) setCollarNote(t("note.ui.set-collar-note-2"));
     else if (!pd.ok) setCollarNote(collarSelectionStr(pd.reason) + (m ? " · 현재 카라 형상은 그대로 유지" : ""));
-    else if (m && stale) setCollarNote("몸판 변경됨 · 프릴 칼라 다시 적용 필요 · 세션 전용");
+    else if (m && stale) setCollarNote(t("note.ui.set-collar-note-15"));
     else if (m) setCollarNote(frillCollarSummary(m));
-    else setCollarNote("개더형(a) 또는 목둘레 기준 절개·전개형(b·c)으로 제도합니다 · 세션 전용");
+    else setCollarNote(t("note.ui.set-collar-note-16"));
     syncCollarBodyModeUI(project); updateCollarCheckpointUI(project); updateCollarDraftSummary(project);
   }
   // 후드(d): **머리 둘레·후드 치수 두 값만** 편집한다(후드 폭·길이는 교재 공식으로 파생).
@@ -3321,11 +3321,11 @@
     setIf("inpHoodMeasure", hp ? hp.hoodMeasureCm : (pd.ok && pd.hood ? pd.hood.hoodMeasureCm : null));
     if (applyBtn) applyBtn.disabled = !gate || !pd.ok;
     if (resetBtn) resetBtn.disabled = !(project.working.collarDraft);
-    if (!gate) setCollarNote("소매 완료 후 카라를 편집할 수 있습니다");
+    if (!gate) setCollarNote(t("note.ui.set-collar-note-2"));
     else if (!pd.ok) setCollarNote(collarSelectionStr(pd.reason) + (m ? " · 현재 카라 형상은 그대로 유지" : ""));
-    else if (m && stale) setCollarNote("몸판 변경됨 · 후드 다시 적용 필요 · 세션 전용");
+    else if (m && stale) setCollarNote(t("note.ui.set-collar-note-17"));
     else if (m) setCollarNote(hoodSummary(m));
-    else setCollarNote("앞 몸판 FNP 위에 직접 제도합니다 — 달림선이 앞뒤 몸판 목둘레와 같아집니다 · 세션 전용");
+    else setCollarNote(t("note.ui.set-collar-note-18"));
     syncCollarBodyModeUI(project);
     updateCollarCheckpointUI(project);
     updateCollarDraftSummary(project);
@@ -3348,11 +3348,11 @@
     syncCollarPresetLabel();
     if (applyBtn) applyBtn.disabled = !gate || !pd.ok;
     if (resetBtn) resetBtn.disabled = !(project.working.collarDraft);
-    if (!gate) setCollarNote("소매 완료 후 카라를 편집할 수 있습니다");
+    if (!gate) setCollarNote(t("note.ui.set-collar-note-2"));
     else if (!pd.ok) setCollarNote(collarSelectionStr(pd.reason) + (m ? " · 현재 카라 형상은 그대로 유지" : ""));
-    else if (m && stale) setCollarNote("몸판 변경됨 · 테일러드 칼라 다시 적용 필요 · 세션 전용");
+    else if (m && stale) setCollarNote(t("note.ui.set-collar-note-19"));
     else if (m) setCollarNote(tailoredSummary(m));
-    else setCollarNote("앞 몸판 위에 라펠 → 위 칼라 순으로 제도합니다(몸판 형상은 변경하지 않음) · 세션 전용");
+    else setCollarNote(t("note.ui.set-collar-note-20"));
     syncCollarBodyModeUI(project);
     updateCollarCheckpointUI(project);
     updateCollarDraftSummary(project);
@@ -3375,11 +3375,11 @@
     syncCollarPresetLabel();
     if (applyBtn) applyBtn.disabled = !gate || !pd.ok;
     if (resetBtn) resetBtn.disabled = !(project.working.collarDraft);
-    if (!gate) setCollarNote("소매 완료 후 카라를 편집할 수 있습니다");
+    if (!gate) setCollarNote(t("note.ui.set-collar-note-2"));
     else if (!pd.ok) setCollarNote(collarSelectionStr(pd.reason) + (m ? " · 현재 카라 형상은 그대로 유지" : ""));
-    else if (m && stale) setCollarNote("몸판 변경됨 · 숄 칼라 다시 적용 필요 · 세션 전용");
+    else if (m && stale) setCollarNote(t("note.ui.set-collar-note-21"));
     else if (m) setCollarNote(shawlSummary(m));
-    else setCollarNote("앞 몸판 위에 라펠 → 위 칼라 순으로 제도합니다(깃아귀 없음 · 안단은 별도) · 세션 전용");
+    else setCollarNote(t("note.ui.set-collar-note-22"));
     syncCollarBodyModeUI(project);
     updateCollarCheckpointUI(project);
     updateCollarDraftSummary(project);
@@ -3409,11 +3409,11 @@
     syncCollarPresetLabel();
     if (applyBtn) applyBtn.disabled = !gate || !pd.ok;
     if (resetBtn) resetBtn.disabled = !(project.working.collarDraft);
-    if (!gate) setCollarNote("소매 완료 후 카라를 편집할 수 있습니다");
+    if (!gate) setCollarNote(t("note.ui.set-collar-note-2"));
     else if (!pd.ok) setCollarNote(collarSelectionStr(pd.reason) + (m ? " · 현재 카라 형상은 그대로 유지" : ""));
-    else if (m && stale) setCollarNote("몸판 변경됨 · 플랫 칼라 다시 적용 필요 · 세션 전용");
+    else if (m && stale) setCollarNote(t("note.ui.set-collar-note-23"));
     else if (m) setCollarNote(m.shoulderOverlapCm != null ? flatOverlapSummary(m) : flatCollarSummary(m));
-    else setCollarNote("몸판 목둘레선에 직접 제도해 어깨선에서 맞대거나(S) 어깨선을 겹쳐 제도합니다(T) · 세션 전용");
+    else setCollarNote(t("note.ui.set-collar-note-24"));
     syncCollarBodyModeUI(project);
     updateCollarCheckpointUI(project);
     updateCollarDraftSummary(project);
@@ -3435,11 +3435,11 @@
     syncCollarPresetLabel();
     if (applyBtn) applyBtn.disabled = !gate || !pd.ok;
     if (resetBtn) resetBtn.disabled = !(project.working.collarDraft);
-    if (!gate) setCollarNote("소매 완료 후 카라를 편집할 수 있습니다");
+    if (!gate) setCollarNote(t("note.ui.set-collar-note-2"));
     else if (!pd.ok) setCollarNote(collarSelectionStr(pd.reason) + (m ? " · 현재 카라 형상은 그대로 유지" : ""));
-    else if (m && stale) setCollarNote("몸판 변경됨 · 밴드+위 칼라 다시 적용 필요 · 세션 전용");
+    else if (m && stale) setCollarNote(t("note.ui.set-collar-note-25"));
     else if (m) setCollarNote(bandOnePieceSummary(m));
-    else setCollarNote("밴드 윗선을 경계로 위 칼라를 한 장으로 이어 제도합니다 · 세션 전용");
+    else setCollarNote(t("note.ui.set-collar-note-26"));
     syncCollarBodyModeUI(project);
     updateCollarCheckpointUI(project);
     updateCollarDraftSummary(project);
@@ -3450,11 +3450,11 @@
     syncCollarPresetLabel();
     if (applyBtn) applyBtn.disabled = !gate || !pd.ok;
     if (resetBtn) resetBtn.disabled = !(project.working.collarDraft);
-    if (!gate) setCollarNote("소매 완료 후 카라를 편집할 수 있습니다");
+    if (!gate) setCollarNote(t("note.ui.set-collar-note-2"));
     else if (!pd.ok) setCollarNote(collarSelectionStr(pd.reason) + (m ? " · 현재 카라 형상은 그대로 유지" : ""));
-    else if (m && m.band && m.tip && stale) setCollarNote("몸판 변경됨 · 윙 칼라 다시 적용 필요 · 세션 전용");
+    else if (m && m.band && m.tip && stale) setCollarNote(t("note.ui.set-collar-note-27"));
     else if (m && m.band && m.tip) setCollarNote(wingSummary(m));
-    else setCollarNote("밴드 꺾임선을 수평으로 긋고 앞 위 끝에 칼라 끝만 제도합니다(위 칼라 없음) · 세션 전용");
+    else setCollarNote(t("note.ui.set-collar-note-28"));
     syncCollarBodyModeUI(project);
     updateCollarCheckpointUI(project);
     updateCollarDraftSummary(project);
@@ -3465,9 +3465,9 @@
     const m = cd && cd.type === "stand-collar" && cd.standalone ? cd.standalone.measure : null;
     if (applyBtn) applyBtn.disabled = !gate || !pd.ok;
     if (resetBtn) resetBtn.disabled = !cd;
-    if (!gate) setCollarNote("소매 완료 후 카라를 편집할 수 있습니다");
+    if (!gate) setCollarNote(t("note.ui.set-collar-note-2"));
     else if (!pd.ok) setCollarNote(collarSelectionStr(pd.reason) + (m ? " · 현재 카라 형상은 그대로 유지" : ""));
-    else if (m && collarStale(project)) setCollarNote("몸판 변경됨 · 스탠드 칼라 다시 적용 필요 · 세션 전용");
+    else if (m && collarStale(project)) setCollarNote(t("note.ui.set-collar-note-29"));
     else if (m) {
       const d = m.attachDiffCm;
       setCollarNote("달림선 " + fmtL(m.attachLenCm) + "cm(목둘레 " + fmtL(m.neckTargetCm) + "cm · 차이 " + (d >= 0 ? "+" : "−") + fmtL(Math.abs(d)) + "cm) · 칼라 폭 " + fmtL(m.collarWidthCm) + "·앞 중심 올림 " + fmtL(m.frontRiseCm) + "·앞 윗끝 물림 " + fmtL(m.topSetbackCm) + "cm" + (m.frontExtensionCm > 0 ? " · 몸판 앞끝 연장 " + fmtL(m.frontExtensionCm) + "cm" : "") + (m.spreadEachCm > 0 ? " · 외곽 벌림 " + fmtL(m.spreadEachCm) + "cm×" + m.spreadCount : "") + (m.cbTrimCm > 0 ? " · 뒤중심 보정 " + fmtL(m.cbTrimCm) + "cm" : "") + " · 세션 전용");
@@ -3490,8 +3490,8 @@
     if (applyBtn) applyBtn.disabled = !gate || applied;   // 직접 수정 중이어도 적용 가능(명시 승인 버튼)
     if (resetBtn) resetBtn.disabled = !(applied || project.working.collarDraft);
     syncCollarPresetLabel();
-    if (!gate) setCollarNote("소매 완료 후 카라를 편집할 수 있습니다");
-    else if (applied) setCollarNote("카라 없음 적용됨 · 카라 부품·카라 완료 없음 · 다른 카라를 적용하면 다시 제도·완료 필요");
+    if (!gate) setCollarNote(t("note.ui.set-collar-note-2"));
+    else if (applied) setCollarNote(t("note.ui.set-collar-note-30"));
     else setCollarNote((project.working.collarDraft || project.working.collarResult ? "«카라 없음 적용»을 누르면 지금 카라 형상" + (collarBodyManual(project) ? "(직접 수정한 위 칼라 포함)" : "") + "과 카라 완료가 지워집니다" : "«카라 없음 적용»으로 카라 없이 진행합니다") + " · 목 마감 형상은 만들지 않음");
     setCollarBodyNote("");
     syncCollarBodyModeUI(project);
@@ -3532,9 +3532,9 @@
     const applyBtn = document.getElementById("btnApplyCollar"), resetBtn = document.getElementById("btnResetCollar");
     if (applyBtn) applyBtn.disabled = !gate || !pd.ok;   // 미구현 제도형에서는 적용 불가(형상 생성기 없음)
     if (resetBtn) resetBtn.disabled = !c.has;
-    if (!gate) setCollarNote("소매 완료 후 카라를 편집할 수 있습니다");
+    if (!gate) setCollarNote(t("note.ui.set-collar-note-2"));
     else if (!pd.ok) setCollarNote(collarSelectionStr(pd.reason) + (c.has ? " · 현재 카라 형상은 그대로 유지" : ""));
-    else if (c.has && collarStale(project)) setCollarNote("몸판 변경됨 · 카라 다시 적용 필요(높이·앞끝올림 보존) · 세션 전용");
+    else if (c.has && collarStale(project)) setCollarNote(t("note.ui.set-collar-note-31"));
     // 윗선 목 구간(upperNeckSegmentLenCm)은 곡률 반영값 — C2 봉제 길이는 앞끝 여백과 함께 C2 에서 확정.
     else if (c.has && c.geom && c.measure) {
       const m = c.measure;
@@ -3542,7 +3542,7 @@
         ? " · 기초선 " + fmtL(m.baseLineLenCm) + "cm(감산 " + fmtL(m.baselineReductionCm) + "·2/3 안내점 " + fmtL(m.guideRiseCm) + " 올림)" : "";
       setCollarNote("달림선 " + fmtL(m.lowerNeckSeamLenCm) + "cm = 목둘레 " + fmtL(m.neckTargetCm != null ? m.neckTargetCm : m.lowerNeckSeamLenCm) + "cm(" + ((m.cbTrimCm || 0) < 0 ? "뒤중심 연장 " + fmtL(-m.cbTrimCm) : "뒤중심 보정 " + fmtL(m.cbTrimCm || 0)) + "cm) · 밴드 윗선 " + fmtL(m.upperNeckSegmentLenCm) + "cm · 앞 끝선 " + fmtL(m.lowerExtensionLenCm) + "cm · 앞 중심 올림 " + fmtL(c.frontRiseCm) + "cm" + red + " · 세션 전용");
     }
-    else setCollarNote("«밴드 적용»으로 밴드를 만든 뒤 «카라 본체 적용»으로 위 칼라를 만듭니다 · 세션 전용");
+    else setCollarNote(t("note.ui.set-collar-note-32"));
     if (gate && pd.ok && collarStandOutdated(project)) { const n = document.getElementById("designCollarNote"); if (n) n.textContent += COLLAR_STAND_OUTDATED_NOTE; }
     updateCollarBodyPanel(project);
   }
@@ -3593,7 +3593,7 @@
     const st = window.designCollar.computeStand(window.bodiceCheckpoint.latest(project), cd.parameters.stand, cd.construction);
     return !!(st.ok && !sameCollarOutline(st.standGeometry.outline, cd.standGeometry.outline));
   }
-  const COLLAR_STAND_OUTDATED_NOTE = " · ⚠ 이 밴드는 예전 곡선 규칙으로 만든 모양입니다(자동으로 바꾸지 않음) — «밴드 적용»을 다시 누르면 새 곡선이 됩니다(직접 수정 중이면 먼저 «수치형으로 돌아가기»)";
+  const COLLAR_STAND_OUTDATED_NOTE = t("note.ui.collar-stand-outdated-note-1");
   function setCollarBodyNote(t) { const n = document.getElementById("designCollarBodyNote"); if (n) n.textContent = t; }
   function collarBodyFailStr(reason) {
     const m = { "invalid-stand": "«밴드 적용»을 먼저", "invalid-cb-width": "CB 칼라 폭 값 확인(1–15)", "invalid-point-diagonal": "칼라 끝 사선 길이는 앞끝 돌출보다 커야 합니다", "invalid-gap": "CB 제도 간격 확인", "cb-correction-failed": "위칼라 이음선 길이를 밴드와 맞출 수 없습니다", "invalid-front-projection": "칼라 앞끝 돌출 값 확인(0–15)", "invalid-outer-bow": "외곽 휨 값 확인(−2–2)", "self-intersection": "칼라 형상이 교차합니다 · 값을 조정하세요", "no-module": "" };
@@ -3601,9 +3601,9 @@
   }
   function onApplyCollarBody() {
     const project = designProjectNow(); if (!project) return;
-    if (!collarStandReady(project)) { setCollarBodyNote("«밴드 적용»을 먼저 누르세요"); return; }
+    if (!collarStandReady(project)) { setCollarBodyNote(t("note.ui.set-collar-body-note-1")); return; }
     const w = readNum("inpCollarBodyWidth", 1, 15), fw = readNum("inpCollarBodyFrontWidth", 1, 15), proj = readNum("inpCollarBodyProjection", 0, 15), bow = readNum("inpCollarBodyBow", -2, 2);
-    if (!w.valid || !fw.valid || !proj.valid || !bow.valid) { setCollarBodyNote("칼라 본체 값 범위를 확인하세요(CB 폭·끝 사선 1–15·앞끝 돌출 0–15·외곽 휨 −2–2)"); return; }
+    if (!w.valid || !fw.valid || !proj.valid || !bow.valid) { setCollarBodyNote(t("note.ui.set-collar-body-note-2")); return; }
     // CB 제도 간격(gap)은 입력이 없으므로 기존 커밋값(없으면 교재 M 기준)을 유지한다.
     const prevBody = committedCollarBody(project), pd = collarPresetDefaults();
     if (!pd.ok) { setCollarBodyNote("적용 불가: " + collarFailStr(pd.reason)); return; }
@@ -3636,7 +3636,7 @@
     const applyBtn = document.getElementById("btnApplyCollarBody"), resetBtn = document.getElementById("btnResetCollarBody");
     if (applyBtn) applyBtn.disabled = !ready || !pd.ok;   // 미구현 제도형에서는 본체 적용 불가
     if (resetBtn) resetBtn.disabled = !cb.has;
-    if (!ready) setCollarBodyNote("«밴드 적용» 후 «카라 본체 적용»으로 위 칼라를 만들 수 있습니다");
+    if (!ready) setCollarBodyNote(t("note.ui.set-collar-body-note-3"));
     else if (!pd.ok) setCollarBodyNote(collarSelectionStr(pd.reason) + (cb.has ? " · 현재 본체 형상은 그대로 유지" : ""));
     else if (collarBodyManual(project)) {
       if (collarBodyInvalid(project)) setCollarBodyNote("칼라 본체 편집 무효 · " + collarBodyReasonStr(project.working.collarDraft.body.invalidReason) + " · 편집 복구 또는 기본형으로 돌아가기");
@@ -3647,7 +3647,7 @@
     else if (cb.has && cb.measure && cb.measure.cbWidthCm != null) { const m = cb.measure;
       setCollarBodyNote("위칼라 이음선 " + fmtL(cb.attachLenCm) + "cm = 밴드 윗선 " + fmtL(m.bandAttachLenCm) + "cm(뒤중심 보정 " + fmtL(m.cbCorrectionCm) + "cm) · gap " + fmtL(m.gapCm) + " · CB 폭 " + fmtL(m.cbWidthCm) + " · 앞끝 돌출 " + fmtL(m.frontProjectionCm) + "cm · 끝 사선 " + fmtL(m.pointDiagonalLenCm) + "cm · 외곽 휨 " + fmtL(m.outerBowCm) + "cm(외곽선 " + fmtL(m.outerEdgeLenCm) + "cm) · 세션 전용");
     }
-    else setCollarBodyNote("CB 폭·끝 사선·앞끝 돌출·외곽 휨 적용으로 위 칼라 생성(밴드 윗선 ⒸⒹ 에 이음) · 세션 전용");
+    else setCollarBodyNote(t("note.ui.set-collar-body-note-4"));
     syncCollarBodyModeUI(project);
     updateCollarCheckpointUI(project);
     updateCollarDraftSummary(project);
@@ -3699,12 +3699,12 @@
   // 파라미터 본체 → 관리형 선(collar-body) 변환. 스탠드+본체 파라미터 입력 잠금(부착선 고정).
   function onCollarBodyManual() {
     const project = designProjectNow(); if (!project || !window.designCollar || !window.designLineTool) return;
-    if (!collarStandReady(project)) { setCollarBodyNote("«밴드 적용»·«카라 본체 적용» 후 직접 수정할 수 있습니다"); return; }
+    if (!collarStandReady(project)) { setCollarBodyNote(t("note.ui.set-collar-body-note-5")); return; }
     const cd = project.working.collarDraft;
-    if (!cd.body || !cd.body.geometry) { setCollarBodyNote("먼저 본체를 적용한 뒤 직접 수정할 수 있습니다"); return; }
+    if (!cd.body || !cd.body.geometry) { setCollarBodyNote(t("note.ui.set-collar-body-note-6")); return; }
     if (cd.body.mode === "manual") { reenterCollarBodyEdit(project); return; }
     const lc = window.designCollar.collarBodyLineFromGeometry(cd.body.geometry);
-    if (!lc) { setCollarBodyNote("본체를 관리선으로 변환할 수 없습니다"); return; }
+    if (!lc) { setCollarBodyNote(t("note.ui.set-collar-body-note-7")); return; }
     const ls = project.working.patternLines || (project.working.patternLines = []);
     const id = window.designLineTool.nextId(ls);
     ls.push({ id: id, piece: "collar", role: "boundary", managedBy: "collar-body", segments: lc.segments });
@@ -3720,13 +3720,13 @@
   // 2026-11-12 김님 «카라 모양 수정은 아직 안 되는 것 같다»: 본체가 이미 직접 수정(manual)인데 선 도구가 꺼져 있으면(«편집 종료» · 파일 열기 뒤 ·
   //   그리기 취소 뒤) 패널은 «직접 수정 중»이라 하면서 칼라 선을 눌러도 아무 일이 없고, 다시 켤 버튼(«본체 직접 수정»)은 숨겨져 있었다.
   //   → manual 중에는 같은 버튼을 «본체 선 편집 켜기»로 남겨 선택·편집으로 다시 들어가게 한다(형상·관리선·잠금 무변경 · 그리던 선은 버리지 않음).
-  const COLLAR_EDIT_DRAFT_NOTE = "그리는 중인 선이 있어 칼라 선 편집을 켜지 않았습니다(그리던 선 보존) · 아래 «그리기 완료» 또는 «그리기 취소» 뒤 «본체 선 편집 켜기»를 누르세요";
+  const COLLAR_EDIT_DRAFT_NOTE = t("note.ui.collar-edit-draft-note-1");
   function reenterCollarBodyEdit(project) {
     const T = window.designLineTool; if (!T) return;
     if (T.getMode() === "draw" && T.getDraft()) { setCollarBodyNote(COLLAR_EDIT_DRAFT_NOTE); return; }
     if (T.getMode() !== "select") { T.setMode("select"); if (typeof render === "function") render(); }
     updateCollarBodyPanel(project);
-    setCollarBodyNote("칼라 선 편집 켜짐 · 위 칼라의 바깥선(뒤중심 → 칼라 끝 → 앞)을 누르면 점이 나타납니다 · 둥근 점을 끌어 수정(네모 = 양 끝 고정) · 휘게 하려면 아래 «곡선으로»");
+    setCollarBodyNote(t("note.ui.set-collar-body-note-8"));
   }
   // 기본형으로 돌아가기(manual → parametric): 관리선만 제거(다른 선 보존), 보존 파라미터로 재파생.
   function onCollarBodyRevert() {
@@ -3736,7 +3736,7 @@
     const r = deriveCollarBody(project, cd.body.parameters);   // 보존 파라미터로 parametric 재생성(mode 없음=parametric)
     if (typeof render === "function") render();
     updateCollarPanel(project);   // 밴드 쪽 버튼·안내까지 다시 맞춘다(종전: 본체 패널만 갱신 → «카라 적용»이 잠긴 채 남았다 · 2026-11-12 실측)
-    setCollarBodyNote(r.ok ? "기본형으로 복원됨 · 세션 전용" : "복원 실패: " + collarBodyFailStr(r.reason));
+    setCollarBodyNote(r.ok ? t("note.ui.set-collar-body-note-9") : "복원 실패: " + collarBodyFailStr(r.reason));
   }
   // designLineTool 관리선 편집 pointerup 이 호출: 검증→갱신/무효(마지막 유효 geometry 유지).
   function recomposeCollarBody() {
@@ -3982,14 +3982,14 @@
     if (bad) { setPocketNote("적용 안 됨 — " + bad); return; }
     const had = DP.get(project), r = DP.apply(project, raw);
     if (!r.ok) { setPocketNote("적용 안 됨 — " + r.reason + (had ? " · 이전 적용값은 그대로입니다" : "")); return; }
-    setPocketNote("주머니 적용됨 · 다시 «Design 형상 완료»를 눌러야 재단에 반영됩니다");
+    setPocketNote(t("note.ui.set-pocket-note-1"));
     updateDesignResultUI(project);
     if (typeof render === "function") render();
   }
   function onClearPocket() {
     const project = designProjectNow(), DP = window.designPocket; if (!project || !DP) return;
     DP.clear(project);
-    setPocketNote("주머니 해제됨 · 다시 «Design 형상 완료»를 눌러야 재단에 반영됩니다");
+    setPocketNote(t("note.ui.set-pocket-note-2"));
     updateDesignResultUI(project);
     if (typeof render === "function") render();
   }
@@ -4072,8 +4072,8 @@
     const project = designProjectNow();
     if (!project || !window.designBodice) return;
     const st = readBodyInputs();
-    if (st.bothWaist) { setBodyNote("목표 완성 허리와 허리 다트량은 함께 쓸 수 없습니다 · 하나만 채우세요"); syncBodyButtons(); return; }
-    if (!st.valid) { setBodyNote("입력값 범위를 확인하세요(여유량·길이 0–100, 옆선 −30–30, 목표 허리 30–200)"); syncBodyButtons(); return; }
+    if (st.bothWaist) { setBodyNote(t("note.ui.set-body-note-1")); syncBodyButtons(); return; }
+    if (!st.valid) { setBodyNote(t("note.ui.set-body-note-2")); syncBodyButtons(); return; }
     const E = st.ease.v, L = st.len.v, W = st.waist.v, H = st.hem.v, Cv = st.curve.v;
     const Dt = st.dart.v;   // null = 원형 다트 그대로
     const Wt = st.target.v; // null = 목표 허리 미사용
@@ -4170,7 +4170,7 @@
     setBack(st.nW, st.nW.v); setBack(st.nF, st.nF.v); setBack(st.nB, st.nB.v);
     setBack(st.nCA, st.nCA.v); setBack(st.nVD, st.nVD.v); setBack(st.nSW, st.nSW.v); setBack(st.nCR, st.nCR.v);
     const necked = st.neckType !== "original";
-    setBodyNote((E === 0 && L === 0 && W === 0 && H === 0 && Cv === 0 && Dt == null && Wt == null && !necked) ? "원형으로 복원됨 · 세션 전용" : bodyStatusNote(E, L, W, H, Cv, st.neckType, Dt, Wt, sewnDartTotal(project)));
+    setBodyNote((E === 0 && L === 0 && W === 0 && H === 0 && Cv === 0 && Dt == null && Wt == null && !necked) ? t("note.ui.set-body-note-3") : bodyStatusNote(E, L, W, H, Cv, st.neckType, Dt, Wt, sewnDartTotal(project)));
     syncBodiceLineUI(); dartScaleNote(project); girthNote(project); sideLenNote(project); neckLenNote(project); syncYokeToolLock(project);
     syncBodyButtons();
     syncNecklineModeUI(project);

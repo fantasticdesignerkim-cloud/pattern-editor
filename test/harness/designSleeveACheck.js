@@ -10,6 +10,7 @@
 //   ★ 책에서 미확정인 반올림·잔차·1cm 경고는 합격 게이트가 아니다 — 관찰값만 확인한다(책 표시값과의 반올림 일치는 참고 검산).
 //   node test/harness/designSleeveACheck.js
 // ══════════════════════════════════════════════
+require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 const vm = require("vm");
 const fs = require("fs");
 const path = require("path");

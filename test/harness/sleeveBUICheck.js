@@ -12,6 +12,7 @@
 //   (7) 배선: index.html 스크립트 순서·캐시 버전·DOM id, ui.js Ⓐ/Ⓑ 배타·기존 경로 보존.
 //   node test/harness/sleeveBUICheck.js
 // ══════════════════════════════════════════════
+require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 const vm = require("vm");
 const fs = require("fs");
 const path = require("path");

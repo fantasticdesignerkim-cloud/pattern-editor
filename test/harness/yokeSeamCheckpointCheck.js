@@ -2,6 +2,7 @@
 //   node test/harness/yokeSeamCheckpointCheck.js
 // 범위: bodiceCheckpoint.check/complete/signature 만. 소매·카라·designResult 프로덕션 경로는 무변경이고,
 //       요크 완료본으로 끝까지 통과하는지·armholeLengths/necklineLengths 가 전체 몸판과 같은지만 회귀한다.
+require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 const vm = require("vm");
 const fs = require("fs");
 const path = require("path");

@@ -5,6 +5,7 @@
 // 그리고 표시용 anchors 보존이 collarResult hash·완료 스냅샷을 바꾸지 않는지를 잠근다.
 //   node test/harness/collarAnnotationCheck.js
 // ══════════════════════════════════════════════
+require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 const vm = require("vm");
 const fs = require("fs");
 const path = require("path");

@@ -2,6 +2,7 @@
 //   node test/harness/yokeSeamLayoutCheck.js
 // 범위: 렌더러 검증(yoke-seam edge·네 슬롯), 배치(요크 위·몸판 아래 3cm·bbox 겹침 0·좌표 불변·hit bbox),
 //       제작 정보(조각명·이음선), 프리셋 Ⓠ 식별, hash 불변. render.js/UI 는 브라우저에서 실측한다.
+require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 const vm = require("vm");
 const fs = require("fs");
 const path = require("path");

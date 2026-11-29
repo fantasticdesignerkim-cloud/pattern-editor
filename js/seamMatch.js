@@ -78,7 +78,7 @@
     var DLT = window.designLineTool;
     // 1) 옆선
     var lab = DLT && DLT.sideSeamLabels ? DLT.sideSeamLabels(p) : null, ss = bc && bc.sideSeam;
-    var sideBasis = ["봉제 길이 = 현재 몸판 유효 외곽에서 옆선으로 명시된 구간 합(허리 아래 연장 포함 · 다트 다리 제외)", "권위: bodiceCheckpoint.measureSideSeam — 몸판 완료 판정과 같은 측정"];
+    var sideBasis = [t("note.seam-match.side-basis-1"), t("note.seam-match.side-basis-2")];
     if (!lab || !lab.front || !lab.back) rows.push(unmeasured("side", "몸판", "앞 옆선 ↔ 뒤 옆선", "몸판 옆선 측정을 쓸 수 없음", sideBasis));
     else if (lab.front.length == null || lab.back.length == null) {
       var rs = []; if (lab.front.length == null) rs.push("앞: " + lab.front.reason); if (lab.back.length == null) rs.push("뒤: " + lab.back.reason);
@@ -89,14 +89,14 @@
       if (intent && ss.status === "match") { st = "ease"; stText = "의도된 이즈"; basis.push("옆선 의도 «" + (intent.mode === "back-ease" ? "뒤" : "앞") + " 여유 " + f2(intent.easeCm) + "cm» 가 설정돼 있고 그 목표와 맞음"); }
       else if (ss && ss.status === "match" && Math.abs(d) < EXACT) st = "match";
       else if (ss && ss.status === "match") { st = "match"; stText = "일치(0.1 이내)"; }
-      basis.push("판정 기준 출처: bodiceCheckpoint 옆선 기준(차 0.1cm 이내 = 일치 · 0.3cm 초과 = 몸판 완료에서 불일치)");
+      basis.push(t("note.seam-match.basis-1"));
       rows.push(pair("side", "몸판", "앞 옆선 ↔ 뒤 옆선", { label: "앞", cm: lab.front.length }, { label: "뒤", cm: lab.back.length }, st, dirText(d, "뒤", "앞"), basis, stText));
     }
   }
   function shoulderRow(p, rows) {
     // 2) 어깨
     var sf = shoulderOf(p, "front"), sb = shoulderOf(p, "back");
-    var shBasis = ["봉제 길이 = 현재 몸판 유효 외곽에서 어깨선으로 명시된 구간 합 — 어깨에 다트가 열려 있으면(어깨 입구에 닿은 다트 기록이 있을 때) 다트 다리는 빼고 양쪽 구간을 더한다(다트를 닫은 길이)"];
+    var shBasis = [t("note.seam-match.sh-basis-1")];
     if (!num(sf.cm) || !num(sb.cm)) {
       var rr = []; if (!num(sf.cm)) rr.push("앞: " + sf.reason); if (!num(sb.cm)) rr.push("뒤: " + sb.reason);
       rows.push(unmeasured("shoulder", "몸판", "앞 어깨 ↔ 뒤 어깨", rr.join(" / "), shBasis));
@@ -121,7 +121,7 @@
 
   function sleeveRows(p, rows) {
     var SC = window.sleeveCheckpoint, w = p.working, names = [["ah-front", "앞 진동 ↔ 앞 소매산", "front"], ["ah-back", "뒤 진동 ↔ 뒤 소매산", "back"], ["ah-total", "진동 합계 ↔ 소매산 합계", "total"]];
-    var basis = ["소매산 = 현재 소매 형상 실측(앞/뒤는 소매산 기준점에서 나눔)", "진동 = 소매가 기준으로 삼은 몸판 완료본의 봉제 진동 길이(다트·이음 틈 제외)", "권위: sleeveCheckpoint.check(capLengths · ease) — 소매 완료 판정과 같은 측정", "이세·셔링분은 오류가 아니다 — 판정 기준 없이 차이와 방향만 보여 준다"];
+    var basis = [t("note.seam-match.basis-2"), t("note.seam-match.basis-3"), t("note.seam-match.basis-4"), "이세·셔링분은 오류가 아니다 — 판정 기준 없이 차이와 방향만 보여 준다"];
     var all = function (mk, reason) { names.forEach(function (n) { rows.push(mk(n[0], "소매", n[1], reason, basis)); }); };
     var hasSleeve = !!(w.geometry && w.geometry.sleeve) || !!w.sleeveDraft || Object.keys(w).some(function (k) { return /^sleeve[A-Z]$/.test(k) && w[k]; });
     var stale = bodiceStaleReason(p);

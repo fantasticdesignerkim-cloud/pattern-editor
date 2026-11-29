@@ -3,6 +3,7 @@
 //   §1 두 점 직선 = 자유도 없음 → 불가·다음 할 일 · §2 세 점 → 미리보기(불변) → 반영(정확히 목표) → 완료
 //   §3 곡선 핸들 · 여유(뒤+/앞+) 목표 · §4 불가능(목표<직선)·기준판 고정·반영 전·취소·낡은 미리보기 · §5 원자성 · §6 그리기 거부 안내
 "use strict";
+require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 const vm = require("vm");
 const fs = require("fs");
 const path = require("path");

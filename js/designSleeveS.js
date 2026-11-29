@@ -100,11 +100,11 @@
     if (gap > 1e-6) return fail("discontinuous", { gapCm: gap });
     if (loopSelfIntersects(loop)) return fail("self-intersection");
     var horiz = { x: 1, y: 0 };
-    var joints = G === 0 ? { capAtBandBackDeg: 0, capAtBandFrontDeg: 0, hemAtBandBackDeg: 0, hemAtBandFrontDeg: 0, note: "벌림 0 — 띠 없음(Ⓡ 그대로)" } : {
+    var joints = G === 0 ? { capAtBandBackDeg: 0, capAtBandFrontDeg: 0, hemAtBandBackDeg: 0, hemAtBandFrontDeg: 0, note: t("note.design-sleeve-s.note-1") } : {
       capAtBandBackDeg: angDeg(cubicD1(oc[0], 1), cubicD1(oc[1], 0)), capAtBandFrontDeg: angDeg(cubicD1(oc[2], 1), cubicD1(oc[3], 0)),
       hemAtBandFrontDeg: angDeg(cubicD1(oh[0], 1), cubicD1(oh[1], 0)), hemAtBandBackDeg: angDeg(cubicD1(oh[2], 1), cubicD1(oh[3], 0)),
       capBandFlat: angDeg(cubicD1(oc[1], 0.5), horiz) < 1e-9, hemBandFlat: angDeg(cubicD1(oh[1], 0.5), horiz) < 1e-9 || angDeg(cubicD1(oh[1], 0.5), { x: -1, y: 0 }) < 1e-9,
-      note: "Ⓡ 소매산(새 SP)·소맷부리(E) 접선이 수평 → 띠 위·아래 수평 변과 접선 연속(각 없음) · 띠 구간은 평평" };
+      note: t("note.design-sleeve-s.note-2") };
     // 계측: 원래 반쪽은 강체 이동이라 길이 불변 — 각 반쪽 + 띠 절반(G/2). 결과 이세 = 소매산 − 새 몸판 진동(Ⓡ 기본 이세 + 추가 G).
     var capBack = rm.cap.back + h, capFront = rm.cap.front + h, hemCm = rm.cuff.measuredHemCm + G;
     var meta = {
@@ -117,14 +117,14 @@
       cap: { back: capBack, front: capFront, total: capBack + capFront, r: clone(rm.cap) },
       armhole: clone(rm.armhole),
       ease: { baseRCm: rm.ease.total, addedGatherCm: G, total: capBack + capFront - rm.armhole.total, back: capBack - rm.armhole.back, front: capFront - rm.armhole.front,
-        note: "결과 이세 = 소매산 − 새 몸판 진동 = Ⓡ 기본 이세 + 추가 개더 G(구분 표시)" },
+        note: t("note.design-sleeve-s.note-3") },
       gather: { cap: { addedCm: G, sideCm: side, zoneCm: G + 2 * side, back: sh(gB, -h), front: sh(gF, h),   // 띠 바깥 개더 끝점(이동 후 소매 좌표)
           bandTop: G === 0 ? null : { from: sh(SP0, -h), to: sh(SP0, h) },
-          note: "개더 구간 = 띠(G) + 띠 바깥 소매산 양쪽 각 범위(실제 봉제선 호 길이) — 이 구간에 소매산 추가 개더 G 를 배분" },
-        cuff: { whole: true, note: "소맷부리 전체 둘레 개더(Ⓡ 와 같음)" } },
+          note: t("note.design-sleeve-s.note-4") },
+        cuff: { whole: true, note: t("note.design-sleeve-s.note-5") } },
       cuff: { attachCm: rm.cuff.attachCm, formulaHemCm: rm.cuff.formulaHemCm + G, measuredHemCm: hemCm, gatherActualCm: hemCm - rm.cuff.attachCm, rMeasuredHemCm: rm.cuff.measuredHemCm,
         gatherReferenceCm: rm.cuff.gatherReferenceCm, curve: clone(rm.cuff.curve),
-        note: "커프스 달림 ● = Ⓡ 그대로 · 직선 산식 = 2● + G · 실측 = Ⓡ 소맷부리 + 띠 아래 변 G · 실제 개더 = 실측 − 달림" },
+        note: t("note.design-sleeve-s.note-6") },
       seams: clone(rm.seams),
       joints: joints,
       band: bandZone ? { pts: bandZone, widthCm: G, heightCm: E0.y - SP0.y } : null,

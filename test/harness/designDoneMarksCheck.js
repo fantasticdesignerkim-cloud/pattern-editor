@@ -9,6 +9,7 @@
 //   §4 탭 이동: 다른 탭 조각의 선 선택은 해제(청록 덧그림이 남아 미완료처럼 보이지 않게)
 //   node test/harness/designDoneMarksCheck.js
 // ══════════════════════════════════════════════
+require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 const vm = require("vm");
 const fs = require("fs");
 const path = require("path");

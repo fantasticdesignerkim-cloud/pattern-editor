@@ -38,7 +38,7 @@
   var isNum = function (v) { return typeof v === "number" && isFinite(v); };
   var EMPTY = Object.freeze([]);
 
-  var PENDING_NOTE = "제도 쪽 판독 후 제공";
+  var PENDING_NOTE = t("note.sleeve-presets.pending-note-1");
   var BLOCKED = "이 소매의 제도 쪽을 아직 판독하지 않았다(P036 은 장 표지·개요만 — 수치·절차 없음). 쪽 판독 후 별도 착수";
 
   // 레코드 = 실행 가능한 프리셋. method 는 designSleeveA 의 제도 방식 이름.
@@ -295,7 +295,7 @@
 
   function pendingFamily(id, order, label, symbol, page) {
     return { id: id, order: order, label: label, symbol: symbol, page: page, availability: "pending-page", note: PENDING_NOTE,
-      familyNote: "표지 대표 기호만 확인됨 — 나머지 변형은 쪽 판독 후.",
+      familyNote: t("note.sleeve-presets.label-1"),
       variants: [{ id: "bunka-sleeve-" + symbol, symbol: symbol, label: symbol + " · " + label, page: page, availability: "pending-page",
         presetId: null, blockedBy: BLOCKED, note: PENDING_NOTE }] };
   }
@@ -310,95 +310,95 @@
   // ── 카탈로그(교시 순서 = P.36–37) ──
   var CATALOG = [
     { id: "straight-sleeve", order: 1, label: "스트레이트 소매", symbol: "A", page: 40, availability: "available", note: null,
-      familyNote: "기본 패턴 Ⓐ — 몸판 진동둘레(앞뒤 다트를 닫은 봉제 상태)에서 소매산을 제도한다. Ⓑ~Ⓠ 는 이 Ⓐ 에서 변형한다.",
+      familyNote: t("note.sleeve-presets.label-2"),
       variants: [
         { id: "bunka-sleeve-A", symbol: "A", label: "A · 기본 패턴(완성한 몸판의 진동둘레를 토대로 제도)", page: 40, methodPage: 137,
           availability: "available", presetId: "bunka-sleeve-A", note: null }
       ] },
-    { id: "tight-sleeve", order: 2, label: "타이트 소매", symbol: "B", page: 41, availability: "available", note: null,
-      familyNote: "Ⓑ — 소매 Ⓐ 에서 소맷부리를 소매폭×3/4 로 정하고 앞·뒤 반폭 중점 2곳을 맞댄다(손바닥 둘레+3cm 미달은 경고만). Ⓒ — 완성 모양(● = 소맷부리÷4)을 가정해 그린 뒤 맞댄다: 뒤는 EL 까지 맞대고 아래 열린 봉제 다트, 앞은 EL 가로 절개·겹친 만큼 소매구 연장(EL 입력).",
+    { id: "tight-sleeve", order: 2, label: t("note.sleeve-presets.note-1"), symbol: "B", page: 41, availability: "available", note: null,
+      familyNote: t("note.sleeve-presets.label-3"),
       variants: [
         { id: "bunka-sleeve-B", symbol: "B", label: "B · 소맷부리를 소매폭의 3/4 로 맞댐(소매 Ⓐ 기반)", page: 41, methodPage: 41,
           availability: "available", presetId: "bunka-sleeve-B", note: null },
-        { id: "bunka-sleeve-C", symbol: "C", label: "C · 뒤 소맷부리 다트 + 앞 EL 절개(소매 Ⓐ 기반, EL 입력)", page: 41, methodPage: 41,
+        { id: "bunka-sleeve-C", symbol: "C", label: t("note.sleeve-presets.note-2"), page: 41, methodPage: 41,
           availability: "available", presetId: "bunka-sleeve-C", note: null }
       ] },
-    { id: "flare-sleeve", order: 3, label: "플레어 소매", symbol: "D", page: 42, availability: "available", note: null,
-      familyNote: "Ⓓ — 소매 Ⓐ 의 앞·뒤 반폭 중점에 절개 2개를 넣고, 소매산 기준점을 중심으로 옆 조각을 돌려 소맷부리에서 소매폭×0.5 를 벌린다. Ⓔ — 소매 중심선까지 절개 3개(4조각), 가운데 두 조각을 SP 대칭으로 벌린 뒤 바깥 조각을 더 벌려 소매폭×1(소매산 꺾임·소맷부리는 자연스러운 곡선으로).",
+    { id: "flare-sleeve", order: 3, label: t("note.sleeve-presets.note-3"), symbol: "D", page: 42, availability: "available", note: null,
+      familyNote: t("note.sleeve-presets.label-4"),
       variants: [
         { id: "bunka-sleeve-D", symbol: "D", label: "D · 절개 2개 · 플레어 소매폭×0.5(소매 Ⓐ 기반)", page: 42, methodPage: 42,
           availability: "available", presetId: "bunka-sleeve-D", note: null },
-        { id: "bunka-sleeve-E", symbol: "E", label: "E · 절개 3개 · 플레어 소매폭×1(소매 Ⓐ 기반)", page: 42, methodPage: 42,
+        { id: "bunka-sleeve-E", symbol: "E", label: t("note.sleeve-presets.note-4"), page: 42, methodPage: 42,
           availability: "available", presetId: "bunka-sleeve-E", note: null }
       ] },
-    { id: "tuck-sleeve", order: 4, label: "턱 소매", symbol: "F", page: 43, availability: "available", note: null,
-      familyNote: "Ⓕ — 소매 Ⓐ 에 소매 중심선과 평행한 절개 4개(중심 ±1·±3cm)를 넣고, 가운데 띠를 고정한 채 소맷부리를 기준점으로 소매산을 벌려 턱 4개(각 기본 1.5cm · 최대 3cm). 소맷부리·소매산 높이는 그대로, 소매폭이 조금 넓어진다. 턱은 바깥쪽으로 접고 중심 쪽 천이 위. Ⓖ — 소매산 높이 2등분 위만 a·b 절개: 가운데를 ★ 만큼 올리며 a 를 벌리고 좌우를 ☆ 기준으로 돌려 b 를 벌린다(턱·★ 독립 입력, 소매산이 높아진다).",
+    { id: "tuck-sleeve", order: 4, label: t("note.sleeve-presets.note-5"), symbol: "F", page: 43, availability: "available", note: null,
+      familyNote: t("note.sleeve-presets.label-5"),
       variants: [
         { id: "bunka-sleeve-F", symbol: "F", label: "F · 평행 절개 4개 · 소맷부리 기준점 · 턱 분량 입력(소매 Ⓐ 기반)", page: 43, methodPage: 43,
           availability: "available", presetId: "bunka-sleeve-F", note: null },
-        { id: "bunka-sleeve-G", symbol: "G", label: "G · 소매산 높이 2등분 위 a·b 절개 · 턱 분량·★ 입력(소매 Ⓐ 기반)", page: 43, methodPage: 43,
+        { id: "bunka-sleeve-G", symbol: "G", label: t("note.sleeve-presets.note-6"), page: 43, methodPage: 43,
           availability: "available", presetId: "bunka-sleeve-G", note: null }
       ] },
-    { id: "puff-sleeve", order: 5, label: "퍼프 소매", symbol: "H", page: 44, availability: "available", note: null,
-      familyNote: "Ⓗ — 소매 Ⓐ 의 EL(팔꿈치) 아래만 절개: 가운데 두 조각을 ★ 만큼 내려 중심선 위 기준점에서 벌리고(a), 바깥 두 조각을 ☆(EL × 옆선)에서 벌린다(b). 벌린 소맷부리를 커프스(손바닥 + 3)에 개더로 단다(개더 = 커프스의 1배). Ⓘ — 절개 3개(반폭 중점·중심선)를 소매산 기준점에서 벌린다(가운데 SP 대칭, 개더 분량은 Ⓗ 와 같고 소매 폭 전체가 넓어짐). 화면 검토용 시안.",
+    { id: "puff-sleeve", order: 5, label: t("note.sleeve-presets.note-7"), symbol: "H", page: 44, availability: "available", note: null,
+      familyNote: t("note.sleeve-presets.label-6"),
       variants: [
         { id: "bunka-sleeve-H", symbol: "H", label: "H · EL 아래 a·b 절개 · 소맷부리만 벌림 · 커프스 개더(소매 Ⓐ 기반, 시안)", page: 44, methodPage: 44,
           availability: "available", presetId: "bunka-sleeve-H", note: null },
-        { id: "bunka-sleeve-I", symbol: "I", label: "I · 소매산 기준점 절개 3개 · 소맷부리만 벌림 · 커프스 개더(소매 Ⓐ 기반, 시안)", page: 44, methodPage: 44,
+        { id: "bunka-sleeve-I", symbol: "I", label: t("note.sleeve-presets.note-8"), page: 44, methodPage: 44,
           availability: "available", presetId: "bunka-sleeve-I", note: null },
-        { id: "bunka-sleeve-J", symbol: "J", label: "J · 중심선 평행 벌림 · 소매산 상승 · 커프스 개더(소매 Ⓐ 기반, 시안)", page: 45, methodPage: 45,
+        { id: "bunka-sleeve-J", symbol: "J", label: t("note.sleeve-presets.note-9"), page: 45, methodPage: 45,
           availability: "available", presetId: "bunka-sleeve-J", note: null },
-        { id: "bunka-sleeve-K", symbol: "K", label: "K · 중심선 평행 벌림 + 소매산 기준점 절개 2개 · 커프스 개더 1.5배(소매 Ⓐ 기반, 시안)", page: 45, methodPage: 45,
+        { id: "bunka-sleeve-K", symbol: "K", label: t("note.sleeve-presets.note-10"), page: 45, methodPage: 45,
           availability: "available", presetId: "bunka-sleeve-K", note: null }
       ] },
-    { id: "short-sleeve", order: 6, label: "반소매", symbol: "L", page: 46, availability: "available", note: null,
-      familyNote: "6교시 «반소매의 변형»(P.46–48): Ⓛ·Ⓜ·Ⓝ·Ⓞ·Ⓟ·Ⓠ. 지금 실행 가능한 것은 Ⓛ·Ⓜ·Ⓝ·Ⓞ·Ⓟ·Ⓠ — 짧은 소매 Ⓐ(소매길이 기본 20)에 절개를 넣어 벌린다. Ⓛ = 절개 3개 · 소맷부리만 · 커프스 개더 0.5배 · Ⓜ = 절개 5개 · 가운데 평행 + 소매산 상승 0.5 · 커프스 개더 0.7배 · Ⓝ = 절개 3개 · 소맷부리 턱(중심 쪽 · 박기 끝 1.5, 커프스 없음) · Ⓞ = 평행 절개 4개 · 소매산·소맷부리 턱(바깥쪽) · Ⓟ = 절개 5개 · 소맷부리 플레어(소매 폭 × 0.7) · Ⓠ = 캡 슬리브(소매산 높이 1/4 수평 · 직선 소맷부리). 화면 검토용 시안.",
+    { id: "short-sleeve", order: 6, label: t("note.sleeve-presets.note-11"), symbol: "L", page: 46, availability: "available", note: null,
+      familyNote: t("note.sleeve-presets.label-7"),
       variants: [
         { id: "bunka-sleeve-L", symbol: "L", label: "L · 소맷부리를 잘라서 벌린다(퍼프) · 절개 3개 2:1:1 · 커프스 개더 0.5배(소매 Ⓐ 기반, 시안)", page: 46, methodPage: 46,
           availability: "available", presetId: "bunka-sleeve-L", note: null },
-        { id: "bunka-sleeve-M", symbol: "M", label: "M · 소매산과 소맷부리를 잘라서 벌린다(퍼프) · 절개 5개 1:2:4:2:1 · 상승 0.5 · 커프스 개더 0.7배(소매 Ⓐ 기반, 시안)", page: 46, methodPage: 46,
+        { id: "bunka-sleeve-M", symbol: "M", label: t("note.sleeve-presets.note-12"), page: 46, methodPage: 46,
           availability: "available", presetId: "bunka-sleeve-M", note: null },
-        { id: "bunka-sleeve-N", symbol: "N", label: "N · 소맷부리를 잘라서 벌린다(퍼프 · 소맷부리 턱) · 절개 3개 · 벌림 4 · 2 · 턱 중심 쪽 · 박기 끝 1.5(소매 Ⓐ 기반, 시안)", page: 47, methodPage: 47,
+        { id: "bunka-sleeve-N", symbol: "N", label: t("note.sleeve-presets.note-13"), page: 47, methodPage: 47,
           availability: "available", presetId: "bunka-sleeve-N", note: null },
-        { id: "bunka-sleeve-O", symbol: "O", label: "O · 소매산과 소맷부리를 잘라서 벌린다(턱트) · 평행 절개 4개 · 틈마다 2 · 턱 바깥쪽 · 박기 끝 1.5(소매 Ⓐ 기반, 시안)", page: 47, methodPage: 47,
+        { id: "bunka-sleeve-O", symbol: "O", label: t("note.sleeve-presets.note-14"), page: 47, methodPage: 47,
           availability: "available", presetId: "bunka-sleeve-O", note: null },
-        { id: "bunka-sleeve-P", symbol: "P", label: "P · 소맷부리를 잘라서 벌린다(플레어) · 절개 5개 1:2:4:2:1 · 계수 0.7(소매 Ⓐ 기반, 시안)", page: 48, methodPage: 48,
+        { id: "bunka-sleeve-P", symbol: "P", label: t("note.sleeve-presets.note-15"), page: 48, methodPage: 48,
           availability: "available", presetId: "bunka-sleeve-P", note: null },
-        { id: "bunka-sleeve-Q", symbol: "Q", label: "Q · 소맷부리선을 그린다(캡) · 소매산 높이 1/4 수평 · 직선 소맷부리(소매 Ⓐ 소매산, 시안)", page: 48, methodPage: 48,
+        { id: "bunka-sleeve-Q", symbol: "Q", label: t("note.sleeve-presets.note-16"), page: 48, methodPage: 48,
           availability: "available", presetId: "bunka-sleeve-Q", note: null }
       ] },
-    { id: "dolman-sleeve", order: 7, label: "돌먼 소매", symbol: "R", page: 49, availability: "available", note: null,
-      familyNote: "Ⓡ — 몸판 Ⓐ 에 직접 제도한다: 뒤 어깨 다트를 닫아 진동 쪽으로 벌리고, 어깨 5 연장 · 옆 여유 뒤 3 / 앞 1.5 · 진동 아랫점을 WL 까지. 연장한 어깨선 = 소매 중심선(새 SP 에서 26), 소매 폭선에서 소매 밑점(교차점 아래 몸판 진동과 같은 길이), 소맷부리 ● = 팔꿈치 둘레 + 4(개더 1배). 앞뒤 소매 중심선을 맞대 한 장 소매. 앞 AH 다트는 박지 않는다. 화면 검토용 시안(몸판 Ⓐ 만).",
+    { id: "dolman-sleeve", order: 7, label: t("note.sleeve-presets.note-17"), symbol: "R", page: 49, availability: "available", note: null,
+      familyNote: t("note.sleeve-presets.label-8"),
       variants: [
         { id: "bunka-sleeve-R", symbol: "R", label: "R · 몸판 Ⓐ 에 직접 제도 · 한 장 소매 · 커프스 개더 1배(몸판 Ⓐ 만, 시안)", page: 49, methodPage: 49,
           availability: "available", presetId: "bunka-sleeve-R", note: null },
-        { id: "bunka-sleeve-S", symbol: "S", label: "S · Ⓡ + 소매 중심 평행 개더 띠 12 · 소매산 개더 띠 + 양쪽 6(몸판 Ⓐ 만, 시안)", page: 49, methodPage: 49,
+        { id: "bunka-sleeve-S", symbol: "S", label: t("note.sleeve-presets.note-18"), page: 49, methodPage: 49,
           availability: "available", presetId: "bunka-sleeve-S", note: null }
       ] },
-    { id: "shirt-sleeve", order: 8, label: "셔츠 소매", symbol: "T", page: 50, availability: "available", note: null,
-      familyNote: "Ⓣ — 몸판 Ⓐ 의 진동 둘레에 겹쳐 직접 제도한다(P.50 · 제도 방법 P.140–141): 앞 AH 다트를 닫아 옆으로 이동 · 어깨선 연장 8 에서 직각 뒤 4 / 앞 3.4 로 소매 경사 · 소매산 높이 = 평균 어깨 길이 × 3/4(P.137) · 소매산은 진동과 같은 길이(위 0.7 · 앞 아래 0.5 차이, 여유분 줄임 없음) · 소맷부리 = 뒤 소매 폭 × 3/4, 앞은 같은 분량을 자른다 · 앞뒤 중심선을 맞대 한 장 소매. Ⓤ(P.51)는 Ⓣ 와 같이 — 소매산 높이 1/2 · 경사 직각 뒤 1.3 / 앞 0.5 · 소매산 차이 0.5. 화면 검토용 시안(몸판 Ⓐ 만).",
+    { id: "shirt-sleeve", order: 8, label: t("note.sleeve-presets.note-19"), symbol: "T", page: 50, availability: "available", note: null,
+      familyNote: t("note.sleeve-presets.label-9"),
       variants: [
         { id: "bunka-sleeve-T", symbol: "T", label: "T · 몸판 Ⓐ 에 직접 제도 · 소매산 높이 = 평균 어깨 길이 × 3/4 · 한 장 소매(몸판 Ⓐ 만, 시안)", page: 50, methodPage: 50,
           availability: "available", presetId: "bunka-sleeve-T", note: null },
-        { id: "bunka-sleeve-U", symbol: "U", label: "U · Ⓣ 와 같이 · 소매산 높이 = 평균 어깨 길이 × 1/2 · 경사 ★ 뒤 1.3 / 앞 0.5 · 한 장 소매(몸판 Ⓐ 만, 시안)", page: 51, methodPage: 51,
+        { id: "bunka-sleeve-U", symbol: "U", label: t("note.sleeve-presets.note-20"), page: 51, methodPage: 51,
           availability: "available", presetId: "bunka-sleeve-U", note: null }
       ] },
-    { id: "raglan-sleeve", order: 9, label: "래글런 소매", symbol: "V", page: 52, availability: "available", note: null,
-      familyNote: "Ⓥ — 몸판 Ⓐ 에 소매 달림선(목 2/3 → 진동 가장 안쪽 ⟂ BL 의 뒤 중간점 / 앞 2/3)을 그리고 직접 제도한다(P.52 · 제도 방법 P.142–143): 앞 AH 다트 → 옆 · 경사 8 ⟂ 뒤 3.4 / 앞 4 · 소매산 높이 = 평균 어깨 길이 × 3/4 · 소매 달림선은 몸판과 같은 치수 · 소맷부리 = 뒤 소매 폭 × 3/4 · 뒤 어깨 다트는 소매 쪽에서 닫는다(P.160). 소매 중심선 = 솔기 → 소매 두 장(뒤·앞). 김님 확정 시안(2026-11-01 · 몸판 Ⓐ 만). Ⓦ — Ⓥ 와 같이 제도(P.53) · 소매산 높이 × 1/2 · 경사 뒤 1.3 / 앞 2 · 앞뒤 중심선을 맞대 한 장 소매(P.157) · 목 ~ SP = 어깨 다트(끝 = SP) · 폭 19.5 / 19.1 = 몸판 곡선 반전 기준 시안(2026-11-03 · 몸판 Ⓐ 만).",
+    { id: "raglan-sleeve", order: 9, label: t("note.sleeve-presets.note-21"), symbol: "V", page: 52, availability: "available", note: null,
+      familyNote: t("note.sleeve-presets.label-10"),
       variants: [
         { id: "bunka-sleeve-V", symbol: "V", label: "V · 몸판 Ⓐ 에 소매 달림선을 그리고 직접 제도 · 소매산 높이 = 평균 어깨 길이 × 3/4 · 두 장 소매(중심 솔기 · 몸판 Ⓐ 만)", page: 52, methodPage: 52,
           availability: "available", presetId: "bunka-sleeve-V", note: null },
-        { id: "bunka-sleeve-W", symbol: "W", label: "W · Ⓥ 와 같이 · 소매산 높이 = 평균 어깨 길이 × 1/2 · 경사 뒤 1.3 / 앞 2 · 한 장 소매(앞뒤 맞댐 · 어깨 다트 · 몸판 Ⓐ 만, 시안)", page: 53, methodPage: 53,
+        { id: "bunka-sleeve-W", symbol: "W", label: t("note.sleeve-presets.note-22"), page: 53, methodPage: 53,
           availability: "available", presetId: "bunka-sleeve-W", note: null }
       ] },
-    { id: "kimono-sleeve", order: 10, label: "기모노 소매", symbol: "X", page: 54, availability: "available", note: null,
-      familyNote: "Ⓧ — 몸판 Ⓐ 에서 소매 붙임선 없이 이어 제도한다(P.54 · 제도 방법 P.144–145): 앞 AH 다트 → 목둘레(옆 이동 불가) · 경사 8 ⟂ 뒤 1.6 / 앞 0.7 · ★선–옆선 중점 Ⓑ · 앞 Ⓕ = 뒤와 같은 ø · 소맷부리 = 소매 폭 × 3/4 · 겨드랑이 별도 덧천(폭선 ø+ø). 소매산·AH 이세는 적용되지 않는다(소매 달림선 없음). Ⓨ(P.55 위 프렌치 슬리브) — 어깨선 연장 5 → 연장선 직각 0.5 내림 → 직각 → 원래 진동에 곡선 합류 · 앞 AH 다트 → 옆 · 별도 소매 조각 없음. Ⓩ(P.55 아래 프렌치 슬리브 소매길이 12) — 어깨선 연장 12(경사 없음) → 직각 → 가이드 E–C 에서 뒤 0.7 / 앞 0.3 부풀림 → C 둥글림 2.5 · 2 → 옆선에 연결 · 앞 AH 다트 → 옆 · 별도 소매 조각 없음.",
+    { id: "kimono-sleeve", order: 10, label: t("note.sleeve-presets.note-23"), symbol: "X", page: 54, availability: "available", note: null,
+      familyNote: t("note.sleeve-presets.label-11"),
       variants: [
         { id: "bunka-sleeve-X", symbol: "X", label: "X · 몸판에서 이어진 소매 + 덧천(몸판 Ⓐ 만 · 앞 AH 다트 → 목둘레, 시안)", page: 54, methodPage: 54,
           availability: "available", presetId: "bunka-sleeve-X", note: null },
-        { id: "bunka-sleeve-Y", symbol: "Y", label: "Y · 프렌치 슬리브 — 몸판에서 이어진 소매(소매길이 5 · 끝 0.5 · 몸판 Ⓐ 만 · 앞 AH 다트 → 옆, 시안)", page: 55, methodPage: 55,
+        { id: "bunka-sleeve-Y", symbol: "Y", label: t("note.sleeve-presets.note-24"), page: 55, methodPage: 55,
           availability: "available", presetId: "bunka-sleeve-Y", note: null },
-        { id: "bunka-sleeve-Z", symbol: "Z", label: "Z · 프렌치 슬리브 — 몸판에서 이어진 소매(소매길이 12 · 경사 없음 · 옆선에 연결 · 몸판 Ⓐ 만 · 앞 AH 다트 → 옆, 시안)", page: 55, methodPage: 55,
+        { id: "bunka-sleeve-Z", symbol: "Z", label: t("note.sleeve-presets.note-25"), page: 55, methodPage: 55,
           availability: "available", presetId: "bunka-sleeve-Z", note: null }
       ] }
   ];

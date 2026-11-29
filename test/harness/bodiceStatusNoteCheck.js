@@ -4,6 +4,7 @@
 //   §0 정적(버튼·문구 = 같은 bodiceStatusView) · §1–5 박시 A 곡선 밑단 → 완료 → 밑단/여밈 수정 → 사유·숫자 → 맞춤 → 다시 완료 · §6 순수 조합
 //   설정(샌드박스·프로젝트·실제 그리기 경로)은 sideHemTaperCheck.js 와 같다. 표시만 검사 — 완료 게이트·형상 무변경.
 "use strict";
+require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 const vm = require("vm");
 const fs = require("fs");
 const path = require("path");

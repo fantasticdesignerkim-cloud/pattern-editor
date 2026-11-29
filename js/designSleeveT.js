@@ -361,7 +361,7 @@
       return { pairs: pairs };
     }, 12, 1e-4);
     if (st.fail) return fail(st.fail, { piece: st.piece, roots: st.roots, why: st.why, note: st.roots !== undefined ? "소매 폭선 위에서 «소매산 = 몸판 진동 길이» 해가 " + st.roots + "개" : undefined });
-    if (!st.settled) return fail("cap-offset-not-converged", { iterations: st.iterations, residualCm: st.residual, note: "소매산이 진동에서 떨어진 실측 최대 차이를 책 값에 맞추지 못함" });
+    if (!st.settled) return fail("cap-offset-not-converged", { iterations: st.iterations, residualCm: st.residual, note: t("note.design-sleeve-t.note-1") });
     var it2 = st.iterations - 1, settled = true;
     var chk = solve(sol, 1);   // 마지막 형상(같은 tB/tF — 통과한 뒤에는 크기를 더 고치지 않는다)에서 각 쪽 해가 하나인지 다시 확인(같은 해로 수렴해야 한다)
     if (chk.fail) return fail(chk.fail, { piece: chk.piece, roots: chk.roots, note: "소매 폭선 위에서 «소매산 = 몸판 진동 길이» 해가 " + chk.roots + "개" });
@@ -475,21 +475,21 @@
           note: V.capNote },
         back: half(hb, Tb, cB, nB), front: half(hf, Tf, cF, nF),
         cap: { back: hb.capLen, front: hf.capLen, total: hb.capLen + hf.capLen },
-        armhole: { back: hb.armholeLen, front: hf.armholeLen, total: hb.armholeLen + hf.armholeLen, note: "몸판 진동(봉제 길이 — 앞은 AH 다트를 닫은 상태 · 뒤는 진동 그대로)" },
-        ease: { back: hb.capLen - hb.armholeLen, front: hf.capLen - hf.armholeLen, total: hb.capLen + hf.capLen - hb.armholeLen - hf.armholeLen, note: "책: 소매산에 여유분 줄임 없음 — 소매산 = 진동(규칙)" },
+        armhole: { back: hb.armholeLen, front: hf.armholeLen, total: hb.armholeLen + hf.armholeLen, note: t("note.design-sleeve-t.note-2") },
+        ease: { back: hb.capLen - hb.armholeLen, front: hf.capLen - hf.armholeLen, total: hb.capLen + hf.capLen - hb.armholeLen - hf.armholeLen, note: t("note.design-sleeve-t.note-3") },
         cuff: { ratio: p.cuffRatio, cutCm: cut, back: cB, front: cF, totalCm: cuffTotal,
-          note: "뒤 소맷부리 = 뒤 소매 폭 × 3/4 · ● = 뒤 소매 폭 − 뒤 소맷부리 · 앞 = 앞 소매 폭 − ●(뒤와 같은 분량을 자른다) · 소맷부리선 직선(중심선 직각)" },
+          note: t("note.design-sleeve-t.note-4") },
         seams: {
-          underarm: { back: dist(hb.U, Cb), front: dist(hf.U, Cf), diffCm: dist(hb.U, Cb) - dist(hf.U, Cf), note: "소매 밑선(앞·뒤를 맞대 박는 솔기) — 길이 맞춤 강제 없음(실측)" },
-          center: { back: p.sleeveLengthCm, front: p.sleeveLengthCm, note: "앞뒤 소매 중심선 — 맞대어 한 장(솔기 아님)" }
+          underarm: { back: dist(hb.U, Cb), front: dist(hf.U, Cf), diffCm: dist(hb.U, Cb) - dist(hf.U, Cf), note: t("note.design-sleeve-r.note-4") },
+          center: { back: p.sleeveLengthCm, front: p.sleeveLengthCm, note: t("note.design-sleeve-r.note-7") }
         },
         frontDart: { moved: "side", apex: cp(mf.BP), angleDeg: mf.sideDart.angleDeg, mouthResidualCm: mf.mouthResidualCm, sideDropCm: p.sideDartDropCm, legs: mf.sideDart.legs.map(cp), widthCm: mf.sideDart.widthCm,
-          underarmBefore: cp(mf.U0), underarmAfter: cp(mf.U1), note: "앞 AH 다트를 닫아 옆선(진동 아랫점 아래 3 — «치수는 적당하게»)으로 이동 · 위쪽 고정 · 아래 옆 조각이 BP 축으로 회전 · 다트 끝 = BP(확정 제도점 — 박음 끝 후퇴 없음)" },
-        backDart: { moved: false, note: "뒤 어깨 다트는 그대로(도해) — 소매는 원래 SP 에서 제도. 소매산 높이 측정만 P.137 봉제 상태(다트를 닫은 SP)를 쓴다" },
-        joints: { capAtSP: g1(capB[capB.length - 1], capF[0]), capAtSPNote: "앞뒤 소매산이 SP 에서 맞닿는 각 — 맞댄 한 장 소매산 전체가 곡률 연속 곡선 하나라 0(SP 방향은 곡선이 정한다)" },
+          underarmBefore: cp(mf.U0), underarmAfter: cp(mf.U1), note: t("note.design-sleeve-t.note-5") },
+        backDart: { moved: false, note: t("note.design-sleeve-t.note-6") },
+        joints: { capAtSP: g1(capB[capB.length - 1], capF[0]), capAtSPNote: t("note.design-sleeve-t.cap-at-spnote-1") },
         capCurve: { method: "C2 cubic spline(chord-length knots · natural ends) through bodice armhole + smooth offset targets", sampleCm: SAMPLE_CM, pieces: cj.sleeveCap.length, amplitudes: { back: hb.amplitudes, front: hf.amplitudes }, iterations: cj.iterations, settled: cj.settled },
         notches: { back: { sCm: nB.sCm, offsetCm: nB.offsetCm, mark: "‖" }, front: { sCm: nF.sCm, offsetCm: nF.offsetCm, mark: "|" },
-          note: "맞춤 표시 = 마지막 ★ 의 진동 호 위치 — 진동·소매산 모두 SP 에서 같은 호 길이(봉제 맞춤)" },
+          note: t("note.design-sleeve-t.note-7") },
         draftLayer: { back: draftLayer(hb, cB, nB), front: draftLayer(hf, cF, nF), frontDart: { BP: cp(mf.BP), legs: [cp(mf.S3r), cp(mf.S3)], oldLegs: [cp(mf.upperMouth), cp(mf.lowerMouth)], oldUnderarm: cp(mf.U0), oldSide: L(mf.U0, mf.S3) } },
         unconfirmed: V.unconfirmed.slice(),
         checks: { closed: true, connected: true, maxGapCm: Math.max(sGap, fl.gapCm), selfIntersection: false, frontBodiceSelfIntersection: false, singlePiece: true }
@@ -501,19 +501,19 @@
     return out;
   }
   var VARIANT_T = Object.freeze({ defaults: DEFAULTS, rule: "pattern-school-p50-shirt-sleeve-T(2026-10-28 draft)",
-    capNote: "P.137 1·2: 다트를 닫은 봉제 상태의 SP → 진동 아랫점 수직 거리 평균 × 3/4 — 소매 폭선 = SP 에서 중심선을 따라 ◉",
-    unconfirmed: Object.freeze(["소매산 곡선 구성(맞댄 한 장 전체를 곡률 연속 곡선 하나로 · 목표선 = 진동 + 매끈한 차이(실측 최대 0.7 / 0.5) · 목표점 3cm 간격 · SP 쪽 볼록 기울기 상한 = 중심선 직각 — 구현 관례)",
-      "★ 위치 = 수정 가능한 시안값(진동 호 비율 뒤 0.72 · 앞 0.44 / 0.72 — P.140–141 도해 참고값)"]) });
+    capNote: t("note.design-sleeve-t.cap-note-1"),
+    unconfirmed: Object.freeze([t("note.design-sleeve-t.unconfirmed-1"),
+      t("note.design-sleeve-t.unconfirmed-2")]) });
   // Ⓤ 출처 구분: book = P.51 에서 읽힌 확정 수치 · inherited = «Ⓣ 와 같이» 로 승계한 Ⓣ 의 책 절차 · convention = Ⓣ 시안 관례(책 수치 아님).
   //   ※ P.51 도해의 ★ 표시는 «소매 경사»(직각 1.3 / 0.5)를 가리킨다 — 이 엔진의 ★(소매산이 진동과 만나는 점, Ⓣ 관례)과 다른 기호다.
   var VARIANT_U = Object.freeze({ defaults: DEFAULTS_U, rule: "pattern-school-p51-shirt-sleeve-U(2026-10-29 draft, T engine)",
-    capNote: "P.137 1·2: 다트를 닫은 봉제 상태의 SP → 진동 아랫점 수직 거리 평균 × 1/2(P.51 — 소매산을 낮춰 소매 폭을 넓힌다) — 소매 폭선 = SP 에서 중심선을 따라 ◉",
-    unconfirmed: Object.freeze(["소매산 곡선 구성(Ⓣ 관례 승계 — 맞댄 한 장 전체를 곡률 연속 곡선 하나로 · 진동 + 매끈한 차이(실측 최대 0.5 / 0.5) · 목표점 3cm · SP 쪽 볼록 기울기 상한)",
-      "진동 접점 위치 = Ⓣ 시안값 승계(진동 호 비율 뒤 0.72 · 앞 0.44 / 0.72) — P.51 도해에서 따로 읽지 않음",
-      "관찰: B83 기본값에서 소매산 꼭대기가 SP 보다 앞쪽에서 약 0.13 높고 SP 부근이 평평하다(SP 곡률 ≈ −0.04) — P.51 도해의 0.5 차이가 SP 바로 아래라 그대로 둠",
-      "소맷부리 = Ⓣ 방식 승계(뒤 폭 × 3/4 · 앞 = 폭 − ●) — P.51 에 소맷부리 수치 없음, «Ⓣ 와 같이» 로 해석(김님 지시)"]),
+    capNote: t("note.design-sleeve-t.cap-note-2"),
+    unconfirmed: Object.freeze([t("note.design-sleeve-t.unconfirmed-3"),
+      t("note.design-sleeve-t.unconfirmed-4"),
+      t("note.design-sleeve-t.unconfirmed-5"),
+      t("note.design-sleeve-t.unconfirmed-6")]),
     lineage: Object.freeze({ sameAs: "T", page: 51,
-      book: Object.freeze(["소매산 높이 = 평균 어깨 길이 × 1/2(P.137 봉제 상태)", "경사: 어깨선 연장 8 에서 직각 뒤 1.3 / 앞 0.5(도해 ★ = 소매 경사)", "소매산 차이 뒤 위 0.5 · 앞 위 0.5 · 앞 아래 0.5", "앞 AH 다트 → 옆 · 뒤 어깨 다트 그대로(도해)", "소매산 = 진동(여유분 줄임 없음 · 이세 0)"]),
+      book: Object.freeze([t("note.design-sleeve-t.book-1"), t("note.design-sleeve-t.book-2"), t("note.design-sleeve-t.book-3"), t("note.design-sleeve-t.book-4"), t("note.design-sleeve-t.book-5")]),
       inherited: Object.freeze(["옆 다트 위치 3(P.140 «적당하게»)", "소맷부리 뒤 폭 × 3/4 · 앞 = 폭 − ●(P.141 4·7)", "앞뒤 중심선 맞대 한 장(P.157)"]),
       convention: Object.freeze(["소매산 = 맞댄 한 장 전체 곡률 연속 곡선(목표점 3cm)", "진동 접점 위치 0.72 / 0.44 · 0.72(도해 참고)", "SP 쪽 볼록 기울기 상한 = 중심선 직각"]) }) });
   function draftSleeveT(bodice, aGeometry, params) { return draftShirt(bodice, aGeometry, params, VARIANT_T); }

@@ -4,6 +4,7 @@
 //   띠 바깥 개더 범위(호 길이) · 접속·폐곡선·자기교차 · G = 0 ⇒ Ⓡ 와 같음 · 원본 불변 · 완료본 소유·무효화 · 입력 거부(Ⓡ 거부 계승) · 스윕 · 표시 · 배선.
 //   node test/harness/sleeveSCheck.js
 // ══════════════════════════════════════════════
+require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 const vm = require("vm");
 const fs = require("fs");
 const path = require("path");

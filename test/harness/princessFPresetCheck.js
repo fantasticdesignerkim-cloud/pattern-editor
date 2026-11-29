@@ -4,6 +4,7 @@
 //   → Ⓔ 의 designPrincess 경로를 그대로 쓰고, 몸판 파라미터만 다르다(옆선 −1.5 · 다트 폭 절대 +1 / +1.5). 조각 수·절개 규칙·AH 닫기는 Ⓔ 와 같다.
 // 범위: (1) 카탈로그·파라미터 계약 (2) Ⓔ 와 같은 것/다른 것 (3) 다트 폭·마름모·옆선·밑단 수치 (4) 물리 (5) 엔진 원자적 거부
 //       (6) 체크포인트 독립 재계산·변조 거부·완료본/hash (7) 표시 (8) 기존 실행 가능 프리셋(Ⓔ 포함 16종) geometry 바이트 불변(HEAD 9d9a9d7 실측)
+require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 const vm = require("vm");
 const fs = require("fs");
 const path = require("path");

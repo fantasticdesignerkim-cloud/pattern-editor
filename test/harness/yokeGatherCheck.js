@@ -2,6 +2,7 @@
 //   node test/harness/yokeGatherCheck.js
 // 범위: 프리셋 Ⓡ · geometry(요크 Ⓠ 와 바이트 동일, 몸판만 중심 띠) · 분량 공식(뒤 10cm 고정 / 앞 = 앞중심→다트 끝 − 1cm) ·
 //       이음 길이 차 · 체크포인트 독립 재계산·변조 거부 · 완료본 보존/hash · 표시(개더 라벨·배치 겹침 0) · A~Ⓠ 바이트 불변.
+require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 const vm = require("vm");
 const fs = require("fs");
 const path = require("path");

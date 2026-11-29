@@ -5,6 +5,7 @@
 //   원본 불변 · Ⓥ 보존 · Ⓐ 게이트 · 입력/몸판 무효화 · 거부 시 상태 보존 · 완료본 · 카라 목둘레 계약 · 표시(겹침 없음) · 배선.
 //   node test/harness/sleeveWCheck.js
 // ══════════════════════════════════════════════
+require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 const vm = require("vm");
 const fs = require("fs");
 const path = require("path");

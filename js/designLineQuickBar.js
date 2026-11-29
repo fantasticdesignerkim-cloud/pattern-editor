@@ -33,8 +33,8 @@
   const PAD = 12;        // 가림 판정 여유(막대 사각형을 이만큼 키워 점이 들어오면 «가림»)
   const DRAG_PX = 4;     // 이 이상 움직이면 캔버스 드래그로 본다(패널 자리·행 구성 고정 · designLineTool DRAG_PX 와 같은 값)
   const FIT_RATIO = 0.25; // 접힌 패널 높이 예산 = 캔버스 높이의 25%(2026-11-11 김님 리뷰 «20~25% 이내»)
-  const ROLE_LABEL = { cut: "절개선", boundary: "외곽", guide: "보조선" };
-  const EDIT_NOTE = "편집 중 · 손을 떼면 다시 검사합니다";   // 드래그 중: 놓을 때만 확정되는 판정은 현재값인 척 보이지 않는다
+  const ROLE_LABEL = { cut: "절개선", boundary: "외곽", guide: t("note.design-line-quick-bar.guide-1") };
+  const EDIT_NOTE = t("note.design-line-quick-bar.edit-note-1");   // 드래그 중: 놓을 때만 확정되는 판정은 현재값인 척 보이지 않는다
 
   // ── 순수: 도구 상태 → 막대 표시 모델 ──
   // s = {design, mode, draft:{piece,n}|null, canFinish, sel:{id,piece,role,lock}|null}

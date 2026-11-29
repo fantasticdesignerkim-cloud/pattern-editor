@@ -2,6 +2,7 @@
 //   node test/harness/yokeSeamCheck.js
 // 범위: 엔진만(프리셋·UI·renderer·checkpoint 미연결). 이음선 = 다트 apex 를 지나는 수평선,
 //       앞 AH 다트·뒤 어깨 다트 전량 흡수, 요크·몸판은 별개 폐곡선, 밑단 옆 +1.
+require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 const vm = require("vm");
 const fs = require("fs");
 const path = require("path");

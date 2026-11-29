@@ -2,6 +2,7 @@
 // sleeveDUICheck.js — 소매 Ⓓ(P.42 플레어) 연결 회귀: 카탈로그 · sleeveDApply(적용·차단·재제도·배타) · 표시 줄 · 완료본(sleeveCheckpoint) · 제작 정보(sleeveAnnotation) · 배선.
 //   엔진은 designSleeveDCheck 가 전담한다.   node test/harness/sleeveDUICheck.js
 // ══════════════════════════════════════════════
+require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 const vm = require("vm");
 const fs = require("fs");
 const path = require("path");

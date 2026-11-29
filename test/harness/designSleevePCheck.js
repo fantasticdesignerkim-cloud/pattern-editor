@@ -6,6 +6,7 @@
 //   (6) 입력·결정성·수치 가드 구분 (7) sweep(기장 × 계수 × 몸판 A·Ⓖ)
 //   node test/harness/designSleevePCheck.js
 // ══════════════════════════════════════════════
+require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 const vm = require("vm");
 const fs = require("fs");
 const path = require("path");

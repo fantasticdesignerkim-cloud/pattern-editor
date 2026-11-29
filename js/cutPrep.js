@@ -165,7 +165,7 @@
     if (!(piece.construction && piece.construction.some(function (c) { return c && c.dart; })) && orig && Array.isArray(orig.construction)
         && JSON.stringify(piece.outline) === JSON.stringify(orig.outline)) {
       out.construction = orig.construction;
-      out.notes.push("다트 다리 = 원래 몸판 그대로(외곽 동일)");
+      out.notes.push(t("note.cut-prep.note-1"));
     }
     var pr = underarmPair(orig);
     if (pr) {
@@ -419,7 +419,7 @@
       if (!sPid && !sRef.length) info.push("소매 중심선·EL 없음 — 원형 소매 기준(라인 미적용)으로 완료된 소매라 제도 기준선이 없습니다 · 디자인 ▸ 소매에서 «라인 적용» 후 다시 완료하면 표시");
       else if (sPid === "bunka-sleeve-A" && !sRef.some(function (m) { return m.kind === "sleeve-elbow"; }))
         info.push("EL 없음 — 이 소매 Ⓐ 완료본에 EL 값이 없습니다(EL 도입 전 저장본이거나 소매길이가 EL 보다 짧아 생략) · 소매 탭에서 다시 적용하면 소매길이가 EL 보다 길 때 표시");
-      add("sleeve", "sleeve-" + nm, SLEEVE_PIECE_LABEL[nm] || "소매", "designResult.sleeve.geometry", g.outline, { note: nm === "sleeve" && Array.isArray(g.pieces) ? "앞·뒤를 맞댄 한 장" : null, construction: g.construction,
+      add("sleeve", "sleeve-" + nm, SLEEVE_PIECE_LABEL[nm] || "소매", "designResult.sleeve.geometry", g.outline, { note: nm === "sleeve" && Array.isArray(g.pieces) ? t("note.cut-prep.note-2") : null, construction: g.construction,
         edgeNames: (s.origin && s.origin.presetId === "bunka-sleeve-A" && g.outline.length === 4) ? SLEEVE_A_EDGES : null,
         marks: sRef });   // 소매 Ⓐ 외곽 순서 계약 [소매산, 뒤 옆선, 앞 옆선, 소맷부리]
     } else if (g.sleevePiece === false) info.push("소매 조각 없음 — 몸판 일체형 소매" + (sym ? "(" + sym + ")" : "") + "라 소매는 몸판 조각 안에 있습니다");
@@ -447,7 +447,7 @@
       var part = c[m[0]];
       if (!part || !part.geometry) { if (!(c.type === "shirt-two-piece" && m[0] === "body")) missing.push({ id: "collar-" + m[0], label: m[1], reason: "완료본에 이 조각 형상이 없습니다" }); return; }
       add("collar", "collar-" + m[0], m[1], "designResult.collar." + m[0] + ".geometry", part.geometry.outline,
-        { note: c.symmetry === "half-cb-fold" ? "뒤중심 접힘 반쪽(펼치기 전)" : null });
+        { note: c.symmetry === "half-cb-fold" ? t("note.cut-prep.note-3") : null });
     });
 
     // 디테일 — 셔츠 앞 주머니(오각 패치 1장 · designResult.pocket 이 있을 때만). 독립 조각 + 해당 앞판 위 달림선(비재단 표시).
@@ -866,7 +866,7 @@
       var s0 = pr ? arcAtVertex(edgeChain(sl, cap), pr.splitPoint) : null, AH = R.bodice && R.bodice.armholeLengths;
       if (s0 == null) todo.push({ what: "소매산점", why: "소매 형상의 앞/뒤 분할점을 소매산 선 위 꼭짓점에서 찾지 못함" });
       else add(sl, cap, s0, { id: "sleeve-cap-top", kind: "cap-top", name: "소매산점", pairId: "cap-sp", side: "소매",
-        basis: "소매 형상의 앞/뒤 분할점(designSleeve.capPrimitives · 소매산 길이 측정과 같은 점) — [패턴학교] P.164 «소매산점»",
+        basis: t("note.cut-prep.basis-1"),
         pair: AH && pr ? { a: "몸판 어깨선 끝(SP · 모서리라 몸판에는 표시 안 함)", b: "소매산 뒤 " + c2s(r4(pr.lengths.back)) + " / 앞 " + c2s(r4(pr.lengths.front)) + " · 몸판 진동 뒤 " + c2s(AH.back) + " / 앞 " + c2s(AH.front), diffCm: r4(pr.lengths.total - AH.front - AH.back), diffText: "이세 합계" } : null });
     } else if (R.sleeve && R.sleeve.geometry) todo.push({ what: "소매산점", why: "소매 Ⓐ(변 이름이 있는 소매)만 1차 지원" });
     // ③ 밴드 SNP
@@ -1519,13 +1519,13 @@
     var id = p.id, E = function (re) { return (p.edges || []).filter(function (e) { return re.test(e.id); })[0]; }, no = function (w) { return { angleDeg: null, why: w }; };
     if (id === "front" || id === "back") return { angleDeg: 90, basis: "앞·뒤 중심선과 평행 — " + GRAIN_P169 };
     if (id === "sleeve-sleeve") return { angleDeg: 90, basis: "소매 중심선과 평행 — " + GRAIN_P169 };
-    if (id === "pocket") return { angleDeg: 90, basis: "앞판 식서와 같은 세로 방향 — 앱 기본값(P.100 에는 식서 표시를 확인하지 못함)", basisKind: "app" };
+    if (id === "pocket") return { angleDeg: 90, basis: t("note.cut-prep.basis-2"), basisKind: "app" };
     if (id === "cuff") { var ce = E(/^attach-edge$/); if (!ce) return no("커프스 달림선을 찾지 못함"); var cd = edgeDir(p, ce); return { angleDeg: angleOfDir(cd.dx, cd.dy), basis: "커프스 길이 방향 — " + GRAIN_P169 }; }
     if (id === "collar-stand" || id === "collar-body") { var cb = E(/^cb(-|$)/); if (!cb) return no("뒤중심선을 찾지 못함"); var d = edgeDir(p, cb); if (Math.hypot(d.dx, d.dy) < 1e-6) return no("뒤중심선 길이 0");
       return { angleDeg: angleOfDir(-d.dy, d.dx), basis: "뒤중심과 직각(길이 방향) — " + GRAIN_P169 }; }
     if (id === "vent-placket" || id === "vent-bias") { var fm = (p.marks || []).filter(function (m) { return m.kind === "fold"; })[0], g = fm && fm.segs && fm.segs[0]; if (!g) return no("접는선을 찾지 못함");
       var fa = angleOfDir(g.to.x - g.from.x, g.to.y - g.from.y);
-      return id === "vent-placket" ? { angleDeg: fa, basis: "덧단 길이 방향 — " + GRAIN_P169 } : { angleDeg: normAngle(fa - 45), basis: "바이어스 — 길이 방향에서 45°(P.91)" }; }
+      return id === "vent-placket" ? { angleDeg: fa, basis: "덧단 길이 방향 — " + GRAIN_P169 } : { angleDeg: normAngle(fa - 45), basis: t("note.cut-prep.basis-3") }; }
     return no("교재 근거를 아직 확인하지 못한 조각 — 각도를 직접 지정");
   }
   function polyOf(segs) { var o = sample(segs, 24); return o; }
@@ -2000,7 +2000,7 @@
         : "단춧구멍 출력 안 함 — 오른앞판을 확인하지 못했습니다" + (pa && pa.reason ? ": " + pa.reason : ""));
     });
     (d.holeWhy || []).forEach(function (t) { notes.push("단춧구멍 출력 안 함 — " + t); });
-    if (d.previewPartsIgnored) notes.push("디자인 화면의 «파트 분리» 미리보기는 완료 패키지에 없어 재단 조각에 넣지 않았습니다");
+    if (d.previewPartsIgnored) notes.push(t("note.cut-prep.note-4"));
     if (notes.length) { box.appendChild(li("cut-list-h", "참고")); notes.forEach(function (t) { box.appendChild(li("cut-info", esc(t))); }); }
     var src = $("cutSource");
     if (src) src.textContent = "Design 완료본 #" + d.resultHash + (d.sourceBlock.version != null ? " · 원형 v" + d.sourceBlock.version : "") + " · 시접 설정은 프로젝트 파일을 저장할 때 함께 저장됩니다(자동 저장 아님 · 파일은 디자인 단계로 열림)";

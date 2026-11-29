@@ -8,6 +8,7 @@
 //   node test/harness/i18nKeysCheck.js
 // ══════════════════════════════════════════════
 "use strict";
+require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 const fs = require("fs"), path = require("path"), vm = require("vm"), os = require("os"), cp = require("child_process");
 const V = require("./versionHelper");
 const ROOT = path.join(__dirname, "..", "..");

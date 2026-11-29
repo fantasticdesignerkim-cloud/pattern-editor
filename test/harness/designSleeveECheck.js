@@ -3,6 +3,7 @@
 //   (1) API·상수 (2) 대칭·부모 변환·각 틈 실제 ∅/3(독립 재구성) (3) 소맷부리 8 끝점 곡선 (4) 소매산 꺾임 3곳 재제도·길이/이세 (5) 외곽 (6) 결정성 (7) sweep
 //   node test/harness/designSleeveECheck.js
 // ══════════════════════════════════════════════
+require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 const vm = require("vm");
 const fs = require("fs");
 const path = require("path");

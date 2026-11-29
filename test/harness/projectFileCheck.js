@@ -10,6 +10,7 @@
 //   §5 저장 전 마무리 — 그리는 중 선 = 저장 거부(조용한 유실 없음) · 교체 실패 시 원형 완료본 되돌림
 // ══════════════════════════════════════════════
 "use strict";
+require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 const vm = require("vm");
 const fs = require("fs");
 const path = require("path");

@@ -2218,7 +2218,7 @@ function startDartMove() {
   dartMoveState.fixedPts      = null;
   setBtn("취소", "#cc3333", true);
   setApplyEnabled(false);
-  setHint("앞판 / 뒤판을 선택하세요");
+  setHint(t("note.dart-move.set-hint-1"));
   setSideRowVisible(true);
   setSideActive(null);
   render();
@@ -2298,7 +2298,7 @@ function resetDartMove() {
   dartMoveState.appliedBack   = null;
   setBtn("다트이동 시작", "");  // idle=회색(inline 제거 → 곡선편집과 동일)
   setApplyEnabled(false);
-  setHint("다트이동 결과를 초기화했습니다");
+  setHint(t("note.dart-move.set-hint-2"));
   setSideRowVisible(false);
   setSideActive(null);
   render();
@@ -2363,11 +2363,11 @@ function getDartMoveUiSnapshot() {
 function applyDartMove() {
   dbg('[dartMove] applyDartMove 실행', { cutPoint: dartMoveState.cutPoint, rotateSegs: dartMoveState.rotateSegs?.length, fixedSegs: dartMoveState.fixedSegs?.length });
   if (!dartMoveState.cutPoint || dartMoveState.cutSegIndex < 0) {
-    setHint("먼저 외곽선 위에서 다트 이동 위치를 선택하세요");
+    setHint(t("note.dart-move.set-hint-3"));
     return;
   }
   if (!dartMoveState.rotatePts) {
-    setHint("회전 조각이 준비되지 않았습니다");
+    setHint(t("note.dart-move.set-hint-4"));
     return;
   }
 
@@ -2378,7 +2378,7 @@ function applyDartMove() {
   // 퇴화 다트 차단: 회전량이 사실상 0이면 적용해도 입구가 안 벌어진 다리 두 개가
   // 같은 자리에 겹쳐 방사형 잔선만 남는다 — 적용 자체를 막는다.
   if (Math.abs(angle) < MIN_DART_ANGLE_RAD) {
-    setHint("회전량이 너무 작습니다 — 핸들을 드래그해서 다트를 벌린 뒤 적용하세요");
+    setHint(t("note.dart-move.set-hint-5"));
     return;
   }
 
@@ -2424,7 +2424,7 @@ function applyDartMove() {
   // 없으면 재bake·재평가하지 않고 정상 거부한다(단일 소스 유지, 상태는 그대로).
   const _ev = getCurrentDartEvaluation();
   if (!_ev) {
-    setHint("평가 결과가 없습니다 — 핸들을 다시 드래그해 주세요");
+    setHint(t("note.dart-move.set-hint-6"));
     return;   // mode/userAngle/evaluation/evalCtx 미변경 (드래그 유지)
   }
 
@@ -2451,11 +2451,11 @@ function applyDartMove() {
         ? ((_m.openDartSumRad / _m.budgetRatio) * 180 / Math.PI).toFixed(0) : "?";
       setHint(`이 위치/조각은 가슴다트를 복제합니다 (열린 다트 합 ${_usedDeg}° > 예산 ${_budDeg}°) — 다른 조각/위치를 선택하세요`);
     } else if (_r.includes("self-intersection")) {
-      setHint(`이 위치/각도는 패턴이 겹칩니다 — 각도를 줄이거나 다른 조각/위치를 선택하세요`);
+      setHint(t("note.dart-move.set-hint-7"));
     } else if (_r.includes("discontinuous") || _r.includes("loop-open")) {
-      setHint(`형상이 제대로 연결되지 않았습니다 — 다른 조각/위치를 선택하세요`);
+      setHint(t("note.dart-move.set-hint-8"));
     } else {
-      setHint(`이 위치/각도는 적용할 수 없습니다 — 다른 조각/위치를 선택하세요`);
+      setHint(t("note.dart-move.set-hint-9"));
     }
     dbg('[apply] evaluation invalid로 차단', _r);
     return;   // mode/userAngle/evaluation/evalCtx 미변경 (드래그 유지)
@@ -2847,7 +2847,7 @@ function initDartMoveClickHandler() {
       const inA = pointInPolygon(clickPt, dartMoveState.pieceA?.pts || []);
       const inB = pointInPolygon(clickPt, dartMoveState.pieceB?.pts || []);
       const chosen = inA ? "A" : inB ? "B" : null;
-      if (!chosen) { setHint("조각 안쪽을 클릭하세요"); return; }
+      if (!chosen) { setHint(t("note.dart-move.set-hint-10")); return; }
 
       const rotatePiece = chosen === "A" ? dartMoveState.pieceA : dartMoveState.pieceB;
       const fixedPiece  = chosen === "A" ? dartMoveState.pieceB : dartMoveState.pieceA;
@@ -2888,7 +2888,7 @@ function initDartMoveClickHandler() {
       // 다트(다리 두 개가 같은 자리에 겹친 방사선)가 남는다(실측: 무작위 재현에서
       // "필요없는 선" 잔선의 직접 원인이 이 케이스였음).
       if (!_candidate.valid) {
-        setHint("이 위치/조각은 회전할 공간이 없습니다 — 다른 조각이나 위치를 선택하세요");
+        setHint(t("note.dart-move.set-hint-11"));
         render();
         return;
       }
@@ -2925,7 +2925,7 @@ function initDartMoveClickHandler() {
       const resultB  = findCutPointBack({ x: cx, y: cy }, segsBack, d.pts, d.formula, B);
 
       if (resultB?.blocked) {
-        setHint("다트 끝점 근처는 선택할 수 없습니다");
+        setHint(t("note.dart-move.set-hint-12"));
         render();
         return;
       }
@@ -2947,7 +2947,7 @@ function initDartMoveClickHandler() {
         dartMoveState.hoverPoint    = null;
         dartMoveState.hoverSegIndex = -1;
         setApplyEnabled(false);
-        setHint("회전할 조각을 클릭하세요 (하늘색 또는 주황색)");
+        setHint(t("note.dart-move.set-hint-13"));
       } else {
         setHint(`뒤판 외곽선 근처를 클릭하세요 x=${cx.toFixed(1)} y=${cy.toFixed(1)}`);
       }
@@ -2962,8 +2962,8 @@ function initDartMoveClickHandler() {
     if (result?.blocked) {
       setApplyEnabled(false);
       setHint(result.reason === "baked-dart-mouth"
-        ? "이미 열린 다트 입구 근처는 선택할 수 없습니다"
-        : "기존 다트 끝점 G/GG 근처는 선택할 수 없습니다");
+        ? t("note.dart-move.set-hint-14")
+        : t("note.dart-move.set-hint-15"));
       render();
       return;
     }
@@ -2987,7 +2987,7 @@ function initDartMoveClickHandler() {
       dartMoveState.hoverPoint    = null;
       dartMoveState.hoverSegIndex = -1;
       setApplyEnabled(false);
-      setHint("회전할 조각을 클릭하세요 (하늘색 또는 주황색)");
+      setHint(t("note.dart-move.set-hint-13"));
     } else {
       setApplyEnabled(false);
       setHint(`앞판 외곽선 근처를 클릭하세요 x=${cx.toFixed(1)} y=${cy.toFixed(1)}`);
@@ -3170,7 +3170,7 @@ function dartEndDrag(e, why) {
   const finalW = (_p && _pivot && dartMoveState.cutPoint)
     ? dartOpenWidth(dartMoveState.cutPoint, _pivot, dartMoveState.userAngle).toFixed(1)
     : "?";
-  setHint(why === "multi" ? "두 손가락은 화면 이동·확대입니다 — 회전은 처음 각도로 되돌렸습니다" : `확정: ${finalW}cm — 적용 버튼을 눌러 완료`);
+  setHint(why === "multi" ? t("note.dart-move.set-hint-16") : `확정: ${finalW}cm — 적용 버튼을 눌러 완료`);
   if (why === "multi") render();
 }
 function dartConsumeGestureClick(e) {

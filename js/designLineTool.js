@@ -33,7 +33,7 @@
   const PIECE_GEOM_KEYS = { front: ["front", "shared"], back: ["back"], sleeve: ["sleeve"] };
   const SNAP_LABEL = { anchor: "기존 anchor", endpoint: "형상 끝점", outline: "외곽선", grid: "격자 0.5cm", seam: "옆선 목표 길이" };
   const BODICE_COMPOSE_OPTS = Object.freeze({ inheritSideSeam: true });   // 몸판 앞·뒤 합성(designOutline) 전용 — 옆선 의미 승계
-  const ROLE_LABEL = { cut: "절개선", boundary: "외곽 대체선", guide: "보조선" };
+  const ROLE_LABEL = { cut: "절개선", boundary: "외곽 대체선", guide: t("note.design-line-quick-bar.guide-1") };
 
   let mode = "off";
   let draft = null, drawDrag = null, lastDown = null;   // draw 상태(lastDown = 직전 pointerdown 시각·위치)
@@ -765,21 +765,21 @@
     if (mode !== "draw" || !draft || draft.anchors.length < 2) return false;
     return !lineDegenerate(segmentsFromAnchors(draft.anchors));
   }
-  const FINISH_OFF_TIP = "서로 다른 점을 2개 이상 찍으면(또는 곡선을 드래그하면) 누를 수 있습니다";
+  const FINISH_OFF_TIP = t("note.design-line-tool.finish-off-tip-1");
   function syncFinishButton() {
     const bf = document.getElementById("btnDesignFinish"); if (!bf) return;
     const on = draftFinishable();
     bf.disabled = !on; bf.setAttribute("aria-disabled", on ? "false" : "true");
     if (on) bf.removeAttribute("title"); else bf.setAttribute("title", FINISH_OFF_TIP);
   }
-  const DRAW_NOTE = "클릭=직선 점 · 드래그=곡선 · 끝나면 «그리기 완료»(Enter·더블클릭도 됨)";
-  const SELECT_NOTE = "선을 클릭해 선택 · Delete 삭제 · anchor/핸들 드래그 편집 · Esc 해제";
+  const DRAW_NOTE = t("note.design-line-tool.draw-note-1");
+  const SELECT_NOTE = t("note.design-line-tool.select-note-1");
 
   // ── 모드 전환(그리기/선택 상호배타) ──
   function setMode(m) {
     mode = m; draft = null; drawDrag = null; lastDown = null; editDrag = null; selectedId = null; snapHint = null; hoverPt = null;
     if (window.designLayout && window.designLayout.cancelLayoutDrag) window.designLayout.cancelLayoutDrag();   // 진행 중 배치 드래그 취소
-    setNote(m === "draw" ? "첫 점을 클릭(또는 드래그)하세요" : m === "select" ? SELECT_NOTE : "");
+    setNote(m === "draw" ? t("note.design-line-tool.set-note-1") : m === "select" ? SELECT_NOTE : "");
     syncButtons(); syncRoleButtons(); syncCutStatus(); rerender();
   }
   function getSnapHint() { return snapHint ? { piece: snapHint.piece, point: { x: snapHint.point.x, y: snapHint.point.y }, type: snapHint.type } : null; }
@@ -800,7 +800,7 @@
   //   ③ 기존 선 따라 = 기준점과 커서가 같은 기존 열린 선(패턴선 하나 / 이름이 같은 외곽 구간 하나) 위에 있을 때만 그 사이 호 길이.
   //      다른 구간·닫힌 선·여러 선이 겹친 점은 임의로 짧은 쪽을 고르지 않고 사유만 보인다.
   const EDGE_KO = { "side-seam": "옆선", armhole: "진동", hem: "밑단", waist: "허리", center: "중심선", neckline: "네크라인", shoulder: "어깨", "yoke-seam": "요크 이음선", "princess-seam": "프린세스 이음선" };
-  const ROLE_KO = { cut: "절개선", boundary: "외곽 대체선", guide: "보조선" };
+  const ROLE_KO = { cut: "절개선", boundary: "외곽 대체선", guide: t("note.design-line-quick-bar.guide-1") };
   const MEASURE_ON_TOL = 2e-3;   // cm — snap 은 adaptive flatten(FLAT_TOL 1e-4) 위로 놓이므로 실제 곡선과의 거리는 이보다 훨씬 작다
   function arcLenOf(seg) {
     const BC = window.bodiceCheckpoint;
@@ -842,7 +842,7 @@
     lines().forEach(l => { if (l.piece === piece && Array.isArray(l.segments) && l.segments.length) chains.push({ name: ROLE_KO[l.role || "guide"] || "선", segs: l.segments.map(cloneSeg) }); });
     let note = null;
     const dpc = (piece === "front" || piece === "back") ? displayedDerivedPiece(p, piece) : null;
-    if (dpc) note = "소매 파생 몸판 외곽은 따라 재기 미지원";
+    if (dpc) note = t("note.design-line-tool.note-1");
     else {
       const dO = p.working.designOutline && p.working.designOutline[piece];
       const prims = (dO && Array.isArray(dO.outline) && dO.outline.length) ? dO.outline : (PIECE_GEOM_KEYS[piece] || [piece]).reduce((a, k) => a.concat((p.working.geometry[k] && p.working.geometry[k].outline) || []), []);
@@ -925,15 +925,15 @@
   //   역할은 기본 guide 그대로(자동 지정 없음) — 사용자가 절개선/외곽/보조선을 고른다. 다시 그리려면 «선·곡선 그리기» 버튼.
   //   점 2개 미만(한 점)·Esc 취소는 이 경로에 오지 않는다(그리기 모드 유지 · 선택 없음).
   function commitDraft() {
-    if (!draft || draft.anchors.length < 2) { setNote("점 2개 이상 필요"); return false; }
-    if (!draftFinishable()) { setNote("길이 0 인 선은 만들 수 없음 · 서로 다른 점 2개 이상 필요"); return false; }   // 실제로 퇴화한 길이 0 선(종이 위에 없는 선)
+    if (!draft || draft.anchors.length < 2) { setNote(t("note.design-line-tool.set-note-2")); return false; }
+    if (!draftFinishable()) { setNote(t("note.design-line-tool.set-note-3")); return false; }   // 실제로 퇴화한 길이 0 선(종이 위에 없는 선)
     const p = project(); const ls = ensurePatternLines(p);
     const line = makePatternLine(nextId(ls), draft.piece, draft.anchors);
     ls.push(line);
     invalidateForLine(p, line);              // 새 선(역할 guide) — 그 선 출처 파생만(다른 조각 불변 · 2026-11-10)
     setMode("select");                       // draft·드래그 상태 정리 + 버튼 문구(그리기 취소 → 선·곡선 그리기 / 편집 종료) · 완료 버튼 비활성
     selectedId = line.id;
-    setNote("완료 · 방금 그린 선 선택됨 — 역할(절개선·외곽·보조선)을 고르세요 · anchor/핸들 드래그 · Delete 삭제 · 새 선은 «선·곡선 그리기»");
+    setNote(t("note.design-line-tool.set-note-4"));
     syncRoleButtons(); syncCutStatus(); rerender(); notifyDesignResult(); return true;
   }
   // «그리기 완료» 버튼(index.html onclick) — Enter·더블클릭과 같은 commitDraft 경로. 그리기 모드가 아니면 아무것도 안 한다.
@@ -941,19 +941,19 @@
   function draftBackspace() {
     if (!draft || !draft.anchors.length) return;
     draft.anchors.pop();
-    if (!draft.anchors.length) { draft = null; setNote("첫 점을 찍으세요"); } else setNote(DRAW_NOTE);
+    if (!draft.anchors.length) { draft = null; setNote(t("note.design-line-tool.set-note-5")); } else setNote(DRAW_NOTE);
     drawDrag = null; rerender();
   }
 
   // ── select 동작 ──
   function deleteSelected() {
     if (mode !== "select" || !selectedId) return;
-    if (isNeckAutoLine(selectedId)) { setNote("네크라인 전용선은 삭제할 수 없습니다 · 기본형으로 돌아가기로만 제거"); return; }   // 자동 네크라인 보호
-    if (isSleeveCapLine(selectedId)) { setNote("소매산 관리선은 삭제할 수 없습니다 · 기본 소매산으로 돌아가기로만 제거"); return; }   // 관리형 소매산 보호
-    if (isCollarBodyLine(selectedId)) { setNote("칼라 본체 관리선은 삭제할 수 없습니다 · 기본형으로 돌아가기로만 제거"); return; }   // 관리형 칼라 본체 보호
+    if (isNeckAutoLine(selectedId)) { setNote(t("note.design-line-tool.set-note-6")); return; }   // 자동 네크라인 보호
+    if (isSleeveCapLine(selectedId)) { setNote(t("note.design-line-tool.set-note-7")); return; }   // 관리형 소매산 보호
+    if (isCollarBodyLine(selectedId)) { setNote(t("note.design-line-tool.set-note-8")); return; }   // 관리형 칼라 본체 보호
     const p = project(), gone = findLine(selectedId); p.working.patternLines = ensurePatternLines(p).filter(l => l.id !== selectedId);
     invalidateForLine(p, gone, { removed: true });   // 그 선 출처 파생만 · 반영된 외곽선이면 그 피스만 재합성
-    selectedId = null; editDrag = null; setNote("선 삭제됨 · 다른 선을 클릭"); syncRoleButtons(); syncCutStatus(); rerender(); notifyDesignResult();
+    selectedId = null; editDrag = null; setNote(t("note.design-line-tool.set-note-9")); syncRoleButtons(); syncCutStatus(); rerender(); notifyDesignResult();
   }
   // ── 칼라 본체 관리선: 직선 구간 → 같은 모양의 곡선(2026-11-12 김님 «카라 모양을 몸판·소매처럼») ──
   //   기본 M 은 외곽 휨 0 = 직선 구간이라 곡선 핸들이 없었다. 직선 세그를 제어점 1/3·2/3 인 cubic 으로 바꾼다(형상 동일 · 점 위치 무변경).
@@ -975,7 +975,7 @@
       return c;
     });
     if (window.recomposeCollarBody) window.recomposeCollarBody();   // 같은 형상으로 재합성·검증(편집 pointerup 과 같은 경로)
-    setNote("곡선으로 바뀜 · 모양은 그대로 · 점에서 나온 핸들을 끌어 휘게 하세요(양 끝 점은 고정)");
+    setNote(t("note.design-line-tool.set-note-10"));
     syncRoleButtons(); rerender(); notifyDesignResult();
     return true;
   }
@@ -983,9 +983,9 @@
   // 선택한 선의 역할 지정(cut/boundary/guide). 표시만 바뀌고 outline 분할은 다음 단계.
   function setRole(role) {
     if (mode !== "select" || !selectedId || !ROLE_LABEL[role]) return;
-    if (isNeckAutoLine(selectedId)) { setNote("네크라인 전용선은 역할을 바꿀 수 없습니다"); return; }   // 자동 네크라인 보호
-    if (isSleeveCapLine(selectedId)) { setNote("소매산 관리선은 역할을 바꿀 수 없습니다"); return; }   // 관리형 소매산 보호
-    if (isCollarBodyLine(selectedId)) { setNote("칼라 본체 관리선은 역할을 바꿀 수 없습니다"); return; }   // 관리형 칼라 본체 보호
+    if (isNeckAutoLine(selectedId)) { setNote(t("note.design-line-tool.set-note-11")); return; }   // 자동 네크라인 보호
+    if (isSleeveCapLine(selectedId)) { setNote(t("note.design-line-tool.set-note-12")); return; }   // 관리형 소매산 보호
+    if (isCollarBodyLine(selectedId)) { setNote(t("note.design-line-tool.set-note-13")); return; }   // 관리형 칼라 본체 보호
     const line = findLine(selectedId); if (!line) return;
     line.role = role; invalidateForLine(project(), line); setNote("역할: " + ROLE_LABEL[role]); syncRoleButtons(); syncCutStatus(); rerender(); notifyDesignResult();
   }
@@ -1159,7 +1159,7 @@
   //   v 를 넘기면 재판정하지 않는다(최종 몸판 판정은 소매 현재성 검사를 포함해 비싸다). 원래 몸판 맥락이 아니면 비활성(분리는 원래 ring 전용).
   //   판정은 splitState 에 남겨 «선 가까이» 막대가 **같은 판정**을 읽는다(getSplitState — 매 render 재판정 없음 · 저장 안 함).
   //   앞판·뒤판·소매가 아닌 절개선은 doSplit 이 거부하므로 버튼도 같은 조건으로 비활성(2026-11-05 · 막대 연결 때 doSplit 과 정합 · 소매는 같은 날 추가).
-  const SPLIT_DERIVED_TIP = "파트 분리는 원래 몸판 전용 — 소매 파생 몸판은 여기서 자르지 않습니다(재단 단계 범위)";
+  const SPLIT_DERIVED_TIP = t("note.design-line-tool.split-derived-tip-1");
   function _firstClause(t) { return String(t || "").split(" — ")[0]; }
   function J_(o) { return o ? JSON.stringify(o) : ""; }
   //   소매(2026-11-05 · 2026-11-06 첫 완료 불필요): 허용 = 유효 + 현재 소매 형상 기준 + 실제 분할 시험 통과(v.ready). 불가 사유 = 판정 문구 그대로(사용자 조치 포함).
@@ -1226,10 +1226,10 @@
   // splitRingByCut → 성공 시에만 working.parts 원자적 교체 → 미리보기 렌더.
   function doSplit() {
     if (mode !== "select" || !selectedId) return;
-    const line = findLine(selectedId); if (!line || line.role !== "cut") { setSplitNote("절개선을 선택하세요"); return; }
+    const line = findLine(selectedId); if (!line || line.role !== "cut") { setSplitNote(t("note.design-line-tool.set-split-note-1")); return; }
     const p = project(); if (!p) return;
     if (line.piece === "sleeve") { doSplitSleeve(p, line); return; }
-    if (line.piece !== "front" && line.piece !== "back") { setSplitNote("앞판·뒤판·소매 절개선만 분리합니다"); return; }
+    if (line.piece !== "front" && line.piece !== "back") { setSplitNote(t("note.design-line-tool.set-split-note-2")); return; }
     const v = validateSelectedCut();                       // ★ 분할 직전 재검증
     if (v && v.basis) { setSplitNote("분할 불가: 파트 분리는 원래 몸판 전용 — 소매 " + v.sym + " 파생 몸판은 여기서 자르지 않습니다(재단 단계 범위)"); return; }   // 원래 형상을 잘라 «분리됨»처럼 보이지 않게
     if (!v || !v.ok) { setSplitNote("분할 불가: " + (v ? v.reason : "절개선 아님")); return; }
@@ -1241,13 +1241,13 @@
       { id: "part-1", sourcePiece: line.piece, sourceCutId: line.id, outline: res.parts[0] },
       { id: "part-2", sourcePiece: line.piece, sourceCutId: line.id, outline: res.parts[1] }
     ];
-    setSplitNote("분할 완료 · 두 파트(다른 색) 미리보기");
+    setSplitNote(t("note.design-line-tool.set-split-note-3"));
     rerender();
   }
   // 소매 분리(2026-11-05): 분할 직전 같은 판정(sleeveSplit.cutStatus)을 다시 내고, 현재 소매 완료본(frozen = 화면과 동일)을 자른다.
   //   실패면 working.parts 불변 · 성공이면 출처 결속 파트 두 장으로 원자적 교체(마지막 분리 한 쌍 — 종전 계약).
   function doSplitSleeve(p, line) {
-    const SS = window.sleeveSplit; if (!SS) { setSplitNote("분할 불가: 소매 분리 모듈 없음"); return; }
+    const SS = window.sleeveSplit; if (!SS) { setSplitNote(t("note.design-line-tool.set-split-note-4")); return; }
     const v = validateSelectedCut();                        // ★ 분할 직전 재판정
     if (!v || !v.ok) { setSplitNote("분할 불가: " + (v ? v.reason : "절개선 아님")); syncSplitButton(v); return; }
     if (!v.ready) { setSplitNote("분할 불가: " + v.reason); syncSplitButton(v); return; }
@@ -1378,7 +1378,7 @@
   //   미리보기는 완성 외곽이 아니다 — 몸판은 «디자인 외곽 합성»이 반영 경로(종전), 소매는 반영 경로 없음(sleeveResult·Design 결과 그대로).
   function doBoundaryPreview() {
     if (mode !== "select" || !selectedId) return false;
-    const line = findLine(selectedId); if (!line || line.role !== "boundary") { setBoundaryNote("외곽 대체선을 선택하세요"); return false; }
+    const line = findLine(selectedId); if (!line || line.role !== "boundary") { setBoundaryNote(t("note.design-line-tool.set-boundary-note-1")); return false; }
     const p = project(); if (!p) return false;
     const v = validateSelectedBoundary();                  // ★ 미리보기 직전 재검증
     syncBoundaryStatus(v);
@@ -1391,7 +1391,7 @@
       setBoundaryNote("대체 미리보기 · 소매 " + ref.sym + (v.piece !== "sleeve" ? "(" + v.piece + ")" : "") + " 파생 외곽선(보라) — 미리보기일 뿐 · 확인 후 «외곽 반영»을 눌러야 소매에 반영됩니다" + (ap && !ap.allowed ? " · 반영 불가: " + ap.reason : "") + " · 소매·몸판·선이 바뀌면 사라집니다");
     } else {
       p.working.boundaryPreview = { sourcePiece: line.piece, sourceLineId: line.id, outline: v.outline, sourceLineSig: J_(line.segments), sourceOutlineSig: J_(currentOutlineSegs(p, line.piece)) };
-      setBoundaryNote("대체 미리보기 · 파생 외곽선(다른 색)");
+      setBoundaryNote(t("note.design-line-tool.set-boundary-note-2"));
     }
     rerender();
     syncApplyButtons();
@@ -1403,8 +1403,8 @@
   function doBoundaryApply() {
     if (mode !== "select" || !selectedId) return false;
     const line = findLine(selectedId);
-    if (!line || line.role !== "boundary" || line.piece !== "sleeve") { setBoundaryNote("소매 외곽 대체선을 선택하세요"); return false; }
-    const p = project(), E = window.sleeveOutlineEdit; if (!p || !E) { setBoundaryNote("반영 안 함: 소매 외곽 반영 모듈 없음"); return false; }
+    if (!line || line.role !== "boundary" || line.piece !== "sleeve") { setBoundaryNote(t("note.design-line-tool.set-boundary-note-3")); return false; }
+    const p = project(), E = window.sleeveOutlineEdit; if (!p || !E) { setBoundaryNote(t("note.design-line-tool.set-boundary-note-4")); return false; }
     const r = E.apply(p, line);
     if (!r.ok) { setBoundaryNote("반영 안 함: " + r.reason); syncCutStatus(); return false; }
     const bad = r.cuts.invalid.length;
@@ -1690,7 +1690,7 @@
     const added = (c1.fails || []).filter(f => (pv.failsBefore || []).indexOf(f) < 0 && f !== "side-seam-mismatch" && f !== "side-seam-unmeasured");
     if (added.length) return restore("반영하면 완료 검사가 새로 막힘(" + added.map(f => window.bodiceFailText ? window.bodiceFailText(f) : f).join(" · ") + ")");
     seamFit = null; seamStateCache = null;
-    setBoundaryNote("옆선 길이 맞춤 반영 · 외곽 재합성");
+    setBoundaryNote(t("note.design-line-tool.set-boundary-note-5"));
     if (window.refreshFrontPlacket) window.refreshFrontPlacket();
     if (window.refreshDesignBodyPanel) window.refreshDesignBodyPanel();
     syncCutStatus(); rerender(); notifyDesignResult();
@@ -1724,10 +1724,10 @@
       if (!r.ok) { setComposeNote("합성 불가(" + pc + "): " + r.reason); return; }   // 실패 시 저장 안 함
       if (!r.empty) result[pc] = { outline: r.outline, lineIds: r.lineIds };
     }
-    if (!Object.keys(result).length) { p.working.designOutline = null; setComposeNote("합성할 외곽 대체선이 없습니다"); rerender(); return; }
+    if (!Object.keys(result).length) { p.working.designOutline = null; setComposeNote(t("note.design-line-tool.set-compose-note-1")); rerender(); return; }
     p.working.parts = []; p.working.boundaryPreview = null;   // 원본 기준 파생 정리(designOutline 은 유지)
     p.working.designOutline = result;                         // 원자적 저장
-    setComposeNote("디자인 외곽 합성 완료 · cut 은 이 외곽 기준으로 검증");
+    setComposeNote(t("note.design-line-tool.set-compose-note-2"));
     // 합성 뒤 판정 재동기화(2026-11-10): 종전엔 rerender 만 해서 선택 선의 «판정 보류» 캐시가 재클릭 전까지 남았다(«몸판 외곽으로 반영»과 같은 후처리).
     seamStateCache = null; syncRoleButtons(); syncCutStatus(); rerender(); notifyDesignResult();
     if (window.refreshFrontPlacket) window.refreshFrontPlacket();
@@ -1762,7 +1762,7 @@
     if (mode !== "select" || !selectedId) return false;
     const p = project(), line = findLine(selectedId); if (!p || !line) return false;
     const info = reflectInfoFor(p, line);
-    if (!info) { setComposeNote("반영 불가: 앞·뒤판 일반 선이 아닙니다"); return false; }
+    if (!info) { setComposeNote(t("note.design-line-tool.set-compose-note-3")); return false; }
     if (!info.allowed) { setComposeNote(info.done ? info.reason : "반영 불가: " + info.reason); return info.done === true; }
     const w = p.working, prev = { role: line.role, parts: w.parts, bp: w.boundaryPreview, dO: w.designOutline };
     const fail = reason => {   // 원자적: 아무것도 바뀌지 않은 상태로 복귀
@@ -1840,8 +1840,8 @@
         for (const h of hs) if (Math.hypot(geo.x - h.c.x, geo.y - h.c.y) < rCm) { editDrag = { kind: "handle", seg: h.seg, which: h.which, orig: JSON.parse(JSON.stringify(line.segments)) }; return; }   // orig = 두 손가락 전환 시 되돌리기(2026-11-11)
         const as = anchorsFromSegments(line.segments);
         for (let k = 0; k < as.length; k++) if (Math.hypot(geo.x - as[k].x, geo.y - as[k].y) < rCm) {
-          if (isSleeveCapLine(line) && (k === 0 || k === as.length - 1)) { setNote("소매산 진동밑점은 고정됩니다 · SP·중간 anchor·핸들만 편집"); return; }   // 진동밑 endpoint 고정
-          if (isCollarBodyLine(line) && (k === 0 || k === as.length - 1)) { setNote("이 점은 고정입니다(뒤중심·밴드 부착 앞끝 — 네모 표시) · 둥근 점과 핸들은 끌어서 수정할 수 있습니다"); return; }   // endpoint 고정
+          if (isSleeveCapLine(line) && (k === 0 || k === as.length - 1)) { setNote(t("note.design-line-tool.set-note-14")); return; }   // 진동밑 endpoint 고정
+          if (isCollarBodyLine(line) && (k === 0 || k === as.length - 1)) { setNote(t("note.design-line-tool.set-note-15")); return; }   // endpoint 고정
           editDrag = { kind: "anchor", k: k, startGeo: geo, origAnchor: { x: as[k].x, y: as[k].y }, orig: JSON.parse(JSON.stringify(line.segments)) }; return;
         }
       }
@@ -1871,7 +1871,7 @@
   function applyDrawHandle(g, shift) {
     const anchor = draft.anchors[draft.anchors.length - 1];
     anchor.h = shift ? constrainAngle45(g.x - anchor.p.x, g.y - anchor.p.y) : { x: g.x - anchor.p.x, y: g.y - anchor.p.y };
-    setNote(shift ? "핸들 45° 각도 고정 (Shift)" : "곡선 핸들 · Shift = 45° 고정");
+    setNote(shift ? t("note.design-line-tool.set-note-16") : t("note.design-line-tool.set-note-17"));
   }
   function editMove(geo, altKey, shiftKey) {
     const line = findLine(selectedId); if (!line || !editDrag) return;
@@ -1948,11 +1948,11 @@
         // 2026-11-11: 조각 밖 누름은 점을 찍지 않는다 → 끌면 화면 이동(canvasPan) · 그냥 클릭이면 종전 안내(그리기 우선 · 작성 중 선 보존).
         const CP = window.canvasPan;
         if (!draft) {
-          if (!piece) { if (CP && CP.press(e, () => { setNote("피스 위를 클릭하세요"); rerender(); })) { e.stopPropagation(); return; } setNote("피스 위를 클릭하세요"); return; }
+          if (!piece) { if (CP && CP.press(e, () => { setNote(t("note.design-line-tool.set-note-18")); rerender(); })) { e.stopPropagation(); return; } setNote(t("note.design-line-tool.set-note-18")); return; }
           draft = { piece: piece, anchors: [{ p: placeGeo(piece), h: null }] }; setNote(DRAW_NOTE);
         } else if (piece !== draft.piece) {   // 거부: 점 안 찍힘 — 이유를 막대에도(좁은 화면은 오른쪽 안내가 안 보임)
           const reject = () => {
-            setNote("같은 피스 안에서 이어 그리세요");
+            setNote(t("note.design-line-tool.set-note-19"));
             drawHint = "점이 찍히지 않음 — " + ({ front: "앞판", back: "뒤판", sleeve: "소매", collar: "카라" }[draft.piece] || "같은 조각") + " 안을 누르세요(다른 조각·바깥은 이어 그릴 수 없음)";
             if (window.designLineQuickBar) window.designLineQuickBar.sync();
           };
@@ -2030,11 +2030,11 @@
       if (mode === "select" && editDrag) {
         const l = findLine(selectedId); if (l && editDrag.orig) l.segments = JSON.parse(JSON.stringify(editDrag.orig));
         editDrag = null; snapHint = null; lastHandleGeo = null; _handleShift = false; seamCtx = null; seamLive = null; seamStateCache = null;
-        setNote("두 손가락 = 화면 이동·확대 — 편집 드래그 취소(선은 원래대로)"); rerender();
+        setNote(t("note.design-line-tool.set-note-20")); rerender();
       } else if (mode === "draw" && drawDrag && draft) {
         if (drawDrag.created) draft = null; else draft.anchors.pop();
         drawDrag = null; lastDown = null; snapHint = null; lastHandleGeo = null; _handleShift = false; hoverPt = null;
-        setNote("두 손가락 = 화면 이동·확대 — 방금 찍힌 점 취소"); rerender();
+        setNote(t("note.design-line-tool.set-note-21")); rerender();
       }
     });
     // Shift 즉시 반영: 핸들 드래그 중(마우스 정지 상태 포함) Shift 누름/뗌에 각도 고정/해제.
@@ -2194,7 +2194,7 @@
   // 유효하지 않으면 designOutline 무효화 + 오류(이전 stale 유지 금지). 목둘레·상태는 ui 로 갱신.
   function recomposeAfterBoundaryEdit() {
     const r = recomposeDesignOutline();   // 성공 시 재합성, 실패 시 designOutline=null(stale 유지 금지)
-    setBoundaryNote(r.ok ? "대체선 편집 반영 · 외곽 재합성" : "대체 불가: " + r.reason);
+    setBoundaryNote(r.ok ? t("note.design-line-tool.set-boundary-note-6") : "대체 불가: " + r.reason);
     if (window.refreshFrontPlacket) window.refreshFrontPlacket();   // 유효 앞판 외곽 변경 → 여밈 재파생
     if (window.refreshDesignBodyPanel) window.refreshDesignBodyPanel();   // 목둘레·상태 갱신
   }

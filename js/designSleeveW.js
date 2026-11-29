@@ -141,25 +141,25 @@
     m.settings = { inputs: clone(p), defaults: clone(DEFAULTS), book: Object.keys(BOOK), draftChoices: Object.keys(DRAFT), newForW: NEW_FOR_W.slice(),
       inheritedFromV: Object.keys(DRAFT).filter(function (k) { return NEW_FOR_W.indexOf(k) < 0; }),
       constants: { fairHandle: v.meta.settings.constants.fairHandle, cuffHandle: v.meta.settings.constants.cuffHandle, pieceGapCm: 0 },
-      vEngine: { spCorner: "keep", pieceGapCm: 0, note: "designSleeveV.draftSleeveV 재사용 — 몸판 쪽 공정·소매 두 장 제도는 Ⓥ 와 같은 함수" } };
-    m.capHeight.note = "P.137 1·2: 다트를 닫은 봉제 상태의 SP → 진동 아랫점 수직 거리 평균 × 1/2(P.53) — 소매 폭선 = SP 에서 중심선을 따라 ◉";
+      vEngine: { spCorner: "keep", pieceGapCm: 0, note: t("note.design-sleeve-w.note-1") } };
+    m.capHeight.note = t("note.design-sleeve-w.note-2");
     m.seams = {
       dart: { back: lenB, front: lenF, diffCm: lenB - lenF, angleDeg: dartDeg, neckOpenCm: dist(snpB, snpF), apex: cp(SPs), snp: { back: cp(snpB), front: cp(snpF) },
-        note: "어깨 다트(목옆점 → SP · 다트 끝 = SP — P.53 «다트 끝») — 두 다리 길이 차는 이 시안의 결과로 기록만 한다(보정 없음)" },
-      butt: { back: chainLen([cB.butt]), front: chainLen([cF.butt]), maxDevCm: buttDev, note: "맞댄 선(SP → 소맷부리 · P.157 맞댄다) — 솔기 아님 · 외곽에서 빠지고 기준선으로만 남는다" },
+        note: t("note.design-sleeve-w.note-3") },
+      butt: { back: chainLen([cB.butt]), front: chainLen([cF.butt]), maxDevCm: buttDev, note: t("note.design-sleeve-w.note-4") },
       underarm: clone(v.meta.seams.underarm), cuff: clone(v.meta.seams.cuff), hemCm: chainLen(hem)
     };
     m.fairing.spCm = null;
-    m.fairing.note = "SP 다듬기 없음 — SP = 어깨 다트 끝(Ⓥ 의 «SP 가 각지지 않도록»은 Ⓦ 에 적용하지 않는다) · 뒤 어깨 닫은 자리 · 소맷부리 모서리 다듬기는 Ⓥ 와 같음";
+    m.fairing.note = t("note.design-sleeve-w.note-5");
     m.widthBasis = { back: widthBasisOf(m, "back"), front: widthBasisOf(m, "front"),
-      rule: "몸판 ★ → 진동 아랫점 곡선을 ★ 접선에 반전 → 같은 현 길이로 소매 폭선에 닿는 점의 폭(B83 뒤 19.49 / 앞 19.09 → 시안 19.5 / 19.1)",
-      bookFigure: "P.53 도해 실측 폭/◉ ≈ 2.2(뒤 2.20 · 앞 2.16) · 소맷부리/폭 ≈ 0.74",
+      rule: t("note.design-sleeve-w.rule-1"),
+      bookFigure: t("note.design-sleeve-w.book-figure-1"),
       support: "B83 · 소매길이 54 에서 확인한 범위: 뒤·앞 17 ~ 20 은 소매 아래 곡선이 같은 치수로 이어짐 · 21 은 거부(under-curve-unreachable). 다른 치수의 기본값은 미검토" };
     m.sleevePoints.dart = { apex: cp(SPs), back: cp(snpB), front: cp(snpF) };
     m.sleevePoints.butt = { from: cp(SPs), to: cp(Es) };
-    m.joints.neckSNPNote = "목옆점(뒤 + 앞) = 어깨 다트를 닫은 봉제 상태의 목선 연결각(180 이면 매끈)";
-    m.unconfirmed = ["소매 폭 19.5 / 19.1 · ★ 위치 · 핸들 · 해제 곡선 · 진동 합류 · 다듬기 폭은 B83 · 소매길이 54 시안 설정값(폭 = 반전 기준 · 나머지 = Ⓥ 확정값) — 다른 치수의 기본값 타당성은 미검토",
-      "어깨 다트 다리 길이 차(B83 0.016cm)는 기록만 — 보정하지 않는다", "다트 끝 = SP(책 도해) — SP 너머로 내리는 변형은 범위 밖",
+    m.joints.neckSNPNote = t("note.design-sleeve-w.neck-snpnote-1");
+    m.unconfirmed = [t("note.design-sleeve-w.unconfirmed-1"),
+      t("note.design-sleeve-w.unconfirmed-2"), t("note.design-sleeve-w.unconfirmed-3"),
       "카라 단계는 bodiceResult 목둘레를 그대로 쓴다(래글런 목 분할·뒤 소매 목 회전·어깨 다트 미반영 — 목둘레 길이는 같음)"];
     m.checks = { closed: true, connected: true, maxGapCm: Math.max(v.meta.checks.maxGapCm, lp.gapCm), selfIntersection: false, bodiceSelfIntersection: false,
       pieces: 1, centerSeam: false, butted: true, overlap: false, buttMaxDevCm: buttDev, sideExtentCm: { backMaxX: side.back, frontMinX: side.front } };

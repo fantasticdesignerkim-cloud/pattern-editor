@@ -4,6 +4,7 @@
 //   (4) 길이: 봉제(턱 접음) = Ⓐ · 재단 = 봉제 + 쐐기 입구 · 이세 = 봉제 − AH (5) 소맷부리·높이·옆선 불변 (6) 외곽·방향 (7) 입력·결정성 (8) sweep
 //   node test/harness/designSleeveFCheck.js
 // ══════════════════════════════════════════════
+require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 const vm = require("vm");
 const fs = require("fs");
 const path = require("path");

@@ -5,6 +5,7 @@
 //   2026-10-30 소매산 재보완(Ⓣ·Ⓤ 같은 엔진): 모든 마디 곡률 연속(독립) · 승인 scratch 시안과 같은 형상 · 실측 차이 = 책 값 · SP 위 상승 관찰값 기록.
 //   node test/harness/sleeveUCheck.js
 // ══════════════════════════════════════════════
+require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 const vm = require("vm");
 const fs = require("fs");
 const path = require("path");

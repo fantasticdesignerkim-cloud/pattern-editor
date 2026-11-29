@@ -5,6 +5,7 @@
 // 목적: 코드를 재구현(reimplement)하지 않고 실제 프로덕션 함수를 그대로 구동해
 // 회귀 테스트한다. DOM은 이 세 파일이 로드/호출 시 건드리는 최소한만 스텁한다.
 // ══════════════════════════════════════════════
+require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 const vm = require("vm");
 const fs = require("fs");
 const path = require("path");

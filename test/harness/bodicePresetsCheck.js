@@ -2,6 +2,7 @@
 // bodicePresetsCheck.js — js/bodicePresets.js 카탈로그 계약 + designBodice 다트 배분 연동.
 //   node test/harness/bodicePresetsCheck.js
 // ══════════════════════════════════════════════
+require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 const vm = require("vm");
 const fs = require("fs");
 const path = require("path");

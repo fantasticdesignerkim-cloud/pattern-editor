@@ -3,6 +3,7 @@
 //   (1) API·상수  (2) 강체 회전·벌림량(독립)  (3) 소맷부리 곡선(6 끝점 통과·G1·변곡·길이)  (4) 소매산 재제도·길이/이세 독립 실측  (5) 단일 외곽  (6) 결정성·불변  (7) 입력 sweep
 //   node test/harness/designSleeveDCheck.js
 // ══════════════════════════════════════════════
+require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 const vm = require("vm");
 const fs = require("fs");
 const path = require("path");

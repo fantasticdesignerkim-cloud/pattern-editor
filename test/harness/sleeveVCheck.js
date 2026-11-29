@@ -5,6 +5,7 @@
 //   카라 목둘레 계약(길이 보존 · 한계) · 표시(겹침 없음) · 배선.
 //   node test/harness/sleeveVCheck.js
 // ══════════════════════════════════════════════
+require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 const vm = require("vm");
 const fs = require("fs");
 const path = require("path");
@@ -236,7 +237,7 @@ const Q = projectWithBodice(A_ID), bodiceJQ = J(BC.latest(Q));
     const orig = segLen(bodice0[pc].outline.find(s => s.edge === "neckline"));
     ok(near(neckBody + neckSlv, orig, 2e-4), "9: " + pc + " 목둘레 몸판 " + neckBody.toFixed(3) + " + 소매 " + neckSlv.toFixed(3) + " = 원래 " + orig.toFixed(3) + "(카라가 쓰는 bodiceResult 목둘레 길이와 같음)");
   });
-  ok(m0.unconfirmed.some(t => /카라/.test(t)), "9: 카라 단계 한계(래글런 목 분할·뒤 소매 목 회전 미반영) 기록");
+  ok(m0.unconfirmed.some(t => /칼라/.test(t)), "9: 칼라(옛 표기 카라) 단계 한계(래글런 목 분할·뒤 소매 목 회전 미반영) 기록");
 }
 
 // ── 10. 표시 ──

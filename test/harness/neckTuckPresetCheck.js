@@ -8,6 +8,7 @@
 //   (5) 기존 프리셋 바이트 불변  (6) 표시 정보  (7) 체크포인트·변조 거부  (8) 소비자 불변
 //   node test/harness/neckTuckPresetCheck.js
 // ══════════════════════════════════════════════
+require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 const vm = require("vm");
 const fs = require("fs");
 const path = require("path");

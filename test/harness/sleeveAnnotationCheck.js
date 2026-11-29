@@ -4,6 +4,7 @@
 //   (5) 동기화: EL 변경·라인 전환·소매길이·몸판 변경 · 순수성  (6) 글자 겹침 방지(추정 상자)  (7) 렌더·CSS·토글 배선(정적)
 //   node test/harness/sleeveAnnotationCheck.js
 // ══════════════════════════════════════════════
+require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 const vm = require("vm");
 const fs = require("fs");
 const path = require("path");

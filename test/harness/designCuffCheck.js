@@ -11,6 +11,7 @@
 //   (7) 레이아웃·선 도구: 커프스는 geometry.sleeve 밖 — 소매 hit bbox 불변, 표시 범위(displayExtents)에는 포함.
 //   node test/harness/designCuffCheck.js
 // ══════════════════════════════════════════════
+require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 const vm = require("vm");
 const fs = require("fs");
 const path = require("path");

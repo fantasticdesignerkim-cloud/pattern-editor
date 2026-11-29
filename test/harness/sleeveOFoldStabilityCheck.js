@@ -7,6 +7,7 @@
 //   (4) 기본 형상 바이트 불변 (5) 오류 주입은 여전히 차단 (6) 실제 몸판 22종 Ⓐ → Ⓞ
 //   node test/harness/sleeveOFoldStabilityCheck.js
 // ══════════════════════════════════════════════
+require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 const vm = require("vm");
 const fs = require("fs");
 const path = require("path");

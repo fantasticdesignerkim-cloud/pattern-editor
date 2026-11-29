@@ -8,6 +8,7 @@
 //   node test/harness/cutDxfCheck.js
 // ══════════════════════════════════════════════
 "use strict";
+require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 const vm = require("vm"), fs = require("fs"), path = require("path");
 const V = require("./versionHelper");
 let PASS = 0, FAIL = 0; const fails = [];
@@ -50,6 +51,7 @@ function makeSession() {
     sb.localStorage = { getItem: k => (k === "dorobo.ui.lang" ? lg : null), setItem() {}, removeItem() {} }; sb.navigator = { languages: [lg] };
     vm.runInContext(rd("locales/ko.js"), sb); vm.runInContext(rd("i18n.js"), sb);
     if (!sb.window.i18n || sb.window.i18n.lang() !== lg || d.documentElement.attrs.lang !== lg) { console.log("cutDxfCheck: CUTDXF_LANG=" + lg + " 를 올리지 못함"); process.exit(1); }
+    sb.t = sb.window.t;   // 브라우저처럼 앱 파일의 전역 t = i18n.js 의 t(그 언어) — sandbox 는 window 와 전역이 따로라 직접 잇는다  }
   }
   FILES.forEach(f => { LOADING = f; vm.runInContext(SRC[f], sb, { filename: f }); }); LOADING = null;
   const W = sb.window; W.designLineQuickBar = { sync() {} };

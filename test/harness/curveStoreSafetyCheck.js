@@ -6,6 +6,7 @@
 //   §3 정상 legacy·신규 호환 · §4 깨진 기존 로컬값(기본 시작·원문 보존) · §5 저장 실패(용량·접근 예외)
 //   §6 markDirty: 소매 입력은 몸판 곡선 불변 · 다음 저장에서도 보존 · §7 권위 백업 파일(있을 때만)
 // ═════════════════════════════════════════════
+require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 const vm = require("vm");
 const fs = require("fs");
 const path = require("path");

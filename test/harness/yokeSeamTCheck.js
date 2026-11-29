@@ -5,6 +5,7 @@
 //       이음선 길이 보존 · 밑단 fairing(G1) · 폐곡선·자기교차 0 · 체크포인트 독립 재계산·변조 거부 · 완료본/hash · 표시 · 잠금 문구 ·
 //       A~Ⓢ 바이트 불변(HEAD c7230fe 에서 측정한 sha256 앞 16자).
 // 사용자 확정(2026-10-01): Ⓣ 앞판의 ● 는 교재 도해·본문대로 BL 수평폭(앞 24.447 → ∅ 9.72cm). 이음선 전체 길이 해석(25.235 → 10.12)은 쓰지 않는다.
+require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 const vm = require("vm");
 const fs = require("fs");
 const path = require("path");

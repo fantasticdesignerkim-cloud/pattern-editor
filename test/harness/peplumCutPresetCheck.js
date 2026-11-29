@@ -9,6 +9,7 @@
 //   (6) 배치  (7) 표시 정보  (8) 체크포인트  (9) 소비자 불변
 //   node test/harness/peplumCutPresetCheck.js
 // ══════════════════════════════════════════════
+require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 const vm = require("vm");
 const fs = require("fs");
 const path = require("path");

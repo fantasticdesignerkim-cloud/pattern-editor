@@ -4,6 +4,7 @@
 //   (4) 상승·국소 재제도(G1·꼭대기 수평·변곡 없음 · 상승과 개더 계수 독립) (5) 길이: Ⓐ 이세 + 추가 개더 = 최종 − AH (6) 외곽·자기교차·조각 겹침 (7) 입력·결정성 (8) sweep
 //   node test/harness/designSleeveJCheck.js
 // ══════════════════════════════════════════════
+require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 const vm = require("vm");
 const fs = require("fs");
 const path = require("path");

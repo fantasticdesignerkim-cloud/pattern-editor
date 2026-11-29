@@ -12,6 +12,7 @@
 //      잘못된 입력(차단)·몸판/프리셋 변경·낡은 미리보기 · Ⓒ V · Ⓥ 두 장 · 미편집 27종 내부 기준 hash = 완료 hash
 //   셋업은 boundaryPreviewCheck.js 와 같은 구성(+ sleeveOutlineEdit.js).
 "use strict";
+require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 const vm = require("vm");
 const fs = require("fs");
 const path = require("path");

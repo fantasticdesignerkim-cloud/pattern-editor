@@ -6,6 +6,7 @@
 //   (6) 소매산: 꺾임 3곳 재제도 · capSplit = 중심선 · 이세 (7) 입력 원문 유지(clamp·대체 없음) · 결정성 · Ⓐ 불변 (8) sweep
 //   node test/harness/designSleeveNCheck.js
 // ══════════════════════════════════════════════
+require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 const vm = require("vm");
 const fs = require("fs");
 const path = require("path");

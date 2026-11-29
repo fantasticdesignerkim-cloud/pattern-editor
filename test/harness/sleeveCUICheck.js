@@ -5,6 +5,7 @@
 //   (5) 재제도(refreshSleeve 훅)  (6) 표시 줄(앞/뒤·목표/실제·EL·뒤 다트·지배 ease = geometry 실측)  (7) 배선(정적)
 //   node test/harness/sleeveCUICheck.js
 // ══════════════════════════════════════════════
+require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 const vm = require("vm");
 const fs = require("fs");
 const path = require("path");

@@ -112,7 +112,7 @@
     ];
     if (bc) results.splice(5, 0, { key: "baseLineLen", label: "기초 수평선(×+⊘−감산)", value: val(sm.baseLineLenCm) });
     return { recipe: cd.baseMethod, mode: manual ? "manual" : "parametric",
-      note: manual ? "직접 수정 중 · 제도 기준 치수는 참고값(본체 보조선 숨김)" : null,
+      note: manual ? t("note.collar-annotation.note-1") : null,
       dims: dims, labels: labels, inputs: inputs, results: results };
   }
 
@@ -165,9 +165,9 @@
       { key: "tipRise", label: "칼라 끝 높이(파생)", value: val(m.tipRiseCm) }
     ];
     var note = cd.baseMethod === "bunka-shirt-collar-J-v1"
-      ? "교재 J는 달림선을 직선에 가까운 완만한 곡선으로 설명하며 곡률 수치를 표기하지 않습니다. 0cm는 별도 볼록 오프셋을 주지 않는 구현 기준입니다."
+      ? t("note.collar-annotation.note-2")
       : cd.baseMethod === "bunka-shirt-collar-K-v1"
-        ? "교재 K는 I형과 같은 치수에서 앞 달림선 곡률 0.6cm를 반대 방향으로 그려 칼라 허리 부분을 늘립니다."
+        ? t("note.collar-annotation.note-3")
         : null;
     return { recipe: cd.baseMethod, mode: "parametric", note: note, dims: dims, labels: labels, inputs: inputs, results: results };
   }
@@ -216,7 +216,7 @@
       { key: "frontOverlap", label: "앞 여밈분(꺾임 끝 기준선)", value: val(m.frontOverlapCm) },
       { key: "breakLineLen", label: "몸판 앞 꺾임선 길이", value: val(m.breakLineLenCm) }
     ];
-    var note = bl ? "몸판 앞 목둘레선·여밈 끝선에서 꺾임선을 먼저 그린 뒤 그 치수로 제도(몸판 형상은 변경하지 않음)" : null;
+    var note = bl ? t("note.collar-annotation.note-4") : null;
     return { recipe: cd.baseMethod, mode: "parametric", note: note, dims: dims, labels: labels, inputs: inputs, results: results };
   }
 
@@ -277,7 +277,7 @@
       { key: "tipOuter", label: "칼라 끝 외곽선 실측", value: val(tm.outerEdgeLenCm) }
     ];
     return { recipe: cd.baseMethod, mode: "parametric",
-      note: "칼라 외곽의 꺾임선을 수평으로 긋고, 앞 위 끝 Ⓒ 기준으로 칼라 끝만 제도(위 칼라 없음)",
+      note: t("note.collar-annotation.note-5"),
       dims: dims, labels: labels, inputs: inputs, results: results };
   }
 
@@ -377,7 +377,7 @@
       { key: "outerLen", label: "칼라 외곽선 실측", value: val(fm.outerLenCm) }
     ];
     return { recipe: cd.baseMethod, mode: "parametric",
-      note: "몸판 목둘레선에 직접 제도한 앞·뒤 칼라를 어깨선에서 맞대어 한 장으로 — 칼라 허리가 없는 플랫 칼라",
+      note: t("note.collar-annotation.note-6"),
       dims: dims, labels: labels, inputs: inputs, results: results };
   }
 
@@ -431,7 +431,7 @@
       { key: "outerLen", label: "칼라 외곽 전체 실측", value: val(sm.outerLenCm) }
     ];
     return { recipe: cd.baseMethod, mode: "parametric",
-      note: "앞뒤 어깨선을 겹쳐 한 장으로 제도 — 앞 목둘레를 V 로 파고(칼라 안에서만 파생) 뒤에서 앞의 순서로 외곽을 그린다",
+      note: t("note.collar-annotation.note-7"),
       dims: dims, labels: labels, inputs: inputs, results: results };
   }
 
@@ -473,7 +473,7 @@
       { key: "outerLen", label: "칼라 윗변 실측", value: val(wm.outerLenCm) }
     ];
     return { recipe: cd.baseMethod, mode: "parametric",
-      note: "목둘레 치수(×+⊠)를 수평선에 올려 직사각형 한 장으로 — 칼라 달림 끝은 앞 중심에서 떨어뜨려 리본 매듭 자리를 만든다",
+      note: t("note.collar-annotation.note-8"),
       dims: dims, labels: labels, inputs: inputs, results: results };
   }
 
@@ -510,8 +510,8 @@
       { key: "collarWidth", label: "칼라 폭 실측", value: val(fm.cbWidthLenCm) }
     ];
     return { recipe: cd.baseMethod, mode: "parametric",
-      note: fp.styleCode === 0 ? "목둘레 치수의 1배를 개더분으로 더한 직사각형 프릴"
-        : (fp.styleCode === 2 ? "V 목둘레를 기준으로 절개·전개한 플레어 프릴" : "몸판 목둘레를 기준으로 6분할 절개·전개한 플레어 프릴"),
+      note: fp.styleCode === 0 ? t("note.collar-annotation.note-9")
+        : (fp.styleCode === 2 ? t("note.collar-annotation.note-10") : t("note.collar-annotation.note-11")),
       dims: dims, labels: labels, inputs: inputs, results: results };
   }
 
@@ -565,7 +565,7 @@
       { key: "cbLen", label: "뒤 중심선 실측", value: val(hm.cbLenCm) }
     ];
     return { recipe: cd.baseMethod, mode: "parametric",
-      note: "앞 몸판 FNP 위에 직접 제도 — 앞뒤 몸판 목둘레와 같은 치수가 되도록 달림선을 그리고 뒤 중심선 곡선으로 마무리한다",
+      note: t("note.collar-annotation.label-1"),
       dims: dims, labels: labels, inputs: inputs, results: results };
   }
 
@@ -626,7 +626,7 @@
       { key: "outerLen", label: "칼라 외곽선 실측", value: val(tm.outerLenCm) }
     ];
     return { recipe: cd.baseMethod, mode: "parametric",
-      note: "앞 몸판 위에 라펠 → 위 칼라 순으로 제도 — 꺾임 끝은 BL과 WL의 2등분, 뒤 달림선은 뒤 목둘레를 누여서 만든다",
+      note: t("note.collar-annotation.note-12"),
       dims: dims, labels: labels, inputs: inputs, results: results };
   }
 
@@ -687,7 +687,7 @@
       { key: "bustWaist", label: "BL~WL(꺾임 끝은 2등분)", value: val(wm.bustToWaistCm) }
     ];
     return { recipe: cd.baseMethod, mode: "parametric",
-      note: "테일러드처럼 앞 몸판을 완성한 뒤 칼라를 제도 — 깃아귀가 없어 외곽을 뒤 중심에서 꺾임 끝까지 한 줄기 곡선으로 잇는다(안단은 별도)",
+      note: t("note.collar-annotation.note-13"),
       dims: dims, labels: labels, inputs: inputs, results: results };
   }
 
@@ -734,7 +734,7 @@
       { key: "outerLen", label: "칼라 외곽선 실측", value: val(fm.outerLenCm) }
     ];
     return { recipe: cd.baseMethod, mode: "parametric",
-      note: "앞뒤 어깨선을 겹쳐 한 장으로 제도 — 뒤 중심에서 0.5 올려 달림선을 다시 그리면 몸판 목둘레보다 약간 짧아지고, 그 부족분이 작은 칼라 허리가 된다",
+      note: t("note.collar-annotation.note-14"),
       dims: dims, labels: labels, inputs: inputs, results: results };
   }
 
@@ -800,7 +800,7 @@
       { key: "cbHeight", label: "CB 전체 높이 실측(밴드+위 칼라)", value: val(jm.cbHeightCm) }
     ];
     return { recipe: cd.baseMethod, mode: "parametric",
-      note: "밴드 윗선을 경계로 위 칼라를 한 장으로 이어 제도 — 어깨부터 앞끝까지 칼라 외곽 치수를 확보한다",
+      note: t("note.collar-annotation.note-15"),
       dims: dims, labels: labels, inputs: inputs, results: results };
   }
 

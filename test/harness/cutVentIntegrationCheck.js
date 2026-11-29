@@ -8,6 +8,7 @@
 //   node test/harness/cutVentIntegrationCheck.js
 // ══════════════════════════════════════════════
 "use strict";
+require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 // 트임 표시만 센다 — 소매 중심선(sleeve-center)·EL(sleeve-elbow) 같은 별도 보조선은 트임이 아니므로 제외(2026-11-24)
 const ventMarks = ms => (ms || []).filter(m => !/^sleeve-(center|elbow)$/.test(m.kind));
 const vm = require("vm"), fs = require("fs"), path = require("path");

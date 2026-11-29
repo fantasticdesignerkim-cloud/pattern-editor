@@ -17,6 +17,7 @@
 //        원래에서만 유효한 cut = 사유 있는 완료 거부 · 작성 중 cut = 기존 계약대로 제외 · 복구(수정·삭제)·무효화·소매 전환 재검증
 //   node test/harness/sleeveIntegrationCheck.js
 // ══════════════════════════════════════════════
+require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 const vm = require("vm");
 const fs = require("fs");
 const path = require("path");
@@ -414,7 +415,7 @@ lap("s7");
   ok(branches.length === 25 && branches.every(l => /\} else noteSleeveKept\(project, selSym\);\n$/.test(l)), "6a: Ⓑ~Ⓩ 25 분기 전부 실패 시 안내(" + branches.length + ")");
   // Ⓐ 경로 실패 분기 4 — 소매길이 범위 · 커프스 입력 · 팔꿈치 길이 EL · 엔진 차단. 분기마다 원문을 정확히 지정하고, 각 분기가 사유 표시 → 기존 소매 보존 안내 → 즉시 return 인지 확인.
   const aFails = [
-    ["소매길이 범위", /if \(!len\.valid \|\| !\(len\.v > 0\)\) \{ setSleeveNote\("소매길이 10–90 범위를 확인하세요"\); noteSleeveKept\(project, selSym\); return; \}/],
+    ["소매길이 범위", /if \(!len\.valid \|\| !\(len\.v > 0\)\) \{ setSleeveNote\(t\("note\.ui\.set-sleeve-note-1"\)\); noteSleeveKept\(project, selSym\); return; \}/],
     ["커프스 입력", /if \(!cf\.valid\) \{ setSleeveNote\("커프스 입력 확인: " \+ cf\.why \+ " · 이전 소매 유지"\); noteSleeveKept\(project, selSym\); return; \}/],
     ["팔꿈치 길이 EL", /if \(!eA\.valid\) \{ setSleeveNote\("팔꿈치 길이 EL " \+ eA\.why \+ " 를 확인하세요 · 이전 소매 유지"\); noteSleeveKept\(project, selSym\); return; \}/],
     ["엔진 차단", /if \(!a\.ok\) \{ setSleeveNote\("소매 Ⓐ 차단: " \+ a\.text \+ " · 이전 소매 유지"\); noteSleeveKept\(project, selSym\); return; \}/]

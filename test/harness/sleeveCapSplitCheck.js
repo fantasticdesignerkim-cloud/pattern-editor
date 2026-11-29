@@ -6,6 +6,7 @@
 //   (6) 교점이 앵커가 아닐 때: 측정용으로만 나눔(geometry 불변) (7) 완료본 갱신·동결 · 표시 on/off 불변
 //   node test/harness/sleeveCapSplitCheck.js
 // ══════════════════════════════════════════════
+require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 const vm = require("vm");
 const fs = require("fs");
 const path = require("path");

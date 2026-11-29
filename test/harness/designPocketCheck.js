@@ -13,6 +13,7 @@
 //   node test/harness/designPocketCheck.js   (이 파일은 Bash 없이 작성돼 아직 실행하지 못했다 — 실행 결과로만 신뢰할 것)
 // ══════════════════════════════════════════════
 "use strict";
+require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 const vm = require("vm"), fs = require("fs"), path = require("path");
 const V = require("./versionHelper");
 let PASS = 0, FAIL = 0; const fails = [];

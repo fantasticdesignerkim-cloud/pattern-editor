@@ -22,6 +22,7 @@
 //       무효·Ⓥ 완료 전·Ⓥ→Ⓩ 변경·Ⓥ/Ⓩ 파생 = 비활성 + 같은 이유 · 누름 무변경 · 역할 변경 = 행 숨김 · 막대 표시가 최종 몸판 재판정을 반복하지 않음
 //   node test/harness/lineAutoSelectCheck.js
 // ══════════════════════════════════════════════
+require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 const vm = require("vm");
 const fs = require("fs");
 const path = require("path");

@@ -4,6 +4,7 @@
 //   원본 불변(bodiceResult·원형·작업 몸판) · 완료본 소유(파생 몸판) · 입력/몸판 변경 무효화 · 입력 거부 · 스윕 · 표시 모델 · 배선.
 //   node test/harness/sleeveRCheck.js
 // ══════════════════════════════════════════════
+require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 const vm = require("vm");
 const fs = require("fs");
 const path = require("path");

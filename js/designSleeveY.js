@@ -247,12 +247,12 @@
       backDart: { kind: "뒤 어깨 다트 — 열린 채(외곽 · 도해)", apex: cp(bDart[0].dart.apexAt === "from" ? bDart[0].from : bDart[0].to), legCm: seams.shoulderDartLegs },
       seams: seams,
       armhole: { backOrigCm: armOrig.back, frontOrigCm: armOrig.front, totalOrigCm: armOrig.back + armOrig.front, easeApplicable: false,
-        note: "소매 달림선·별도 소매 조각이 없는 몸판 일체형 — 소매산·AH 이세는 적용 안 됨(원래 진동선은 제도 참고선)" },
+        note: t("note.design-sleeve-y.note-1") },
       addedAreaCm2: { back: areaOf(lpB.loop) - areaOf(bOrig.loop), front: areaOf(lpF.loop) - areaOf(fOrig.loop) },
       draftLayer: { back: dlB, front: dlF },
-      unconfirmed: ["합류점(진동 아랫점에서 호 3)·옆 다트 위치 3 은 책에 수치가 없는 구현 관례(설정값) — 도해는 겨드랑이 아래쪽 합류만 보여 준다",
-        "곡선 손잡이 = 최대 곡률 최소(원래 종이 침범 금지) 규칙 — 앞 새 곡선은 원래 앞 AH 보다 곡률이 크다(승인 시안 그대로)",
-        "소맷부리(팔구멍) 마무리(안단·바이어스)는 책에 없음 · B83 밖 치수와 3D 착용은 검증하지 않음(평면 변 길이·형상만)"],
+      unconfirmed: [t("note.design-sleeve-y.unconfirmed-1"),
+        t("note.design-sleeve-y.unconfirmed-2"),
+        t("note.design-sleeve-y.unconfirmed-3")],
       checks: { closed: true, connected: true, maxGapCm: Math.max(lpB.gap, lpF.gap), selfIntersection: false, curveInsideOriginal: 0, pieces: 2, sleevePiece: false,
         areasCm2: { back: areaOf(lpB.loop), front: areaOf(lpF.loop) } }
     };

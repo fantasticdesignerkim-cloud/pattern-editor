@@ -2,6 +2,7 @@
 // sleeveQUICheck.js — 소매 Ⓠ(P.48 하단 캡 슬리브, 화면 검토용 시안) 연결 회귀: 카탈로그 · sleeveQApply · 표시 줄 · 완료본(구간 이세) · 제작 정보(출발 Ⓐ 윗부분·잘라내는 영역·최종선·달림 끝) · 비교 도안 · 배선.
 //   node test/harness/sleeveQUICheck.js
 // ══════════════════════════════════════════════
+require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 const vm = require("vm");
 const fs = require("fs");
 const path = require("path");

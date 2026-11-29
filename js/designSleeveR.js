@@ -119,7 +119,7 @@
       if (canon(bodice[pc].construction || []) !== canon(aGeometry[pc].construction || [])) diff.push(pc + ".construction");
     });
     if (diff.length) return fail("bodice-not-a", { why: "shape-differs-from-A", parts: diff });
-    return { ok: true, presetId: PRESET_A, rule: "bodiceResult 앞·뒤 외곽·제도선 = 같은 원형 기준 Ⓐ 계산값(1e-9 반올림 비교) · 여밈·페플럼·이음선·플레어 기록 없음" };
+    return { ok: true, presetId: PRESET_A, rule: t("note.design-sleeve-r.rule-1") };
   }
 
   // ── 몸판 한 쪽 읽기(Ⓐ 형상 전제 — 게이트 통과 후) ──
@@ -320,24 +320,24 @@
         cap: { back: hb.capLen, front: hf.capLen, total: hb.capLen + hf.capLen },
         armhole: { back: hb.armholeLen, front: hf.armholeLen, total: hb.armholeLen + hf.armholeLen },
         ease: { back: hb.capLen - hb.armholeLen, front: hf.capLen - hf.armholeLen, total: hb.capLen + hf.capLen - hb.armholeLen - hf.armholeLen,
-          note: "결과 이세(소매산 − 새 몸판 진동, 실측) — 0 으로 맞추지 않음. 교차점 아래는 같은 길이(규칙), 교차점 위는 각 곡선 그대로" },
+          note: t("note.design-sleeve-r.note-1") },
         cuff: { attachCm: p.cuffCm, gatherReferenceCm: p.cuffCm, formulaHemCm: 2 * p.cuffCm, measuredHemCm: cuffTotal, gatherActualCm: cuffTotal - p.cuffCm,
-          curve: { construction: "tangent-corner", back: cuffCurveOf(hb), front: cuffCurveOf(hf), note: "E 중심선 직각 · C 밑선 직각 두 직선의 교점 I 를 모서리로 한 곡선(굽이 하나) — 시안" },
-          note: "커프스 달림 ● = 팔꿈치 둘레 + 4 · 개더 참고 = ●×1(책) · 소맷부리 식 = 2● (직선 기준) · 실측 = 최종 소맷부리 곡선 · 실제 개더 = 실측 − 커프스 달림" },
+          curve: { construction: "tangent-corner", back: cuffCurveOf(hb), front: cuffCurveOf(hf), note: t("note.design-sleeve-r.note-2") },
+          note: t("note.design-sleeve-r.note-3") },
         seams: {
-          underarm: { back: hb.underarmLen, front: hf.underarmLen, diffCm: hb.underarmLen - hf.underarmLen, note: "소매 밑선(앞·뒤를 맞대 박는 솔기) — 길이 맞춤 강제 없음(실측)" },
-          shoulder: { back: shoulderLen.back, front: shoulderLen.front, diffCm: shoulderLen.back - shoulderLen.front, note: "몸판 어깨(목옆점 → 새 SP) — 보정 없음(패턴 확정 단계 책임)" },
-          side: { back: hb.read.hemY - hb.S.y, front: hf.read.hemY - hf.S.y, note: "몸판 옆선(WL → 밑단)" },
-          center: { back: p.sleeveLengthCm, front: p.sleeveLengthCm, note: "앞뒤 소매 중심선 — 맞대어 한 장(솔기 아님)" }
+          underarm: { back: hb.underarmLen, front: hf.underarmLen, diffCm: hb.underarmLen - hf.underarmLen, note: t("note.design-sleeve-r.note-4") },
+          shoulder: { back: shoulderLen.back, front: shoulderLen.front, diffCm: shoulderLen.back - shoulderLen.front, note: t("note.design-sleeve-r.note-5") },
+          side: { back: hb.read.hemY - hb.S.y, front: hf.read.hemY - hf.S.y, note: t("note.design-sleeve-r.note-6") },
+          center: { back: p.sleeveLengthCm, front: p.sleeveLengthCm, note: t("note.design-sleeve-r.note-7") }
         },
         joints: { capAtSP: g1(capB, capF), hemAtCenter: g1(revQ(cufF), cufB), cuffAtCornerBackDeg: angleDeg(cubicD1(hb.cuffQ, 1), sub(hb.C, hb.U)), cuffAtCornerFrontDeg: angleDeg(cubicD1(hf.cuffQ, 1), sub(hf.C, hf.U)) },
-        backShoulder: { closure: hb.closure, neckMouthOffLineCm: neckM1, figure: shoulderFigure, note: "뒤 어깨 다트를 닫고(중심 고정 · 진동 쪽 회전) 어깨를 목옆점 → 새 SP 직선으로 — 목 쪽 입구의 직선 이탈은 관찰값" },
-        frontDart: { sewn: false, apex: rb.front.closedDart ? cp(rb.front.closedDart.apex) : null, note: "앞 AH 다트는 박지 않고 새 진동 안쪽 여유로 흡수(김님 확정 2026-10-27) — 다리선은 제도 참고" },
+        backShoulder: { closure: hb.closure, neckMouthOffLineCm: neckM1, figure: shoulderFigure, note: t("note.design-sleeve-r.note-8") },
+        frontDart: { sewn: false, apex: rb.front.closedDart ? cp(rb.front.closedDart.apex) : null, note: t("note.design-sleeve-r.note-9") },
         draftLayer: { back: dlB, front: dlF },
         unconfirmed: [
-          "몸판 진동의 옆선 쪽 끝 방향(시작 접선의 현 대칭 — 구현 관례)",
-          "기본 몸판 진동 핸들 0.4(1/3 이면 앞판 교차점이 생기지 않음)",
-          "소맷부리 곡선 = 두 끝 직각선 교점 모서리 곡선(시안 · 2026-10-28 S 굽이 보완)"
+          t("note.design-sleeve-r.unconfirmed-1"),
+          t("note.design-sleeve-r.unconfirmed-2"),
+          t("note.design-sleeve-r.unconfirmed-3")
         ],
         checks: { closed: true, connected: true, maxGapCm: Math.max(sGap, db.closeGapCm, df.closeGapCm), selfIntersection: false, bodiceSelfIntersection: false, singlePiece: true, piecesOverlap: false }
       },

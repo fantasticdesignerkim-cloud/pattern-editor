@@ -4,6 +4,7 @@
 //   §2 기준점→커서 직선·가로/세로(화살표 부호) · snap/Alt/줌/offset · 곡선 호 ≠ 직선 · 시작점부터 누적
 //   §3 기존 열린 선(외곽 같은 이름 구간·패턴선) 위 두 점 호 길이(독립 검산) · 다른 구간·닫힌 선 = 사유 · 형상 불변
 "use strict";
+require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 const vm = require("vm");
 const fs = require("fs");
 const path = require("path");

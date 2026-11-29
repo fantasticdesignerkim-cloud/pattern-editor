@@ -6,6 +6,7 @@
 //   §4 그려지지 않은 소매 파생 상태 키 = 원래 몸판 라벨 값(편집 게이트 불변)
 //   §5 셔츠형 둥근 밑단(2026-11-09 김님 확정): 중심/중심-밑단 모서리 → 옆선 위 = 새 밑단(hem) · 옆선은 접점까지 · 중심선 보존 · 역방향·뒤판 · 곡선 호 미가산 · 사유 문구 = 실제 의미만
 "use strict";
+require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 const vm = require("vm");
 const fs = require("fs");
 const path = require("path");

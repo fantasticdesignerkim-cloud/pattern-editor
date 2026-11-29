@@ -1,5 +1,6 @@
 // shapedAnnotationCheck.js — 셰이프트 Ⓒ·Ⓓ 제작 정보 표시 모델(peplumAnnotation.buildModel) 회귀. 표시 전용.
 //   node test/harness/shapedAnnotationCheck.js
+require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 const vm = require("vm"), fs = require("fs"), path = require("path");
 let PASS = 0, FAIL = 0; const fails = [];
 const ok = (c, n) => { if (c) PASS++; else { FAIL++; fails.push(n); } };

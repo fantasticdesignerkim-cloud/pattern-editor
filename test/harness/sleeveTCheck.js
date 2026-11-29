@@ -6,6 +6,7 @@
 //   2026-10-30 소매산 재보완(맞댄 한 장 전체 곡률 연속 곡선 · 앞뒤 소매 아랫점 동시 해): 모든 마디 곡률 연속(독립) · 승인한 scratch 시안과 같은 형상 · 실측 차이 = 책 값.
 //   node test/harness/sleeveTCheck.js
 // ══════════════════════════════════════════════
+require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 const vm = require("vm");
 const fs = require("fs");
 const path = require("path");

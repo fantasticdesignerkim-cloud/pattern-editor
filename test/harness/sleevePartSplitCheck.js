@@ -13,6 +13,7 @@
 //   §7 기존 몸판 파트 분리 보존 · 소매 분리는 마지막 한 쌍으로 교체 · 파생 몸판 맥락의 몸판 파트 숨김(종전)
 //   §8 Design 완료/hash: 소매 절개선·파트는 structuralLines·hash 에 들어가지 않는다(새 저장·출력 체계 없음)
 "use strict";
+require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 const vm = require("vm");
 const fs = require("fs");
 const path = require("path");

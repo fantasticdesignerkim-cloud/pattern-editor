@@ -5,6 +5,7 @@
 //   (5) 출발 Ⓐ 기장 무관(형상·출처 hash) (6) 몸판 달림 끝(같은 호 길이 · 몸판 무변경 · 다트 너머는 보류) (7) sweep(몸판 × 비율)
 //   node test/harness/designSleeveQCheck.js
 // ══════════════════════════════════════════════
+require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 const vm = require("vm");
 const fs = require("fs");
 const path = require("path");

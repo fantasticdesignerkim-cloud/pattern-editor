@@ -1405,7 +1405,7 @@
   }
   function completeO(proj, c) {
     var dd = c._a, sb = proj.sourceBlock || {}, cap = capBlock(c);
-    cap.lengthBasis = "턱을 접은(봉제) 소매산 — 이세 기준";
+    cap.lengthBasis = t("note.sleeve-checkpoint.length-basis-1");
     cap.cutLengths = { front: round4(c._prim.cutLengths.front), back: round4(c._prim.cutLengths.back), total: round4(c._prim.cutLengths.total) };
     var result = {
       schemaVersion: 1,
@@ -1474,7 +1474,7 @@
       derivedBodice: clone(dd.derivedBodice),   // 몸판 일체형 뒤·앞(소매 포함) — 이 완료본 소유 · bodiceResult 무변경
       meta: clone(dd.meta), warnings: dd.warnings.slice(),
       cap: { mode: "preset", kind: "none-integrated", applicable: false, lengths: null, ease: null, manualSource: null,
-        note: "소매 달림선·별도 소매 조각이 없는 몸판 일체형(P.55 프렌치 슬리브 소매길이 12) — 소매산·AH 길이/이세는 적용되지 않는다" },
+        note: t("note.sleeve-checkpoint.note-1") },
       completedAt: Date.now()
     };
     result.hash = hashStr(signature(result));
@@ -1494,7 +1494,7 @@
       derivedBodice: clone(dd.derivedBodice),   // 몸판 일체형 뒤·앞(소매 포함) — 이 완료본 소유 · bodiceResult 무변경
       meta: clone(dd.meta), warnings: dd.warnings.slice(),
       cap: { mode: "preset", kind: "none-integrated", applicable: false, lengths: null, ease: null, manualSource: null,
-        note: "소매 달림선·별도 소매 조각이 없는 몸판 일체형(P.55 프렌치 슬리브) — 소매산·AH 길이/이세는 적용되지 않는다" },
+        note: t("note.sleeve-checkpoint.note-2") },
       completedAt: Date.now()
     };
     result.hash = hashStr(signature(result));
@@ -1514,7 +1514,7 @@
       derivedBodice: clone(dd.derivedBodice),   // 몸판 일체형 뒤·앞(소매 포함) — 이 완료본 소유 · bodiceResult 무변경
       meta: clone(dd.meta), warnings: dd.warnings.slice(),
       cap: { mode: "preset", kind: "none-integrated", applicable: false, lengths: null, ease: null, manualSource: null,
-        note: "소매 달림선이 없는 몸판 일체형(P.54) — 소매산·AH 길이/이세는 적용되지 않는다" },
+        note: t("note.sleeve-checkpoint.note-3") },
       completedAt: Date.now()
     };
     result.hash = hashStr(signature(result));
@@ -1738,7 +1738,7 @@
 
   function completeF(proj, c) {
     var dd = c._a, sb = proj.sourceBlock || {}, cap = capBlock(c);
-    cap.lengthBasis = "턱을 접은(봉제 후) 소매산 — 이세 기준(김님 확정)";
+    cap.lengthBasis = t("note.sleeve-checkpoint.length-basis-2");
     cap.cutLengths = { front: round4(c._prim.cutLengths.front), back: round4(c._prim.cutLengths.back), total: round4(c._prim.cutLengths.total) };
     var result = {
       schemaVersion: 1,
@@ -1760,7 +1760,7 @@
 
   function completeG(proj, c) {
     var dd = c._a, sb = proj.sourceBlock || {}, cap = capBlock(c);
-    cap.lengthBasis = "턱을 접은(봉제 후) 소매산 — 이세 기준(김님 확정)";
+    cap.lengthBasis = t("note.sleeve-checkpoint.length-basis-2");
     cap.cutLengths = { front: round4(c._prim.cutLengths.front), back: round4(c._prim.cutLengths.back), total: round4(c._prim.cutLengths.total) };
     var result = {
       schemaVersion: 1,

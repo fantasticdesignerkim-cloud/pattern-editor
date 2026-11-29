@@ -504,7 +504,7 @@
     _pending = null; showConfirm(false);
     var reset = function () { try { input.value = ""; } catch (e) { /* noop */ } };
     if (f.size > MAX_BYTES) { note("열지 않음 · " + reasonText("too-large")); reset(); return; }
-    note("파일 확인 중…");
+    note(t("note.project-file.note-1"));
     f.text().then(function (text) {
       if (tok !== _openReq) return;   // 그 사이 새 열기·취소가 있었다 → 이 옛 요청은 버린다(상태·안내·입력칸 무변경)
       reset();
@@ -517,8 +517,8 @@
       showConfirm(true, hasUnsavedChanges()
         ? t("dialog.project-file.open-confirm-unsaved", { file: desc })
         : t("dialog.project-file.open-confirm-replace", { file: desc }));
-      note("확인 대기 · 아직 아무것도 바뀌지 않았습니다");
-    }, function () { if (tok !== _openReq) return; reset(); note("열지 않음 · 파일을 읽을 수 없습니다"); });
+      note(t("note.project-file.note-2"));
+    }, function () { if (tok !== _openReq) return; reset(); note(t("note.project-file.note-3")); });
   }
   function openCommit(c, desc) {
     var U = ui();
@@ -527,7 +527,7 @@
     try { commitCandidate(c); }
     catch (e) {
       note(e && e.reason === "ui-restore-failed" && e.uiRolledBack === false
-        ? "열지 않음 · 데이터는 이전 프로젝트로 되돌렸으나 화면 복원 중 오류 — 새로고침 전에 «프로젝트 저장»으로 현재 작업을 보관하세요"
+        ? t("note.project-file.note-4")
         : "열지 않음(현재 작업 그대로 — 화면 갱신 실패로 되돌림) · " + ((e && e.reason) || "error"));
       sync(); return;
     }

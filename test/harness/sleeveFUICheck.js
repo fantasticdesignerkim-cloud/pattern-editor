@@ -2,6 +2,7 @@
 // sleeveFUICheck.js — 소매 Ⓕ(P.43 턱 소매) 연결 회귀: 카탈로그 · sleeveFApply · 표시 줄 · 완료본(턱 접은 길이 기준 이세) · 제작 정보 · 배선. 엔진은 designSleeveFCheck.
 //   node test/harness/sleeveFUICheck.js
 // ══════════════════════════════════════════════
+require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 const vm = require("vm");
 const fs = require("fs");
 const path = require("path");

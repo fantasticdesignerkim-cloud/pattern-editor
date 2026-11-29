@@ -10,6 +10,7 @@
 //   (7) 기본 소매 byte-equivalent: 기본 경로 완료본이 이 변경 이전(HEAD b84d20d) 코드의 산출과 키·값·hash 가 같다.
 //   node test/harness/sleeveAResultCheck.js
 // ══════════════════════════════════════════════
+require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 const vm = require("vm");
 const fs = require("fs");
 const path = require("path");

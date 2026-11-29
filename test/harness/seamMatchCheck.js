@@ -8,6 +8,7 @@
 //   화면 실측(갱신 흐름·저장 복원·모바일 폭)은 docs/STATUS.md 기록이 맡는다.
 // ══════════════════════════════════════════════
 "use strict";
+require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const V = require("./versionHelper");
 let PASS = 0, FAIL = 0; const fails = [];

@@ -27,13 +27,13 @@
 
   var KIND = "shirt-patch-pentagon";
   // 교재 도해 치수(P.100 ③) — 읽기 전용 상수
-  var BOOK = Object.freeze({ widthCm: 15, heightCm: 16, tipDepthCm: 3, source: "[패턴학교] P.100 ③ 패치(오각) 도해" });
+  var BOOK = Object.freeze({ widthCm: 15, heightCm: 16, tipDepthCm: 3, source: t("note.design-pocket.source-1") });
   // 앱 초깃값 — 폭·높이·밑각은 도해 값. 나머지 셋은 교재 수치가 아니다.
   var APP = Object.freeze({ side: "left", widthCm: BOOK.widthCm, heightCm: BOOK.heightCm, tipDepthCm: BOOK.tipDepthCm,
     cxFromCfCm: 11, topBelowBustCm: 2, mouthFoldCm: 3 });
-  var APP_NOTE = "부착 위치(앞중심에서 11 · 가슴선 아래 2)와 입구 접어박기 3cm 는 앱 초깃값입니다(교재 수치 아님 — P.100 은 위치 자유 · 접기 표시만 있고 숫자 없음)";
+  var APP_NOTE = t("note.design-pocket.app-note-1");
   var LIMITS = Object.freeze({ widthCm: [5, 30], heightCm: [5, 30], tipDepthCm: [0.5, 10], cxFromCfCm: [0, 40], topBelowBustCm: [-10, 40], mouthFoldCm: [0.5, 8] });
-  var LABEL = { widthCm: "폭", heightCm: "높이", tipDepthCm: "밑각", cxFromCfCm: "앞중심에서 가운데까지", topBelowBustCm: "가슴선에서 입구까지", mouthFoldCm: "입구 접어박기" };
+  var LABEL = { widthCm: "폭", heightCm: "높이", tipDepthCm: t("note.design-pocket.tip-depth-cm-1"), cxFromCfCm: "앞중심에서 가운데까지", topBelowBustCm: "가슴선에서 입구까지", mouthFoldCm: "입구 접어박기" };
   var KEYS = "cxFromCfCm,heightCm,kind,mouthFoldCm,schema,side,tipDepthCm,topBelowBustCm,widthCm";
   var MIN_CLEAR_CM = 0.05;   // 주머니 변이 몸판 외곽에 이보다 가까우면 «걸림»
 

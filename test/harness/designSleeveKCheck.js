@@ -4,6 +4,7 @@
 //   (4) 소매산: 상승 · 가운데 틈·기준점 꺾임 국소 재제도(구간 밖 보존) · 상승과 개더 계수 독립 (5) 길이: Ⓐ 이세 + 추가 개더 = 최종 − AH (6) 소맷부리 fairing(변곡·S 없음 · 파임/덧댐 독립 측정) · 외곽 (7) 입력·결정성 (8) sweep
 //   node test/harness/designSleeveKCheck.js
 // ══════════════════════════════════════════════
+require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 const vm = require("vm");
 const fs = require("fs");
 const path = require("path");
