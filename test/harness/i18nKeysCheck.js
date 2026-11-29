@@ -97,8 +97,21 @@ ok(/<span class="ax-theme-label" data-i18n="header\.menu\.language">언어<\/spa
   // 표기(2026-11-29 22:45 형건님 결정 · index.html 만): 카라 → 칼라 · BL 등길이 → 등길이 · 폭 자체인 «소매 폭» → 소매통. 합성어(소매 폭선 · 진동…)는 보류
   const vis = v.replace(/<[^>]*>/g, m0 => (m0.match(/\s(title|aria-label|placeholder)="[^"]*"/g) || []).join(" "));
   ok(!/카라/.test(vis) && !/BL 등길이/.test(vis) && !/소매 폭(?!선)/.test(vis) && !/소매폭/.test(vis), "5: index.html 화면 글자에 옛 표기(카라 · BL 등길이 · 폭 자체 «소매 폭») 없음");
-  ok(/칼라 본체 적용/.test(vis) && /<label for="inpBL"[^>]*>등길이<|>등길이<\/label>/.test(html) && /소매통/.test(vis) && /소매 폭선/.test(vis) && /진동 아랫점/.test(vis), "5: 바꾼 표기(칼라·등길이·소매통)와 보류한 합성어(소매 폭선 · 진동 아랫점)");
+  ok(/칼라 본체 적용/.test(vis) && /<label for="inpBL"[^>]*>등길이<|>등길이<\/label>/.test(html) && /소매통/.test(vis), "5: 바꾼 표기(칼라·등길이·소매통)");
+  // 합성어(2026-11-29 23:31 형건님 결정 · 2b 앞부분에서 index.html 화면 글자에 반영): 소매 폭선 → 소매통선 · 진동(선·둘레·아랫점·호·합류·접점…) → 암홀
+  //   주석·script 안의 «진동» 은 화면 글자가 아니라 그대로 둔다(vis 는 그 부분을 지운 글자). JS 가 만드는 글자의 옛 표기는 2b 뒷부분·2c 범위 — 여기서 검사하지 않는다.
+  ok(!/소매 폭선/.test(vis) && !/진동/.test(vis), "5: index.html 화면 글자에 옛 합성어(소매 폭선 · 진동…) 없음");
+  ok(/소매통선/.test(vis) && /암홀선/.test(vis) && /암홀 아랫점/.test(vis) && /암홀 호/.test(vis) && /암홀 합류/.test(vis), "5: 바꾼 합성어(소매통선 · 암홀선 · 암홀 아랫점 · 암홀 호 · 암홀 합류)");
   ok(Object.keys(D.ko).every(k => !/카라|BL 등길이|소매 폭(?!선)/.test(D.ko[k])), "5: ko 사전 값에도 옛 표기 없음");
+}
+
+// §5 (2b 앞부분) 알림·확인 창: storage.js 의 alert 17곳 · projectFile.js 열기 확인 2곳은 사전 키로 만든다(글자 리터럴 없음)
+{
+  const st = read("js/storage.js"), pf = read("js/projectFile.js");
+  const calls = st.match(/\balert\(/g) || [], keyed = st.match(/\balert\(t\('dialog\.storage\.[a-z0-9-]+'/g) || [];
+  ok(calls.length === 17 && keyed.length === 16 && /alert\(msg\)/.test(st) && /let msg = t\('dialog\.storage\.import-done'/.test(st), "5: storage.js alert 17곳 = 사전 키(16 + 가져오기 결과 msg 를 키 문장으로 조립)");
+  ok(!/\balert\(\s*['"`]/.test(st) && !/msg \+?= ['"]\\n?[가-힣]/.test(st), "5: storage.js alert 에 한국어 리터럴 없음");
+  ok((pf.match(/t\("dialog\.project-file\.open-confirm-(unsaved|replace)", \{ file: desc \}\)/g) || []).length === 2 && !/파일: " \+ desc/.test(pf), "5: projectFile.js 열기 확인 2문장 = 사전 키({file} 자리)");
 }
 
 // §6 DXF 바이트: 같은 입력(cutDxfCheck)을 i18n 없이 · ko · en · ja 로 뽑아 비교

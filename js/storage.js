@@ -192,7 +192,7 @@ function storeCurveEntry(entry, replaceAuto){
 }
 
 function saveCurveData(){
-  if(!state.armH && !state.sleeveH){ alert('저장할 곡선 데이터가 없습니다.'); return false; }
+  if(!state.armH && !state.sleeveH){ alert(t('dialog.storage.save-nothing')); return false; }
   const B  = +document.getElementById('inpB').value;
   const W  = +document.getElementById('inpW').value;
   const BL = +document.getElementById('inpBL').value;
@@ -245,12 +245,12 @@ function saveCurveData(){
     } : null,
   };
   } catch(e){
-    alert('저장하지 못했습니다.\n현재 곡선에 빠진 점이 있습니다 (' + e.message + ').');
+    alert(t('dialog.storage.save-missing-point', { detail: e.message }));
     return false;
   }
   const r = storeCurveEntry(entry, false);
-  if(!r.ok){ alert('저장하지 못했습니다.\n' + r.reason); return false; }
-  alert('저장 완료! B=' + B + ' W=' + W + ' BL=' + BL);
+  if(!r.ok){ alert(t('dialog.storage.save-failed', { reason: r.reason })); return false; }
+  alert(t('dialog.storage.save-done', { b: B, w: W, bl: BL }));
   return true;
 }
 
@@ -277,7 +277,7 @@ function autoSaveCurveData(){
     // 자동 저장은 마우스를 놓을 때마다 돈다 — 같은 사유는 한 번만 알리고, 저장 건수 줄에는 계속 표시한다.
     if(curveAutoSaveWarned !== r.reason){
       curveAutoSaveWarned = r.reason;
-      alert('자동 저장하지 못했습니다.\n' + r.reason + '\n(같은 이유로는 다시 알리지 않습니다 — 파일 메뉴의 저장 건수 줄에 계속 표시됩니다.)');
+      alert(t('dialog.storage.autosave-failed', { reason: r.reason }));
     }
     return false;
   }
@@ -286,9 +286,9 @@ function autoSaveCurveData(){
 }
 function exportData(){
   const st = readCurveStore();
-  if(st.blocked || st.arrBad){ alert('내보내지 못했습니다.\n' + st.problems.join('\n')); return; }
+  if(st.blocked || st.arrBad){ alert(t('dialog.storage.export-failed', { problems: st.problems.join('\n') })); return; }
   const data = st.arr || [];
-  if(data.length === 0){ alert('저장된 데이터가 없습니다.'); return; }
+  if(data.length === 0){ alert(t('dialog.storage.export-empty')); return; }
   const json = JSON.stringify(data, null, 2);
   const blob = new Blob([json], {type:'application/json'});
   const url  = URL.createObjectURL(blob);
@@ -388,19 +388,19 @@ function importDataFromFile(input){
       catch(e){ throw new Error('JSON 파일이 아니거나 내용이 깨져 있습니다.'); }
       const before = countSavedCurveKeys();
       const r = importCurveEntries(parsed);
-      let msg = '가져오기 완료!\n' + r.imported + '건 가져옴 (치수별 ' + before + '건 → ' + countSavedCurveKeys() + '건)';
-      if(r.duplicates > 0) msg += '\n' + r.duplicates + '건은 이미 있는 항목이라 건너뜀';
+      let msg = t('dialog.storage.import-done', { imported: r.imported, before: before, after: countSavedCurveKeys() });
+      if(r.duplicates > 0) msg += '\n' + t('dialog.storage.import-duplicates', { duplicates: r.duplicates });
       // 현재 치수에 해당하는 곡선이 들어왔으면 바로 화면에 반영한다.
       const applied = loadSavedCurveForCurrentMeasurements(false);
-      msg += applied ? '\n현재 치수의 곡선을 불러왔습니다.' : '\n현재 치수와 일치하는 곡선은 없습니다.';
+      msg += '\n' + (applied ? t('dialog.storage.import-applied') : t('dialog.storage.import-not-applied'));
       alert(msg);
       if(typeof render === 'function') render();
     } catch(e){
-      alert('가져오기 실패 — 현재 작업과 저장 데이터는 그대로입니다.\n' + e.message);
+      alert(t('dialog.storage.import-failed', { detail: e.message }));
     }
     input.value = '';   // 같은 파일을 다시 고를 수 있게 초기화
   };
-  reader.onerror = () => { alert('파일을 읽지 못했습니다.'); input.value = ''; };
+  reader.onerror = () => { alert(t('dialog.storage.read-failed')); input.value = ''; };
   reader.readAsText(file);
 }
 
@@ -524,11 +524,11 @@ function restoreSavedSleevePatternForCurrentSleeve(showAlert=false){
           ? entry.sleevePattern.anchorOffsets.map(o => ({dx:+o.dx, dy:+o.dy}))
           : Array(entry.sleevePattern.anchorCount).fill(null).map(()=>({dx:0,dy:0}))
       };
-      if(showAlert) alert('현재 소매 기준의 마지막 소매산선을 불러왔습니다.');
+      if(showAlert) alert(t('dialog.storage.sleeve-loaded'));
       return true;
     }
   }
-  if(showAlert) alert('현재 소매 기준과 같은 저장 데이터가 없습니다.');
+  if(showAlert) alert(t('dialog.storage.sleeve-none'));
   return false;
 }
 // 현재 치수의 저장 곡선을 state 에 복원한다.
@@ -541,11 +541,11 @@ function restoreSavedSleevePatternForCurrentSleeve(showAlert=false){
 function loadSavedCurveForCurrentMeasurements(showAlert=false){
   const entry = findLastSavedForCurrentMeasurements();
   if(!entry || !applySavedCurveEntry(entry, true)){
-    if(showAlert) alert('현재 치수와 같은 저장 데이터가 없습니다.');
+    if(showAlert) alert(t('dialog.storage.curve-none'));
     return false;
   }
   if(showAlert){
-    alert('현재 치수의 마지막 저장선을 불러왔습니다.');
+    alert(t('dialog.storage.curve-loaded'));
     render();
   }
   return true;
@@ -560,7 +560,7 @@ if(n("inpB") && n("inpW") && n("inpBL")) loadSavedCurveForCurrentMeasurements(fa
 // 재계산 없이 화면 = DXF 100% 일치. 패턴선만 출력하고 보조선/점/텍스트는 제외.
 function exportDXF(){
   const B = n('inpB'), W = n('inpW'), BL = n('inpBL'), SL = n('inpSL');
-  if(!B || !W || !BL){ alert('치수를 입력하고 패턴을 생성해주세요.'); return; }
+  if(!B || !W || !BL){ alert(t('dialog.storage.dxf-no-measurements')); return; }
 
   const scale = 10; // cm → mm
 
@@ -656,7 +656,7 @@ function exportDXF(){
   });
 
   if(count === 0){
-    alert('출력할 패턴선이 없습니다. 패턴을 먼저 생성하고 패턴선 표시를 켜주세요.');
+    alert(t('dialog.storage.dxf-no-lines'));
     return;
   }
 
@@ -674,5 +674,5 @@ function exportDXF(){
   document.body.appendChild(a);
   a.click();
   setTimeout(()=>{ document.body.removeChild(a); URL.revokeObjectURL(url); }, 100);
-  alert(`DXF 다운로드 완료! (패턴선 ${count}개)`);
+  alert(t('dialog.storage.dxf-done', { count: count }));
 }

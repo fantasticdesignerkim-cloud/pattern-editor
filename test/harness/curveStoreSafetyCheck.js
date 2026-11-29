@@ -32,7 +32,7 @@ function boot(pre = {}, inputs = {}) {
   els.cv = { getBoundingClientRect: () => ({ left: 0, top: 0 }), addEventListener() {} };
   const log = { alerts: [], renders: 0, renderThrows: true };
   const sb = {
-    console,
+    console, t: require("./i18nT").t,   // 다국어 2b: storage.js 알림 문구 = t() (ko)
     localStorage: {
       getItem: k => { if (fail.get) throw mkErr(fail.get); return k in store ? store[k] : null; },
       setItem: (k, v) => { if (fail.set[k]) throw mkErr(fail.set[k]); store[k] = String(v); },
