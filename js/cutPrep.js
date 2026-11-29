@@ -940,13 +940,14 @@
   // ── 다트 입구 정리 뒤 너치 확인(2026-11-17 Codex 검토) ──
   //   너치 위치는 원래 완성선(정리 전) 기준 호 길이다. 정리 외곽이 그 자리에서 바뀌었으면(점이 외곽 위에 없거나 방향이 다르면) 옛 자리를 정상 너치로 내지 않는다:
   //   보류(이유 표시) · 인쇄·DXF 에서 뺀다 · 위치를 옮기지 않는다 · 저장값 그대로. 영향 없는 너치는 그대로 둔다(같은 자리·같은 방향이면 보류 안 함).
-  var HOLD_POS_CM = 0.002, HOLD_DEG = 0.1, NOTCH_MAX_CM = 0.3;
+  var HOLD_POS_CM = 0.002, HOLD_DEG = 0.1;
+  var NOTCH_MAX_CM = 0.3;   // 맞춤 표시 선 최대 길이 3mm(재단선에서 안으로 · 2026-11-20 김님: Optitex 검수 후 7→3mm)
   // 2026-11-28 master 확정: 시접 3mm 이하(3mm 포함 · 0 포함)인 변 = 사용자 너치 추가·위치 지정 금지 · 저장된 사용자 너치는 삭제 없이 보류(미출력) · 뒤 어깨 자동 다트 너치 미생성.
   //   3mm 초과 = 기존 규칙. 기본(자동) 맞춤점(WL·진동 등)은 이 규칙의 범위 밖(그대로).
-  var NOTCH_MIN_SEAM_CM = 0.3;
+  var NOTCH_MIN_SEAM_CM = 0.3;   // 이 값 이하(같음 포함)면 좁은 시접 — NOTCH_MAX_CM 과 값만 같고 뜻이 다름(길이 vs 시접 폭)
   function seamNarrow(w) { return typeof w === "number" && isFinite(w) && w <= NOTCH_MIN_SEAM_CM + 1e-9; }
   function narrowWhy(w, kind) { return (kind === "fold" ? "골선(시접 0)" : "시접 " + c2s(r4(w * 10)) + "mm") + " — 3mm 이하라 너치를 넣지 않습니다(3mm 초과로 바꾸면 그대로 돌아옴)"; }
-  function edgeSeamOf(d, proj, pid, eid) { var p = d.pieces.filter(function (x) { return x.id === pid && x.check.ok && x.edges; })[0], e = p && p.edges.filter(function (x) { return x.id === eid; })[0]; return e ? resolveEdge(p, e, readSpec(proj)) : null; }   // NOTCH_MAX_CM = 맞춤 표시 선 최대 길이 3mm(재단선에서 안으로 · 2026-11-20 김님: Optitex 검수 후 7→3mm)
+  function edgeSeamOf(d, proj, pid, eid) { var p = d.pieces.filter(function (x) { return x.id === pid && x.check.ok && x.edges; })[0], e = p && p.edges.filter(function (x) { return x.id === eid; })[0]; return e ? resolveEdge(p, e, readSpec(proj)) : null; }
   function nearestOnRing(ring, q) {
     var best = [];
     ring.forEach(function (g) {
@@ -1207,7 +1208,7 @@
     o.outline = r.outline.map(Ms); o.seam = r.seam ? r.seam.map(Mx) : r.seam; o.seamParts = (r.seamParts || []).map(function (pl) { return pl.map(Mx); });
     o.edges = (r.edges || []).map(function (e) { return { id: e.id, parts: e.parts.map(function (ps) { return ps.map(Ms); }), fold: e.fold }; });
     o.notches = (r.notches || []).map(function (n) { var c = { id: n.id, from: Mx(n.from), to: n.to ? Mx(n.to) : null }; if (n.dart) c.dart = true; return c; });
-    o.heldNotches = (r.heldNotches || []).map(function (n) { return { id: n.id, name: n.name, at: Mx(n.at), why: n.why }; });
+    o.heldNotches = (r.heldNotches || []).map(function (n) { return { id: n.id, name: n.name, at: n.at ? Mx(n.at) : null, why: n.why }; });   // 좌표 없는 보류(at:null)도 사유는 그대로 넘김 · 반사만 건너뜀
     o.marks = (r.marks || []).map(function (mk) { var c = { kind: mk.kind, segs: mk.segs.map(Ms) }; if (mk.label) c.label = mk.label; if (mk.side) c.side = mk.side; return c; });
     o.guides = (r.guides || []).map(function (gd) { return Object.assign({}, gd, { a: Mx(gd.a), b: Mx(gd.b), tx: -gd.tx === 0 ? 0 : -gd.tx }); });
     o.trued = r.trued ? r.trued.map(Ms) : null;
@@ -1319,7 +1320,7 @@
       });
       r.heldNotches = [];
       (sm && sm.notches || []).forEach(function (n) {
-        if (n.held) { r.heldNotches.push({ id: n.id, name: n.name, at: n.from, why: n.heldWhy }); if (unf && n.edgeId !== fe.id && n.from) r.heldNotches.push({ id: n.id, name: n.name, at: u.M(n.from), why: n.heldWhy, mirrored: true }); return; }   // 보류 = 출력 모델에 넣지 않는다
+        if (n.held) { r.heldNotches.push({ id: n.id, name: n.name, at: n.from || null, why: n.heldWhy }); if (unf && n.edgeId !== fe.id && n.from) r.heldNotches.push({ id: n.id, name: n.name, at: u.M(n.from), why: n.heldWhy, mirrored: true }); return; }   // 보류 = 출력 모델에 넣지 않는다
         r.notches.push({ id: n.id, from: n.from, to: n.to });
         if (unf && n.edgeId !== fe.id && n.from) r.notches.push({ id: n.id, from: u.M(n.from), to: n.to ? u.M(n.to) : null, mirrored: true });
       });
@@ -1778,7 +1779,7 @@
         else if (n.from) g.appendChild(el("circle", { "class": "cut-notch-dot", "data-notch": n.id, cx: n.from.x, cy: n.from.y, r: 0.25 }));
         if (view.newNotch && n.id === view.newNotch && n.from) g.appendChild(el("circle", { "class": "cut-notch-new", "data-notch-new": n.id, cx: n.from.x, cy: n.from.y, r: 0.9 }));   // 방금 추가한 너치(표시 전용 · 2026-11-24)
       });
-      (r.heldNotches || []).forEach(function (n) { var hc = el("circle", { "class": "cut-notch-held", "data-notch-held": n.id, cx: n.at.x, cy: n.at.y, r: 0.35 }); hc.appendChild(el("title", {}, "보류 — " + n.why)); g.appendChild(hc); });
+      (r.heldNotches || []).forEach(function (n) { if (!n.at) return; var hc = el("circle", { "class": "cut-notch-held", "data-notch-held": n.id, cx: n.at.x, cy: n.at.y, r: 0.35 }); hc.appendChild(el("title", {}, "보류 — " + n.why)); g.appendChild(hc); });
       var gr = view.grain && view.grain.pieces[pid];
       if (gr && gr.ok) {   // 식서: 양끝 화살표 하나(펼친 조각에도 하나) · 끌어서 옮김
         var gattrs = { "class": "cut-grain" + (gr.explicitAngle || gr.explicitAt ? " is-explicit" : "") + (gr.held ? " is-held" : "") }; if (!r.instMirrored) gattrs["data-grain"] = p.id;   // 거울 쪽은 표시만(끌기는 원본 쪽 — 같은 설정이 반사되어 따라온다)
@@ -2042,10 +2043,9 @@
     if (ne) {
       var nlock = view.seam.notchSpec.state === "invalid", L = c.sm.edges && (function () { var f = c.piece.edges.filter(function (x) { return x.id === e.id; })[0]; return chainLen(sewnChain(c.piece, f)); })();
       var others = []; Object.keys(view.seam.pieces).forEach(function (pid) { (view.seam.pieces[pid].notches || []).forEach(function (n) { if (n.user) others.push(n); }); });
-      var narrow0 = seamNarrow(e.widthCm);
-      var h = "<div class=\"cne-head\"><b>사용자 맞춤 표시(너치)</b><button type=\"button\" class=\"btn\" data-act=\"nadd\" title=\"" + (narrow0 ? esc(narrowWhy(e.widthCm, e.kind)) : "이 변에서 마지막으로 누른 자리에 추가(누른 자리가 없으면 변 가운데) · 위치는 추가 뒤 cm 로 고침") + "\"" + (nlock || narrow0 ? " disabled aria-disabled=\"true\"" : "") + ">＋ 너치 추가</button></div>";
-      var narrow = seamNarrow(e.widthCm), nTip = narrow ? narrowWhy(e.widthCm, e.kind) : "";
-      if (narrow) h += "<p class=\"cne-note\" data-notch-narrow=\"1\">" + esc(nTip) + " — 너치 추가·위치 지정이 막힙니다. 이 변에 저장된 너치는 지우지 않고 보류(인쇄·DXF 에 안 나감) · 삭제와 짝 해제는 됩니다.</p>";
+      var narrow = seamNarrow(e.widthCm), nTip = narrow ? narrowWhy(e.widthCm, e.kind) : "";   // 이 변의 좁은 시접 판정 — 한 번만 계산
+      var h = "<div class=\"cne-head\"><b>사용자 맞춤 표시(너치)</b><button type=\"button\" class=\"btn\" data-act=\"nadd\" title=\"" + (narrow ? esc(nTip) : "이 변에서 마지막으로 누른 자리에 추가(누른 자리가 없으면 변 가운데) · 위치는 추가 뒤 cm 로 고침") + "\"" + (nlock || narrow ? " disabled aria-disabled=\"true\"" : "") + ">＋ 너치 추가</button></div>";
+      if (narrow) h += "<p class=\"cne-note\" data-notch-narrow=\"1\">" + esc(nTip) + " — 너치 추가·위치 지정이 막힙니다. 이 변에 저장된 너치는 지우지 않고 보류(인쇄·DXF 에 안 나감) · 삭제와 짝 해제는 됩니다.</p><p class=\"cne-note\" data-notch-scope=\"1\">3mm 제한 적용 대상 = 사용자 너치 · 뒤 어깨 자동 다트 너치뿐 — WL·진동 등 기본 맞춤점은 그대로 유지됩니다.</p>";
       if (nlock) h += "<p class=\"cne-note\">저장된 맞춤 표시 설정을 읽을 수 없어 수정이 잠겼습니다 — " + esc(view.seam.notchSpec.reason) + "</p>";
       users.forEach(function (n) {
         var opts = "<option value=\"\">짝 없음</option>" + others.filter(function (o) { return o.id !== n.id && !(o.pieceId === n.pieceId && o.edgeId === n.edgeId); }).map(function (o) { return "<option value=\"" + o.id + "\"" + (n.pairId === o.id ? " selected" : "") + ">" + esc(o.name + " · " + o.side) + "</option>"; }).join("");
@@ -2104,7 +2104,7 @@
     ids.forEach(function (id) {
       var r = view.disp && view.disp[id], pos = view.layout && view.layout.pos[id]; if (!r || !r.bbox || !pos) return;
       var c = { minX: r.bbox.minX + pos.dx, minY: r.bbox.minY + pos.dy, maxX: r.bbox.maxX + pos.dx, maxY: r.bbox.maxY + pos.dy };
-      (r.heldNotches || []).forEach(function (n) { c.minX = Math.min(c.minX, n.at.x + pos.dx - 0.4); c.maxX = Math.max(c.maxX, n.at.x + pos.dx + 0.4); c.minY = Math.min(c.minY, n.at.y + pos.dy - 0.4); c.maxY = Math.max(c.maxY, n.at.y + pos.dy + 0.4); });
+      (r.heldNotches || []).forEach(function (n) { if (!n.at) return; c.minX = Math.min(c.minX, n.at.x + pos.dx - 0.4); c.maxX = Math.max(c.maxX, n.at.x + pos.dx + 0.4); c.minY = Math.min(c.minY, n.at.y + pos.dy - 0.4); c.maxY = Math.max(c.maxY, n.at.y + pos.dy + 0.4); });
       b = b ? { minX: Math.min(b.minX, c.minX), minY: Math.min(b.minY, c.minY), maxX: Math.max(b.maxX, c.maxX), maxY: Math.max(b.maxY, c.maxY) } : c;
     });
     return b;

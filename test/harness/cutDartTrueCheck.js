@@ -423,7 +423,31 @@ const legsInDxf = (gx, B) => { const Ls = B.dartLegs.map(l => d2(l.a, l.b) * 10)
   // 저장→열기 바이트 동일(보류 상태에서) — 보류는 계산 결과일 뿐 저장값이 아니다
   C.setEdge("back", side.id, { widthCm: 0.2 }, P7); const sv = J(P7.working.cutNotches), rt = JSON.parse(J(P7.working));
   ok(J(rt.cutNotches) === sv && !/held/.test(sv), "7: 보류 상태 저장값에 보류 표시가 들어가지 않음(저장 형식 그대로)");
-  ok(/narrow0 \? esc\(narrowWhy/.test(SRC["cutPrep.js"]) && /aria-disabled/.test(SRC["cutPrep.js"]) && /출력 너치 /.test(SRC["cutPrep.js"]), "7: 재단 카드 = 추가 버튼 disabled+aria-disabled+이유 tooltip · 목록에 실제 출력 너치 수·길이");
+  // 재단 카드(소스 검사) — 변수 이름이 아니라 버튼·입력 줄 자체를 본다. 실패 시 어느 부분인지 따로 나온다.
+  {
+    const src = SRC["cutPrep.js"], lines = src.split("\n");
+    const nadd = lines.find(l => l.includes('data-act=\\"nadd\\"')) || "", nmove = lines.find(l => l.includes('data-act=\\"nmove\\"')) || "";
+    const nv = (src.match(/var (\w+) = seamNarrow\(e\.widthCm\), (\w+) = \1 \? narrowWhy\(e\.widthCm, e\.kind\)/) || []), N = nv[1], T = nv[2];
+    ok(!!N && (src.match(/seamNarrow\(e\.widthCm\)/g) || []).length === 1, "7: 재단 카드 — 좁은 시접 판정은 seamNarrow 한 번 · 사유는 narrowWhy(" + (N || "없음") + ")");
+    ok(!!N && nadd.includes("(nlock || " + N + ' ? " disabled aria-disabled=\\"true\\""') && nadd.includes("title=") && nadd.includes("(" + N + " ? esc(" + T + ")"), "7: 재단 카드 — ＋너치 추가 버튼 = 좁은 시접에서 disabled+aria-disabled+이유 tooltip");
+    ok(!!N && nmove.includes("(nlock || " + N + ' ? " disabled aria-disabled=\\"true\\""') && nmove.includes("title=") && nmove.includes("esc(" + T + ")"), "7: 재단 카드 — 위치(cm) 입력 = 좁은 시접에서 disabled+aria-disabled+이유 tooltip");
+    ok(/data-notch-scope=[^>]*>3mm 제한 적용 대상 = 사용자 너치 · 뒤 어깨 자동 다트 너치뿐 — WL·진동 등 기본 맞춤점은 그대로 유지/.test(src), "7: 재단 카드 — 3mm 제한 적용 대상·기본 맞춤점 유지 안내");
+    ok(/출력 너치 /.test(src) && /data-notch-out=/.test(src), "7: 재단 목록 — 실제 출력 너치 수·길이 표시");
+  }
+  // 2026-11-29 리뷰 보완: 좌표 없는 보류 너치(at0 없음) — 저장·보류 사유는 유지, 표시 원·범위·좌우 반사만 건너뜀
+  {
+    const st8 = J(P7.working.cutNotches), M8 = model(S7, P7), held = M8.m.pieces.back.notches.filter(n => n.held);
+    held.forEach(n => { n.from = null; n.sewnAt = null; });
+    const pk = Object.keys(M8.m.pieces).find(k => k !== "back" && M8.m.pieces[k].notches && M8.m.pieces[k].notches.length);
+    if (pk) M8.m.pieces[pk].notches.push({ id: "zz-nullheld", name: "좌표없음", user: true, held: true, heldWhy: "시험 사유", from: null, to: null });
+    let D8 = null, err = null; try { D8 = S7.CUT.displayOf(M8.d, M8.m); S7.CUT.layoutOf(M8.d.pieces, D8); } catch (e) { err = e; }
+    const hb = D8 && D8.back.heldNotches || [];
+    ok(!err && held.length >= 1 && held.every(n => hb.some(h => h.id === n.id && h.at === null && h.why === n.heldWhy)) && !hb.some(h => h.mirrored && h.at === null), "8: 좌표 없는 보류 너치 — 오류 없음 · 사유 유지(at:null) · 반사 사본 안 만듦" + (err ? " · " + err.message : ""));
+    const mir = D8 && Object.keys(D8).map(k => D8[k]).filter(r => r && r.instMirrored && (r.heldNotches || []).some(h => h.id === "zz-nullheld"));
+    ok(!err && (!pk || (D8[pk].heldNotches || []).some(h => h.id === "zz-nullheld" && h.at === null && h.why === "시험 사유")) && (mir || []).every(r => r.heldNotches.filter(h => h.id === "zz-nullheld").every(h => h.at === null && h.why === "시험 사유")), "8: 좌우 반사(mirrorDisp) — 좌표 없는 보류는 at:null 그대로 · 사유 유지(" + (pk || "-") + " · 거울 " + ((mir || []).length) + ")");
+    ok((SRC["cutPrep.js"].match(/\(r\.heldNotches \|\| \[\]\)\.forEach\(function \(n\) \{ if \(!n\.at\) return;/g) || []).length === 2, "8: 표시 원·선택 범위 계산이 좌표 없는 보류를 건너뜀(2곳)");
+    ok(J(P7.working.cutNotches) === st8 && Object.keys(P7.working.cutNotches.notches).length === 2, "8: 저장값 그대로(보류 계산은 저장을 바꾸지 않음)");
+  }
 }
 
 console.log("cutDartTrueCheck: " + PASS + " passed, " + FAIL + " failed");
