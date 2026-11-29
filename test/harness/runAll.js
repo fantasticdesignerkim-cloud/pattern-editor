@@ -238,6 +238,7 @@ const suites = [
   { file: "designButtonHoleCheck.js", golden: false },
   // 다국어 0단계(2026-11-29): 화면 글자로 동작을 판정하던 곳 → 상태값·code 판정 · 보류 목록
   { file: "i18nLogicTextCheck.js", golden: false },
+  { file: "i18nKeysCheck.js",       golden: false },
 ];
 
 const tailLines = (buf, n) => (buf || "").toString().trim().split("\n").slice(-n).join("\n");

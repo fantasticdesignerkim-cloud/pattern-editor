@@ -42,6 +42,15 @@ function makeSession() {
   sb.globalThis = sb; vm.createContext(sb);
   sb.window.isDesignStageActive = () => true; sb.window.addEventListener = () => {}; sb.window.refreshDesignResultUI = () => {};
   sb.captureBlockSnapshot = () => SNAPSHOT();
+  // CUTDXF_LANG=ko|en|ja (i18nKeysCheck §6): 실제 js/i18n.js + 사전을 그 언어로 먼저 올린다 — DXF 가 언어와 무관한지 바이트로 보려고.
+  if (process.env.CUTDXF_LANG) {
+    const lg = process.env.CUTDXF_LANG, d = sb.document, rd = f => fs.readFileSync(path.join(ROOT, "js", f), "utf8");
+    d.documentElement = { attrs: {}, setAttribute(k, v) { this.attrs[k] = String(v); } }; d.readyState = "complete"; d.querySelectorAll = () => [];
+    d.createElement = () => ({}); d.head = { appendChild(s) { const m = /locales\/(\w+)\.js/.exec(s.src || ""); if (m) vm.runInContext(rd("locales/" + m[1] + ".js"), sb); if (s.onload) s.onload(); } };
+    sb.localStorage = { getItem: k => (k === "dorobo.ui.lang" ? lg : null), setItem() {}, removeItem() {} }; sb.navigator = { languages: [lg] };
+    vm.runInContext(rd("locales/ko.js"), sb); vm.runInContext(rd("i18n.js"), sb);
+    if (!sb.window.i18n || sb.window.i18n.lang() !== lg || d.documentElement.attrs.lang !== lg) { console.log("cutDxfCheck: CUTDXF_LANG=" + lg + " 를 올리지 못함"); process.exit(1); }
+  }
   FILES.forEach(f => { LOADING = f; vm.runInContext(SRC[f], sb, { filename: f }); }); LOADING = null;
   const W = sb.window; W.designLineQuickBar = { sync() {} };
   const S = { W, BW: W.blockWorkflow, DW: W.designWorkflow, DB: W.designBodice, BP: W.bodicePresets, BC: W.bodiceCheckpoint, SC: W.sleeveCheckpoint, SP: W.sleevePresets, DPL: W.designPlacket,

@@ -343,6 +343,12 @@ button,input,select{font-family:inherit}
 .ax-theme-seg{display:inline-flex;padding:2px;border-radius:7px;background:var(--ax-seg-track)}
 .ax-theme-seg button{height:22px;padding:0 8px;border:0;border-radius:5px;background:transparent;color:var(--ax-text);font-size:12px;font-weight:500;cursor:pointer}
 .ax-theme-seg button[aria-checked="true"]{background:var(--ax-seg-on,#fff);box-shadow:var(--ax-seg-shadow);font-weight:600}
+/* 언어(다국어 1단계 · js/i18n.js): 화면 모드와 같은 모양(.ax-theme 재사용) · 바로 위 화면 모드와 구분선 하나로 나뉜다 */
+.ax-lang{margin-top:0}
+/* 영·일로 열 때 [data-i18n] 가 한국어로 잠깐 보였다 바뀌지 않게 — i18n.js 가 적용 끝에 html[data-i18n-ready] 를 단다.
+   i18n.js 를 못 읽어도 2초 뒤에는 원문(한국어)이 보이게 한다(숨김이 영영 남지 않게). */
+html[data-lang]:not([data-lang="ko"]):not([data-i18n-ready]) [data-i18n]{visibility:hidden;animation:ax-i18n-show 0s linear 2s forwards}
+@keyframes ax-i18n-show{to{visibility:visible}}
 [data-theme="dark"]{--ax-canvas:#D6D6DB;color-scheme:light}
 [data-theme="dark"] body{background:#1C1C1E}
 [data-theme="dark"] :is(.app-header,.inspector,.statusbar,.canvas-toolbar,.zoom-pill,.line-quickbar,.context-host){color-scheme:dark;
@@ -481,6 +487,7 @@ button,input,select{font-family:inherit}
 [data-workspace-stage="design"] [data-menu="view"]{display:block}
 [data-workspace-stage="design"] [data-menu="view"] .pop-body > .row{display:none}
 [data-workspace-stage="design"] [data-menu="view"] .ax-theme{margin-top:0;border-top:0}
+[data-workspace-stage="design"] [data-menu="view"] .ax-lang{border-top:.5px solid var(--ax-sep)}   /* 위 규칙이 언어 줄의 구분선까지 지우지 않게 */
 
 /* ⑥ 디자인 패널 세부(2026-11-13 · 최소):
    · «선·곡선 그리기» 버튼이 308px 인스펙터에서 3px 잘려 말줄임표가 됐다(실측 81>78) → 그 줄만 안쪽 여백을 줄인다.

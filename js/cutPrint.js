@@ -11,6 +11,8 @@
 (function () {
   "use strict";
   function W() { return (typeof window !== "undefined") ? window : {}; }
+  // 인쇄 문서 <html lang> = 화면에서 고른 언어(다국어 1단계 · js/i18n.js). 없으면 ko. 도면·표 글자는 옮기지 않는다(한국어 원문 고정).
+  function docLang() { var i = W().i18n, l = i && typeof i.lang === "function" ? i.lang() : null; return l === "en" || l === "ja" ? l : "ko"; }
   var DEF = { paperWmm: 210, paperHmm: 297, marginMm: 10, overlapMm: 10, safetyMm: 1, padCm: 0.5, bandMm: 12 };   // bandMm = 각 장 위쪽 안내 띠(장 이름·검척선·이웃 장) — 패턴 영역과 겹치지 않는 예약 자리
   var LIM = { marginMin: 3, marginMax: 30, overlapMin: 0, overlapMax: 40, stepMinMm: 60 };
   var JOIN = "#b3005e";    // 이어 붙이기 표시 전용 색(붙임선·자름선·맞춤 표시) — 패턴 선(검정)과 색·선 모양으로 구별
@@ -316,7 +318,7 @@
   // 따로 여는 완결 문서(검증·보관용 · 앱 화면 없이 인쇄 내용만)
   function buildHtml(proj, optsRaw, meta) {
     var b = build(proj, optsRaw, meta); if (!b.ok) return b;
-    b.html = "<!doctype html><html lang=\"ko\"><head><meta charset=\"utf-8\"><title>DOROBO 실물 크기 재단 패턴</title><style>html,body{margin:0;padding:0;background:#fff}" + b.css + "</style></head><body><div id=\"cutPrintRoot\">" + b.body + "</div></body></html>";
+    b.html = "<!doctype html><html lang=\"" + docLang() + "\"><head><meta charset=\"utf-8\"><title>DOROBO 실물 크기 재단 패턴</title><style>html,body{margin:0;padding:0;background:#fff}" + b.css + "</style></head><body><div id=\"cutPrintRoot\">" + b.body + "</div></body></html>";
     return b;
   }
 

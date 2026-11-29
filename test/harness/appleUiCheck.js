@@ -58,10 +58,13 @@ const ui = read("js/ui.js");
     "4: 앞/뒤 외곽색은 CSS 로만(DEBUG_COLORS 플래그 무변경)");
 }
 
-// 5. 저장소: UI 키 2개만 · 화면을 여는 것만으로는 쓰지 않는다 · 곡선 저장 키를 건드리지 않는다
+// 5. 저장소: UI 키 3개만(다국어 1단계에서 lang 추가 · js/i18n.js) · 화면을 여는 것만으로는 쓰지 않는다 · 곡선 저장 키를 건드리지 않는다
 {
-  const keys = new Set((chrome + ins + html).match(/dorobo\.ui\.[A-Za-z]+/g) || []);
-  ok(keys.size === 2 && keys.has("dorobo.ui.theme") && keys.has("dorobo.ui.inspectorSheet"), "5: UI 저장 키 = theme · inspectorSheet 2개");
+  const i18n = read("js/i18n.js");
+  const keys = new Set((chrome + ins + html + i18n).match(/dorobo\.ui\.[A-Za-z]+/g) || []);
+  ok(keys.size === 3 && keys.has("dorobo.ui.theme") && keys.has("dorobo.ui.inspectorSheet") && keys.has("dorobo.ui.lang"), "5: UI 저장 키 = theme · inspectorSheet · lang 3개");
+  ok(!/dorobo\.ui\.lang/.test(chrome) && (i18n.match(/localStorage\.setItem/g) || []).length === 1 && /if \(persist\) \{ try \{ localStorage\.setItem\(KEY, l\)/.test(i18n) && /setLang\(b\.getAttribute\("data-lang-pref"\), true\)/.test(i18n) && !/armhole_data/.test(i18n),
+    "5: 언어 저장은 i18n.js 한 곳 · 메뉴에서 고를 때만(persist) · appleChrome.js 에 넣지 않음 · 곡선 키 미접근");
   ok(!/armhole_data/.test(chrome) && !/armhole_data/.test(ins) && !/localStorage/.test(ins), "5: 곡선 저장 키 미접근 · insights 는 저장소 미사용");
   ok(/function apply\(s, persist\)/.test(chrome) && /if \(persist\) save\(s\);/.test(chrome) && /\n  apply\(state\);\n/.test(chrome), "5: 시트 상태는 사용자 조작 때만 저장(초기 적용은 저장 안 함)");
   ok((chrome.match(/localStorage\.setItem/g) || []).length === 2, "5: setItem 2곳(시트 · 화면 모드)뿐");
