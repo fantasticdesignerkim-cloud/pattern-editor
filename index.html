@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>DOROBO — 문화식 원형 에디터</title>
+<title data-i18n="head.main.title">DOROBO — 문화식 원형 에디터</title>
 <link rel="stylesheet" href="css/style.css?v=2026112101">
 <!-- 라이트 테마 덮어쓰기(apple-light-ui · 2026-11-13 통합): style.css 원문은 그대로, 표시만 바꾼다. -->
 <link rel="stylesheet" href="css/apple.css?v=2026112901">
@@ -19,64 +19,64 @@
     <span class="app-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M5 19c3-1 4.5-13 8-13 2.6 0 3.4 4.6 6 5"/></svg></span>
     <span class="brand">DOROBO</span>
     <!-- 앱 버전 단일 원천: 배포할 때 이 번호만 올린다 (docs/STATUS.md § 앱 버전 표시) -->
-    <span class="brand-ver" id="appVersion" title="지금 이 화면에 불러온 앱 버전입니다. 다른 컴퓨터에서 이 번호가 같으면 같은 판입니다." aria-label="앱 버전 2026.11.29.3">v2026.11.29.3</span>
-    <span class="brand-sub">문화식 원형</span>
+    <span class="brand-ver" id="appVersion" title="지금 이 화면에 불러온 앱 버전입니다. 다른 컴퓨터에서 이 번호가 같으면 같은 판입니다." aria-label="앱 버전 2026.11.29.4" data-i18n-attr="title:header.main.app-version.title">v2026.11.29.4</span>
+    <span class="brand-sub" data-i18n="header.main.span-1">문화식 원형</span>
   </div>
 
-  <nav class="stage-bar" aria-label="작업 단계" role="tablist">
-    <button type="button" class="stage" role="tab" data-stage="draft"  aria-selected="true"  title="원형">원형</button>
-    <button type="button" class="stage" role="tab" data-stage="design" aria-selected="false" disabled aria-disabled="true" title="원형 완료 후 디자인 시작 준비">디자인</button>
-    <button type="button" class="stage" role="tab" id="stageCut" aria-selected="false" aria-controls="cutView" disabled aria-disabled="true" title="Design 형상 완료 후 재단 준비">재단</button>
-    <button type="button" class="stage" disabled aria-disabled="true" title="준비 중">출력</button>
+  <nav class="stage-bar" aria-label="작업 단계" role="tablist" data-i18n-attr="aria-label:header.main.nav-1.aria">
+    <button type="button" class="stage" role="tab" data-stage="draft"  aria-selected="true"  title="원형" data-i18n="header.stage-bar.button-1" data-i18n-attr="title:header.stage-bar.button-1">원형</button>
+    <button type="button" class="stage" role="tab" data-stage="design" aria-selected="false" disabled aria-disabled="true" title="원형 완료 후 디자인 시작 준비" data-i18n="header.stage-bar.button-2" data-i18n-attr="title:header.stage-bar.button-2.title">디자인</button>
+    <button type="button" class="stage" role="tab" id="stageCut" aria-selected="false" aria-controls="cutView" disabled aria-disabled="true" title="Design 형상 완료 후 재단 준비" data-i18n="header.stage-bar.stage-cut" data-i18n-attr="title:header.stage-bar.stage-cut.title">재단</button>
+    <button type="button" class="stage" disabled aria-disabled="true" title="준비 중" data-i18n="header.stage-bar.button-3" data-i18n-attr="title:header.stage-bar.button-3.title">출력</button>
   </nav>
 
   <div class="header-actions">
     <!-- undo/redo 의 실제 범위는 곡선 핸들 편집이다(pushUndoSnapshot 이 편집모드에서만 호출됨).
          .edit-history 클래스는 design stage 에서 그룹 숨김용 선택자다(기능·onclick 무변경). -->
-    <button class="btn edit-history" onclick="undoEdit()" aria-label="곡선 편집 실행취소" title="곡선 편집 실행취소">실행취소</button>
-    <button class="btn edit-history" onclick="redoEdit()" aria-label="곡선 편집 다시실행" title="곡선 편집 다시실행">다시실행</button>
+    <button class="btn edit-history" onclick="undoEdit()" aria-label="곡선 편집 실행취소" title="곡선 편집 실행취소" data-i18n="header.main.button-1" data-i18n-attr="title:header.main.button-1.title;aria-label:header.main.button-1.title">실행취소</button>
+    <button class="btn edit-history" onclick="redoEdit()" aria-label="곡선 편집 다시실행" title="곡선 편집 다시실행" data-i18n="header.main.button-2" data-i18n-attr="title:header.main.button-2.title;aria-label:header.main.button-2.title">다시실행</button>
     <!-- 화면 초기화(뷰 리셋)를 좌측 rail·캔버스 툴바가 아니라 header 우측으로 이동(복제 아님, resetView onclick 보존) -->
-    <button class="btn" onclick="resetView()" title="화면 초기화">화면 초기화</button>
+    <button class="btn" onclick="resetView()" title="화면 초기화" data-i18n="header.main.button-3" data-i18n-attr="title:header.main.button-3">화면 초기화</button>
 
     <details class="pop pop-right" data-menu="view">
-      <summary aria-label="보기 메뉴" title="보기">보기</summary>
+      <summary aria-label="보기 메뉴" title="보기" data-i18n="header.menu-view.summary-1" data-i18n-attr="title:header.menu-view.summary-1;aria-label:header.menu-view.summary-1.aria">보기</summary>
       <div class="pop-body">
         <!-- 실측상 동작하지 않는 3개(chkDartWaist/chkPattern/chkDep)는 wrapper 에 hidden 을
              주어 시각·키보드 접근에서 제거한다. render.js 가 layer-pattern / layer-dep 그룹을
              만들지 않아 toggleLayer 가 대상 없이 끝나는 **기존 결함**이며, 이번 UI 작업에서
              엔진을 고치지 않는다. input 의 id·onchange·checked 는 그대로 보존한다
              (DOM id 계약 유지 + 렌더 결함이 고쳐지면 hidden 만 떼면 된다). -->
-        <div class="row"><label for="chkBase">기초선</label><input type="checkbox" id="chkBase" checked onchange="toggleLayer('layer-base',this.checked)"></div>
-        <div class="row" hidden><label for="chkDartWaist">허리다트</label><input type="checkbox" id="chkDartWaist" checked onchange="applyLayerVisibility()"></div>
-        <div class="row"><label for="chkDim">치수</label><input type="checkbox" id="chkDim" checked onchange="toggleLayer('layer-dim',this.checked)"></div>
-        <div class="row" hidden><label for="chkPattern">패턴선</label><input type="checkbox" id="chkPattern" checked onchange="toggleLayer('layer-pattern',this.checked)"></div>
-        <div class="row"><label for="chkGuide">안내점</label><input type="checkbox" id="chkGuide" checked onchange="toggleLayer('layer-points',this.checked)"></div>
-        <div class="row" hidden><label for="chkDep">종속선</label><input type="checkbox" id="chkDep" checked onchange="toggleLayer('layer-dep',this.checked)"></div>
-        <div class="ax-theme" id="axTheme" role="radiogroup" aria-label="화면 모드">
-          <span class="ax-theme-label">화면 모드</span>
-          <span class="ax-theme-seg"><button type="button" role="radio" data-theme-pref="system">시스템</button><button type="button" role="radio" data-theme-pref="light">밝게</button><button type="button" role="radio" data-theme-pref="dark">어둡게</button></span>
+        <div class="row"><label for="chkBase" data-i18n="header.menu-view.chk-base-label">기초선</label><input type="checkbox" id="chkBase" checked onchange="toggleLayer('layer-base',this.checked)"></div>
+        <div class="row" hidden><label for="chkDartWaist" data-i18n="header.menu-view.chk-dart-waist-label">허리다트</label><input type="checkbox" id="chkDartWaist" checked onchange="applyLayerVisibility()"></div>
+        <div class="row"><label for="chkDim" data-i18n="header.menu-view.chk-dim-label">치수</label><input type="checkbox" id="chkDim" checked onchange="toggleLayer('layer-dim',this.checked)"></div>
+        <div class="row" hidden><label for="chkPattern" data-i18n="header.menu-view.chk-pattern-label">패턴선</label><input type="checkbox" id="chkPattern" checked onchange="toggleLayer('layer-pattern',this.checked)"></div>
+        <div class="row"><label for="chkGuide" data-i18n="header.menu-view.chk-guide-label">안내점</label><input type="checkbox" id="chkGuide" checked onchange="toggleLayer('layer-points',this.checked)"></div>
+        <div class="row" hidden><label for="chkDep" data-i18n="header.menu-view.chk-dep-label">종속선</label><input type="checkbox" id="chkDep" checked onchange="toggleLayer('layer-dep',this.checked)"></div>
+        <div class="ax-theme" id="axTheme" role="radiogroup" aria-label="화면 모드" data-i18n-attr="aria-label:header.menu-view.ax-theme.aria">
+          <span class="ax-theme-label" data-i18n="header.menu-view.ax-theme.aria">화면 모드</span>
+          <span class="ax-theme-seg"><button type="button" role="radio" data-theme-pref="system" data-i18n="header.ax-theme.button-1">시스템</button><button type="button" role="radio" data-theme-pref="light" data-i18n="header.ax-theme.button-2">밝게</button><button type="button" role="radio" data-theme-pref="dark" data-i18n="header.ax-theme.button-3">어둡게</button></span>
         </div>
         <div class="ax-theme ax-lang" id="axLang" role="radiogroup" aria-label="언어" data-i18n-attr="aria-label:header.menu.language">
           <span class="ax-theme-label" data-i18n="header.menu.language">언어</span>
-          <span class="ax-theme-seg"><button type="button" role="radio" data-lang-pref="ko" lang="ko">한국어</button><button type="button" role="radio" data-lang-pref="en" lang="en">English</button><button type="button" role="radio" data-lang-pref="ja" lang="ja">日本語</button></span>
+          <span class="ax-theme-seg"><button type="button" role="radio" data-lang-pref="ko" lang="ko" data-i18n="header.ax-lang.button-1">한국어</button><button type="button" role="radio" data-lang-pref="en" lang="en">English</button><button type="button" role="radio" data-lang-pref="ja" lang="ja">日本語</button></span>
         </div>
       </div>
     </details>
 
     <details class="pop pop-right" data-menu="file">
-      <summary aria-label="파일 메뉴" title="파일">파일</summary>
+      <summary aria-label="파일 메뉴" title="파일" data-i18n="header.menu-file.summary-1" data-i18n-attr="title:header.menu-file.summary-1;aria-label:header.menu-file.summary-1.aria">파일</summary>
       <div class="pop-body">
-        <div class="row"><label>곡선 저장</label><button class="btn" onclick="saveCurveData()">저장</button></div>
-        <div class="row"><label>마지막 저장선</label><button class="btn" onclick="loadSavedCurveForCurrentMeasurements(true)">불러오기</button></div>
-        <div class="row note" id="saveCount">저장 0건</div>
-        <div class="row"><label>데이터 내보내기</label><button class="btn" onclick="exportData()">JSON 다운로드</button></div>
-        <div class="row"><label>데이터 가져오기</label><input type="file" id="inpImportData" accept="application/json,.json" style="display:none" onchange="importDataFromFile(this)"><button class="btn" onclick="document.getElementById('inpImportData').click()">JSON 불러오기</button></div>
-        <div class="row note">원형 곡선 데이터(위) · 디자인 프로젝트(아래)는 서로 다른 파일입니다</div>
-        <div class="row project-row"><label>프로젝트 저장</label><button class="btn" id="btnSaveProject" onclick="projectFile.onSave()" disabled aria-disabled="true" title="원형 완료 → «디자인 시작» 뒤 저장할 수 있습니다">파일로 저장</button></div>
-        <div class="row project-row"><label>프로젝트 열기</label><input type="file" id="inpOpenProject" accept="application/json,.json" style="display:none" onchange="projectFile.onOpenFile(this)"><button class="btn" id="btnOpenProject" onclick="document.getElementById('inpOpenProject').click()">파일 열기</button></div>
-        <div class="row project-row" id="projectOpenConfirm" hidden><span class="note" id="projectOpenConfirmText"></span><button class="btn" id="btnConfirmOpenProject" onclick="projectFile.onConfirmOpen()">교체하고 열기</button><button class="btn" id="btnCancelOpenProject" onclick="projectFile.onCancelOpen()">취소</button></div>
-        <div class="row note project-row" id="projectFileNote">디자인 프로젝트 저장 범위: 원형 완료본 + 몸판·소매·카라 작업·완료/변경됨 상태 · «적용»하지 않은 입력칸 값과 원형 편집 화면(치수·곡선)은 포함하지 않습니다</div>
-        <div class="row"><label>패턴 내보내기</label><button class="btn" onclick="exportDXF()">DXF 다운로드</button></div>
+        <div class="row"><label data-i18n="header.menu-file.label-1">곡선 저장</label><button class="btn" onclick="saveCurveData()" data-i18n="header.menu-file.button-1">저장</button></div>
+        <div class="row"><label data-i18n="header.menu-file.label-2">마지막 저장선</label><button class="btn" onclick="loadSavedCurveForCurrentMeasurements(true)" data-i18n="header.menu-file.button-2">불러오기</button></div>
+        <div class="row note" id="saveCount" data-i18n="header.menu-file.save-count">저장 0건</div>
+        <div class="row"><label data-i18n="header.menu-file.label-3">데이터 내보내기</label><button class="btn" onclick="exportData()" data-i18n="header.menu-file.button-3">JSON 다운로드</button></div>
+        <div class="row"><label data-i18n="header.menu-file.label-4">데이터 가져오기</label><input type="file" id="inpImportData" accept="application/json,.json" style="display:none" onchange="importDataFromFile(this)"><button class="btn" onclick="document.getElementById('inpImportData').click()" data-i18n="header.menu-file.button-4">JSON 불러오기</button></div>
+        <div class="row note" data-i18n="header.menu-file.div-1">원형 곡선 데이터(위) · 디자인 프로젝트(아래)는 서로 다른 파일입니다</div>
+        <div class="row project-row"><label data-i18n="header.menu-file.label-5">프로젝트 저장</label><button class="btn" id="btnSaveProject" onclick="projectFile.onSave()" disabled aria-disabled="true" title="원형 완료 → «디자인 시작» 뒤 저장할 수 있습니다" data-i18n="header.menu-file.btn-save-project" data-i18n-attr="title:header.menu-file.btn-save-project.title">파일로 저장</button></div>
+        <div class="row project-row"><label data-i18n="header.menu-file.label-6">프로젝트 열기</label><input type="file" id="inpOpenProject" accept="application/json,.json" style="display:none" onchange="projectFile.onOpenFile(this)"><button class="btn" id="btnOpenProject" onclick="document.getElementById('inpOpenProject').click()" data-i18n="header.menu-file.btn-open-project">파일 열기</button></div>
+        <div class="row project-row" id="projectOpenConfirm" hidden><span class="note" id="projectOpenConfirmText"></span><button class="btn" id="btnConfirmOpenProject" onclick="projectFile.onConfirmOpen()" data-i18n="header.project-open-confirm.btn-confirm-open-project">교체하고 열기</button><button class="btn" id="btnCancelOpenProject" onclick="projectFile.onCancelOpen()" data-i18n="header.project-open-confirm.btn-cancel-open-project">취소</button></div>
+        <div class="row note project-row" id="projectFileNote" data-i18n="header.menu-file.project-file-note">디자인 프로젝트 저장 범위: 원형 완료본 + 몸판·소매·칼라 작업·완료/변경됨 상태 · «적용»하지 않은 입력칸 값과 원형 편집 화면(치수·곡선)은 포함하지 않습니다</div>
+        <div class="row"><label data-i18n="header.menu-file.label-7">패턴 내보내기</label><button class="btn" onclick="exportDXF()" data-i18n="header.menu-file.button-5">DXF 다운로드</button></div>
       </div>
     </details>
   </div>
@@ -88,9 +88,9 @@
     <!-- 1행 primary bar: 도구(다트이동/곡선편집) ‖ 모드(전체/몸판/소매). SVG 를 덮지 않고 형제. -->
     <div class="canvas-toolbar">
       <div class="seg">
-        <button class="mode-btn active" id="modeAll" onclick="setWorkMode('all')">전체</button>
-        <button class="mode-btn" id="modeBody" onclick="setWorkMode('body')">몸판</button>
-        <button class="mode-btn" id="modeSleeve" onclick="setWorkMode('sleeve')">소매</button>
+        <button class="mode-btn active" id="modeAll" onclick="setWorkMode('all')" data-i18n="canvas.main.mode-all">전체</button>
+        <button class="mode-btn" id="modeBody" onclick="setWorkMode('body')" data-i18n="canvas.main.mode-body">몸판</button>
+        <button class="mode-btn" id="modeSleeve" onclick="setWorkMode('sleeve')" data-i18n="canvas.main.mode-sleeve">소매</button>
       </div>
       <div class="bar-divider"></div>
       <div class="seg">
@@ -98,8 +98,8 @@
              textContent/inline background 를 덮으므로 자식 <svg> 대신 ::before 아이콘.
              idle 은 아이콘만(가시 텍스트 없음), busy 는 CSS ::after 가 "종료" 를 표시한다 —
              실제 textContent="취소" 는 busy 판정 계약이라 그대로 둔다. -->
-        <button class="tool tool-dart" id="btnDartMove" data-tool="dart" onclick="toggleDartMove()" aria-pressed="false" aria-label="다트 이동 시작" title="다트 이동 시작">다트이동 시작</button>
-        <button type="button" class="tool" data-tool="curves" aria-pressed="false" aria-label="곡선 편집" title="곡선 편집">
+        <button class="tool tool-dart" id="btnDartMove" data-tool="dart" onclick="toggleDartMove()" aria-pressed="false" aria-label="다트 이동 시작" title="다트 이동 시작" data-i18n="canvas.main.btn-dart-move" data-i18n-attr="title:canvas.main.btn-dart-move.title;aria-label:canvas.main.btn-dart-move.title">다트이동 시작</button>
+        <button type="button" class="tool" data-tool="curves" aria-pressed="false" aria-label="곡선 편집" title="곡선 편집" data-i18n-attr="title:canvas.main.button-4.title;aria-label:canvas.main.button-4.title">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><title>곡선 편집</title><path d="M3 18c4 0 6-12 10-12s5 6 8 6"/><circle cx="3" cy="18" r="1.5"/><circle cx="21" cy="12" r="1.5"/></svg>
         </button>
       </div>
@@ -109,35 +109,35 @@
          내부 두 context 는 최초부터 존재하고 hidden 으로만 전환(innerHTML·재생성 없음). -->
     <div class="context-host">
       <details class="insp" open data-panel="curves" hidden>
-        <summary>곡선 편집</summary>
+        <summary data-i18n="canvas.main.button-4.title">곡선 편집</summary>
         <div class="insp-body">
-          <div class="row"><label>진동선</label><button class="btn" id="btnArmEdit" onclick="toggleArmEdit()">편집 시작</button></div>
-          <div class="row"><label>네크라인</label><button class="btn" id="btnNeckEdit" onclick="toggleNeckEdit()">편집 시작</button></div>
-          <div class="row"><label>소매산</label><button class="btn" id="btnSleeveEdit" onclick="toggleSleeveEdit()">편집 시작</button></div>
-          <div class="row"><label>소매산 리셋</label><button class="btn" id="btnSleeveReset" onclick="resetSleeveAnchors()">소매산 리셋</button></div>
-          <div class="row"><label>곡선핸들 전체리셋</label><button class="btn" onclick="resetCurveHandles();render()">리셋</button></div>
+          <div class="row"><label data-i18n="canvas.insp.label-1">진동선</label><button class="btn" id="btnArmEdit" onclick="toggleArmEdit()" data-i18n="canvas.insp.btn-arm-edit">편집 시작</button></div>
+          <div class="row"><label data-i18n="canvas.insp.label-2">네크라인</label><button class="btn" id="btnNeckEdit" onclick="toggleNeckEdit()" data-i18n="canvas.insp.btn-arm-edit">편집 시작</button></div>
+          <div class="row"><label data-i18n="canvas.insp.label-3">소매산</label><button class="btn" id="btnSleeveEdit" onclick="toggleSleeveEdit()" data-i18n="canvas.insp.btn-arm-edit">편집 시작</button></div>
+          <div class="row"><label data-i18n="canvas.insp.label-4">소매산 리셋</label><button class="btn" id="btnSleeveReset" onclick="resetSleeveAnchors()" data-i18n="canvas.insp.label-4">소매산 리셋</button></div>
+          <div class="row"><label data-i18n="canvas.insp.label-5">곡선핸들 전체리셋</label><button class="btn" onclick="resetCurveHandles();render()" data-i18n="canvas.insp.button-1">리셋</button></div>
         </div>
       </details>
 
       <!-- 다트 도구 선택 시 표시. idle/busy 는 ui.js 가 실제 DOM 에서 파생해 hidden 으로만
            전환한다. 앞/뒤 행은 기존 setSideRowVisible 의 display "" / "none" 계약 유지. -->
-      <section class="context-strip" aria-label="다트 이동" data-panel="dart" hidden>
-        <div class="insp-title">다트 이동</div>
-        <p class="note" data-dart-idle>다트 이동 도구를 눌러 작업을 시작하세요.</p>
+      <section class="context-strip" aria-label="다트 이동" data-panel="dart" hidden data-i18n-attr="aria-label:canvas.main.section-1.aria">
+        <div class="insp-title" data-i18n="canvas.main.section-1.aria">다트 이동</div>
+        <p class="note" data-dart-idle data-i18n="canvas.context-strip.p-1">다트 이동 도구를 눌러 작업을 시작하세요.</p>
         <div class="dart-busy" data-dart-busy hidden>
           <div class="row" id="dartSideRow" style="display:none;gap:4px">
-            <button class="btn" id="btnDartSideFront" onclick="selectDartSide('front')">앞판</button>
-            <button class="btn" id="btnDartSideBack"  onclick="selectDartSide('back')">뒤판</button>
+            <button class="btn" id="btnDartSideFront" onclick="selectDartSide('front')" data-i18n="canvas.dart-side-row.btn-dart-side-front">앞판</button>
+            <button class="btn" id="btnDartSideBack"  onclick="selectDartSide('back')" data-i18n="canvas.dart-side-row.btn-dart-side-back">뒤판</button>
           </div>
 
           <!-- 가시 항목: 이동 가능각 · 회전량 · 전체 다트각 · hint · 리셋 | 적용(최우측) -->
-          <div class="row"><label>이동 가능각</label><span class="prop-val" id="dartPropRange">—</span></div>
-          <div class="row"><label>회전량</label><span class="prop-val" id="dartPropRotation">—</span></div>
-          <div class="row"><label>전체 다트각</label><span class="prop-val" id="dartPropBudget">—</span></div>
+          <div class="row"><label data-i18n="canvas.context-strip.label-1">이동 가능각</label><span class="prop-val" id="dartPropRange">—</span></div>
+          <div class="row"><label data-i18n="canvas.context-strip.label-2">회전량</label><span class="prop-val" id="dartPropRotation">—</span></div>
+          <div class="row"><label data-i18n="canvas.context-strip.label-3">전체 다트각</label><span class="prop-val" id="dartPropBudget">—</span></div>
           <div class="row note" id="dartMoveHint"></div>
           <div class="row" style="gap:4px">
-            <button class="btn" onclick="resetDartMove()">리셋</button>
-            <button class="btn action-primary" id="btnDartApply" onclick="applyDartMove()" disabled>적용</button>
+            <button class="btn" onclick="resetDartMove()" data-i18n="canvas.insp.button-1">리셋</button>
+            <button class="btn action-primary" id="btnDartApply" onclick="applyDartMove()" disabled data-i18n="canvas.context-strip.btn-dart-apply">적용</button>
           </div>
 
           <!-- DOM 계약 보존용 숨김 보관: ui.js updateDartInspector 가 이 id 들을 계속 채우지만
@@ -145,10 +145,10 @@
                hidden 이라 ui.js 의 setShown(dartPropNewNote/dartPropSourceRow) 토글과 무관하게
                항상 숨겨진다. id·값 계약은 그대로 유지된다. -->
           <div class="dart-store" hidden aria-hidden="true">
-            <div class="row"><label>대상</label><span class="prop-val" id="dartPropSide">—</span></div>
-            <div class="row"><label>현재 단계</label><span class="prop-val" id="dartPropStep">—</span></div>
-            <p class="note" id="dartPropNewNote" hidden>새 다트 생성</p>
-            <div class="row" id="dartPropSourceRow" hidden><label>소스 다트각</label><span class="prop-val" id="dartPropSource">—</span></div>
+            <div class="row"><label data-i18n="canvas.context-strip.label-4">대상</label><span class="prop-val" id="dartPropSide">—</span></div>
+            <div class="row"><label data-i18n="canvas.context-strip.label-5">현재 단계</label><span class="prop-val" id="dartPropStep">—</span></div>
+            <p class="note" id="dartPropNewNote" hidden data-i18n="canvas.context-strip.dart-prop-new-note">새 다트 생성</p>
+            <div class="row" id="dartPropSourceRow" hidden><label data-i18n="canvas.dart-prop-source-row.label-1">소스 다트각</label><span class="prop-val" id="dartPropSource">—</span></div>
           </div>
         </div>
       </section>
@@ -156,215 +156,215 @@
 
     <svg id="cv" xmlns="http://www.w3.org/2000/svg"></svg>
     <!-- 확대 알약(UI 전용 · js/appleChrome.js): 축소/배율/확대 · 화면 초기화(resetView) · 이동 안내(원형 = Space+드래그 · 디자인 = 빈 곳 드래그 · 터치 = 두 손가락 — js/canvasPan.js). #cv 의 형제라 캔버스 hit 와 무관. -->
-    <div class="zoom-pill" role="toolbar" aria-label="확대·축소">
-      <button type="button" id="zoomOut" aria-label="축소" title="축소">&minus;</button>
+    <div class="zoom-pill" role="toolbar" aria-label="확대·축소" data-i18n-attr="aria-label:canvas.main.div-1.aria">
+      <button type="button" id="zoomOut" aria-label="축소" title="축소" data-i18n-attr="title:canvas.main.zoom-out.title;aria-label:canvas.main.zoom-out.title">&minus;</button>
       <span class="zp-val" id="zoomPct">100%</span>
-      <button type="button" id="zoomIn" aria-label="확대" title="확대">+</button>
+      <button type="button" id="zoomIn" aria-label="확대" title="확대" data-i18n-attr="title:canvas.main.zoom-in.title;aria-label:canvas.main.zoom-in.title">+</button>
       <span class="zp-sep"></span>
-      <button type="button" id="zoomFit" aria-label="화면 초기화" title="화면 초기화"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      <button type="button" id="zoomFit" aria-label="화면 초기화" title="화면 초기화" data-i18n-attr="title:header.main.button-3;aria-label:header.main.button-3"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
       <span class="zp-sep zp-hint-sep"></span>
-      <span class="zp-hint"><span class="zp-hint-draft"><kbd>Space</kbd>+ 드래그 · 두 손가락으로 이동</span><span class="zp-hint-design">빈 곳 드래그 · 두 손가락으로 이동</span></span>
+      <span class="zp-hint"><span class="zp-hint-draft"><kbd>Space</kbd><span data-i18n="canvas.main.span-3">+ 드래그 · 두 손가락으로 이동</span></span><span class="zp-hint-design" data-i18n="canvas.main.span-2">빈 곳 드래그 · 두 손가락으로 이동</span></span>
     </div>
     <!-- 패턴선 하단 고정 편집 패널(UI 전용 · js/designLineQuickBar.js · 2026-11-11 캔버스 하단 고정). #cv 의 형제라 막대 클릭은 캔버스로 가지 않는다.
          버튼은 오른쪽 패턴선 버튼과 같은 명령(finishDraw · cancel · setRole)만 부른다. 요소는 최초부터 존재하고 hidden 으로만 전환. -->
-    <div class="line-quickbar" id="lineQuickBar" role="toolbar" aria-label="패턴선 빠른 조작" hidden>
-      <div class="lqb-head"><span class="lqb-title" id="lineQuickTitle"></span><span class="lqb-head-actions"><button type="button" class="lqb-more" id="lineQuickMore" aria-expanded="false" aria-controls="lineQuickBar" title="보조 작업·전체 안내 펼치기" hidden>더보기</button><button type="button" class="lqb-dismiss" id="lineQuickDismiss" aria-label="빠른 도구 접기 — 선과 선택은 그대로" title="접기 — 선과 선택은 그대로" hidden>&times;</button></span></div>
+    <div class="line-quickbar" id="lineQuickBar" role="toolbar" aria-label="패턴선 빠른 조작" hidden data-i18n-attr="aria-label:canvas.main.line-quick-bar.aria">
+      <div class="lqb-head"><span class="lqb-title" id="lineQuickTitle"></span><span class="lqb-head-actions"><button type="button" class="lqb-more" id="lineQuickMore" aria-expanded="false" aria-controls="lineQuickBar" title="보조 작업·전체 안내 펼치기" hidden data-i18n="canvas.line-quick-bar.line-quick-more" data-i18n-attr="title:canvas.line-quick-bar.line-quick-more.title">더보기</button><button type="button" class="lqb-dismiss" id="lineQuickDismiss" aria-label="빠른 도구 접기 — 선과 선택은 그대로" title="접기 — 선과 선택은 그대로" hidden data-i18n-attr="title:canvas.line-quick-bar.line-quick-dismiss.title;aria-label:canvas.line-quick-bar.line-quick-dismiss.aria">&times;</button></span></div>
       <div class="lqb-row" data-lqb="draw" hidden>
-        <button type="button" class="lqb-btn" id="lineQuickCancel" title="작성 중 선을 버리고 그리기를 끝냅니다">그리기 취소</button>
-        <button type="button" class="lqb-btn lqb-main" id="lineQuickFinish" disabled aria-disabled="true">그리기 완료</button>
+        <button type="button" class="lqb-btn" id="lineQuickCancel" title="작성 중 선을 버리고 그리기를 끝냅니다" data-i18n="canvas.line-quick-bar.line-quick-cancel" data-i18n-attr="title:canvas.line-quick-bar.line-quick-cancel.title">그리기 취소</button>
+        <button type="button" class="lqb-btn lqb-main" id="lineQuickFinish" disabled aria-disabled="true" data-i18n="canvas.line-quick-bar.line-quick-finish">그리기 완료</button>
         <span class="lqb-reason" id="lineQuickDrawHint" role="status"></span>
       </div>
-      <div class="lqb-row" data-lqb="role" role="group" aria-label="선 역할" hidden>
-        <button type="button" class="lqb-btn" id="lineQuickRoleCut" data-role="cut" aria-pressed="false">절개선</button>
-        <button type="button" class="lqb-btn" id="lineQuickRoleBoundary" data-role="boundary" aria-pressed="false">외곽</button>
-        <button type="button" class="lqb-btn" id="lineQuickRoleGuide" data-role="guide" aria-pressed="false">보조선</button>
+      <div class="lqb-row" data-lqb="role" role="group" aria-label="선 역할" hidden data-i18n-attr="aria-label:canvas.line-quick-bar.div-1.aria">
+        <button type="button" class="lqb-btn" id="lineQuickRoleCut" data-role="cut" aria-pressed="false" data-i18n="canvas.line-quick-bar.line-quick-role-cut">절개선</button>
+        <button type="button" class="lqb-btn" id="lineQuickRoleBoundary" data-role="boundary" aria-pressed="false" data-i18n="canvas.line-quick-bar.line-quick-role-boundary">외곽</button>
+        <button type="button" class="lqb-btn" id="lineQuickRoleGuide" data-role="guide" aria-pressed="false" data-i18n="canvas.line-quick-bar.line-quick-role-guide">보조선</button>
       </div>
       <!-- 칼라 본체 관리선(2026-11-12): 직선 구간을 같은 모양의 곡선으로(designLineTool.doToCurve) + 이동 가능 점/고정 점 안내. 칼라 본체 선을 골랐을 때만. -->
       <div class="lqb-next" data-lqb="curve" hidden>
-        <button type="button" class="lqb-btn lqb-main lqb-wide" id="lineQuickToCurve" aria-describedby="lineQuickCurveReason" title="직선 구간을 같은 모양의 곡선으로 바꿉니다 · 핸들을 끌어 휘게 할 수 있습니다">곡선으로</button>
+        <button type="button" class="lqb-btn lqb-main lqb-wide" id="lineQuickToCurve" aria-describedby="lineQuickCurveReason" title="직선 구간을 같은 모양의 곡선으로 바꿉니다 · 핸들을 끌어 휘게 할 수 있습니다" data-i18n="canvas.line-quick-bar.line-quick-to-curve" data-i18n-attr="title:canvas.line-quick-bar.line-quick-to-curve.title">곡선으로</button>
         <span class="lqb-reason" id="lineQuickCurveReason"></span>
       </div>
       <!-- 몸판 외곽으로 반영(2026-11-06): 일반 앞·뒤판 선을 한 번에 외곽 역할 지정 → 대체 검증 → 디자인 외곽 합성. 실패하면 아무것도 바뀌지 않는다. -->
       <div class="lqb-next" data-lqb="reflect" hidden>
-        <button type="button" class="lqb-btn lqb-main lqb-wide" id="lineQuickReflect" aria-describedby="lineQuickReflectReason">몸판 외곽으로 반영</button>
+        <button type="button" class="lqb-btn lqb-main lqb-wide" id="lineQuickReflect" aria-describedby="lineQuickReflectReason" data-i18n="canvas.line-quick-bar.line-quick-reflect">몸판 외곽으로 반영</button>
         <span class="lqb-reason" id="lineQuickReflectReason"></span>
       </div>
       <!-- 다음 단계: 선택한 선이 절개선일 때만. 오른쪽 «파트 분리»(btnDesignSplit)와 같은 판정(getSplitState)·같은 명령(doSplit). 이유는 보이는 글로. -->
       <div class="lqb-next" data-lqb="split" hidden>
-        <button type="button" class="lqb-btn lqb-main lqb-wide" id="lineQuickSplit" disabled aria-disabled="true" aria-describedby="lineQuickSplitReason">파트 분리</button>
+        <button type="button" class="lqb-btn lqb-main lqb-wide" id="lineQuickSplit" disabled aria-disabled="true" aria-describedby="lineQuickSplitReason" data-i18n="canvas.line-quick-bar.line-quick-split">파트 분리</button>
         <span class="lqb-reason" id="lineQuickSplitReason"></span>
       </div>
       <!-- 다음 단계: 선택한 선이 외곽일 때만(2026-11-06). 오른쪽 «외곽 대체 미리보기»(btnDesignBoundary)와 같은 판정(getBoundaryState)·같은 명령(doBoundaryPreview). 미리보기일 뿐 완성 외곽 아님. -->
       <div class="lqb-next" data-lqb="boundary" hidden>
-        <button type="button" class="lqb-btn lqb-main lqb-wide" id="lineQuickBoundary" disabled aria-disabled="true" aria-describedby="lineQuickBoundaryReason">외곽 대체 미리보기</button>
+        <button type="button" class="lqb-btn lqb-main lqb-wide" id="lineQuickBoundary" disabled aria-disabled="true" aria-describedby="lineQuickBoundaryReason" data-i18n="canvas.line-quick-bar.line-quick-boundary">외곽 대체 미리보기</button>
         <!-- 소매만(2026-11-06): 미리보기 확인 → «외곽 반영»(오른쪽 btnDesignBoundaryApply 와 같은 doBoundaryApply) → 반영됨 · 재완료 안내 · «반영 되돌리기»(doSleeveEditUndo) -->
-        <button type="button" class="lqb-btn lqb-main lqb-wide" id="lineQuickBoundaryApply" hidden disabled aria-disabled="true" aria-describedby="lineQuickBoundaryReason">외곽 반영</button>
-        <button type="button" class="lqb-btn lqb-wide" id="lineQuickBoundaryUndo" hidden aria-describedby="lineQuickBoundaryReason">반영 되돌리기</button>
+        <button type="button" class="lqb-btn lqb-main lqb-wide" id="lineQuickBoundaryApply" hidden disabled aria-disabled="true" aria-describedby="lineQuickBoundaryReason" data-i18n="canvas.line-quick-bar.line-quick-boundary-apply">외곽 반영</button>
+        <button type="button" class="lqb-btn lqb-wide" id="lineQuickBoundaryUndo" hidden aria-describedby="lineQuickBoundaryReason" data-i18n="canvas.line-quick-bar.line-quick-boundary-undo">반영 되돌리기</button>
         <span class="lqb-reason" id="lineQuickBoundaryReason"></span>
       </div>
       <div class="lqb-next" data-lqb="seam" hidden>
         <span class="lqb-reason" id="lineQuickSeamText"></span>
         <span class="lqb-reason" id="lineQuickBodiceFails"></span>
         <span class="lqb-reason lqb-detail" id="lineQuickBodiceFailsDetail" hidden></span>
-        <button type="button" class="lqb-btn lqb-main lqb-wide" id="lineQuickCompleteBodice" hidden>몸판 모양 완료</button>
+        <button type="button" class="lqb-btn lqb-main lqb-wide" id="lineQuickCompleteBodice" hidden data-i18n="canvas.line-quick-bar.line-quick-complete-bodice">몸판 모양 완료</button>
       </div>
       <!-- 소형 상태줄(좁은 화면에서 분리 성공·외곽 대체 미리보기 뒤 전체 막대를 놓을 빈자리가 없을 때만): 결과 확인 «분리됨 · 파트 N개»/«외곽 대체 미리보기 표시 중» + «도구»(전체 막대로 복귀) -->
       <div class="lqb-compact" data-lqb="compact" hidden>
         <span class="lqb-compact-text" id="lineQuickCompactText"></span>
-        <button type="button" class="lqb-btn" id="lineQuickExpand" aria-label="빠른 도구 펼치기 — 역할·다음 단계" title="역할·다음 단계(파트 분리·외곽 대체) 도구 펼치기">도구</button>
+        <button type="button" class="lqb-btn" id="lineQuickExpand" aria-label="빠른 도구 펼치기 — 역할·다음 단계" title="역할·다음 단계(파트 분리·외곽 대체) 도구 펼치기" data-i18n="canvas.line-quick-bar.line-quick-expand" data-i18n-attr="title:canvas.line-quick-bar.line-quick-expand.title;aria-label:canvas.line-quick-bar.line-quick-expand.aria">도구</button>
       </div>
     </div>
   </main>
 
   <!-- 원형 stage 전용 치수 inspector. design stage 에서는 ui.js 가 hidden 처리하고
        CSS :has 가 280px column 도 함께 제거한다. -->
-  <aside class="inspector" aria-label="속성">
+  <aside class="inspector" aria-label="속성" data-i18n-attr="aria-label:inspector.main.aside-1.aria">
   <!-- 좁은 화면 하단 시트 그래버(UI 전용 · js/appleChrome.js): 끌어서 접힘/중간/펼침 · 탭하면 접기/펼치기 · 상태는 localStorage. 데스크톱에서는 숨김. -->
-  <button type="button" class="insp-grabber" id="inspectorGrabber" aria-label="속성 시트 접기/펼치기" aria-expanded="true" title="끌거나 눌러 속성 시트 크기 조절"></button>
+  <button type="button" class="insp-grabber" id="inspectorGrabber" aria-label="속성 시트 접기/펼치기" aria-expanded="true" title="끌거나 눌러 속성 시트 크기 조절" data-i18n-attr="title:inspector.main.inspector-grabber.title;aria-label:inspector.main.inspector-grabber.aria"></button>
   <!-- 좁은 화면 전용 이세 요약 칩(읽기 전용 · js/inspectorInsights.js): 캔버스 이세 카드를 좁은 화면에서 숨기는 대신 시트 머리줄에 요약한다. -->
   <div class="ax-ease-chip" id="axEaseChip" aria-live="polite" hidden></div>
     <details class="insp" open data-panel="measurements">
-      <summary>원형 · 치수</summary>
+      <summary data-i18n="inspector.insp.summary-1">원형 · 치수</summary>
       <div class="insp-body">
-        <div class="row"><label>B 가슴둘레</label><input type="number" id="inpB" value="83" step="0.5" oninput="markDirty(event)"></div>
-        <div class="row"><label>W 허리둘레</label><input type="number" id="inpW" value="64" step="0.5" oninput="markDirty(event)"></div>
-        <div class="row"><label>BL 등길이</label><input type="number" id="inpBL" value="38" step="0.5" oninput="markDirty(event)"></div>
-        <div class="row"><label>소매길이</label><input type="number" id="inpSL" value="52" step="0.5" oninput="markDirty(event)"></div>
-        <div class="row"><label>소매단둘레</label><input type="number" id="inpHem" value="30" step="0.5" oninput="markDirty(event)"></div>
-        <div class="row"><label>소매산 공식</label><select id="selCapFormula" onchange="if(!isMeasureDirty) render()"><option value="culture" selected>문화식</option><option value="recommended">추천식</option></select></div>
-        <div class="row"><label>소매산 보정</label><input type="range" id="inpCapAdj" min="-3" max="3" step="0.1" value="3" oninput="if(!isMeasureDirty) render()"><span class="slv" id="capAdjVal">0.0</span></div>
-        <div class="row"><label>다트 총량 (cm)</label><input type="number" id="inpDart" value="12.5" step="0.5" oninput="render()"></div>
-        <div class="row note" id="dirtyState">패턴 생성 버튼을 누르세요</div>
-        <div class="row"><button class="btn action-primary" id="btnGenerate" onclick="generatePattern()">패턴 생성 / 다시 계산</button></div>
+        <div class="row"><label data-i18n="inspector.insp.label-6">B 가슴둘레</label><input type="number" id="inpB" value="83" step="0.5" oninput="markDirty(event)"></div>
+        <div class="row"><label data-i18n="inspector.insp.label-7">W 허리둘레</label><input type="number" id="inpW" value="64" step="0.5" oninput="markDirty(event)"></div>
+        <div class="row"><label data-i18n="inspector.insp.label-8">등길이</label><input type="number" id="inpBL" value="38" step="0.5" oninput="markDirty(event)"></div>
+        <div class="row"><label data-i18n="inspector.insp.label-9">소매길이</label><input type="number" id="inpSL" value="52" step="0.5" oninput="markDirty(event)"></div>
+        <div class="row"><label data-i18n="inspector.insp.label-10">소매단둘레</label><input type="number" id="inpHem" value="30" step="0.5" oninput="markDirty(event)"></div>
+        <div class="row"><label data-i18n="inspector.insp.label-11">소매산 공식</label><select id="selCapFormula" onchange="if(!isMeasureDirty) render()"><option value="culture" selected data-i18n="inspector.insp.sel-cap-formula-opt-culture">문화식</option><option value="recommended" data-i18n="inspector.insp.sel-cap-formula-opt-recommended">추천식</option></select></div>
+        <div class="row"><label data-i18n="inspector.insp.label-12">소매산 보정</label><input type="range" id="inpCapAdj" min="-3" max="3" step="0.1" value="3" oninput="if(!isMeasureDirty) render()"><span class="slv" id="capAdjVal">0.0</span></div>
+        <div class="row"><label data-i18n="inspector.insp.label-13">다트 총량 (cm)</label><input type="number" id="inpDart" value="12.5" step="0.5" oninput="render()"></div>
+        <div class="row note" id="dirtyState" data-i18n="inspector.insp.dirty-state">패턴 생성 버튼을 누르세요</div>
+        <div class="row"><button class="btn action-primary" id="btnGenerate" onclick="generatePattern()" data-i18n="inspector.insp.btn-generate">패턴 생성 / 다시 계산</button></div>
         <!-- 원형 완료(세션 전용). design 은 계속 disabled — 완료본이 있어도 활성화하지 않는다.
              버튼은 addEventListener 로만 연결(inline handler 없음). 문구는 aria-live. -->
-        <div class="row note completion-note" id="blockStatusNote" aria-live="polite">원형 미완료 · 세션 전용</div>
-        <div class="row completion-row"><button class="btn" id="btnCompleteDraft" title="현재 원형을 세션 완료본으로 기록합니다">원형 완료</button></div>
+        <div class="row note completion-note" id="blockStatusNote" aria-live="polite" data-i18n="inspector.insp.block-status-note">원형 미완료 · 세션 전용</div>
+        <div class="row completion-row"><button class="btn" id="btnCompleteDraft" title="현재 원형을 세션 완료본으로 기록합니다" data-i18n="inspector.insp.btn-complete-draft" data-i18n-attr="title:inspector.insp.btn-complete-draft.title">원형 완료</button></div>
         <!-- 디자인 시작/계속(D3b-1). 완료본을 명시적으로 복사해 designProject 로 진입한다.
              enabled = hasCompleted() && !busyTool(). inline handler 없이 bind()에서 연결.
              현재 draft(dirty)가 아니라 blockWorkflow.latest() 완료본을 쓴다(재캡처·자동 complete 없음). -->
-        <div class="row completion-row"><button class="btn" id="btnStartDesign" disabled aria-disabled="true" title="원형을 완료한 뒤 디자인을 시작할 수 있습니다">디자인 시작</button></div>
+        <div class="row completion-row"><button class="btn" id="btnStartDesign" disabled aria-disabled="true" title="원형을 완료한 뒤 디자인을 시작할 수 있습니다" data-i18n="inspector.insp.btn-start-design" data-i18n-attr="title:inspector.insp.btn-start-design.title">디자인 시작</button></div>
       </div>
     </details>
 
     <!-- 원형 이세·계산 노트(읽기 전용 · js/inspectorInsights.js): 이미 계산되어 화면에 나온 값(소매 이세 카드 · 하단 상태줄)만 다시 보여 준다. 제도 계산 무변경. -->
-    <section class="ax-insights" id="axInsightsDraft" aria-label="이세·계산 노트" aria-live="polite" hidden></section>
+    <section class="ax-insights" id="axInsightsDraft" aria-label="이세·계산 노트" aria-live="polite" hidden data-i18n-attr="aria-label:inspector.main.ax-insights-draft.aria"></section>
 
     <!-- design stage 전용 몸판 디자인 패널(DB1b). ui.js 가 stage 로 measurements 와 상호배타로
          표시한다(동시 노출 금지). 버튼은 inline handler 없이 bind()에서 연결(inline 37 유지). -->
     <details class="insp" data-panel="design-body" open hidden>
-      <summary>디자인</summary>
+      <summary data-i18n="header.stage-bar.button-2">디자인</summary>
       <div class="insp-body">
         <!-- Design 형상 통합(designResult · 2026-11-19 사용자 승인 1차 디자인 UI ①): 몸판/소매/카라 어느 탭에서나 «디자인» 제목 옆.
              몸판+소매+카라(또는 «카라 없음») 형상 패키지 + 유효 cut(structuralLines). 재단 패턴 아님.
              완료본 일치 + 유효 cut 재검증 시에만 활성(ID·동작·게이트 무변경, 위치만 이동). -->
         <div class="design-complete-head">
-          <button class="btn action-primary" id="btnCompleteDesign">Design 형상 완료</button>
+          <button class="btn action-primary" id="btnCompleteDesign" data-i18n="inspector.insp.btn-complete-design">Design 형상 완료</button>
         </div>
         <div class="row note design-complete-note" id="designResultCheckNote" aria-live="polite"></div>
-        <div class="row note design-complete-note" id="designResultStatusNote" aria-live="polite">Design 미완료 · 세션 전용</div>
+        <div class="row note design-complete-note" id="designResultStatusNote" aria-live="polite" data-i18n="inspector.insp.design-result-status-note">Design 미완료 · 세션 전용</div>
         <!-- 재단 준비(js/cutPrep.js · 읽기 전용): 유효한 Design 완료본일 때만 상단 «재단» 활성. 불가 사유·돌아갈 곳을 여기 적는다. -->
         <div class="row note design-complete-note" id="cutPrepNote" aria-live="polite"></div>
         <!-- 몸판/소매 서브탭: 형태 컨트롤 분리. 소매 탭은 몸판 완료(bodiceResult·비스테일) 후 활성. -->
         <div class="subtabs" id="designSubtabs" role="tablist">
-          <button type="button" class="subtab" data-subtab-btn="body" aria-selected="true">몸판</button>
-          <button type="button" class="subtab" data-subtab-btn="sleeve" aria-selected="false" disabled title="몸판 완료 후 활성">소매</button>
-          <button type="button" class="subtab" data-subtab-btn="collar" aria-selected="false" disabled title="소매 완료 후 활성">카라</button>
-          <button type="button" class="subtab" data-subtab-btn="detail" aria-selected="false" disabled title="몸판 완료 후 활성">디테일</button>
+          <button type="button" class="subtab" data-subtab-btn="body" aria-selected="true" data-i18n="canvas.main.mode-body">몸판</button>
+          <button type="button" class="subtab" data-subtab-btn="sleeve" aria-selected="false" disabled title="몸판 완료 후 활성" data-i18n="canvas.main.mode-sleeve" data-i18n-attr="title:inspector.design-subtabs.button-1.title">소매</button>
+          <button type="button" class="subtab" data-subtab-btn="collar" aria-selected="false" disabled title="소매 완료 후 활성" data-i18n="inspector.design-subtabs.button-2" data-i18n-attr="title:inspector.design-subtabs.button-2.title">칼라</button>
+          <button type="button" class="subtab" data-subtab-btn="detail" aria-selected="false" disabled title="몸판 완료 후 활성" data-i18n="inspector.design-subtabs.button-3" data-i18n-attr="title:inspector.design-subtabs.button-1.title">디테일</button>
         </div>
         <!-- 맞춤 길이(읽기 전용 · js/seamMatch.js): 서로 붙는 봉제선의 실제 길이·차이·기준을 몸판/소매/카라 탭 공통으로 본다.
              형상·완료본·저장 무변경 — 자동 맞춤·완료 차단 없음. 기본은 접힌 요약 한 줄. -->
         <details class="ax-seam" id="seamMatchCard" hidden>
-          <summary><span class="sm-title">맞춤 길이</span><span class="sm-summary" id="seamMatchSummary" aria-live="polite"></span></summary>
+          <summary><span class="sm-title" data-i18n="inspector.seam-match-card.span-1">맞춤 길이</span><span class="sm-summary" id="seamMatchSummary" aria-live="polite"></span></summary>
           <div class="sm-body" id="seamMatchBody"></div>
         </details>
         <div class="subtab-panel" data-subtab="body">
         <!-- 몸판 라인 카탈로그([패턴학교] P.14–35). 프리셋 = 아래 입력들의 묶음 — 적용하면 입력을 채운다. -->
-        <div class="row"><label for="selBodiceFamily">몸판 라인</label><select id="selBodiceFamily"></select></div>
-        <div class="row"><label for="selBodicePreset">세부 제도</label><select id="selBodicePreset"></select></div>
-        <div class="row"><button type="button" class="btn" id="btnApplyBodicePreset">라인 적용</button></div>
+        <div class="row"><label for="selBodiceFamily" data-i18n="inspector.insp.sel-bodice-family-label">몸판 라인</label><select id="selBodiceFamily"></select></div>
+        <div class="row"><label for="selBodicePreset" data-i18n="inspector.insp.sel-bodice-preset-label">세부 제도</label><select id="selBodicePreset"></select></div>
+        <div class="row"><button type="button" class="btn" id="btnApplyBodicePreset" data-i18n="inspector.insp.btn-apply-bodice-preset">라인 적용</button></div>
         <div class="row note" id="designBodiceLineNote" aria-live="polite"></div>
         <!-- 품·여유량: 전체 가슴둘레 여유량 → 각 옆선 E/4 바깥 평행 이동(원본 블록 불변, 파생 geometry). -->
-        <div class="row"><label for="inpBodyBustEase">품·여유량 (cm)</label><input id="inpBodyBustEase" type="number" min="0" max="100" step="0.1"></div>
-        <div class="row"><label for="inpBodyHemExtension">엉덩이 길이 (cm)</label><input id="inpBodyHemExtension" type="number" min="0" max="100" step="0.1"></div>
+        <div class="row"><label for="inpBodyBustEase" data-i18n="inspector.insp.inp-body-bust-ease-label">품·여유량 (cm)</label><input id="inpBodyBustEase" type="number" min="0" max="100" step="0.1"></div>
+        <div class="row"><label for="inpBodyHemExtension" data-i18n="inspector.insp.inp-body-hem-extension-label">엉덩이 길이 (cm)</label><input id="inpBodyHemExtension" type="number" min="0" max="100" step="0.1"></div>
         <!-- 옆선 실루엣: underarm 고정, 허리·밑단 옆선만 이동(음수=안쪽/허리 들어감, 양수=바깥/A라인). -->
-        <div class="row"><label for="inpBodyWaistOffset">허리 옆선 이동 (cm)</label><input id="inpBodyWaistOffset" type="number" min="-30" max="30" step="0.1"></div>
-        <div class="row"><label for="inpBodyHemOffset">밑단 옆선 이동 (cm)</label><input id="inpBodyHemOffset" type="number" min="-30" max="30" step="0.1"></div>
+        <div class="row"><label for="inpBodyWaistOffset" data-i18n="inspector.insp.inp-body-waist-offset-label">허리 옆선 이동 (cm)</label><input id="inpBodyWaistOffset" type="number" min="-30" max="30" step="0.1"></div>
+        <div class="row"><label for="inpBodyHemOffset" data-i18n="inspector.insp.inp-body-hem-offset-label">밑단 옆선 이동 (cm)</label><input id="inpBodyHemOffset" type="number" min="-30" max="30" step="0.1"></div>
         <!-- 옆선 곡선화: 진동밑→허리→밑단 꺾임을 두 cubic 으로 부드럽게(0=직선, 1=자동 곡률). hem 있을 때만. -->
-        <div class="row"><label for="inpBodySideCurve">옆선 곡선화 (0–1)</label><input id="inpBodySideCurve" type="number" min="0" max="1" step="0.05"></div>
-        <div class="row"><label for="inpBodyWaistDartTotal">허리 다트량 (cm · 봉제 a·b·d·e)</label><input id="inpBodyWaistDartTotal" type="number" min="0.1" max="40" step="0.25"></div>
-        <div class="row"><label for="inpBodyWaistTarget">목표 완성 허리 (cm)</label><input id="inpBodyWaistTarget" type="number" min="30" max="200" step="0.5"></div>
+        <div class="row"><label for="inpBodySideCurve" data-i18n="inspector.insp.inp-body-side-curve-label">옆선 곡선화 (0–1)</label><input id="inpBodySideCurve" type="number" min="0" max="1" step="0.05"></div>
+        <div class="row"><label for="inpBodyWaistDartTotal" data-i18n="inspector.insp.inp-body-waist-dart-total-label">허리 다트량 (cm · 봉제 a·b·d·e)</label><input id="inpBodyWaistDartTotal" type="number" min="0.1" max="40" step="0.25"></div>
+        <div class="row"><label for="inpBodyWaistTarget" data-i18n="inspector.insp.inp-body-waist-target-label">목표 완성 허리 (cm)</label><input id="inpBodyWaistTarget" type="number" min="30" max="200" step="0.5"></div>
         <div class="row note" id="designDartScaleNote" aria-live="polite"></div>
         <!-- 네크라인(parametric): 기본형 카드 선택 + 공통 입력(목너비·앞목·뒤목 깊이) + 형태별 입력.
              원본 reference 에서 비누적 재계산. 형태: 원형유지/라운드/V넥/스퀘어/보트. 직접편집은 증분 3. -->
-        <div class="row" style="margin-top:8px"><label>네크라인</label></div>
-        <div class="neck-cards" id="necklineCards" role="radiogroup" aria-label="네크라인 형태">
-          <button type="button" class="neck-card" data-neck="original" aria-pressed="true">원형 유지</button>
-          <button type="button" class="neck-card" data-neck="shirt" aria-pressed="false">셔츠 목선</button>
-          <button type="button" class="neck-card" data-neck="stand-f" aria-pressed="false">스탠드 F 목선</button>
-          <button type="button" class="neck-card" data-neck="round" aria-pressed="false">라운드</button>
-          <button type="button" class="neck-card" data-neck="v" aria-pressed="false">V넥</button>
-          <button type="button" class="neck-card" data-neck="square" aria-pressed="false">스퀘어</button>
-          <button type="button" class="neck-card" data-neck="boat" aria-pressed="false">보트</button>
+        <div class="row" style="margin-top:8px"><label data-i18n="canvas.insp.label-2">네크라인</label></div>
+        <div class="neck-cards" id="necklineCards" role="radiogroup" aria-label="네크라인 형태" data-i18n-attr="aria-label:inspector.insp.neckline-cards.aria">
+          <button type="button" class="neck-card" data-neck="original" aria-pressed="true" data-i18n="inspector.neckline-cards.button-1">원형 유지</button>
+          <button type="button" class="neck-card" data-neck="shirt" aria-pressed="false" data-i18n="inspector.neckline-cards.button-2">셔츠 목선</button>
+          <button type="button" class="neck-card" data-neck="stand-f" aria-pressed="false" data-i18n="inspector.neckline-cards.button-3">스탠드 F 목선</button>
+          <button type="button" class="neck-card" data-neck="round" aria-pressed="false" data-i18n="inspector.neckline-cards.button-4">라운드</button>
+          <button type="button" class="neck-card" data-neck="v" aria-pressed="false" data-i18n="inspector.neckline-cards.button-5">V넥</button>
+          <button type="button" class="neck-card" data-neck="square" aria-pressed="false" data-i18n="inspector.neckline-cards.button-6">스퀘어</button>
+          <button type="button" class="neck-card" data-neck="boat" aria-pressed="false" data-i18n="inspector.neckline-cards.button-7">보트</button>
         </div>
-        <div class="row" data-neck-for="common" hidden><label for="inpNeckWidth">목너비 (cm)</label><input id="inpNeckWidth" type="number" min="-15" max="15" step="0.1"></div>
-        <div class="row" data-neck-for="common" hidden><label for="inpNeckFrontDepth">앞목 깊이 (cm)</label><input id="inpNeckFrontDepth" type="number" min="-10" max="20" step="0.1"></div>
-        <div class="row" data-neck-for="common" hidden><label for="inpNeckBackDepth">뒤목 깊이 (cm)</label><input id="inpNeckBackDepth" type="number" min="-10" max="20" step="0.1"></div>
-        <div class="row" data-neck-for="round boat shirt stand-f" hidden><label for="inpNeckCurveAmount">곡선 정도 (0–1)</label><input id="inpNeckCurveAmount" type="number" min="0" max="1" step="0.05"></div>
-        <div class="row" data-neck-for="v" hidden><label for="inpNeckVDepth">V끝점 깊이 (cm)</label><input id="inpNeckVDepth" type="number" min="0" max="20" step="0.1"></div>
-        <div class="row" data-neck-for="square" hidden><label for="inpNeckSquareWidth">가로폭 (cm)</label><input id="inpNeckSquareWidth" type="number" min="0" max="20" step="0.1"></div>
-        <div class="row" data-neck-for="square" hidden><label for="inpNeckCornerRadius">모서리 둥글기 (cm)</label><input id="inpNeckCornerRadius" type="number" min="0" max="10" step="0.1"></div>
+        <div class="row" data-neck-for="common" hidden><label for="inpNeckWidth" data-i18n="inspector.insp.inp-neck-width-label">목너비 (cm)</label><input id="inpNeckWidth" type="number" min="-15" max="15" step="0.1"></div>
+        <div class="row" data-neck-for="common" hidden><label for="inpNeckFrontDepth" data-i18n="inspector.insp.inp-neck-front-depth-label">앞목 깊이 (cm)</label><input id="inpNeckFrontDepth" type="number" min="-10" max="20" step="0.1"></div>
+        <div class="row" data-neck-for="common" hidden><label for="inpNeckBackDepth" data-i18n="inspector.insp.inp-neck-back-depth-label">뒤목 깊이 (cm)</label><input id="inpNeckBackDepth" type="number" min="-10" max="20" step="0.1"></div>
+        <div class="row" data-neck-for="round boat shirt stand-f" hidden><label for="inpNeckCurveAmount" data-i18n="inspector.insp.inp-neck-curve-amount-label">곡선 정도 (0–1)</label><input id="inpNeckCurveAmount" type="number" min="0" max="1" step="0.05"></div>
+        <div class="row" data-neck-for="v" hidden><label for="inpNeckVDepth" data-i18n="inspector.insp.inp-neck-v-depth-label">V끝점 깊이 (cm)</label><input id="inpNeckVDepth" type="number" min="0" max="20" step="0.1"></div>
+        <div class="row" data-neck-for="square" hidden><label for="inpNeckSquareWidth" data-i18n="inspector.insp.inp-neck-square-width-label">가로폭 (cm)</label><input id="inpNeckSquareWidth" type="number" min="0" max="20" step="0.1"></div>
+        <div class="row" data-neck-for="square" hidden><label for="inpNeckCornerRadius" data-i18n="inspector.insp.inp-neck-corner-radius-label">모서리 둥글기 (cm)</label><input id="inpNeckCornerRadius" type="number" min="0" max="10" step="0.1"></div>
         <!-- 세부 수정: parametric 네크라인을 boundary patternLine 으로 변환(manual). 기본형으로 돌아가기:
              자동 네크라인 boundary 만 제거하고 parametric 복귀. 둘은 상호배타로만 활성. -->
         <div class="row" style="gap:4px">
-          <button class="btn" id="btnNeckManual" disabled>세부 수정</button>
-          <button class="btn" id="btnNeckRevert" hidden>기본형으로 돌아가기</button>
+          <button class="btn" id="btnNeckManual" disabled data-i18n="inspector.insp.btn-neck-manual">세부 수정</button>
+          <button class="btn" id="btnNeckRevert" hidden data-i18n="inspector.insp.btn-neck-revert">기본형으로 돌아가기</button>
         </div>
         <div class="row note" id="designNeckModeNote" aria-live="polite"></div>
         <div class="row" style="gap:4px">
-          <button class="btn action-primary" id="btnApplyBodyLength">적용</button>
-          <button class="btn" id="btnResetBodyLength">0으로 초기화</button>
+          <button class="btn action-primary" id="btnApplyBodyLength" data-i18n="canvas.context-strip.btn-dart-apply">적용</button>
+          <button class="btn" id="btnResetBodyLength" data-i18n="inspector.insp.btn-reset-body-length">0으로 초기화</button>
         </div>
-        <div class="row note" id="designBodyNote" aria-live="polite">허리선에서 엉덩이선까지 · 중심선 기준</div>
+        <div class="row note" id="designBodyNote" aria-live="polite" data-i18n="inspector.insp.design-body-note">허리선에서 엉덩이선까지 · 중심선 기준</div>
         <!-- 앞·뒤 옆선 봉제 길이 + 차이(봉제 정합 검증). 곡선화 반영 실측. -->
         <div class="row note" id="designGirthNote" aria-live="polite"></div>
         <!-- 페플럼 제작 정보 표시 토글(세션 UI, 표시 전용): Ⓝ 적용으로 모델이 생길 때만 render.js 가 보인다. -->
-        <div class="row" id="rowPeplumInfo" hidden><label><input type="checkbox" id="chkPeplumInfo" checked> 제작 정보 표시</label></div>
+        <div class="row" id="rowPeplumInfo" hidden><label><input type="checkbox" id="chkPeplumInfo" checked> <span data-i18n="inspector.row-peplum-info.label-1">제작 정보 표시</span></label></div>
         <div class="row note" id="designSideLenNote" aria-live="polite"></div>
         <!-- 앞·뒤 목둘레 길이 + 합계(카라 단계 기준). parametric 네크라인 실측. -->
         <div class="row note" id="designNeckLenNote" aria-live="polite"></div>
         <!-- 앞중심 여밈(컷온 안단): computeGeometry 밖의 별도 파생. 현재 유효 앞판 외곽(designOutline
              또는 working.geometry.front)에서 파생 → working.frontPlacket. 목둘레 길이엔 미포함. -->
-        <div class="row" style="margin-top:8px"><label>앞중심 여밈</label></div>
-        <div class="row"><label for="inpPlacketOverlap">여밈분 (cm)</label><input id="inpPlacketOverlap" type="number" min="0" max="10" step="0.05"></div>
-        <div class="row"><label for="inpPlacketFacing">안단 폭 (cm)</label><input id="inpPlacketFacing" type="number" min="0" max="15" step="0.1"></div>
+        <div class="row" style="margin-top:8px"><label data-i18n="inspector.insp.label-14">앞중심 여밈</label></div>
+        <div class="row"><label for="inpPlacketOverlap" data-i18n="inspector.insp.inp-placket-overlap-label">여밈분 (cm)</label><input id="inpPlacketOverlap" type="number" min="0" max="10" step="0.05"></div>
+        <div class="row"><label for="inpPlacketFacing" data-i18n="inspector.insp.inp-placket-facing-label">안단 폭 (cm)</label><input id="inpPlacketFacing" type="number" min="0" max="15" step="0.1"></div>
         <div class="row" style="gap:4px">
-          <button class="btn action-primary" id="btnApplyPlacket">여밈 적용</button>
-          <button class="btn" id="btnClearPlacket">여밈 제거</button>
+          <button class="btn action-primary" id="btnApplyPlacket" data-i18n="inspector.insp.btn-apply-placket">여밈 적용</button>
+          <button class="btn" id="btnClearPlacket" data-i18n="inspector.insp.btn-clear-placket">여밈 제거</button>
         </div>
         <div class="row note" id="designPlacketNote" aria-live="polite"></div>
         <!-- 앞여밈 단추 위치(js/designButtons.js): 앞중심 단추선 위, 목점에서 아래로 잰 거리. 여밈이 있어야 적용. 지름 기본 1.15 · 단춧구멍 1.3 = 이번 셔츠 사용자 확정(2026-11-23). -->
-        <div class="row" style="margin-top:8px"><label>앞여밈 단추</label></div>
-        <div class="row"><label for="inpButtonStart">첫 단추 (목점에서 cm)</label><input id="inpButtonStart" type="number" min="0" step="0.5"></div>
-        <div class="row"><label for="inpButtonEnd">끝 단추 (목점에서 cm)</label><input id="inpButtonEnd" type="number" min="0" step="0.5"></div>
-        <div class="row"><label for="inpButtonCount">단추 개수</label><input id="inpButtonCount" type="number" min="1" max="40" step="1"></div>
-        <div class="row"><label for="inpButtonDiameter">단추 지름 (cm)</label><input id="inpButtonDiameter" type="number" min="0.5" max="5" step="0.01" placeholder="1.15" title="빈칸 = 1.15 (11.5mm · 이번 셔츠 사용자 확정)"></div>
-        <div class="row"><label for="inpButtonHole">단춧구멍 길이 (cm)</label><input id="inpButtonHole" type="number" min="0.5" max="6" step="0.01" placeholder="1.3" title="빈칸 = 1.3 (13mm · 이번 셔츠 사용자 확정). 앞중심을 가운데로 한 수평 표시 · 오른앞판에만 출력"></div>
-        <div class="row"><label for="chkButtonNoHole">단춧구멍 없음</label><input id="chkButtonNoHole" type="checkbox" title="체크 = 단추 위치만 지정(구멍 없음). 좁은 여밈에서 구멍이 안 맞을 때 사용 · 재단·DXF 에는 구멍이 나가지 않음"></div>
+        <div class="row" style="margin-top:8px"><label data-i18n="inspector.insp.label-15">앞여밈 단추</label></div>
+        <div class="row"><label for="inpButtonStart" data-i18n="inspector.insp.inp-button-start-label">첫 단추 (목점에서 cm)</label><input id="inpButtonStart" type="number" min="0" step="0.5"></div>
+        <div class="row"><label for="inpButtonEnd" data-i18n="inspector.insp.inp-button-end-label">끝 단추 (목점에서 cm)</label><input id="inpButtonEnd" type="number" min="0" step="0.5"></div>
+        <div class="row"><label for="inpButtonCount" data-i18n="inspector.insp.inp-button-count-label">단추 개수</label><input id="inpButtonCount" type="number" min="1" max="40" step="1"></div>
+        <div class="row"><label for="inpButtonDiameter" data-i18n="inspector.insp.inp-button-diameter-label">단추 지름 (cm)</label><input id="inpButtonDiameter" type="number" min="0.5" max="5" step="0.01" placeholder="1.15" title="빈칸 = 1.15 (11.5mm · 이번 셔츠 사용자 확정)" data-i18n-attr="title:inspector.insp.inp-button-diameter.title"></div>
+        <div class="row"><label for="inpButtonHole" data-i18n="inspector.insp.inp-button-hole-label">단춧구멍 길이 (cm)</label><input id="inpButtonHole" type="number" min="0.5" max="6" step="0.01" placeholder="1.3" title="빈칸 = 1.3 (13mm · 이번 셔츠 사용자 확정). 앞중심을 가운데로 한 수평 표시 · 오른앞판에만 출력" data-i18n-attr="title:inspector.insp.inp-button-hole.title"></div>
+        <div class="row"><label for="chkButtonNoHole" data-i18n="inspector.insp.chk-button-no-hole-label">단춧구멍 없음</label><input id="chkButtonNoHole" type="checkbox" title="체크 = 단추 위치만 지정(구멍 없음). 좁은 여밈에서 구멍이 안 맞을 때 사용 · 재단·DXF 에는 구멍이 나가지 않음" data-i18n-attr="title:inspector.insp.chk-button-no-hole.title"></div>
         <div class="row" style="gap:4px">
-          <button class="btn action-primary" id="btnApplyButtons" disabled>단추 적용</button>
-          <button class="btn" id="btnClearButtons" disabled>단추 제거</button>
+          <button class="btn action-primary" id="btnApplyButtons" disabled data-i18n="inspector.insp.btn-apply-buttons">단추 적용</button>
+          <button class="btn" id="btnClearButtons" disabled data-i18n="inspector.insp.btn-clear-buttons">단추 제거</button>
         </div>
         <div class="row note" id="designButtonsNote" aria-live="polite"></div>
         <!-- 몸판 모양 완료(bodiceCheckpoint): 검사 통과 시 working.bodiceResult 세션 스냅샷.
              소매 단계가 확정 진동선을 참조. 아직 시접·너치·재단선 아님. -->
         <!-- 옆선 길이(2026-11-08 김님 방향 전환): 자동 길이 맞춤·자석·여유 설정 UI 제거 — 앞·뒤 옆선 실측은 캔버스 옆선 옆에 외곽선과 같은 색으로 상시 표시. 저장된 옛 여유 의도는 완료 판정에 그대로 쓰이고 아래 완료 안내에 보인다. -->
-        <div class="row" style="margin-top:8px"><label>몸판 완료</label></div>
+        <div class="row" style="margin-top:8px"><label data-i18n="inspector.insp.label-16">몸판 완료</label></div>
         <div class="row note" id="designBodiceCheckNote" aria-live="polite"></div>
         <div class="row" style="gap:4px">
-          <button class="btn" id="btnCompleteBodice">몸판 모양 완료</button>
+          <button class="btn" id="btnCompleteBodice" data-i18n="canvas.line-quick-bar.line-quick-complete-bodice">몸판 모양 완료</button>
         </div>
-        <div class="row note" id="designBodiceStatusNote" aria-live="polite">몸판 미완료 · 세션 전용</div>
+        <div class="row note" id="designBodiceStatusNote" aria-live="polite" data-i18n="inspector.insp.design-bodice-status-note">몸판 미완료 · 세션 전용</div>
         </div><!-- /subtab body -->
 
         <!-- 소매 모양(S1: 기본 긴팔 하부 실루엣). cap·진동밑 고정, 아래쪽(옆선·밑단)만 변형 →
@@ -373,206 +373,206 @@
         <div class="subtab-panel" data-subtab="sleeve" hidden>
           <!-- 소매 라인 카탈로그([패턴학교] P.36–). «원형 소매 기준»(기본) = 아래 입력으로 원형 소매를 파생하는 기존 경로.
                Ⓐ = 완성 몸판의 진동둘레에서 소매산을 제도(소매길이만 입력). 몸판 bodiceResult 는 읽기만 한다. -->
-          <div class="row row-stack"><label for="selSleeveFamily">소매 라인</label><select id="selSleeveFamily"></select></div>
-          <div class="row row-stack"><label for="selSleevePreset">세부 제도</label><select id="selSleevePreset"></select></div>
-          <div class="row"><button type="button" class="btn" id="btnApplySleevePreset">라인 적용</button></div>
+          <div class="row row-stack"><label for="selSleeveFamily" data-i18n="inspector.insp.sel-sleeve-family-label">소매 라인</label><select id="selSleeveFamily"></select></div>
+          <div class="row row-stack"><label for="selSleevePreset" data-i18n="inspector.insp.sel-bodice-preset-label">세부 제도</label><select id="selSleevePreset"></select></div>
+          <div class="row"><button type="button" class="btn" id="btnApplySleevePreset" data-i18n="inspector.insp.btn-apply-bodice-preset">라인 적용</button></div>
           <div class="row note" id="designSleeveLineNote" aria-live="polite"></div>
           <div class="row note sleeve-a-info" id="designSleeveAInfo" aria-live="polite" hidden></div>
           <!-- 소매 제작 정보 표시 토글(세션 UI, 표시 전용, 기본 켜짐): Ⓐ/Ⓑ/Ⓒ 일 때만 보인다. 캔버스의 설명(치수선·라벨·음영)만 끄고 재단 외곽은 그대로. -->
-          <div class="row" id="rowSleeveInfo" hidden><label><input type="checkbox" id="chkSleeveInfo" checked> 제작 정보 표시</label></div>
+          <div class="row" id="rowSleeveInfo" hidden><label><input type="checkbox" id="chkSleeveInfo" checked> <span data-i18n="inspector.row-peplum-info.label-1">제작 정보 표시</span></label></div>
           <!-- 소매 Ⓗ 원래 종이 조각(책 P.44 «절개 그림» 녹색 조각) 표시 토글(표시 전용, 기본 켜짐). Ⓗ 가 켜져 있을 때만 ui.js 가 보인다. -->
-          <div class="row" id="rowSleeveHPieces" hidden><label><input type="checkbox" id="chkSleeveHPieces" checked> 원래 종이 조각(녹색)</label></div>
+          <div class="row" id="rowSleeveHPieces" hidden><label><input type="checkbox" id="chkSleeveHPieces" checked> <span data-i18n="inspector.row-sleeve-h-pieces.label-1">원래 종이 조각(녹색)</span></label></div>
           <!-- 소매 Ⓗ 비교용 «벌리기 전 절개 도안(참고)» 토글(표시 전용, 기본 꺼짐 — 2026-10-11 의도 정정으로 선택 표시만). -->
-          <div class="row" id="rowSleeveHRef" hidden><label><input type="checkbox" id="chkSleeveHRef"> 비교: 벌리기 전 도안(참고)</label></div>
+          <div class="row" id="rowSleeveHRef" hidden><label><input type="checkbox" id="chkSleeveHRef"> <span data-i18n="inspector.row-sleeve-h-ref.label-1">비교: 벌리기 전 도안(참고)</span></label></div>
           <!-- 원형 소매 비교(세션 UI, 표시 전용, 기본 꺼짐): 켜면 원형(block) 소매 참고선을 다시 그린다. 원형 데이터·계측은 그대로. -->
-          <div class="row" id="rowSleeveRef"><label><input type="checkbox" id="chkSleeveRef"> 원형 소매 비교</label></div>
-          <div class="row"><label for="inpSleeveLength">소매길이 (cm)</label><input id="inpSleeveLength" type="number" min="10" max="90" step="0.1"></div>
+          <div class="row" id="rowSleeveRef"><label><input type="checkbox" id="chkSleeveRef"> <span data-i18n="inspector.row-sleeve-ref.label-1">원형 소매 비교</span></label></div>
+          <div class="row"><label for="inpSleeveLength" data-i18n="inspector.insp.inp-sleeve-length-label">소매길이 (cm)</label><input id="inpSleeveLength" type="number" min="10" max="90" step="0.1"></div>
           <!-- 소매 Ⓐ 커프스·트임([패턴학교] P.91 ④ 덧단 · 김님 확정 2026-11-10 — designCuff). Ⓐ 가 선택(또는 켜짐)일 때만 ui.js 가 보인다. 기본 꺼짐 = 기존 Ⓐ 그대로.
                켜면 소매길이 = 커프스 포함 길이(본체 = 소매길이 − 완성 폭). 빈 값·범위 밖은 기본값으로 바꾸지 않고 거부한다. -->
           <div id="rowSleeveCuff" hidden>
-            <div class="row"><label><input type="checkbox" id="chkSleeveCuff"> 커프스·트임 (P.91 ④ 덧단)</label></div>
+            <div class="row"><label><input type="checkbox" id="chkSleeveCuff"> <span data-i18n="inspector.row-sleeve-cuff.label-1">커프스·트임 (P.91 ④ 덧단)</span></label></div>
             <div id="rowSleeveCuffInputs" hidden>
-              <div class="row"><label for="inpCuffWrist">손목 둘레 (cm)</label><input id="inpCuffWrist" type="number" min="0.1" step="0.1" value="16" title="기본 16 = 책 참고 치수(P.8) · 사용자 실측 아님 — 바꿀 수 있다"></div>
-              <div class="row"><label for="inpCuffOverlap">여밈량 (cm)</label><input id="inpCuffOverlap" type="number" min="0.1" step="0.1" value="2" title="커프스 겹치는 분량(몸 둘레 여유 아님)"></div>
-              <div class="row"><label for="inpCuffEase">여유량 (cm)</label><input id="inpCuffEase" type="number" min="0" step="0.1" value="2" title="손목에 두르는 여유(잠근 둘레 = 손목 + 여유)"></div>
-              <div class="row"><label for="inpCuffWidth">커프스 완성 폭 (cm)</label><input id="inpCuffWidth" type="number" min="0.1" step="0.1" value="3" title="한 장 접기 — 펼친 폭 = 2 × 완성 폭 · 시접 없음"></div>
-              <div class="row"><label for="inpCuffVentLength">트임 길이 (cm)</label><input id="inpCuffVentLength" type="number" min="0.1" step="0.1" value="10" title="소맷부리 → 덧단 뾰족 끝 · 책 기본 10(수정 가능)"></div>
-              <div class="row"><label for="inpCuffPlacketWidth">덧단 폭 (cm)</label><input id="inpCuffPlacketWidth" type="number" min="0.1" step="0.1" value="2" title="④ 덧단 완성 폭 · 책 2 — 커프스 여밈과 별개"></div>
-              <div class="row"><label for="inpCuffTip">뾰족 끝 높이 (cm)</label><input id="inpCuffTip" type="number" min="0" step="0.1" value="1" title="④ 덧단 끝 삼각 · 책 1"></div>
-              <div class="row note">고정(확정): 한 장 접기 · 여밈까지 소매 붙임(방법 A) · 소매길이 = 커프스 포함 · 트임 = 소매 중심→뒤 옆선 1/2</div>
+              <div class="row"><label for="inpCuffWrist" data-i18n="inspector.row-sleeve-cuff-inputs.inp-cuff-wrist-label">손목 둘레 (cm)</label><input id="inpCuffWrist" type="number" min="0.1" step="0.1" value="16" title="기본 16 = 책 참고 치수(P.8) · 사용자 실측 아님 — 바꿀 수 있다" data-i18n-attr="title:inspector.row-sleeve-cuff-inputs.inp-cuff-wrist.title"></div>
+              <div class="row"><label for="inpCuffOverlap" data-i18n="inspector.row-sleeve-cuff-inputs.inp-cuff-overlap-label">여밈량 (cm)</label><input id="inpCuffOverlap" type="number" min="0.1" step="0.1" value="2" title="커프스 겹치는 분량(몸 둘레 여유 아님)" data-i18n-attr="title:inspector.row-sleeve-cuff-inputs.inp-cuff-overlap.title"></div>
+              <div class="row"><label for="inpCuffEase" data-i18n="inspector.row-sleeve-cuff-inputs.inp-cuff-ease-label">여유량 (cm)</label><input id="inpCuffEase" type="number" min="0" step="0.1" value="2" title="손목에 두르는 여유(잠근 둘레 = 손목 + 여유)" data-i18n-attr="title:inspector.row-sleeve-cuff-inputs.inp-cuff-ease.title"></div>
+              <div class="row"><label for="inpCuffWidth" data-i18n="inspector.row-sleeve-cuff-inputs.inp-cuff-width-label">커프스 완성 폭 (cm)</label><input id="inpCuffWidth" type="number" min="0.1" step="0.1" value="3" title="한 장 접기 — 펼친 폭 = 2 × 완성 폭 · 시접 없음" data-i18n-attr="title:inspector.row-sleeve-cuff-inputs.inp-cuff-width.title"></div>
+              <div class="row"><label for="inpCuffVentLength" data-i18n="inspector.row-sleeve-cuff-inputs.inp-cuff-vent-length-label">트임 길이 (cm)</label><input id="inpCuffVentLength" type="number" min="0.1" step="0.1" value="10" title="소맷부리 → 덧단 뾰족 끝 · 책 기본 10(수정 가능)" data-i18n-attr="title:inspector.row-sleeve-cuff-inputs.inp-cuff-vent-length.title"></div>
+              <div class="row"><label for="inpCuffPlacketWidth" data-i18n="inspector.row-sleeve-cuff-inputs.inp-cuff-placket-width-label">덧단 폭 (cm)</label><input id="inpCuffPlacketWidth" type="number" min="0.1" step="0.1" value="2" title="④ 덧단 완성 폭 · 책 2 — 커프스 여밈과 별개" data-i18n-attr="title:inspector.row-sleeve-cuff-inputs.inp-cuff-placket-width.title"></div>
+              <div class="row"><label for="inpCuffTip" data-i18n="inspector.row-sleeve-cuff-inputs.inp-cuff-tip-label">뾰족 끝 높이 (cm)</label><input id="inpCuffTip" type="number" min="0" step="0.1" value="1" title="④ 덧단 끝 삼각 · 책 1" data-i18n-attr="title:inspector.row-sleeve-cuff-inputs.inp-cuff-tip.title"></div>
+              <div class="row note" data-i18n="inspector.row-sleeve-cuff-inputs.div-1">고정(확정): 한 장 접기 · 여밈까지 소매 붙임(방법 A) · 소매길이 = 커프스 포함 · 트임 = 소매 중심→뒤 옆선 1/2</div>
             </div>
           </div>
           <!-- 소매 Ⓑ(P.41) 전용 선택 입력: 손바닥 둘레. 비우면 기본 소맷부리 W×3/4. 소맷부리 < 손바닥+3cm 는 경고만(자동 보정 없음). 라인에 따라 ui.js 가 표시/숨김. -->
-          <div class="row" id="rowSleevePalm" hidden><label for="inpSleevePalm">손바닥 둘레 (cm, 선택)</label><input id="inpSleevePalm" type="number" min="10" max="40" step="0.1" placeholder="기본" title="비우면 기본 소맷부리 W×3/4"></div>
+          <div class="row" id="rowSleevePalm" hidden><label for="inpSleevePalm" data-i18n="inspector.row-sleeve-palm.inp-sleeve-palm-label">손바닥 둘레 (cm, 선택)</label><input id="inpSleevePalm" type="number" min="10" max="40" step="0.1" placeholder="기본" title="비우면 기본 소맷부리 W×3/4" data-i18n-attr="title:inspector.row-sleeve-palm.inp-sleeve-palm.title;placeholder:inspector.row-sleeve-palm.inp-sleeve-palm.placeholder"></div>
           <!-- 소매 Ⓒ(P.41 하단) 전용 입력: 팔꿈치 길이 EL(SP→팔꿈치선, 기본 31.4). 라인에 따라 ui.js 가 표시/숨김. 빈 값·범위 밖은 기본값으로 바꾸지 않고 거부한다. -->
-          <div class="row" id="rowSleeveElbow" hidden><label for="inpSleeveElbow">팔꿈치 길이 EL (cm)</label><input id="inpSleeveElbow" type="number" min="10" max="60" step="0.1" value="31.4" title="SP 에서 팔꿈치선까지(기본 31.4)"></div>
+          <div class="row" id="rowSleeveElbow" hidden><label for="inpSleeveElbow" data-i18n="inspector.row-sleeve-elbow.inp-sleeve-elbow-label">팔꿈치 길이 EL (cm)</label><input id="inpSleeveElbow" type="number" min="10" max="60" step="0.1" value="31.4" title="SP 에서 팔꿈치선까지(기본 31.4)" data-i18n-attr="title:inspector.row-sleeve-elbow.inp-sleeve-elbow.title"></div>
           <!-- 소매 Ⓕ(P.43 턱 소매) 전용 입력: 턱 분량(각 턱, 기본 1.5 · 최대 3cm). 라인에 따라 ui.js 가 표시/숨김. 빈 값·범위 밖은 기본값으로 바꾸지 않고 거부한다. -->
           <!-- 소매 Ⓗ(P.44 퍼프) 전용 입력: 손바닥 둘레(기본 21 — 커프스 달림 = 손바닥 + 3) · ★ 가운데 내림(기본 3.5). 김님 확정 기본값, 모두 수정 가능. 상한은 엔진 기하 가드. -->
-          <div class="row" id="rowSleeveHPalm" hidden><label for="inpSleeveHPalm">손바닥 둘레 (cm)</label><input id="inpSleeveHPalm" type="number" min="0.1" step="0.1" value="21" title="Ⓗ 커프스 달림 = 손바닥 둘레 + 3(기본 21)"></div>
-          <div class="row" id="rowSleeveDrop" hidden><label for="inpSleeveDrop">★ 가운데 내림 (cm)</label><input id="inpSleeveDrop" type="number" min="0.1" step="0.1" value="3.5" title="Ⓗ EL 아래 가운데 두 조각을 내리는 양(기본 3.5 — 설정값)"></div>
-          <div class="row" id="rowSleeveUpperArm" hidden><label for="inpSleeveUpperArm">위팔 둘레 (cm)</label><input id="inpSleeveUpperArm" type="number" min="0.1" step="0.1" value="26" title="Ⓛ 커프스 달림 = 위팔 둘레 + 4(이 책 기본 26 — 수정 가능)"></div>
-          <div class="row" id="rowSleeveRise" hidden><label for="inpSleeveRise">소매산 상승 (cm)</label><input id="inpSleeveRise" type="number" min="0" step="0.1" value="0.7" title="Ⓙ·Ⓚ·Ⓜ 새 소매산 꼭대기를 원래 높이보다 올리는 양(Ⓙ·Ⓚ 기본 0.7 · Ⓜ 기본 0.5 — 설정값, 개더 계수와 별개)"></div>
+          <div class="row" id="rowSleeveHPalm" hidden><label for="inpSleeveHPalm" data-i18n="inspector.row-sleeve-h-palm.inp-sleeve-h-palm-label">손바닥 둘레 (cm)</label><input id="inpSleeveHPalm" type="number" min="0.1" step="0.1" value="21" title="Ⓗ 커프스 달림 = 손바닥 둘레 + 3(기본 21)" data-i18n-attr="title:inspector.row-sleeve-h-palm.inp-sleeve-h-palm.title"></div>
+          <div class="row" id="rowSleeveDrop" hidden><label for="inpSleeveDrop" data-i18n="inspector.row-sleeve-drop.inp-sleeve-drop-label">★ 가운데 내림 (cm)</label><input id="inpSleeveDrop" type="number" min="0.1" step="0.1" value="3.5" title="Ⓗ EL 아래 가운데 두 조각을 내리는 양(기본 3.5 — 설정값)" data-i18n-attr="title:inspector.row-sleeve-drop.inp-sleeve-drop.title"></div>
+          <div class="row" id="rowSleeveUpperArm" hidden><label for="inpSleeveUpperArm" data-i18n="inspector.row-sleeve-upper-arm.inp-sleeve-upper-arm-label">위팔 둘레 (cm)</label><input id="inpSleeveUpperArm" type="number" min="0.1" step="0.1" value="26" title="Ⓛ 커프스 달림 = 위팔 둘레 + 4(이 책 기본 26 — 수정 가능)" data-i18n-attr="title:inspector.row-sleeve-upper-arm.inp-sleeve-upper-arm.title"></div>
+          <div class="row" id="rowSleeveRise" hidden><label for="inpSleeveRise" data-i18n="inspector.row-sleeve-rise.inp-sleeve-rise-label">소매산 상승 (cm)</label><input id="inpSleeveRise" type="number" min="0" step="0.1" value="0.7" title="Ⓙ·Ⓚ·Ⓜ 새 소매산 꼭대기를 원래 높이보다 올리는 양(Ⓙ·Ⓚ 기본 0.7 · Ⓜ 기본 0.5 — 설정값, 개더 계수와 별개)" data-i18n-attr="title:inspector.row-sleeve-rise.inp-sleeve-rise.title"></div>
           <!-- 소매 Ⓝ(P.47) 전용 입력: 절개 위치(중심선 좌우 각) · 가운데 벌림 · 양옆 벌림(각) · 박기 끝 — 책 기본 설정값(수정 가능, 산식·불변 규칙 아님). 상한은 엔진 기하 가드가 판정한다. -->
-          <div class="row" id="rowSleeveNCut" hidden><label for="inpSleeveNCut">절개 위치 (중심선 좌우 각, cm)</label><input id="inpSleeveNCut" type="number" min="0.1" step="0.1" value="2.5" title="Ⓝ 소매 중심선과 평행한 절개선의 위치(책 기본 2.5 — 수정 가능)"></div>
-          <div class="row" id="rowSleeveNCenter" hidden><label for="inpSleeveNCenter">가운데 벌림 (cm)</label><input id="inpSleeveNCenter" type="number" min="0.1" step="0.1" value="4" title="Ⓝ 소맷부리 가운데 틈(현) — 두 반쪽이 중심선으로 접히는 턱(책 기본 4 — 수정 가능)"></div>
-          <div class="row" id="rowSleeveNSide" hidden><label for="inpSleeveNSide">양옆 벌림 (각, cm)</label><input id="inpSleeveNSide" type="number" min="0.1" step="0.1" value="2" title="Ⓝ 소맷부리 양옆 틈(현) — 중심 쪽으로 접는 턱(책 기본 2 — 수정 가능)"></div>
-          <div class="row" id="rowSleeveNStitch" hidden><label for="inpSleeveNStitch">박기 끝 (소맷부리에서, cm)</label><input id="inpSleeveNStitch" type="number" min="0.1" step="0.1" value="1.5" title="Ⓝ 턱을 소맷부리에서 박기 끝까지 박는다(책 기본 1.5 — 수정 가능)"></div>
+          <div class="row" id="rowSleeveNCut" hidden><label for="inpSleeveNCut" data-i18n="inspector.row-sleeve-n-cut.inp-sleeve-n-cut-label">절개 위치 (중심선 좌우 각, cm)</label><input id="inpSleeveNCut" type="number" min="0.1" step="0.1" value="2.5" title="Ⓝ 소매 중심선과 평행한 절개선의 위치(책 기본 2.5 — 수정 가능)" data-i18n-attr="title:inspector.row-sleeve-n-cut.inp-sleeve-n-cut.title"></div>
+          <div class="row" id="rowSleeveNCenter" hidden><label for="inpSleeveNCenter" data-i18n="inspector.row-sleeve-n-center.inp-sleeve-n-center-label">가운데 벌림 (cm)</label><input id="inpSleeveNCenter" type="number" min="0.1" step="0.1" value="4" title="Ⓝ 소맷부리 가운데 틈(현) — 두 반쪽이 중심선으로 접히는 턱(책 기본 4 — 수정 가능)" data-i18n-attr="title:inspector.row-sleeve-n-center.inp-sleeve-n-center.title"></div>
+          <div class="row" id="rowSleeveNSide" hidden><label for="inpSleeveNSide" data-i18n="inspector.row-sleeve-n-side.inp-sleeve-n-side-label">양옆 벌림 (각, cm)</label><input id="inpSleeveNSide" type="number" min="0.1" step="0.1" value="2" title="Ⓝ 소맷부리 양옆 틈(현) — 중심 쪽으로 접는 턱(책 기본 2 — 수정 가능)" data-i18n-attr="title:inspector.row-sleeve-n-side.inp-sleeve-n-side.title"></div>
+          <div class="row" id="rowSleeveNStitch" hidden><label for="inpSleeveNStitch" data-i18n="inspector.row-sleeve-n-stitch.inp-sleeve-n-stitch-label">박기 끝 (소맷부리에서, cm)</label><input id="inpSleeveNStitch" type="number" min="0.1" step="0.1" value="1.5" title="Ⓝ 턱을 소맷부리에서 박기 끝까지 박는다(책 기본 1.5 — 수정 가능)" data-i18n-attr="title:inspector.row-sleeve-n-stitch.inp-sleeve-n-stitch.title"></div>
           <!-- 소매 Ⓠ(P.48 하단) 전용 입력: 소매산 높이 비율(위팔선에서 위로 소매산 높이 × 비율) — 기본 1/4(0.25), 허용 1/4 ~ 3/4(0.25 ~ 0.75, 양 끝 포함). 범위 밖은 사유와 함께 거부(clamp 없음). -->
-          <div class="row" id="rowSleeveQRatio" hidden><label for="inpSleeveQRatio">소매산 높이 비율 (기본 1/4 · 1/4 ~ 3/4)</label><input id="inpSleeveQRatio" type="number" min="0.25" max="0.75" step="0.05" value="0.25" title="Ⓠ 위팔선에서 위로 소매산 높이 × 비율 높이에 수평 소맷부리(기본 0.25 = 1/4 · 허용 0.25 ~ 0.75, 중간값 가능)"></div>
+          <div class="row" id="rowSleeveQRatio" hidden><label for="inpSleeveQRatio" data-i18n="inspector.row-sleeve-q-ratio.inp-sleeve-q-ratio-label">소매산 높이 비율 (기본 1/4 · 1/4 ~ 3/4)</label><input id="inpSleeveQRatio" type="number" min="0.25" max="0.75" step="0.05" value="0.25" title="Ⓠ 위팔선에서 위로 소매산 높이 × 비율 높이에 수평 소맷부리(기본 0.25 = 1/4 · 허용 0.25 ~ 0.75, 중간값 가능)" data-i18n-attr="title:inspector.row-sleeve-q-ratio.inp-sleeve-q-ratio.title"></div>
           <!-- 소매 Ⓡ(P.49 돌먼) 전용 입력: 책 수치 설정값(수정 가능) + 팔꿈치 둘레(기본 22, P.8) + 곡선 부푼 정도(구현 관례). 빈 값·범위 밖은 사유와 함께 거부(clamp 없음). -->
           <div id="rowSleeveR" hidden>
-            <div class="row"><label for="inpSleeveR_shoulderExtCm">어깨 연장 (cm)</label><input id="inpSleeveR_shoulderExtCm" type="number" step="0.1" value="5" title="Ⓡ 앞뒤 어깨 끝(뒤는 다트를 닫은 SP)에서 어깨선을 그대로 연장(책 5 — 설정값)"></div>
-            <div class="row"><label for="inpSleeveR_backSideEaseCm">옆 여유 뒤 (cm)</label><input id="inpSleeveR_backSideEaseCm" type="number" step="0.1" value="3" title="Ⓡ 뒤 옆선을 바깥으로(책 3 — 설정값)"></div>
-            <div class="row"><label for="inpSleeveR_frontSideEaseCm">옆 여유 앞 (cm)</label><input id="inpSleeveR_frontSideEaseCm" type="number" step="0.1" value="1.5" title="Ⓡ 앞 옆선을 바깥으로(책 1.5 — 설정값)"></div>
-            <div class="row"><label for="inpSleeveR_capHeightCm">소매 폭선 위치 (새 SP 에서, cm)</label><input id="inpSleeveR_capHeightCm" type="number" step="0.1" value="5" title="Ⓡ 새 SP 에서 소매 중심선을 따라 이 거리에서 직각으로 소매 폭선(책 5 — 설정값)"></div>
-            <div class="row"><label for="inpSleeveR_sleeveLengthCm">소매 길이 (새 SP 에서, cm)</label><input id="inpSleeveR_sleeveLengthCm" type="number" step="0.1" value="26" title="Ⓡ 소매 중심선 = 연장한 어깨선, 새 SP 부터(책 26 — 설정값)"></div>
-            <div class="row"><label for="inpSleeveR_elbowGirthCm">팔꿈치 둘레 (cm)</label><input id="inpSleeveR_elbowGirthCm" type="number" step="0.1" value="22" title="Ⓡ 커프스 달림 ● = 팔꿈치 둘레 + 4(기본 22 — P.8 참고 치수표, 수정 가능)"></div>
-            <div class="row"><label for="inpSleeveR_cuffAddCm">커프스 더하기 (cm)</label><input id="inpSleeveR_cuffAddCm" type="number" step="0.1" value="4" title="Ⓡ ● = 팔꿈치 둘레 + 이 값(책 4 — 설정값)"></div>
-            <div class="row"><label for="inpSleeveR_hemDropCm">소맷부리 아래 (cm)</label><input id="inpSleeveR_hemDropCm" type="number" step="0.1" value="1.5" title="Ⓡ 소매 끝에서 중심선 직각으로 ● 내린 점에서 소매 밑선을 따라 바깥으로(책 1.5 — 설정값)"></div>
-            <div class="row"><label for="inpSleeveR_armholeHandle">몸판 진동 부푼 정도 (핸들 × 현)</label><input id="inpSleeveR_armholeHandle" type="number" step="0.05" value="0.4" title="Ⓡ 몸판 진동 곡선 핸들 계수(구현 관례 0.4 · 0.2 ~ 0.6) — 책 수치 아님"></div>
-            <div class="row"><label for="inpSleeveR_capHandle">소매산 부푼 정도 (핸들 × 현)</label><input id="inpSleeveR_capHandle" type="number" step="0.05" value="0.3333333333333333" title="Ⓡ 소매산 곡선 핸들 계수(구현 관례 1/3 · 0.2 ~ 0.6) — 책 수치 아님"></div>
+            <div class="row"><label for="inpSleeveR_shoulderExtCm" data-i18n="inspector.row-sleeve-r.inp-sleeve-r-shoulder-ext-cm-label">어깨 연장 (cm)</label><input id="inpSleeveR_shoulderExtCm" type="number" step="0.1" value="5" title="Ⓡ 앞뒤 어깨 끝(뒤는 다트를 닫은 SP)에서 어깨선을 그대로 연장(책 5 — 설정값)" data-i18n-attr="title:inspector.row-sleeve-r.inp-sleeve-r-shoulder-ext-cm.title"></div>
+            <div class="row"><label for="inpSleeveR_backSideEaseCm" data-i18n="inspector.row-sleeve-r.inp-sleeve-r-back-side-ease-cm-label">옆 여유 뒤 (cm)</label><input id="inpSleeveR_backSideEaseCm" type="number" step="0.1" value="3" title="Ⓡ 뒤 옆선을 바깥으로(책 3 — 설정값)" data-i18n-attr="title:inspector.row-sleeve-r.inp-sleeve-r-back-side-ease-cm.title"></div>
+            <div class="row"><label for="inpSleeveR_frontSideEaseCm" data-i18n="inspector.row-sleeve-r.inp-sleeve-r-front-side-ease-cm-label">옆 여유 앞 (cm)</label><input id="inpSleeveR_frontSideEaseCm" type="number" step="0.1" value="1.5" title="Ⓡ 앞 옆선을 바깥으로(책 1.5 — 설정값)" data-i18n-attr="title:inspector.row-sleeve-r.inp-sleeve-r-front-side-ease-cm.title"></div>
+            <div class="row"><label for="inpSleeveR_capHeightCm" data-i18n="inspector.row-sleeve-r.inp-sleeve-r-cap-height-cm-label">소매 폭선 위치 (새 SP 에서, cm)</label><input id="inpSleeveR_capHeightCm" type="number" step="0.1" value="5" title="Ⓡ 새 SP 에서 소매 중심선을 따라 이 거리에서 직각으로 소매 폭선(책 5 — 설정값)" data-i18n-attr="title:inspector.row-sleeve-r.inp-sleeve-r-cap-height-cm.title"></div>
+            <div class="row"><label for="inpSleeveR_sleeveLengthCm" data-i18n="inspector.row-sleeve-r.inp-sleeve-r-sleeve-length-cm-label">소매 길이 (새 SP 에서, cm)</label><input id="inpSleeveR_sleeveLengthCm" type="number" step="0.1" value="26" title="Ⓡ 소매 중심선 = 연장한 어깨선, 새 SP 부터(책 26 — 설정값)" data-i18n-attr="title:inspector.row-sleeve-r.inp-sleeve-r-sleeve-length-cm.title"></div>
+            <div class="row"><label for="inpSleeveR_elbowGirthCm" data-i18n="inspector.row-sleeve-r.inp-sleeve-r-elbow-girth-cm-label">팔꿈치 둘레 (cm)</label><input id="inpSleeveR_elbowGirthCm" type="number" step="0.1" value="22" title="Ⓡ 커프스 달림 ● = 팔꿈치 둘레 + 4(기본 22 — P.8 참고 치수표, 수정 가능)" data-i18n-attr="title:inspector.row-sleeve-r.inp-sleeve-r-elbow-girth-cm.title"></div>
+            <div class="row"><label for="inpSleeveR_cuffAddCm" data-i18n="inspector.row-sleeve-r.inp-sleeve-r-cuff-add-cm-label">커프스 더하기 (cm)</label><input id="inpSleeveR_cuffAddCm" type="number" step="0.1" value="4" title="Ⓡ ● = 팔꿈치 둘레 + 이 값(책 4 — 설정값)" data-i18n-attr="title:inspector.row-sleeve-r.inp-sleeve-r-cuff-add-cm.title"></div>
+            <div class="row"><label for="inpSleeveR_hemDropCm" data-i18n="inspector.row-sleeve-r.inp-sleeve-r-hem-drop-cm-label">소맷부리 아래 (cm)</label><input id="inpSleeveR_hemDropCm" type="number" step="0.1" value="1.5" title="Ⓡ 소매 끝에서 중심선 직각으로 ● 내린 점에서 소매 밑선을 따라 바깥으로(책 1.5 — 설정값)" data-i18n-attr="title:inspector.row-sleeve-r.inp-sleeve-r-hem-drop-cm.title"></div>
+            <div class="row"><label for="inpSleeveR_armholeHandle" data-i18n="inspector.row-sleeve-r.inp-sleeve-r-armhole-handle-label">몸판 진동 부푼 정도 (핸들 × 현)</label><input id="inpSleeveR_armholeHandle" type="number" step="0.05" value="0.4" title="Ⓡ 몸판 진동 곡선 핸들 계수(구현 관례 0.4 · 0.2 ~ 0.6) — 책 수치 아님" data-i18n-attr="title:inspector.row-sleeve-r.inp-sleeve-r-armhole-handle.title"></div>
+            <div class="row"><label for="inpSleeveR_capHandle" data-i18n="inspector.row-sleeve-r.inp-sleeve-r-cap-handle-label">소매산 부푼 정도 (핸들 × 현)</label><input id="inpSleeveR_capHandle" type="number" step="0.05" value="0.3333333333333333" title="Ⓡ 소매산 곡선 핸들 계수(구현 관례 1/3 · 0.2 ~ 0.6) — 책 수치 아님" data-i18n-attr="title:inspector.row-sleeve-r.inp-sleeve-r-cap-handle.title"></div>
           </div>
           <!-- 소매 Ⓢ(P.49 하단) 전용 입력: 총 벌림 G(중심 개더 띠 — 책 12) · 띠 바깥 소매산 개더 범위 각(책 6 — 이동량 아님). Ⓡ 설정값은 위 rowSleeveR 칸을 같이 쓴다. -->
           <div id="rowSleeveS" hidden>
-            <div class="row"><label for="inpSleeveS_spreadCm">총 벌림 G (cm)</label><input id="inpSleeveS_spreadCm" type="number" min="0" step="0.5" value="12" title="Ⓢ 중심선에서 나눈 뒤 · 앞 반쪽을 각 G/2 평행 이동, 가운데 개더 띠 G(책 12 — 설정값)"></div>
-            <div class="row"><label for="inpSleeveS_capGatherSideCm">띠 바깥 개더 범위 각 (cm)</label><input id="inpSleeveS_capGatherSideCm" type="number" min="0" step="0.5" value="6" title="Ⓢ 띠 양옆 소매산을 따라 각 이 길이까지 개더(책 6 — 이동량이 아님, 설정값)"></div>
+            <div class="row"><label for="inpSleeveS_spreadCm" data-i18n="inspector.row-sleeve-s.inp-sleeve-s-spread-cm-label">총 벌림 G (cm)</label><input id="inpSleeveS_spreadCm" type="number" min="0" step="0.5" value="12" title="Ⓢ 중심선에서 나눈 뒤 · 앞 반쪽을 각 G/2 평행 이동, 가운데 개더 띠 G(책 12 — 설정값)" data-i18n-attr="title:inspector.row-sleeve-s.inp-sleeve-s-spread-cm.title"></div>
+            <div class="row"><label for="inpSleeveS_capGatherSideCm" data-i18n="inspector.row-sleeve-s.inp-sleeve-s-cap-gather-side-cm-label">띠 바깥 개더 범위 각 (cm)</label><input id="inpSleeveS_capGatherSideCm" type="number" min="0" step="0.5" value="6" title="Ⓢ 띠 양옆 소매산을 따라 각 이 길이까지 개더(책 6 — 이동량이 아님, 설정값)" data-i18n-attr="title:inspector.row-sleeve-s.inp-sleeve-s-cap-gather-side-cm.title"></div>
           </div>
           <!-- 소매 Ⓣ(P.50 셔츠 슬리브) 전용 입력: 책 수치 설정값(수정 가능) + ★ 위치(구현 관례). 소매길이는 공용 소매길이 칸. 빈 값·범위 밖은 사유와 함께 거부(clamp 없음). -->
           <div id="rowSleeveT" hidden>
-            <div class="row"><label for="inpSleeveT_slopeRunCm">경사 안내 (어깨선 연장, cm)</label><input id="inpSleeveT_slopeRunCm" type="number" step="0.1" value="8" title="Ⓣ 몸판 어깨선을 SP 에서 연장한 안내선 위 이 거리에서 직각을 세운다(책 8 — 설정값)"></div>
-            <div class="row"><label for="inpSleeveT_backSlopeDropCm">경사 직각 뒤 (cm)</label><input id="inpSleeveT_backSlopeDropCm" type="number" step="0.1" value="4" title="Ⓣ 뒤 경사점 Ⓐ = 안내선 8 에서 직각으로 이 거리(책 4 — 설정값). SP 와 이어 소매 중심선"></div>
-            <div class="row"><label for="inpSleeveT_frontSlopeDropCm">경사 직각 앞 (cm)</label><input id="inpSleeveT_frontSlopeDropCm" type="number" step="0.1" value="3.4" title="Ⓣ 앞 경사점 Ⓑ = 안내선 8 에서 직각으로 이 거리(책 3.4 — 설정값)"></div>
-            <div class="row"><label for="inpSleeveT_capHeightRatio">소매산 높이 (평균 어깨 길이 ×)</label><input id="inpSleeveT_capHeightRatio" type="number" step="0.05" value="0.75" title="Ⓣ 소매산 높이 ◉ = 평균 어깨 길이(P.137, 다트를 닫은 봉제 상태) × 이 값(책 3/4 — 설정값)"></div>
-            <div class="row"><label for="inpSleeveT_sideDartDropCm">옆 다트 위치 (진동 아랫점 아래, cm)</label><input id="inpSleeveT_sideDartDropCm" type="number" step="0.1" value="3" title="Ⓣ 앞 AH 다트를 닫아 옆선의 이 위치로 옮긴다(P.140 «치수는 적당하게» 3 — 설정값)"></div>
-            <div class="row"><label for="inpSleeveT_capOutCm">소매산 차이 위 (몸판 쪽, cm)</label><input id="inpSleeveT_capOutCm" type="number" step="0.1" value="0.7" title="Ⓣ 소매산 위쪽이 몸판 진동에서 몸판 쪽으로 떨어진 양(책 0.7 — 설정값)"></div>
-            <div class="row"><label for="inpSleeveT_frontCapInCm">소매산 차이 앞 아래 (소매 쪽, cm)</label><input id="inpSleeveT_frontCapInCm" type="number" step="0.1" value="0.5" title="Ⓣ 앞 소매산 아래쪽이 진동에서 소매 쪽으로 떨어진 양(책 0.5 — 설정값)"></div>
-            <div class="row"><label for="inpSleeveT_cuffRatio">소맷부리 (뒤 소매 폭 ×)</label><input id="inpSleeveT_cuffRatio" type="number" step="0.05" value="0.75" title="Ⓣ 뒤 소맷부리 = 뒤 소매 폭 × 이 값(책 3/4), 앞은 뒤와 같은 분량을 자른다"></div>
-            <div class="row"><label for="inpSleeveT_backStar">뒤 ★ 위치 (진동 호 비율)</label><input id="inpSleeveT_backStar" type="number" step="0.01" value="0.72" title="Ⓣ 소매산이 몸판 진동과 만나는 ★ — 진동 호 길이 비율(구현 관례 · P.140–141 도해 참고값, 책 수치 아님)"></div>
-            <div class="row"><label for="inpSleeveT_frontStar1">앞 ★1 위치 (진동 호 비율)</label><input id="inpSleeveT_frontStar1" type="number" step="0.01" value="0.44" title="Ⓣ 앞 위쪽 ★(구현 관례 · 책 수치 아님)"></div>
-            <div class="row"><label for="inpSleeveT_frontStar2">앞 ★2 위치 (진동 호 비율)</label><input id="inpSleeveT_frontStar2" type="number" step="0.01" value="0.72" title="Ⓣ 앞 아래쪽 ★(구현 관례 · 책 수치 아님)"></div>
+            <div class="row"><label for="inpSleeveT_slopeRunCm" data-i18n="inspector.row-sleeve-t.inp-sleeve-t-slope-run-cm-label">경사 안내 (어깨선 연장, cm)</label><input id="inpSleeveT_slopeRunCm" type="number" step="0.1" value="8" title="Ⓣ 몸판 어깨선을 SP 에서 연장한 안내선 위 이 거리에서 직각을 세운다(책 8 — 설정값)" data-i18n-attr="title:inspector.row-sleeve-t.inp-sleeve-t-slope-run-cm.title"></div>
+            <div class="row"><label for="inpSleeveT_backSlopeDropCm" data-i18n="inspector.row-sleeve-t.inp-sleeve-t-back-slope-drop-cm-label">경사 직각 뒤 (cm)</label><input id="inpSleeveT_backSlopeDropCm" type="number" step="0.1" value="4" title="Ⓣ 뒤 경사점 Ⓐ = 안내선 8 에서 직각으로 이 거리(책 4 — 설정값). SP 와 이어 소매 중심선" data-i18n-attr="title:inspector.row-sleeve-t.inp-sleeve-t-back-slope-drop-cm.title"></div>
+            <div class="row"><label for="inpSleeveT_frontSlopeDropCm" data-i18n="inspector.row-sleeve-t.inp-sleeve-t-front-slope-drop-cm-label">경사 직각 앞 (cm)</label><input id="inpSleeveT_frontSlopeDropCm" type="number" step="0.1" value="3.4" title="Ⓣ 앞 경사점 Ⓑ = 안내선 8 에서 직각으로 이 거리(책 3.4 — 설정값)" data-i18n-attr="title:inspector.row-sleeve-t.inp-sleeve-t-front-slope-drop-cm.title"></div>
+            <div class="row"><label for="inpSleeveT_capHeightRatio" data-i18n="inspector.row-sleeve-t.inp-sleeve-t-cap-height-ratio-label">소매산 높이 (평균 어깨 길이 ×)</label><input id="inpSleeveT_capHeightRatio" type="number" step="0.05" value="0.75" title="Ⓣ 소매산 높이 ◉ = 평균 어깨 길이(P.137, 다트를 닫은 봉제 상태) × 이 값(책 3/4 — 설정값)" data-i18n-attr="title:inspector.row-sleeve-t.inp-sleeve-t-cap-height-ratio.title"></div>
+            <div class="row"><label for="inpSleeveT_sideDartDropCm" data-i18n="inspector.row-sleeve-t.inp-sleeve-t-side-dart-drop-cm-label">옆 다트 위치 (진동 아랫점 아래, cm)</label><input id="inpSleeveT_sideDartDropCm" type="number" step="0.1" value="3" title="Ⓣ 앞 AH 다트를 닫아 옆선의 이 위치로 옮긴다(P.140 «치수는 적당하게» 3 — 설정값)" data-i18n-attr="title:inspector.row-sleeve-t.inp-sleeve-t-side-dart-drop-cm.title"></div>
+            <div class="row"><label for="inpSleeveT_capOutCm" data-i18n="inspector.row-sleeve-t.inp-sleeve-t-cap-out-cm-label">소매산 차이 위 (몸판 쪽, cm)</label><input id="inpSleeveT_capOutCm" type="number" step="0.1" value="0.7" title="Ⓣ 소매산 위쪽이 몸판 진동에서 몸판 쪽으로 떨어진 양(책 0.7 — 설정값)" data-i18n-attr="title:inspector.row-sleeve-t.inp-sleeve-t-cap-out-cm.title"></div>
+            <div class="row"><label for="inpSleeveT_frontCapInCm" data-i18n="inspector.row-sleeve-t.inp-sleeve-t-front-cap-in-cm-label">소매산 차이 앞 아래 (소매 쪽, cm)</label><input id="inpSleeveT_frontCapInCm" type="number" step="0.1" value="0.5" title="Ⓣ 앞 소매산 아래쪽이 진동에서 소매 쪽으로 떨어진 양(책 0.5 — 설정값)" data-i18n-attr="title:inspector.row-sleeve-t.inp-sleeve-t-front-cap-in-cm.title"></div>
+            <div class="row"><label for="inpSleeveT_cuffRatio" data-i18n="inspector.row-sleeve-t.inp-sleeve-t-cuff-ratio-label">소맷부리 (뒤 소매통 ×)</label><input id="inpSleeveT_cuffRatio" type="number" step="0.05" value="0.75" title="Ⓣ 뒤 소맷부리 = 뒤 소매통 × 이 값(책 3/4), 앞은 뒤와 같은 분량을 자른다" data-i18n-attr="title:inspector.row-sleeve-t.inp-sleeve-t-cuff-ratio.title"></div>
+            <div class="row"><label for="inpSleeveT_backStar" data-i18n="inspector.row-sleeve-t.inp-sleeve-t-back-star-label">뒤 ★ 위치 (진동 호 비율)</label><input id="inpSleeveT_backStar" type="number" step="0.01" value="0.72" title="Ⓣ 소매산이 몸판 진동과 만나는 ★ — 진동 호 길이 비율(구현 관례 · P.140–141 도해 참고값, 책 수치 아님)" data-i18n-attr="title:inspector.row-sleeve-t.inp-sleeve-t-back-star.title"></div>
+            <div class="row"><label for="inpSleeveT_frontStar1" data-i18n="inspector.row-sleeve-t.inp-sleeve-t-front-star1-label">앞 ★1 위치 (진동 호 비율)</label><input id="inpSleeveT_frontStar1" type="number" step="0.01" value="0.44" title="Ⓣ 앞 위쪽 ★(구현 관례 · 책 수치 아님)" data-i18n-attr="title:inspector.row-sleeve-t.inp-sleeve-t-front-star1.title"></div>
+            <div class="row"><label for="inpSleeveT_frontStar2" data-i18n="inspector.row-sleeve-t.inp-sleeve-t-front-star2-label">앞 ★2 위치 (진동 호 비율)</label><input id="inpSleeveT_frontStar2" type="number" step="0.01" value="0.72" title="Ⓣ 앞 아래쪽 ★(구현 관례 · 책 수치 아님)" data-i18n-attr="title:inspector.row-sleeve-t.inp-sleeve-t-front-star2.title"></div>
           </div>
           <!-- 소매 Ⓤ(P.51 «Ⓣ 와 같이») 전용 설정값: Ⓣ 와 같은 키 · Ⓤ 책 기본값(경사 1.3 / 0.5 · 1/2 · 차이 0.5). 소매길이는 공용 칸. -->
           <div id="rowSleeveU" hidden>
-            <div class="row"><label for="inpSleeveU_slopeRunCm">경사 안내 (어깨선 연장, cm)</label><input id="inpSleeveU_slopeRunCm" type="number" step="0.1" value="8" title="Ⓤ 몸판 어깨선을 SP 에서 연장한 안내선 위 이 거리에서 직각을 세운다(책 P.51 8 — 설정값)"></div>
-            <div class="row"><label for="inpSleeveU_backSlopeDropCm">경사 직각 뒤 ★ (cm)</label><input id="inpSleeveU_backSlopeDropCm" type="number" step="0.1" value="1.3" title="Ⓤ 뒤 소매 경사(도해 ★) = 안내선 8 에서 직각으로 이 거리(책 P.51 1.3 — 설정값). Ⓣ(4)보다 완만"></div>
-            <div class="row"><label for="inpSleeveU_frontSlopeDropCm">경사 직각 앞 ★ (cm)</label><input id="inpSleeveU_frontSlopeDropCm" type="number" step="0.1" value="0.5" title="Ⓤ 앞 소매 경사(도해 ★) = 안내선 8 에서 직각으로 이 거리(책 P.51 0.5 — 설정값)"></div>
-            <div class="row"><label for="inpSleeveU_capHeightRatio">소매산 높이 (평균 어깨 길이 ×)</label><input id="inpSleeveU_capHeightRatio" type="number" step="0.05" value="0.5" title="Ⓤ 소매산 높이 ◉ = 평균 어깨 길이(P.137, 다트를 닫은 봉제 상태) × 이 값(책 P.51 1/2 — 설정값)"></div>
-            <div class="row"><label for="inpSleeveU_sideDartDropCm">옆 다트 위치 (진동 아랫점 아래, cm)</label><input id="inpSleeveU_sideDartDropCm" type="number" step="0.1" value="3" title="Ⓤ 앞 AH 다트를 닫아 옆선의 이 위치로 옮긴다(Ⓣ 승계 P.140 «치수는 적당하게» 3 — 설정값)"></div>
-            <div class="row"><label for="inpSleeveU_capOutCm">소매산 차이 위 (몸판 쪽, cm)</label><input id="inpSleeveU_capOutCm" type="number" step="0.1" value="0.5" title="Ⓤ 소매산 위쪽이 몸판 진동에서 몸판 쪽으로 떨어진 양(책 P.51 뒤·앞 0.5 — 설정값)"></div>
-            <div class="row"><label for="inpSleeveU_frontCapInCm">소매산 차이 앞 아래 (소매 쪽, cm)</label><input id="inpSleeveU_frontCapInCm" type="number" step="0.1" value="0.5" title="Ⓤ 앞 소매산 아래쪽이 진동에서 소매 쪽으로 떨어진 양(책 P.51 0.5 — 설정값)"></div>
-            <div class="row"><label for="inpSleeveU_cuffRatio">소맷부리 (뒤 소매 폭 ×)</label><input id="inpSleeveU_cuffRatio" type="number" step="0.05" value="0.75" title="Ⓤ 뒤 소맷부리 = 뒤 소매 폭 × 이 값(Ⓣ 방식 승계 3/4 — P.51 에 수치 없음), 앞은 뒤와 같은 분량을 자른다"></div>
-            <div class="row"><label for="inpSleeveU_backStar">뒤 진동 접점 위치 (진동 호 비율)</label><input id="inpSleeveU_backStar" type="number" step="0.01" value="0.72" title="Ⓤ 소매산이 몸판 진동과 만나는 점 — 진동 호 길이 비율(Ⓣ 구현 관례 승계 · 책 수치 아님 · 도해 ★ 는 경사)"></div>
-            <div class="row"><label for="inpSleeveU_frontStar1">앞 진동 접점1 위치 (진동 호 비율)</label><input id="inpSleeveU_frontStar1" type="number" step="0.01" value="0.44" title="Ⓤ 앞 위쪽 접점(Ⓣ 구현 관례 승계 · 책 수치 아님)"></div>
-            <div class="row"><label for="inpSleeveU_frontStar2">앞 진동 접점2 위치 (진동 호 비율)</label><input id="inpSleeveU_frontStar2" type="number" step="0.01" value="0.72" title="Ⓤ 앞 아래쪽 접점(Ⓣ 구현 관례 승계 · 책 수치 아님)"></div>
+            <div class="row"><label for="inpSleeveU_slopeRunCm" data-i18n="inspector.row-sleeve-t.inp-sleeve-t-slope-run-cm-label">경사 안내 (어깨선 연장, cm)</label><input id="inpSleeveU_slopeRunCm" type="number" step="0.1" value="8" title="Ⓤ 몸판 어깨선을 SP 에서 연장한 안내선 위 이 거리에서 직각을 세운다(책 P.51 8 — 설정값)" data-i18n-attr="title:inspector.row-sleeve-u.inp-sleeve-u-slope-run-cm.title"></div>
+            <div class="row"><label for="inpSleeveU_backSlopeDropCm" data-i18n="inspector.row-sleeve-u.inp-sleeve-u-back-slope-drop-cm-label">경사 직각 뒤 ★ (cm)</label><input id="inpSleeveU_backSlopeDropCm" type="number" step="0.1" value="1.3" title="Ⓤ 뒤 소매 경사(도해 ★) = 안내선 8 에서 직각으로 이 거리(책 P.51 1.3 — 설정값). Ⓣ(4)보다 완만" data-i18n-attr="title:inspector.row-sleeve-u.inp-sleeve-u-back-slope-drop-cm.title"></div>
+            <div class="row"><label for="inpSleeveU_frontSlopeDropCm" data-i18n="inspector.row-sleeve-u.inp-sleeve-u-front-slope-drop-cm-label">경사 직각 앞 ★ (cm)</label><input id="inpSleeveU_frontSlopeDropCm" type="number" step="0.1" value="0.5" title="Ⓤ 앞 소매 경사(도해 ★) = 안내선 8 에서 직각으로 이 거리(책 P.51 0.5 — 설정값)" data-i18n-attr="title:inspector.row-sleeve-u.inp-sleeve-u-front-slope-drop-cm.title"></div>
+            <div class="row"><label for="inpSleeveU_capHeightRatio" data-i18n="inspector.row-sleeve-t.inp-sleeve-t-cap-height-ratio-label">소매산 높이 (평균 어깨 길이 ×)</label><input id="inpSleeveU_capHeightRatio" type="number" step="0.05" value="0.5" title="Ⓤ 소매산 높이 ◉ = 평균 어깨 길이(P.137, 다트를 닫은 봉제 상태) × 이 값(책 P.51 1/2 — 설정값)" data-i18n-attr="title:inspector.row-sleeve-u.inp-sleeve-u-cap-height-ratio.title"></div>
+            <div class="row"><label for="inpSleeveU_sideDartDropCm" data-i18n="inspector.row-sleeve-t.inp-sleeve-t-side-dart-drop-cm-label">옆 다트 위치 (진동 아랫점 아래, cm)</label><input id="inpSleeveU_sideDartDropCm" type="number" step="0.1" value="3" title="Ⓤ 앞 AH 다트를 닫아 옆선의 이 위치로 옮긴다(Ⓣ 승계 P.140 «치수는 적당하게» 3 — 설정값)" data-i18n-attr="title:inspector.row-sleeve-u.inp-sleeve-u-side-dart-drop-cm.title"></div>
+            <div class="row"><label for="inpSleeveU_capOutCm" data-i18n="inspector.row-sleeve-t.inp-sleeve-t-cap-out-cm-label">소매산 차이 위 (몸판 쪽, cm)</label><input id="inpSleeveU_capOutCm" type="number" step="0.1" value="0.5" title="Ⓤ 소매산 위쪽이 몸판 진동에서 몸판 쪽으로 떨어진 양(책 P.51 뒤·앞 0.5 — 설정값)" data-i18n-attr="title:inspector.row-sleeve-u.inp-sleeve-u-cap-out-cm.title"></div>
+            <div class="row"><label for="inpSleeveU_frontCapInCm" data-i18n="inspector.row-sleeve-t.inp-sleeve-t-front-cap-in-cm-label">소매산 차이 앞 아래 (소매 쪽, cm)</label><input id="inpSleeveU_frontCapInCm" type="number" step="0.1" value="0.5" title="Ⓤ 앞 소매산 아래쪽이 진동에서 소매 쪽으로 떨어진 양(책 P.51 0.5 — 설정값)" data-i18n-attr="title:inspector.row-sleeve-u.inp-sleeve-u-front-cap-in-cm.title"></div>
+            <div class="row"><label for="inpSleeveU_cuffRatio" data-i18n="inspector.row-sleeve-t.inp-sleeve-t-cuff-ratio-label">소맷부리 (뒤 소매통 ×)</label><input id="inpSleeveU_cuffRatio" type="number" step="0.05" value="0.75" title="Ⓤ 뒤 소맷부리 = 뒤 소매통 × 이 값(Ⓣ 방식 승계 3/4 — P.51 에 수치 없음), 앞은 뒤와 같은 분량을 자른다" data-i18n-attr="title:inspector.row-sleeve-u.inp-sleeve-u-cuff-ratio.title"></div>
+            <div class="row"><label for="inpSleeveU_backStar" data-i18n="inspector.row-sleeve-u.inp-sleeve-u-back-star-label">뒤 진동 접점 위치 (진동 호 비율)</label><input id="inpSleeveU_backStar" type="number" step="0.01" value="0.72" title="Ⓤ 소매산이 몸판 진동과 만나는 점 — 진동 호 길이 비율(Ⓣ 구현 관례 승계 · 책 수치 아님 · 도해 ★ 는 경사)" data-i18n-attr="title:inspector.row-sleeve-u.inp-sleeve-u-back-star.title"></div>
+            <div class="row"><label for="inpSleeveU_frontStar1" data-i18n="inspector.row-sleeve-u.inp-sleeve-u-front-star1-label">앞 진동 접점1 위치 (진동 호 비율)</label><input id="inpSleeveU_frontStar1" type="number" step="0.01" value="0.44" title="Ⓤ 앞 위쪽 접점(Ⓣ 구현 관례 승계 · 책 수치 아님)" data-i18n-attr="title:inspector.row-sleeve-u.inp-sleeve-u-front-star1.title"></div>
+            <div class="row"><label for="inpSleeveU_frontStar2" data-i18n="inspector.row-sleeve-u.inp-sleeve-u-front-star2-label">앞 진동 접점2 위치 (진동 호 비율)</label><input id="inpSleeveU_frontStar2" type="number" step="0.01" value="0.72" title="Ⓤ 앞 아래쪽 접점(Ⓣ 구현 관례 승계 · 책 수치 아님)" data-i18n-attr="title:inspector.row-sleeve-u.inp-sleeve-u-front-star2.title"></div>
           </div>
           <!-- 소매 Ⓥ(P.52 래글런) 전용 설정값: 책 수치 7 + 이번 확정 시안 설정값 14(김님 2026-11-01 확정 그림 — 일반 공식 아님). 소매길이는 공용 칸. -->
           <div id="rowSleeveV" hidden>
-            <div class="row sleeve-v-group"><span>책 수치 (P.52 · P.142–143)</span></div>
-            <div class="row"><label for="inpSleeveV_slopeRunCm">경사 안내 (어깨선 연장, cm)</label><input id="inpSleeveV_slopeRunCm" type="number" step="0.1" value="8" title="Ⓥ 몸판 어깨선을 SP 에서 연장한 안내선 위 이 거리에서 직각을 세운다(책 P.52 8 — 설정값)"></div>
-            <div class="row"><label for="inpSleeveV_backSlopeDropCm">경사 직각 뒤 (cm)</label><input id="inpSleeveV_backSlopeDropCm" type="number" step="0.1" value="3.4" title="Ⓥ 뒤 소매 경사 = 안내선 8 에서 직각으로 이 거리(책 P.52 3.4 — 설정값)"></div>
-            <div class="row"><label for="inpSleeveV_frontSlopeDropCm">경사 직각 앞 (cm)</label><input id="inpSleeveV_frontSlopeDropCm" type="number" step="0.1" value="4" title="Ⓥ 앞 소매 경사 = 안내선 8 에서 직각으로 이 거리(책 P.52 4 — 설정값)"></div>
-            <div class="row"><label for="inpSleeveV_capHeightRatio">소매산 높이 (평균 어깨 길이 ×)</label><input id="inpSleeveV_capHeightRatio" type="number" step="0.05" value="0.75" title="Ⓥ 소매산 높이 ◉ = 평균 어깨 길이(P.137, 다트를 닫은 봉제 상태) × 이 값(책 P.52 3/4 — 설정값)"></div>
-            <div class="row"><label for="inpSleeveV_sideDartDropCm">옆 다트 위치 (진동 아랫점 아래, cm)</label><input id="inpSleeveV_sideDartDropCm" type="number" step="0.1" value="3" title="Ⓥ 앞 AH 다트를 닫아 옆선의 이 위치로 옮긴다(책 P.142 «치수는 적당하게» 3 — 설정값)"></div>
-            <div class="row"><label for="inpSleeveV_frontBulgeCm">앞 달림선 부풂 (cm)</label><input id="inpSleeveV_frontBulgeCm" type="number" step="0.1" value="0.6" title="Ⓥ 앞 소매 달림선이 안내선에서 SP 쪽으로 부푸는 최대 거리(책 P.52 0.6 — 설정값)"></div>
-            <div class="row"><label for="inpSleeveV_cuffRatio">소맷부리 (뒤 소매 폭 ×)</label><input id="inpSleeveV_cuffRatio" type="number" step="0.05" value="0.75" title="Ⓥ 뒤 소맷부리 = 뒤 소매 폭 × 이 값(책 P.143 3/4), 앞은 뒤와 같은 분량을 자른다"></div>
-            <div class="row sleeve-v-group"><span>이번 확정 시안 설정값 (일반 공식 아님)</span></div>
-            <div class="row"><label for="inpSleeveV_backStarAboveMCm">뒤 ★ 위치 (M 위, cm)</label><input id="inpSleeveV_backStarAboveMCm" type="number" step="0.1" value="2" title="Ⓥ 소매 달림선이 몸판 곡선을 반전하기 시작하는 점 — M 에서 위로 달림선 호 길이(책 «적당히» · 이번 확정 시안 설정값)"></div>
-            <div class="row"><label for="inpSleeveV_frontStarAboveMCm">앞 ★ 위치 (M 위, cm)</label><input id="inpSleeveV_frontStarAboveMCm" type="number" step="0.1" value="3.5" title="Ⓥ 앞 ★ — M 에서 위로 달림선 호 길이(이번 확정 시안 설정값)"></div>
-            <div class="row"><label for="inpSleeveV_backLowerJoinCm">뒤 진동 합류 (진동 아랫점 위, cm)</label><input id="inpSleeveV_backLowerJoinCm" type="number" step="0.1" value="1" title="Ⓥ 몸판 달림선 아래 곡선이 원래 진동선에 접선으로 합류하는 위치(이번 확정 시안 설정값 · 종이 밖이면 거부)"></div>
-            <div class="row"><label for="inpSleeveV_frontLowerJoinCm">앞 진동 합류 (진동 아랫점 위, cm)</label><input id="inpSleeveV_frontLowerJoinCm" type="number" step="0.1" value="2" title="Ⓥ 앞 몸판 달림선 아래 곡선의 진동 합류 위치(이번 확정 시안 설정값)"></div>
-            <div class="row"><label for="inpSleeveV_lowerHandleRatio">몸판 아래 곡선 핸들 (현 ×)</label><input id="inpSleeveV_lowerHandleRatio" type="number" step="0.05" value="0.45" title="Ⓥ M → 진동 합류 곡선의 핸들 길이 비(이번 확정 시안 설정값)"></div>
-            <div class="row"><label for="inpSleeveV_backUnderarmWidthCm">뒤 소매 아랫점 (폭선 위 중심에서, cm)</label><input id="inpSleeveV_backUnderarmWidthCm" type="number" step="0.05" value="16.75" title="Ⓥ 뒤 소매 폭 — 소매 폭선 위 소매 아랫점 위치(책 «소매 아랫점 위치를 변경해서 조정» · 이번 확정 시안 설정값)"></div>
-            <div class="row"><label for="inpSleeveV_frontUnderarmWidthCm">앞 소매 아랫점 (폭선 위 중심에서, cm)</label><input id="inpSleeveV_frontUnderarmWidthCm" type="number" step="0.05" value="16.25" title="Ⓥ 앞 소매 폭 — 소매 폭선 위 소매 아랫점 위치(이번 확정 시안 설정값)"></div>
-            <div class="row"><label for="inpSleeveV_backUnderHandleRatio">뒤 소매 아래 곡선 핸들 비</label><input id="inpSleeveV_backUnderHandleRatio" type="number" step="0.05" value="1.4" title="Ⓥ 뒤 소매 아래 곡선(★ → 소매 아랫점)의 앞·뒤 핸들 비(이번 확정 시안 설정값 · 길이는 몸판과 같게 자동)"></div>
-            <div class="row"><label for="inpSleeveV_frontUnderHandleRatio">앞 소매 아래 곡선 핸들 비</label><input id="inpSleeveV_frontUnderHandleRatio" type="number" step="0.05" value="0.35" title="Ⓥ 앞 소매 아래 곡선의 핸들 비(이번 확정 시안 설정값)"></div>
-            <div class="row"><label for="inpSleeveV_releaseBeyondApCm">뒤 해제 곡선 끝 (Ap 너머, cm)</label><input id="inpSleeveV_releaseBeyondApCm" type="number" step="0.1" value="4" title="Ⓥ 뒤 다트를 닫은 소매 목 쪽 꺾임을 푸는 곡선이 안내선에 접하는 점 — Ap 에서 이 거리(이번 확정 시안 설정값)"></div>
-            <div class="row"><label for="inpSleeveV_releaseHandleRatio">뒤 해제 곡선 핸들 비</label><input id="inpSleeveV_releaseHandleRatio" type="number" step="0.05" value="0.5" title="Ⓥ 해제 곡선 핸들 비(이번 확정 시안 설정값 · 길이 = 원래 경로)"></div>
-            <div class="row"><label for="inpSleeveV_shoulderFairCm">다듬기 — 뒤 어깨 닫은 자리 (cm)</label><input id="inpSleeveV_shoulderFairCm" type="number" step="0.1" value="2" title="Ⓥ 뒤 소매 어깨선의 닫은 다트 자리 꺾임을 다듬는 폭(양쪽 · 이번 확정 시안 설정값)"></div>
-            <div class="row"><label for="inpSleeveV_spFairCm">다듬기 — SP (cm)</label><input id="inpSleeveV_spFairCm" type="number" step="0.1" value="3" title="Ⓥ SP 가 각지지 않도록 다듬는 폭(책 P.143 ⑦ · 폭은 이번 확정 시안 설정값)"></div>
-            <div class="row"><label for="inpSleeveV_cuffFairCm">다듬기 — 소맷부리 모서리 (cm)</label><input id="inpSleeveV_cuffFairCm" type="number" step="0.1" value="3" title="Ⓥ 소맷부리가 소매 밑선과 직각으로 만나도록 모서리 쪽을 다듬는 폭(이번 확정 시안 설정값)"></div>
+            <div class="row sleeve-v-group"><span data-i18n="inspector.row-sleeve-v.span-1">책 수치 (P.52 · P.142–143)</span></div>
+            <div class="row"><label for="inpSleeveV_slopeRunCm" data-i18n="inspector.row-sleeve-t.inp-sleeve-t-slope-run-cm-label">경사 안내 (어깨선 연장, cm)</label><input id="inpSleeveV_slopeRunCm" type="number" step="0.1" value="8" title="Ⓥ 몸판 어깨선을 SP 에서 연장한 안내선 위 이 거리에서 직각을 세운다(책 P.52 8 — 설정값)" data-i18n-attr="title:inspector.row-sleeve-v.inp-sleeve-v-slope-run-cm.title"></div>
+            <div class="row"><label for="inpSleeveV_backSlopeDropCm" data-i18n="inspector.row-sleeve-t.inp-sleeve-t-back-slope-drop-cm-label">경사 직각 뒤 (cm)</label><input id="inpSleeveV_backSlopeDropCm" type="number" step="0.1" value="3.4" title="Ⓥ 뒤 소매 경사 = 안내선 8 에서 직각으로 이 거리(책 P.52 3.4 — 설정값)" data-i18n-attr="title:inspector.row-sleeve-v.inp-sleeve-v-back-slope-drop-cm.title"></div>
+            <div class="row"><label for="inpSleeveV_frontSlopeDropCm" data-i18n="inspector.row-sleeve-t.inp-sleeve-t-front-slope-drop-cm-label">경사 직각 앞 (cm)</label><input id="inpSleeveV_frontSlopeDropCm" type="number" step="0.1" value="4" title="Ⓥ 앞 소매 경사 = 안내선 8 에서 직각으로 이 거리(책 P.52 4 — 설정값)" data-i18n-attr="title:inspector.row-sleeve-v.inp-sleeve-v-front-slope-drop-cm.title"></div>
+            <div class="row"><label for="inpSleeveV_capHeightRatio" data-i18n="inspector.row-sleeve-t.inp-sleeve-t-cap-height-ratio-label">소매산 높이 (평균 어깨 길이 ×)</label><input id="inpSleeveV_capHeightRatio" type="number" step="0.05" value="0.75" title="Ⓥ 소매산 높이 ◉ = 평균 어깨 길이(P.137, 다트를 닫은 봉제 상태) × 이 값(책 P.52 3/4 — 설정값)" data-i18n-attr="title:inspector.row-sleeve-v.inp-sleeve-v-cap-height-ratio.title"></div>
+            <div class="row"><label for="inpSleeveV_sideDartDropCm" data-i18n="inspector.row-sleeve-t.inp-sleeve-t-side-dart-drop-cm-label">옆 다트 위치 (진동 아랫점 아래, cm)</label><input id="inpSleeveV_sideDartDropCm" type="number" step="0.1" value="3" title="Ⓥ 앞 AH 다트를 닫아 옆선의 이 위치로 옮긴다(책 P.142 «치수는 적당하게» 3 — 설정값)" data-i18n-attr="title:inspector.row-sleeve-v.inp-sleeve-v-side-dart-drop-cm.title"></div>
+            <div class="row"><label for="inpSleeveV_frontBulgeCm" data-i18n="inspector.row-sleeve-v.inp-sleeve-v-front-bulge-cm-label">앞 달림선 부풂 (cm)</label><input id="inpSleeveV_frontBulgeCm" type="number" step="0.1" value="0.6" title="Ⓥ 앞 소매 달림선이 안내선에서 SP 쪽으로 부푸는 최대 거리(책 P.52 0.6 — 설정값)" data-i18n-attr="title:inspector.row-sleeve-v.inp-sleeve-v-front-bulge-cm.title"></div>
+            <div class="row"><label for="inpSleeveV_cuffRatio" data-i18n="inspector.row-sleeve-t.inp-sleeve-t-cuff-ratio-label">소맷부리 (뒤 소매통 ×)</label><input id="inpSleeveV_cuffRatio" type="number" step="0.05" value="0.75" title="Ⓥ 뒤 소맷부리 = 뒤 소매통 × 이 값(책 P.143 3/4), 앞은 뒤와 같은 분량을 자른다" data-i18n-attr="title:inspector.row-sleeve-v.inp-sleeve-v-cuff-ratio.title"></div>
+            <div class="row sleeve-v-group"><span data-i18n="inspector.row-sleeve-v.span-2">이번 확정 시안 설정값 (일반 공식 아님)</span></div>
+            <div class="row"><label for="inpSleeveV_backStarAboveMCm" data-i18n="inspector.row-sleeve-v.inp-sleeve-v-back-star-above-m-cm-label">뒤 ★ 위치 (M 위, cm)</label><input id="inpSleeveV_backStarAboveMCm" type="number" step="0.1" value="2" title="Ⓥ 소매 달림선이 몸판 곡선을 반전하기 시작하는 점 — M 에서 위로 달림선 호 길이(책 «적당히» · 이번 확정 시안 설정값)" data-i18n-attr="title:inspector.row-sleeve-v.inp-sleeve-v-back-star-above-m-cm.title"></div>
+            <div class="row"><label for="inpSleeveV_frontStarAboveMCm" data-i18n="inspector.row-sleeve-v.inp-sleeve-v-front-star-above-m-cm-label">앞 ★ 위치 (M 위, cm)</label><input id="inpSleeveV_frontStarAboveMCm" type="number" step="0.1" value="3.5" title="Ⓥ 앞 ★ — M 에서 위로 달림선 호 길이(이번 확정 시안 설정값)" data-i18n-attr="title:inspector.row-sleeve-v.inp-sleeve-v-front-star-above-m-cm.title"></div>
+            <div class="row"><label for="inpSleeveV_backLowerJoinCm" data-i18n="inspector.row-sleeve-v.inp-sleeve-v-back-lower-join-cm-label">뒤 진동 합류 (진동 아랫점 위, cm)</label><input id="inpSleeveV_backLowerJoinCm" type="number" step="0.1" value="1" title="Ⓥ 몸판 달림선 아래 곡선이 원래 진동선에 접선으로 합류하는 위치(이번 확정 시안 설정값 · 종이 밖이면 거부)" data-i18n-attr="title:inspector.row-sleeve-v.inp-sleeve-v-back-lower-join-cm.title"></div>
+            <div class="row"><label for="inpSleeveV_frontLowerJoinCm" data-i18n="inspector.row-sleeve-v.inp-sleeve-v-front-lower-join-cm-label">앞 진동 합류 (진동 아랫점 위, cm)</label><input id="inpSleeveV_frontLowerJoinCm" type="number" step="0.1" value="2" title="Ⓥ 앞 몸판 달림선 아래 곡선의 진동 합류 위치(이번 확정 시안 설정값)" data-i18n-attr="title:inspector.row-sleeve-v.inp-sleeve-v-front-lower-join-cm.title"></div>
+            <div class="row"><label for="inpSleeveV_lowerHandleRatio" data-i18n="inspector.row-sleeve-v.inp-sleeve-v-lower-handle-ratio-label">몸판 아래 곡선 핸들 (현 ×)</label><input id="inpSleeveV_lowerHandleRatio" type="number" step="0.05" value="0.45" title="Ⓥ M → 진동 합류 곡선의 핸들 길이 비(이번 확정 시안 설정값)" data-i18n-attr="title:inspector.row-sleeve-v.inp-sleeve-v-lower-handle-ratio.title"></div>
+            <div class="row"><label for="inpSleeveV_backUnderarmWidthCm" data-i18n="inspector.row-sleeve-v.inp-sleeve-v-back-underarm-width-cm-label">뒤 소매 아랫점 (폭선 위 중심에서, cm)</label><input id="inpSleeveV_backUnderarmWidthCm" type="number" step="0.05" value="16.75" title="Ⓥ 뒤 소매통 — 소매 폭선 위 소매 아랫점 위치(책 «소매 아랫점 위치를 변경해서 조정» · 이번 확정 시안 설정값)" data-i18n-attr="title:inspector.row-sleeve-v.inp-sleeve-v-back-underarm-width-cm.title"></div>
+            <div class="row"><label for="inpSleeveV_frontUnderarmWidthCm" data-i18n="inspector.row-sleeve-v.inp-sleeve-v-front-underarm-width-cm-label">앞 소매 아랫점 (폭선 위 중심에서, cm)</label><input id="inpSleeveV_frontUnderarmWidthCm" type="number" step="0.05" value="16.25" title="Ⓥ 앞 소매통 — 소매 폭선 위 소매 아랫점 위치(이번 확정 시안 설정값)" data-i18n-attr="title:inspector.row-sleeve-v.inp-sleeve-v-front-underarm-width-cm.title"></div>
+            <div class="row"><label for="inpSleeveV_backUnderHandleRatio" data-i18n="inspector.row-sleeve-v.inp-sleeve-v-back-under-handle-ratio-label">뒤 소매 아래 곡선 핸들 비</label><input id="inpSleeveV_backUnderHandleRatio" type="number" step="0.05" value="1.4" title="Ⓥ 뒤 소매 아래 곡선(★ → 소매 아랫점)의 앞·뒤 핸들 비(이번 확정 시안 설정값 · 길이는 몸판과 같게 자동)" data-i18n-attr="title:inspector.row-sleeve-v.inp-sleeve-v-back-under-handle-ratio.title"></div>
+            <div class="row"><label for="inpSleeveV_frontUnderHandleRatio" data-i18n="inspector.row-sleeve-v.inp-sleeve-v-front-under-handle-ratio-label">앞 소매 아래 곡선 핸들 비</label><input id="inpSleeveV_frontUnderHandleRatio" type="number" step="0.05" value="0.35" title="Ⓥ 앞 소매 아래 곡선의 핸들 비(이번 확정 시안 설정값)" data-i18n-attr="title:inspector.row-sleeve-v.inp-sleeve-v-front-under-handle-ratio.title"></div>
+            <div class="row"><label for="inpSleeveV_releaseBeyondApCm" data-i18n="inspector.row-sleeve-v.inp-sleeve-v-release-beyond-ap-cm-label">뒤 해제 곡선 끝 (Ap 너머, cm)</label><input id="inpSleeveV_releaseBeyondApCm" type="number" step="0.1" value="4" title="Ⓥ 뒤 다트를 닫은 소매 목 쪽 꺾임을 푸는 곡선이 안내선에 접하는 점 — Ap 에서 이 거리(이번 확정 시안 설정값)" data-i18n-attr="title:inspector.row-sleeve-v.inp-sleeve-v-release-beyond-ap-cm.title"></div>
+            <div class="row"><label for="inpSleeveV_releaseHandleRatio" data-i18n="inspector.row-sleeve-v.inp-sleeve-v-release-handle-ratio-label">뒤 해제 곡선 핸들 비</label><input id="inpSleeveV_releaseHandleRatio" type="number" step="0.05" value="0.5" title="Ⓥ 해제 곡선 핸들 비(이번 확정 시안 설정값 · 길이 = 원래 경로)" data-i18n-attr="title:inspector.row-sleeve-v.inp-sleeve-v-release-handle-ratio.title"></div>
+            <div class="row"><label for="inpSleeveV_shoulderFairCm" data-i18n="inspector.row-sleeve-v.inp-sleeve-v-shoulder-fair-cm-label">다듬기 — 뒤 어깨 닫은 자리 (cm)</label><input id="inpSleeveV_shoulderFairCm" type="number" step="0.1" value="2" title="Ⓥ 뒤 소매 어깨선의 닫은 다트 자리 꺾임을 다듬는 폭(양쪽 · 이번 확정 시안 설정값)" data-i18n-attr="title:inspector.row-sleeve-v.inp-sleeve-v-shoulder-fair-cm.title"></div>
+            <div class="row"><label for="inpSleeveV_spFairCm" data-i18n="inspector.row-sleeve-v.inp-sleeve-v-sp-fair-cm-label">다듬기 — SP (cm)</label><input id="inpSleeveV_spFairCm" type="number" step="0.1" value="3" title="Ⓥ SP 가 각지지 않도록 다듬는 폭(책 P.143 ⑦ · 폭은 이번 확정 시안 설정값)" data-i18n-attr="title:inspector.row-sleeve-v.inp-sleeve-v-sp-fair-cm.title"></div>
+            <div class="row"><label for="inpSleeveV_cuffFairCm" data-i18n="inspector.row-sleeve-v.inp-sleeve-v-cuff-fair-cm-label">다듬기 — 소맷부리 모서리 (cm)</label><input id="inpSleeveV_cuffFairCm" type="number" step="0.1" value="3" title="Ⓥ 소맷부리가 소매 밑선과 직각으로 만나도록 모서리 쪽을 다듬는 폭(이번 확정 시안 설정값)" data-i18n-attr="title:inspector.row-sleeve-v.inp-sleeve-v-cuff-fair-cm.title"></div>
           </div>
           <!-- 소매 Ⓦ(P.53 래글런) 전용 설정값: 책 수치 7 + 시안 설정값 13(폭 = 반전 기준 시안 · 나머지 = Ⓥ 확정값 — 일반 공식 아님 · SP 다듬기 없음). 소매길이는 공용 칸. -->
           <div id="rowSleeveW" hidden>
-            <div class="row sleeve-v-group"><span>책 수치 (P.53 · P.142–143)</span></div>
-            <div class="row"><label for="inpSleeveW_slopeRunCm">경사 안내 (어깨선 연장, cm)</label><input id="inpSleeveW_slopeRunCm" type="number" step="0.1" value="8" title="Ⓦ 몸판 어깨선을 SP 에서 연장한 안내선 위 이 거리에서 직각을 세운다(책 P.53 8 — 설정값)"></div>
-            <div class="row"><label for="inpSleeveW_backSlopeDropCm">경사 직각 뒤 (cm)</label><input id="inpSleeveW_backSlopeDropCm" type="number" step="0.1" value="1.3" title="Ⓦ 뒤 소매 경사 = 안내선 8 에서 직각으로 이 거리(책 P.53 1.3 — 설정값)"></div>
-            <div class="row"><label for="inpSleeveW_frontSlopeDropCm">경사 직각 앞 (cm)</label><input id="inpSleeveW_frontSlopeDropCm" type="number" step="0.1" value="2" title="Ⓦ 앞 소매 경사 = 안내선 8 에서 직각으로 이 거리(책 P.53 (★)2 — 설정값)"></div>
-            <div class="row"><label for="inpSleeveW_capHeightRatio">소매산 높이 (평균 어깨 길이 ×)</label><input id="inpSleeveW_capHeightRatio" type="number" step="0.05" value="0.5" title="Ⓦ 소매산 높이 ◉ = 평균 어깨 길이(P.137, 다트를 닫은 봉제 상태) × 이 값(책 P.53 1/2 — 설정값)"></div>
-            <div class="row"><label for="inpSleeveW_sideDartDropCm">옆 다트 위치 (진동 아랫점 아래, cm)</label><input id="inpSleeveW_sideDartDropCm" type="number" step="0.1" value="3" title="Ⓦ 앞 AH 다트를 닫아 옆선의 이 위치로 옮긴다(책 P.142 «치수는 적당하게» 3 — 설정값)"></div>
-            <div class="row"><label for="inpSleeveW_frontBulgeCm">앞 달림선 부풂 (cm)</label><input id="inpSleeveW_frontBulgeCm" type="number" step="0.1" value="0.6" title="Ⓦ 앞 소매 달림선이 안내선에서 SP 쪽으로 부푸는 최대 거리(책 P.53 0.6 — 설정값)"></div>
-            <div class="row"><label for="inpSleeveW_cuffRatio">소맷부리 (뒤 소매 폭 ×)</label><input id="inpSleeveW_cuffRatio" type="number" step="0.05" value="0.75" title="Ⓦ 뒤 소맷부리 = 뒤 소매 폭 × 이 값(책 P.143 3/4), 앞은 뒤와 같은 분량을 자른다"></div>
-            <div class="row sleeve-v-group"><span>시안 설정값 (일반 공식 아님)</span></div>
-            <div class="row"><label for="inpSleeveW_backStarAboveMCm">뒤 ★ 위치 (M 위, cm)</label><input id="inpSleeveW_backStarAboveMCm" type="number" step="0.1" value="2" title="Ⓦ 소매 달림선이 몸판 곡선을 반전하기 시작하는 점 — M 에서 위로 달림선 호 길이(책 «적당히» · Ⓥ 확정 시안 설정값)"></div>
-            <div class="row"><label for="inpSleeveW_frontStarAboveMCm">앞 ★ 위치 (M 위, cm)</label><input id="inpSleeveW_frontStarAboveMCm" type="number" step="0.1" value="3.5" title="Ⓦ 앞 ★ — M 에서 위로 달림선 호 길이(Ⓥ 확정 시안 설정값)"></div>
-            <div class="row"><label for="inpSleeveW_backLowerJoinCm">뒤 진동 합류 (진동 아랫점 위, cm)</label><input id="inpSleeveW_backLowerJoinCm" type="number" step="0.1" value="1" title="Ⓦ 몸판 달림선 아래 곡선이 원래 진동선에 접선으로 합류하는 위치(Ⓥ 확정 시안 설정값 · 종이 밖이면 거부)"></div>
-            <div class="row"><label for="inpSleeveW_frontLowerJoinCm">앞 진동 합류 (진동 아랫점 위, cm)</label><input id="inpSleeveW_frontLowerJoinCm" type="number" step="0.1" value="2" title="Ⓦ 앞 몸판 달림선 아래 곡선의 진동 합류 위치(Ⓥ 확정 시안 설정값)"></div>
-            <div class="row"><label for="inpSleeveW_lowerHandleRatio">몸판 아래 곡선 핸들 (현 ×)</label><input id="inpSleeveW_lowerHandleRatio" type="number" step="0.05" value="0.45" title="Ⓦ M → 진동 합류 곡선의 핸들 길이 비(Ⓥ 확정 시안 설정값)"></div>
-            <div class="row"><label for="inpSleeveW_backUnderarmWidthCm">뒤 소매 아랫점 (폭선 위 중심에서, cm)</label><input id="inpSleeveW_backUnderarmWidthCm" type="number" step="0.05" value="19.5" title="Ⓦ 뒤 소매 폭 — 소매 폭선 위 소매 아랫점 위치(시안: 몸판 ★→진동 아랫점 곡선을 ★ 접선에 반전 → 같은 현 길이로 폭선 · B83 19.49)"></div>
-            <div class="row"><label for="inpSleeveW_frontUnderarmWidthCm">앞 소매 아랫점 (폭선 위 중심에서, cm)</label><input id="inpSleeveW_frontUnderarmWidthCm" type="number" step="0.05" value="19.1" title="Ⓦ 앞 소매 폭 — 소매 폭선 위 소매 아랫점 위치(시안: 반전 기준 · B83 19.09)"></div>
-            <div class="row"><label for="inpSleeveW_backUnderHandleRatio">뒤 소매 아래 곡선 핸들 비</label><input id="inpSleeveW_backUnderHandleRatio" type="number" step="0.05" value="1.4" title="Ⓦ 뒤 소매 아래 곡선(★ → 소매 아랫점)의 앞·뒤 핸들 비(Ⓥ 확정 시안 설정값 · 길이는 몸판과 같게 자동)"></div>
-            <div class="row"><label for="inpSleeveW_frontUnderHandleRatio">앞 소매 아래 곡선 핸들 비</label><input id="inpSleeveW_frontUnderHandleRatio" type="number" step="0.05" value="0.35" title="Ⓦ 앞 소매 아래 곡선의 핸들 비(Ⓥ 확정 시안 설정값)"></div>
-            <div class="row"><label for="inpSleeveW_releaseBeyondApCm">뒤 해제 곡선 끝 (Ap 너머, cm)</label><input id="inpSleeveW_releaseBeyondApCm" type="number" step="0.1" value="4" title="Ⓦ 뒤 다트를 닫은 소매 목 쪽 꺾임을 푸는 곡선이 안내선에 접하는 점 — Ap 에서 이 거리(Ⓥ 확정 시안 설정값)"></div>
-            <div class="row"><label for="inpSleeveW_releaseHandleRatio">뒤 해제 곡선 핸들 비</label><input id="inpSleeveW_releaseHandleRatio" type="number" step="0.05" value="0.5" title="Ⓦ 해제 곡선 핸들 비(Ⓥ 확정 시안 설정값 · 길이 = 원래 경로)"></div>
-            <div class="row"><label for="inpSleeveW_shoulderFairCm">다듬기 — 뒤 어깨 닫은 자리 (cm)</label><input id="inpSleeveW_shoulderFairCm" type="number" step="0.1" value="2" title="Ⓦ 뒤 소매 어깨선의 닫은 다트 자리 꺾임을 다듬는 폭(양쪽 · Ⓥ 확정 시안 설정값)"></div>
-            <div class="row"><label for="inpSleeveW_cuffFairCm">다듬기 — 소맷부리 모서리 (cm)</label><input id="inpSleeveW_cuffFairCm" type="number" step="0.1" value="3" title="Ⓦ 소맷부리가 소매 밑선과 직각으로 만나도록 모서리 쪽을 다듬는 폭(Ⓥ 확정 시안 설정값)"></div>
+            <div class="row sleeve-v-group"><span data-i18n="inspector.row-sleeve-w.span-1">책 수치 (P.53 · P.142–143)</span></div>
+            <div class="row"><label for="inpSleeveW_slopeRunCm" data-i18n="inspector.row-sleeve-t.inp-sleeve-t-slope-run-cm-label">경사 안내 (어깨선 연장, cm)</label><input id="inpSleeveW_slopeRunCm" type="number" step="0.1" value="8" title="Ⓦ 몸판 어깨선을 SP 에서 연장한 안내선 위 이 거리에서 직각을 세운다(책 P.53 8 — 설정값)" data-i18n-attr="title:inspector.row-sleeve-w.inp-sleeve-w-slope-run-cm.title"></div>
+            <div class="row"><label for="inpSleeveW_backSlopeDropCm" data-i18n="inspector.row-sleeve-t.inp-sleeve-t-back-slope-drop-cm-label">경사 직각 뒤 (cm)</label><input id="inpSleeveW_backSlopeDropCm" type="number" step="0.1" value="1.3" title="Ⓦ 뒤 소매 경사 = 안내선 8 에서 직각으로 이 거리(책 P.53 1.3 — 설정값)" data-i18n-attr="title:inspector.row-sleeve-w.inp-sleeve-w-back-slope-drop-cm.title"></div>
+            <div class="row"><label for="inpSleeveW_frontSlopeDropCm" data-i18n="inspector.row-sleeve-t.inp-sleeve-t-front-slope-drop-cm-label">경사 직각 앞 (cm)</label><input id="inpSleeveW_frontSlopeDropCm" type="number" step="0.1" value="2" title="Ⓦ 앞 소매 경사 = 안내선 8 에서 직각으로 이 거리(책 P.53 (★)2 — 설정값)" data-i18n-attr="title:inspector.row-sleeve-w.inp-sleeve-w-front-slope-drop-cm.title"></div>
+            <div class="row"><label for="inpSleeveW_capHeightRatio" data-i18n="inspector.row-sleeve-t.inp-sleeve-t-cap-height-ratio-label">소매산 높이 (평균 어깨 길이 ×)</label><input id="inpSleeveW_capHeightRatio" type="number" step="0.05" value="0.5" title="Ⓦ 소매산 높이 ◉ = 평균 어깨 길이(P.137, 다트를 닫은 봉제 상태) × 이 값(책 P.53 1/2 — 설정값)" data-i18n-attr="title:inspector.row-sleeve-w.inp-sleeve-w-cap-height-ratio.title"></div>
+            <div class="row"><label for="inpSleeveW_sideDartDropCm" data-i18n="inspector.row-sleeve-t.inp-sleeve-t-side-dart-drop-cm-label">옆 다트 위치 (진동 아랫점 아래, cm)</label><input id="inpSleeveW_sideDartDropCm" type="number" step="0.1" value="3" title="Ⓦ 앞 AH 다트를 닫아 옆선의 이 위치로 옮긴다(책 P.142 «치수는 적당하게» 3 — 설정값)" data-i18n-attr="title:inspector.row-sleeve-w.inp-sleeve-w-side-dart-drop-cm.title"></div>
+            <div class="row"><label for="inpSleeveW_frontBulgeCm" data-i18n="inspector.row-sleeve-v.inp-sleeve-v-front-bulge-cm-label">앞 달림선 부풂 (cm)</label><input id="inpSleeveW_frontBulgeCm" type="number" step="0.1" value="0.6" title="Ⓦ 앞 소매 달림선이 안내선에서 SP 쪽으로 부푸는 최대 거리(책 P.53 0.6 — 설정값)" data-i18n-attr="title:inspector.row-sleeve-w.inp-sleeve-w-front-bulge-cm.title"></div>
+            <div class="row"><label for="inpSleeveW_cuffRatio" data-i18n="inspector.row-sleeve-t.inp-sleeve-t-cuff-ratio-label">소맷부리 (뒤 소매통 ×)</label><input id="inpSleeveW_cuffRatio" type="number" step="0.05" value="0.75" title="Ⓦ 뒤 소맷부리 = 뒤 소매통 × 이 값(책 P.143 3/4), 앞은 뒤와 같은 분량을 자른다" data-i18n-attr="title:inspector.row-sleeve-w.inp-sleeve-w-cuff-ratio.title"></div>
+            <div class="row sleeve-v-group"><span data-i18n="inspector.row-sleeve-w.span-2">시안 설정값 (일반 공식 아님)</span></div>
+            <div class="row"><label for="inpSleeveW_backStarAboveMCm" data-i18n="inspector.row-sleeve-v.inp-sleeve-v-back-star-above-m-cm-label">뒤 ★ 위치 (M 위, cm)</label><input id="inpSleeveW_backStarAboveMCm" type="number" step="0.1" value="2" title="Ⓦ 소매 달림선이 몸판 곡선을 반전하기 시작하는 점 — M 에서 위로 달림선 호 길이(책 «적당히» · Ⓥ 확정 시안 설정값)" data-i18n-attr="title:inspector.row-sleeve-w.inp-sleeve-w-back-star-above-m-cm.title"></div>
+            <div class="row"><label for="inpSleeveW_frontStarAboveMCm" data-i18n="inspector.row-sleeve-v.inp-sleeve-v-front-star-above-m-cm-label">앞 ★ 위치 (M 위, cm)</label><input id="inpSleeveW_frontStarAboveMCm" type="number" step="0.1" value="3.5" title="Ⓦ 앞 ★ — M 에서 위로 달림선 호 길이(Ⓥ 확정 시안 설정값)" data-i18n-attr="title:inspector.row-sleeve-w.inp-sleeve-w-front-star-above-m-cm.title"></div>
+            <div class="row"><label for="inpSleeveW_backLowerJoinCm" data-i18n="inspector.row-sleeve-v.inp-sleeve-v-back-lower-join-cm-label">뒤 진동 합류 (진동 아랫점 위, cm)</label><input id="inpSleeveW_backLowerJoinCm" type="number" step="0.1" value="1" title="Ⓦ 몸판 달림선 아래 곡선이 원래 진동선에 접선으로 합류하는 위치(Ⓥ 확정 시안 설정값 · 종이 밖이면 거부)" data-i18n-attr="title:inspector.row-sleeve-w.inp-sleeve-w-back-lower-join-cm.title"></div>
+            <div class="row"><label for="inpSleeveW_frontLowerJoinCm" data-i18n="inspector.row-sleeve-v.inp-sleeve-v-front-lower-join-cm-label">앞 진동 합류 (진동 아랫점 위, cm)</label><input id="inpSleeveW_frontLowerJoinCm" type="number" step="0.1" value="2" title="Ⓦ 앞 몸판 달림선 아래 곡선의 진동 합류 위치(Ⓥ 확정 시안 설정값)" data-i18n-attr="title:inspector.row-sleeve-w.inp-sleeve-w-front-lower-join-cm.title"></div>
+            <div class="row"><label for="inpSleeveW_lowerHandleRatio" data-i18n="inspector.row-sleeve-v.inp-sleeve-v-lower-handle-ratio-label">몸판 아래 곡선 핸들 (현 ×)</label><input id="inpSleeveW_lowerHandleRatio" type="number" step="0.05" value="0.45" title="Ⓦ M → 진동 합류 곡선의 핸들 길이 비(Ⓥ 확정 시안 설정값)" data-i18n-attr="title:inspector.row-sleeve-w.inp-sleeve-w-lower-handle-ratio.title"></div>
+            <div class="row"><label for="inpSleeveW_backUnderarmWidthCm" data-i18n="inspector.row-sleeve-v.inp-sleeve-v-back-underarm-width-cm-label">뒤 소매 아랫점 (폭선 위 중심에서, cm)</label><input id="inpSleeveW_backUnderarmWidthCm" type="number" step="0.05" value="19.5" title="Ⓦ 뒤 소매통 — 소매 폭선 위 소매 아랫점 위치(시안: 몸판 ★→진동 아랫점 곡선을 ★ 접선에 반전 → 같은 현 길이로 폭선 · B83 19.49)" data-i18n-attr="title:inspector.row-sleeve-w.inp-sleeve-w-back-underarm-width-cm.title"></div>
+            <div class="row"><label for="inpSleeveW_frontUnderarmWidthCm" data-i18n="inspector.row-sleeve-v.inp-sleeve-v-front-underarm-width-cm-label">앞 소매 아랫점 (폭선 위 중심에서, cm)</label><input id="inpSleeveW_frontUnderarmWidthCm" type="number" step="0.05" value="19.1" title="Ⓦ 앞 소매통 — 소매 폭선 위 소매 아랫점 위치(시안: 반전 기준 · B83 19.09)" data-i18n-attr="title:inspector.row-sleeve-w.inp-sleeve-w-front-underarm-width-cm.title"></div>
+            <div class="row"><label for="inpSleeveW_backUnderHandleRatio" data-i18n="inspector.row-sleeve-v.inp-sleeve-v-back-under-handle-ratio-label">뒤 소매 아래 곡선 핸들 비</label><input id="inpSleeveW_backUnderHandleRatio" type="number" step="0.05" value="1.4" title="Ⓦ 뒤 소매 아래 곡선(★ → 소매 아랫점)의 앞·뒤 핸들 비(Ⓥ 확정 시안 설정값 · 길이는 몸판과 같게 자동)" data-i18n-attr="title:inspector.row-sleeve-w.inp-sleeve-w-back-under-handle-ratio.title"></div>
+            <div class="row"><label for="inpSleeveW_frontUnderHandleRatio" data-i18n="inspector.row-sleeve-v.inp-sleeve-v-front-under-handle-ratio-label">앞 소매 아래 곡선 핸들 비</label><input id="inpSleeveW_frontUnderHandleRatio" type="number" step="0.05" value="0.35" title="Ⓦ 앞 소매 아래 곡선의 핸들 비(Ⓥ 확정 시안 설정값)" data-i18n-attr="title:inspector.row-sleeve-w.inp-sleeve-w-front-under-handle-ratio.title"></div>
+            <div class="row"><label for="inpSleeveW_releaseBeyondApCm" data-i18n="inspector.row-sleeve-v.inp-sleeve-v-release-beyond-ap-cm-label">뒤 해제 곡선 끝 (Ap 너머, cm)</label><input id="inpSleeveW_releaseBeyondApCm" type="number" step="0.1" value="4" title="Ⓦ 뒤 다트를 닫은 소매 목 쪽 꺾임을 푸는 곡선이 안내선에 접하는 점 — Ap 에서 이 거리(Ⓥ 확정 시안 설정값)" data-i18n-attr="title:inspector.row-sleeve-w.inp-sleeve-w-release-beyond-ap-cm.title"></div>
+            <div class="row"><label for="inpSleeveW_releaseHandleRatio" data-i18n="inspector.row-sleeve-v.inp-sleeve-v-release-handle-ratio-label">뒤 해제 곡선 핸들 비</label><input id="inpSleeveW_releaseHandleRatio" type="number" step="0.05" value="0.5" title="Ⓦ 해제 곡선 핸들 비(Ⓥ 확정 시안 설정값 · 길이 = 원래 경로)" data-i18n-attr="title:inspector.row-sleeve-w.inp-sleeve-w-release-handle-ratio.title"></div>
+            <div class="row"><label for="inpSleeveW_shoulderFairCm" data-i18n="inspector.row-sleeve-v.inp-sleeve-v-shoulder-fair-cm-label">다듬기 — 뒤 어깨 닫은 자리 (cm)</label><input id="inpSleeveW_shoulderFairCm" type="number" step="0.1" value="2" title="Ⓦ 뒤 소매 어깨선의 닫은 다트 자리 꺾임을 다듬는 폭(양쪽 · Ⓥ 확정 시안 설정값)" data-i18n-attr="title:inspector.row-sleeve-w.inp-sleeve-w-shoulder-fair-cm.title"></div>
+            <div class="row"><label for="inpSleeveW_cuffFairCm" data-i18n="inspector.row-sleeve-v.inp-sleeve-v-cuff-fair-cm-label">다듬기 — 소맷부리 모서리 (cm)</label><input id="inpSleeveW_cuffFairCm" type="number" step="0.1" value="3" title="Ⓦ 소맷부리가 소매 밑선과 직각으로 만나도록 모서리 쪽을 다듬는 폭(Ⓥ 확정 시안 설정값)" data-i18n-attr="title:inspector.row-sleeve-w.inp-sleeve-w-cuff-fair-cm.title"></div>
           </div>
           <div id="rowSleeveX" hidden>
-            <div class="row sleeve-v-group"><span>책 수치 (P.54 · P.144–145)</span></div>
-            <div class="row"><label for="inpSleeveX_slopeRunCm">경사 안내 (어깨선 연장, cm)</label><input id="inpSleeveX_slopeRunCm" type="number" step="0.1" value="8" title="Ⓧ 어깨선을 SP 에서 연장한 안내선 위 이 거리에서 직각을 세운다(책 P.54 8 — 설정값)"></div>
-            <div class="row"><label for="inpSleeveX_backSlopeDropCm">경사 직각 뒤 (cm)</label><input id="inpSleeveX_backSlopeDropCm" type="number" step="0.1" value="1.6" title="Ⓧ 뒤 소매 경사 = 안내선 8 에서 직각으로 이 거리(책 P.54 1.6 — 설정값)"></div>
-            <div class="row"><label for="inpSleeveX_frontSlopeDropCm">경사 직각 앞 (cm)</label><input id="inpSleeveX_frontSlopeDropCm" type="number" step="0.1" value="0.7" title="Ⓧ 앞 소매 경사 = 안내선 8 에서 직각으로 이 거리(책 P.54 0.7 — 설정값)"></div>
-            <div class="row"><label for="inpSleeveX_cuffRatio">소맷부리 (뒤 소매 폭 ×)</label><input id="inpSleeveX_cuffRatio" type="number" step="0.05" value="0.75" title="Ⓧ 뒤 소맷부리 = 소매 폭 × 3/4(책 P.145 4-④ — 설정값). 앞은 뒤에서 자른 분량 ● 을 같이 자른다"></div>
-            <div class="row sleeve-v-group"><span>구현 관례 (책에 수치 없음 · 수정 가능 시안값)</span></div>
-            <div class="row"><label for="inpSleeveX_neckDartRatio">목 다트 위치 (목둘레 SNP 에서 비율)</label><input id="inpSleeveX_neckDartRatio" type="number" step="0.05" value="0.45" title="Ⓧ 앞 AH 다트를 목둘레로 옮길 때 컷이 닿는 지점 = 목둘레 곡선 길이의 이 비율(SNP 쪽에서). 책 도해 실측 ≈ 45% — 구현 관례, 소매 경사에는 영향 없음"></div>
-            <div class="row"><label for="inpSleeveX_spFairCm">SP 다듬기 폭 (cm)</label><input id="inpSleeveX_spFairCm" type="number" step="0.1" value="2" title="Ⓧ «SP 가 각지지 않도록 완만하게 수정» — 어깨선과 소매 중심선 두 변을 이 폭만큼 잘라 2차 곡선으로 잇는다(구현 관례 — 책에 수치 없음)"></div>
+            <div class="row sleeve-v-group"><span data-i18n="inspector.row-sleeve-x.span-1">책 수치 (P.54 · P.144–145)</span></div>
+            <div class="row"><label for="inpSleeveX_slopeRunCm" data-i18n="inspector.row-sleeve-t.inp-sleeve-t-slope-run-cm-label">경사 안내 (어깨선 연장, cm)</label><input id="inpSleeveX_slopeRunCm" type="number" step="0.1" value="8" title="Ⓧ 어깨선을 SP 에서 연장한 안내선 위 이 거리에서 직각을 세운다(책 P.54 8 — 설정값)" data-i18n-attr="title:inspector.row-sleeve-x.inp-sleeve-x-slope-run-cm.title"></div>
+            <div class="row"><label for="inpSleeveX_backSlopeDropCm" data-i18n="inspector.row-sleeve-t.inp-sleeve-t-back-slope-drop-cm-label">경사 직각 뒤 (cm)</label><input id="inpSleeveX_backSlopeDropCm" type="number" step="0.1" value="1.6" title="Ⓧ 뒤 소매 경사 = 안내선 8 에서 직각으로 이 거리(책 P.54 1.6 — 설정값)" data-i18n-attr="title:inspector.row-sleeve-x.inp-sleeve-x-back-slope-drop-cm.title"></div>
+            <div class="row"><label for="inpSleeveX_frontSlopeDropCm" data-i18n="inspector.row-sleeve-t.inp-sleeve-t-front-slope-drop-cm-label">경사 직각 앞 (cm)</label><input id="inpSleeveX_frontSlopeDropCm" type="number" step="0.1" value="0.7" title="Ⓧ 앞 소매 경사 = 안내선 8 에서 직각으로 이 거리(책 P.54 0.7 — 설정값)" data-i18n-attr="title:inspector.row-sleeve-x.inp-sleeve-x-front-slope-drop-cm.title"></div>
+            <div class="row"><label for="inpSleeveX_cuffRatio" data-i18n="inspector.row-sleeve-t.inp-sleeve-t-cuff-ratio-label">소맷부리 (뒤 소매통 ×)</label><input id="inpSleeveX_cuffRatio" type="number" step="0.05" value="0.75" title="Ⓧ 뒤 소맷부리 = 소매통 × 3/4(책 P.145 4-④ — 설정값). 앞은 뒤에서 자른 분량 ● 을 같이 자른다" data-i18n-attr="title:inspector.row-sleeve-x.inp-sleeve-x-cuff-ratio.title"></div>
+            <div class="row sleeve-v-group"><span data-i18n="inspector.row-sleeve-x.span-2">구현 관례 (책에 수치 없음 · 수정 가능 시안값)</span></div>
+            <div class="row"><label for="inpSleeveX_neckDartRatio" data-i18n="inspector.row-sleeve-x.inp-sleeve-x-neck-dart-ratio-label">목 다트 위치 (목둘레 SNP 에서 비율)</label><input id="inpSleeveX_neckDartRatio" type="number" step="0.05" value="0.45" title="Ⓧ 앞 AH 다트를 목둘레로 옮길 때 컷이 닿는 지점 = 목둘레 곡선 길이의 이 비율(SNP 쪽에서). 책 도해 실측 ≈ 45% — 구현 관례, 소매 경사에는 영향 없음" data-i18n-attr="title:inspector.row-sleeve-x.inp-sleeve-x-neck-dart-ratio.title"></div>
+            <div class="row"><label for="inpSleeveX_spFairCm" data-i18n="inspector.row-sleeve-x.inp-sleeve-x-sp-fair-cm-label">SP 다듬기 폭 (cm)</label><input id="inpSleeveX_spFairCm" type="number" step="0.1" value="2" title="Ⓧ «SP 가 각지지 않도록 완만하게 수정» — 어깨선과 소매 중심선 두 변을 이 폭만큼 잘라 2차 곡선으로 잇는다(구현 관례 — 책에 수치 없음)" data-i18n-attr="title:inspector.row-sleeve-x.inp-sleeve-x-sp-fair-cm.title"></div>
           </div>
           <div id="rowSleeveY" hidden>
-            <div class="row sleeve-v-group"><span>책 수치 (P.55 위 · 소매길이 = 위 공용 칸, 기본 5)</span></div>
-            <div class="row"><label for="inpSleeveY_dropCm">끝 내림 (연장선 직각, cm)</label><input id="inpSleeveY_dropCm" type="number" step="0.1" value="0.5" title="Ⓨ 어깨선을 SP 에서 소매길이만큼 연장한 끝 K 에서, 연장선에 직각으로 이만큼 내린 점이 새 어깨 끝 E(책 P.55 도해 0.5 — 설정값). 0 이상."></div>
-            <div class="row sleeve-v-group"><span>구현 관례 (책에 수치 없음 · 수정 가능 시안값)</span></div>
-            <div class="row"><label for="inpSleeveY_sideDartDropCm">옆 다트 위치 (진동 아랫점에서, cm)</label><input id="inpSleeveY_sideDartDropCm" type="number" step="0.1" value="3" title="Ⓨ 앞 AH 다트를 닫아 옆선으로 옮길 때 옆선 위 위치 — 진동 아랫점에서 옆선 따라(P.140 «치수는 적당하게» · Ⓣ/Ⓥ 와 같은 3)."></div>
-            <div class="row"><label for="inpSleeveY_joinFromBottomCm">합류점 J (진동 아랫점에서 호, cm)</label><input id="inpSleeveY_joinFromBottomCm" type="number" step="0.1" value="3" title="Ⓨ 새 곡선이 원래 진동에 접선으로 합류하는 점 — 원래 진동 아랫점에서 진동을 따라 잰 길이(책은 «원래 진동 둘레에 연결»만 · 승인 시안값 3)."></div>
+            <div class="row sleeve-v-group"><span data-i18n="inspector.row-sleeve-y.span-1">책 수치 (P.55 위 · 소매길이 = 위 공용 칸, 기본 5)</span></div>
+            <div class="row"><label for="inpSleeveY_dropCm" data-i18n="inspector.row-sleeve-y.inp-sleeve-y-drop-cm-label">끝 내림 (연장선 직각, cm)</label><input id="inpSleeveY_dropCm" type="number" step="0.1" value="0.5" title="Ⓨ 어깨선을 SP 에서 소매길이만큼 연장한 끝 K 에서, 연장선에 직각으로 이만큼 내린 점이 새 어깨 끝 E(책 P.55 도해 0.5 — 설정값). 0 이상." data-i18n-attr="title:inspector.row-sleeve-y.inp-sleeve-y-drop-cm.title"></div>
+            <div class="row sleeve-v-group"><span data-i18n="inspector.row-sleeve-x.span-2">구현 관례 (책에 수치 없음 · 수정 가능 시안값)</span></div>
+            <div class="row"><label for="inpSleeveY_sideDartDropCm" data-i18n="inspector.row-sleeve-y.inp-sleeve-y-side-dart-drop-cm-label">옆 다트 위치 (진동 아랫점에서, cm)</label><input id="inpSleeveY_sideDartDropCm" type="number" step="0.1" value="3" title="Ⓨ 앞 AH 다트를 닫아 옆선으로 옮길 때 옆선 위 위치 — 진동 아랫점에서 옆선 따라(P.140 «치수는 적당하게» · Ⓣ/Ⓥ 와 같은 3)." data-i18n-attr="title:inspector.row-sleeve-y.inp-sleeve-y-side-dart-drop-cm.title"></div>
+            <div class="row"><label for="inpSleeveY_joinFromBottomCm" data-i18n="inspector.row-sleeve-y.inp-sleeve-y-join-from-bottom-cm-label">합류점 J (진동 아랫점에서 호, cm)</label><input id="inpSleeveY_joinFromBottomCm" type="number" step="0.1" value="3" title="Ⓨ 새 곡선이 원래 진동에 접선으로 합류하는 점 — 원래 진동 아랫점에서 진동을 따라 잰 길이(책은 «원래 진동 둘레에 연결»만 · 승인 시안값 3)." data-i18n-attr="title:inspector.row-sleeve-y.inp-sleeve-y-join-from-bottom-cm.title"></div>
           </div>
           <div id="rowSleeveZ" hidden>
-            <div class="row sleeve-v-group"><span>책 수치 (P.55 아래 · 소매길이 = 위 공용 칸, 기본 12 · 끝 내림 없음)</span></div>
-            <div class="row"><label for="inpSleeveZ_bulgeBackCm">부풀림 뒤 (가이드 E–C 에서, cm)</label><input id="inpSleeveZ_bulgeBackCm" type="number" step="0.1" value="0.7" title="Ⓩ E 에서 연장선에 직각으로 출발한 소맷부리 곡선이 가이드(E → 원래 진동 아랫점 C)에서 바깥으로 가장 멀어지는 거리 — 뒤(책 P.55 도해 0.7 · 설정값). 0 보다 커야 한다."></div>
-            <div class="row"><label for="inpSleeveZ_bulgeFrontCm">부풀림 앞 (가이드 E–C 에서, cm)</label><input id="inpSleeveZ_bulgeFrontCm" type="number" step="0.1" value="0.3" title="Ⓩ 앞의 같은 부풀림(책 P.55 도해 0.3 · 설정값). 0 보다 커야 한다."></div>
-            <div class="row"><label for="inpSleeveZ_chordLegCm">둥글림 가이드 위 C → T (cm)</label><input id="inpSleeveZ_chordLegCm" type="number" step="0.1" value="2.5" title="Ⓩ 원래 진동 아랫점 C 모서리를 둥글릴 때 가이드 위에서 C 부터 잰 거리 = T(곡선이 가이드에 접선으로 닿는 점 · 책 P.55 도해 2.5 · 설정값)."></div>
-            <div class="row"><label for="inpSleeveZ_sideLegCm">둥글림 옆선 아래 C → H (cm)</label><input id="inpSleeveZ_sideLegCm" type="number" step="0.1" value="2" title="Ⓩ 옆선을 따라 C 에서 내려간 거리 = H 소맷부리 끝(곡선이 옆선에 접선으로 닿는 점 · 책 P.55 도해 2 · 설정값). 옆 다트 위치보다 작아야 한다."></div>
-            <div class="row sleeve-v-group"><span>구현 관례 (책에 수치 없음 · 수정 가능 시안값)</span></div>
-            <div class="row"><label for="inpSleeveZ_sideDartDropCm">옆 다트 위치 (진동 아랫점에서, cm)</label><input id="inpSleeveZ_sideDartDropCm" type="number" step="0.1" value="3" title="Ⓩ 앞 AH 다트를 닫아 옆선으로 옮길 때 옆선 위 위치 — 진동 아랫점에서 옆선 따라(P.140 «치수는 적당하게» · Ⓣ/Ⓥ/Ⓨ 와 같은 3). H(2) 보다 아래여야 한다."></div>
+            <div class="row sleeve-v-group"><span data-i18n="inspector.row-sleeve-z.span-1">책 수치 (P.55 아래 · 소매길이 = 위 공용 칸, 기본 12 · 끝 내림 없음)</span></div>
+            <div class="row"><label for="inpSleeveZ_bulgeBackCm" data-i18n="inspector.row-sleeve-z.inp-sleeve-z-bulge-back-cm-label">부풀림 뒤 (가이드 E–C 에서, cm)</label><input id="inpSleeveZ_bulgeBackCm" type="number" step="0.1" value="0.7" title="Ⓩ E 에서 연장선에 직각으로 출발한 소맷부리 곡선이 가이드(E → 원래 진동 아랫점 C)에서 바깥으로 가장 멀어지는 거리 — 뒤(책 P.55 도해 0.7 · 설정값). 0 보다 커야 한다." data-i18n-attr="title:inspector.row-sleeve-z.inp-sleeve-z-bulge-back-cm.title"></div>
+            <div class="row"><label for="inpSleeveZ_bulgeFrontCm" data-i18n="inspector.row-sleeve-z.inp-sleeve-z-bulge-front-cm-label">부풀림 앞 (가이드 E–C 에서, cm)</label><input id="inpSleeveZ_bulgeFrontCm" type="number" step="0.1" value="0.3" title="Ⓩ 앞의 같은 부풀림(책 P.55 도해 0.3 · 설정값). 0 보다 커야 한다." data-i18n-attr="title:inspector.row-sleeve-z.inp-sleeve-z-bulge-front-cm.title"></div>
+            <div class="row"><label for="inpSleeveZ_chordLegCm" data-i18n="inspector.row-sleeve-z.inp-sleeve-z-chord-leg-cm-label">둥글림 가이드 위 C → T (cm)</label><input id="inpSleeveZ_chordLegCm" type="number" step="0.1" value="2.5" title="Ⓩ 원래 진동 아랫점 C 모서리를 둥글릴 때 가이드 위에서 C 부터 잰 거리 = T(곡선이 가이드에 접선으로 닿는 점 · 책 P.55 도해 2.5 · 설정값)." data-i18n-attr="title:inspector.row-sleeve-z.inp-sleeve-z-chord-leg-cm.title"></div>
+            <div class="row"><label for="inpSleeveZ_sideLegCm" data-i18n="inspector.row-sleeve-z.inp-sleeve-z-side-leg-cm-label">둥글림 옆선 아래 C → H (cm)</label><input id="inpSleeveZ_sideLegCm" type="number" step="0.1" value="2" title="Ⓩ 옆선을 따라 C 에서 내려간 거리 = H 소맷부리 끝(곡선이 옆선에 접선으로 닿는 점 · 책 P.55 도해 2 · 설정값). 옆 다트 위치보다 작아야 한다." data-i18n-attr="title:inspector.row-sleeve-z.inp-sleeve-z-side-leg-cm.title"></div>
+            <div class="row sleeve-v-group"><span data-i18n="inspector.row-sleeve-x.span-2">구현 관례 (책에 수치 없음 · 수정 가능 시안값)</span></div>
+            <div class="row"><label for="inpSleeveZ_sideDartDropCm" data-i18n="inspector.row-sleeve-y.inp-sleeve-y-side-dart-drop-cm-label">옆 다트 위치 (진동 아랫점에서, cm)</label><input id="inpSleeveZ_sideDartDropCm" type="number" step="0.1" value="3" title="Ⓩ 앞 AH 다트를 닫아 옆선으로 옮길 때 옆선 위 위치 — 진동 아랫점에서 옆선 따라(P.140 «치수는 적당하게» · Ⓣ/Ⓥ/Ⓨ 와 같은 3). H(2) 보다 아래여야 한다." data-i18n-attr="title:inspector.row-sleeve-z.inp-sleeve-z-side-dart-drop-cm.title"></div>
           </div>
           <!-- 소매 Ⓟ(P.48) 전용 입력: 플레어 계수(× Ⓐ 소매 폭) — 책 기본 0.7(수정 가능 설정값). 틈 비율 1:2:4:2:1 은 자동. 상한은 엔진 수치 가드가 판정한다. -->
-          <div class="row" id="rowSleevePFlare" hidden><label for="inpSleevePFlare">플레어 계수 (× 소매 폭)</label><input id="inpSleevePFlare" type="number" min="0.05" step="0.05" value="0.7" title="Ⓟ 플레어 분량 ∅ = Ⓐ 소매 폭 × 계수(책 기본 0.7 — 수정 가능)"></div>
+          <div class="row" id="rowSleevePFlare" hidden><label for="inpSleevePFlare" data-i18n="inspector.row-sleeve-p-flare.inp-sleeve-p-flare-label">플레어 계수 (× 소매통)</label><input id="inpSleevePFlare" type="number" min="0.05" step="0.05" value="0.7" title="Ⓟ 플레어 분량 ∅ = Ⓐ 소매통 × 계수(책 기본 0.7 — 수정 가능)" data-i18n-attr="title:inspector.row-sleeve-p-flare.inp-sleeve-p-flare.title"></div>
           <!-- 소매 Ⓞ(P.47 하단) 전용 입력: 안쪽 절개(중심에서 좌우 각 — 도해 «2.5» 는 가운데 띠 폭) · 절개 간격 · 벌림(틈마다) · 소맷부리 박기 끝 — 책 기본 설정값(수정 가능). -->
-          <div class="row" id="rowSleeveOInner" hidden><label for="inpSleeveOInner">안쪽 절개 (중심에서 좌우 각, cm)</label><input id="inpSleeveOInner" type="number" min="0.1" step="0.05" value="1.25" title="Ⓞ 안쪽 절개선 위치 — 중심에서 좌우 각(책 기본 1.25 = 가운데 띠 2.5 의 반 — 수정 가능)"></div>
-          <div class="row" id="rowSleeveOSpacing" hidden><label for="inpSleeveOSpacing">절개 간격 (안쪽 → 바깥, cm)</label><input id="inpSleeveOSpacing" type="number" min="0.1" step="0.1" value="2.5" title="Ⓞ 안쪽 절개에서 바깥 절개까지(책 기본 2.5 — 수정 가능)"></div>
-          <div class="row" id="rowSleeveOSpread" hidden><label for="inpSleeveOSpread">벌림 (틈마다, cm)</label><input id="inpSleeveOSpread" type="number" min="0.1" step="0.1" value="2" title="Ⓞ 평행 벌림 — 틈마다 같은 분량(책 기본 2 — 수정 가능)"></div>
-          <div class="row" id="rowSleeveOStitch" hidden><label for="inpSleeveOStitch">박기 끝 (소맷부리에서, cm)</label><input id="inpSleeveOStitch" type="number" min="0.1" step="0.1" value="1.5" title="Ⓞ 소맷부리 턱을 박기 끝까지 박는다(책 기본 1.5 — 소매산 쪽은 책에 수치가 없어 미지정)"></div>
+          <div class="row" id="rowSleeveOInner" hidden><label for="inpSleeveOInner" data-i18n="inspector.row-sleeve-o-inner.inp-sleeve-o-inner-label">안쪽 절개 (중심에서 좌우 각, cm)</label><input id="inpSleeveOInner" type="number" min="0.1" step="0.05" value="1.25" title="Ⓞ 안쪽 절개선 위치 — 중심에서 좌우 각(책 기본 1.25 = 가운데 띠 2.5 의 반 — 수정 가능)" data-i18n-attr="title:inspector.row-sleeve-o-inner.inp-sleeve-o-inner.title"></div>
+          <div class="row" id="rowSleeveOSpacing" hidden><label for="inpSleeveOSpacing" data-i18n="inspector.row-sleeve-o-spacing.inp-sleeve-o-spacing-label">절개 간격 (안쪽 → 바깥, cm)</label><input id="inpSleeveOSpacing" type="number" min="0.1" step="0.1" value="2.5" title="Ⓞ 안쪽 절개에서 바깥 절개까지(책 기본 2.5 — 수정 가능)" data-i18n-attr="title:inspector.row-sleeve-o-spacing.inp-sleeve-o-spacing.title"></div>
+          <div class="row" id="rowSleeveOSpread" hidden><label for="inpSleeveOSpread" data-i18n="inspector.row-sleeve-o-spread.inp-sleeve-o-spread-label">벌림 (틈마다, cm)</label><input id="inpSleeveOSpread" type="number" min="0.1" step="0.1" value="2" title="Ⓞ 평행 벌림 — 틈마다 같은 분량(책 기본 2 — 수정 가능)" data-i18n-attr="title:inspector.row-sleeve-o-spread.inp-sleeve-o-spread.title"></div>
+          <div class="row" id="rowSleeveOStitch" hidden><label for="inpSleeveOStitch" data-i18n="inspector.row-sleeve-n-stitch.inp-sleeve-n-stitch-label">박기 끝 (소맷부리에서, cm)</label><input id="inpSleeveOStitch" type="number" min="0.1" step="0.1" value="1.5" title="Ⓞ 소맷부리 턱을 박기 끝까지 박는다(책 기본 1.5 — 소매산 쪽은 책에 수치가 없어 미지정)" data-i18n-attr="title:inspector.row-sleeve-o-stitch.inp-sleeve-o-stitch.title"></div>
           <!-- 소매 Ⓖ(P.43 하단) 전용 입력: ★ 가운데 상승(기본 3, 턱과 독립 설정값). 상한은 책 규칙이 아니라 엔진 기하 가드가 판정한다. -->
-          <div class="row" id="rowSleeveStar" hidden><label for="inpSleeveStar">★ 가운데 상승 (cm)</label><input id="inpSleeveStar" type="number" min="0.1" step="0.1" value="3" title="Ⓖ 가운데 조각을 올리는 양(책 도해 3 — 설정값)"></div>
-          <div class="row" id="rowSleeveTuck" hidden><label for="inpSleeveTuck">턱 분량 (각, cm)</label><input id="inpSleeveTuck" type="number" min="0.1" max="3" step="0.1" value="1.5" title="턱 1곳 분량(책 도해 1.5 · 최대 3cm)"></div>
-          <div class="row"><label for="inpSleeveCuff">소매부리 완성둘레 (cm)</label><input id="inpSleeveCuff" type="number" min="8" max="60" step="0.1"></div>
-          <div class="row"><label for="selSleeveSide">옆선</label>
-            <select id="selSleeveSide"><option value="straight">직선</option><option value="gentle">완만 곡선</option></select></div>
+          <div class="row" id="rowSleeveStar" hidden><label for="inpSleeveStar" data-i18n="inspector.row-sleeve-star.inp-sleeve-star-label">★ 가운데 상승 (cm)</label><input id="inpSleeveStar" type="number" min="0.1" step="0.1" value="3" title="Ⓖ 가운데 조각을 올리는 양(책 도해 3 — 설정값)" data-i18n-attr="title:inspector.row-sleeve-star.inp-sleeve-star.title"></div>
+          <div class="row" id="rowSleeveTuck" hidden><label for="inpSleeveTuck" data-i18n="inspector.row-sleeve-tuck.inp-sleeve-tuck-label">턱 분량 (각, cm)</label><input id="inpSleeveTuck" type="number" min="0.1" max="3" step="0.1" value="1.5" title="턱 1곳 분량(책 도해 1.5 · 최대 3cm)" data-i18n-attr="title:inspector.row-sleeve-tuck.inp-sleeve-tuck.title"></div>
+          <div class="row"><label for="inpSleeveCuff" data-i18n="inspector.insp.inp-sleeve-cuff-label">소매부리 완성둘레 (cm)</label><input id="inpSleeveCuff" type="number" min="8" max="60" step="0.1"></div>
+          <div class="row"><label for="selSleeveSide" data-i18n="inspector.insp.sel-sleeve-side-label">옆선</label>
+            <select id="selSleeveSide"><option value="straight" data-i18n="inspector.insp.sel-sleeve-side-opt-straight">직선</option><option value="gentle" data-i18n="inspector.insp.sel-sleeve-side-opt-gentle">완만 곡선</option></select></div>
           <div class="row" style="gap:4px">
-            <button class="btn action-primary" id="btnApplySleeve">소매 적용</button>
-            <button class="btn" id="btnResetSleeve">원형 소매로</button>
+            <button class="btn action-primary" id="btnApplySleeve" data-i18n="inspector.insp.btn-apply-sleeve">소매 적용</button>
+            <button class="btn" id="btnResetSleeve" data-i18n="inspector.insp.btn-reset-sleeve">원형 소매로</button>
           </div>
           <div class="row note" id="sleeveApplyTarget" aria-live="polite" hidden></div>
           <!-- 소매산(S2): 위팔 완성둘레 + 소매산 높이 → 원형 cap 을 SP-local 스케일 변환(앞/뒤 비율 보존).
                위팔품·소매산은 독립 입력이 아니라 함께 원자적 재계산. 출력 = 이세(사실값). -->
-          <div class="row" style="margin-top:8px"><label>소매산</label></div>
-          <div class="row"><label for="inpSleeveBicep">위팔 완성둘레 (cm)</label><input id="inpSleeveBicep" type="number" min="10" max="80" step="0.1"></div>
-          <div class="row"><label for="inpSleeveCapHeight">소매산 높이 (cm)</label><input id="inpSleeveCapHeight" type="number" min="3" max="30" step="0.1"></div>
+          <div class="row" style="margin-top:8px"><label data-i18n="canvas.insp.label-3">소매산</label></div>
+          <div class="row"><label for="inpSleeveBicep" data-i18n="inspector.insp.inp-sleeve-bicep-label">위팔 완성둘레 (cm)</label><input id="inpSleeveBicep" type="number" min="10" max="80" step="0.1"></div>
+          <div class="row"><label for="inpSleeveCapHeight" data-i18n="inspector.insp.inp-sleeve-cap-height-label">소매산 높이 (cm)</label><input id="inpSleeveCapHeight" type="number" min="3" max="30" step="0.1"></div>
           <div class="row" style="gap:4px">
-            <button class="btn action-primary" id="btnApplyCap">소매산 적용</button>
+            <button class="btn action-primary" id="btnApplyCap" data-i18n="inspector.insp.btn-apply-cap">소매산 적용</button>
           </div>
           <!-- 소매산 직접 수정(S3): parametric cap → 관리형 patternLine(managedBy sleeve-cap). 진동밑 고정,
                SP·중간 anchor·핸들 편집 → 소매 재합성. 기본 소매산으로 돌아가기로만 제거. -->
           <div class="row" style="gap:4px">
-            <button class="btn" id="btnSleeveCapManual" disabled>소매산 직접 수정</button>
-            <button class="btn" id="btnSleeveCapRevert" hidden>기본 소매산으로 돌아가기</button>
+            <button class="btn" id="btnSleeveCapManual" disabled data-i18n="inspector.insp.btn-sleeve-cap-manual">소매산 직접 수정</button>
+            <button class="btn" id="btnSleeveCapRevert" hidden data-i18n="inspector.insp.btn-sleeve-cap-revert">기본 소매산으로 돌아가기</button>
           </div>
           <div class="row note" id="designSleeveNote" aria-live="polite"></div>
           <!-- 소매산 봉제선 정합(읽기 전용): 완료 몸판 진동 ↔ 소매산(파생 cap) ↔ 이세. 수치만. -->
@@ -581,12 +581,12 @@
           <div class="ax-compare" id="axSleeveCompare" aria-live="polite" hidden></div>
           <!-- 소매 모양 완료(S5, sleeveCheckpoint): 게이트 통과 시 working.sleeveResult 세션 스냅샷.
                sourceBodiceHash 고정. 아직 시접·너치·커프스·트임·재단선 아님. -->
-          <div class="row" style="margin-top:8px"><label>소매 완료</label></div>
+          <div class="row" style="margin-top:8px"><label data-i18n="inspector.insp.label-17">소매 완료</label></div>
           <div class="row note" id="designSleeveCheckNote" aria-live="polite"></div>
           <div class="row" style="gap:4px">
-            <button class="btn" id="btnCompleteSleeve">소매 모양 완료</button>
+            <button class="btn" id="btnCompleteSleeve" data-i18n="inspector.insp.btn-complete-sleeve">소매 모양 완료</button>
           </div>
-          <div class="row note" id="designSleeveStatusNote" aria-live="polite">소매 미완료 · 세션 전용</div>
+          <div class="row note" id="designSleeveStatusNote" aria-live="polite" data-i18n="inspector.insp.design-sleeve-status-note">소매 미완료 · 세션 전용</div>
         </div><!-- /subtab sleeve -->
         <!-- 카라 모양. 단독 스탠드 칼라(A)는 computeStandaloneStand 가 P.146으로, 칼라 밴드 달린 셔츠 칼라(M·N·P)는
              computeStand/computeBody 가 P.148로, 한 장 셔츠 칼라(G·H·I·J·K)는 computeOnePiece 가 P.147로 만든다. 소매 완료·비스테일일 때만 활성.
@@ -596,116 +596,116 @@
                (2026-11-19 문구: 밴드 별도 = «밴드 적용» · 독립 카라 전체 = «카라 적용» · «카라 없음» = «카라 없음 적용» — 버튼 글자는 ui.js 가 선택 종류로 맞춘다)
                정상 동선이고 입력칸 초기값 = 선택 제도형 레코드 기본값(M: 밴드 3·올림 1 · CB폭 4·사선 6·돌출 1.5·외곽휨 0, 앞 끝선 0.5·gap 3 은 레코드값).
                '수치형으로 돌아가기'(직접 편집 전 사용자 값 복귀)는 별개 기능으로 유지. -->
-          <div class="row row-stack"><label for="selCollarFamily">카라 종류</label><select id="selCollarFamily"></select></div>
-          <div class="row row-stack"><label for="selCollarPreset">세부 제도</label><select id="selCollarPreset"></select></div>
+          <div class="row row-stack"><label for="selCollarFamily" data-i18n="inspector.insp.sel-collar-family-label">칼라 종류</label><select id="selCollarFamily"></select></div>
+          <div class="row row-stack"><label for="selCollarPreset" data-i18n="inspector.insp.sel-bodice-preset-label">세부 제도</label><select id="selCollarPreset"></select></div>
           <div class="row note" id="designCollarCatalogNote" aria-live="polite"></div>
-          <div class="row" data-collar-kind="hood"><label for="inpHoodHead">머리 둘레 (cm)</label><input id="inpHoodHead" type="number" min="30" max="80" step="0.5"></div>
-          <div class="row" data-collar-kind="hood"><label for="inpHoodMeasure">후드 치수 (cm)</label><input id="inpHoodMeasure" type="number" min="20" max="70" step="0.5"></div>
-          <div class="row" data-collar-kind="two-piece"><label for="inpCollarStandHeight">밴드 폭 (cm)</label><input id="inpCollarStandHeight" type="number" min="1" max="8" step="0.1"></div>
-          <div class="row" data-collar-kind="two-piece"><label for="inpCollarFrontRise">앞 중심 올림 (cm)</label><input id="inpCollarFrontRise" type="number" min="0" max="10" step="0.1"></div>
+          <div class="row" data-collar-kind="hood"><label for="inpHoodHead" data-i18n="inspector.insp.inp-hood-head-label">머리 둘레 (cm)</label><input id="inpHoodHead" type="number" min="30" max="80" step="0.5"></div>
+          <div class="row" data-collar-kind="hood"><label for="inpHoodMeasure" data-i18n="inspector.insp.inp-hood-measure-label">후드 치수 (cm)</label><input id="inpHoodMeasure" type="number" min="20" max="70" step="0.5"></div>
+          <div class="row" data-collar-kind="two-piece"><label for="inpCollarStandHeight" data-i18n="inspector.insp.inp-collar-stand-height-label">밴드 폭 (cm)</label><input id="inpCollarStandHeight" type="number" min="1" max="8" step="0.1"></div>
+          <div class="row" data-collar-kind="two-piece"><label for="inpCollarFrontRise" data-i18n="inspector.insp.inp-collar-front-rise-label">앞 중심 올림 (cm)</label><input id="inpCollarFrontRise" type="number" min="0" max="10" step="0.1"></div>
           <div class="row" style="gap:4px">
-            <button class="btn action-primary" id="btnApplyCollar">카라 적용</button>
-            <button class="btn" id="btnResetCollar">초기화</button>
+            <button class="btn action-primary" id="btnApplyCollar" data-i18n="inspector.insp.btn-apply-collar">칼라 적용</button>
+            <button class="btn" id="btnResetCollar" data-i18n="inspector.insp.btn-reset-collar">초기화</button>
           </div>
           <div class="row note" id="designCollarNote" aria-live="polite"></div>
           <!-- 위 칼라(P.148 step 2·3): 밴드 윗선 ⒸⒹ 에 이음(앞 끝선 연장 미포함). 이음선 길이 = 밴드 윗선 전체이고
                차이는 위칼라 뒤 중심 수평 이동으로 맞춘다. 밴드 적용 후에만 활성, 밴드 파라미터가 바뀌면 재생성. -->
-          <div class="row" data-collar-kind="two-piece" style="margin-top:8px"><label>칼라 본체</label></div>
-          <div class="row" data-collar-kind="two-piece"><label for="inpCollarBodyWidth">CB 칼라 폭 (cm)</label><input id="inpCollarBodyWidth" type="number" min="1" max="15" step="0.1"></div>
-          <div class="row" data-collar-kind="two-piece"><label for="inpCollarBodyFrontWidth">칼라 끝 사선 길이 (cm)</label><input id="inpCollarBodyFrontWidth" type="number" min="1" max="15" step="0.1"></div>
-          <div class="row" data-collar-kind="two-piece"><label for="inpCollarBodyProjection">칼라 앞끝 돌출 (cm)</label><input id="inpCollarBodyProjection" type="number" min="0" max="15" step="0.1"></div>
-          <div class="row" data-collar-kind="two-piece"><label for="inpCollarBodyBow">외곽 휨 (cm)</label><input id="inpCollarBodyBow" type="number" min="-2" max="2" step="0.1"></div>
+          <div class="row" data-collar-kind="two-piece" style="margin-top:8px"><label data-i18n="inspector.insp.label-18">칼라 본체</label></div>
+          <div class="row" data-collar-kind="two-piece"><label for="inpCollarBodyWidth" data-i18n="inspector.insp.inp-collar-body-width-label">CB 칼라 폭 (cm)</label><input id="inpCollarBodyWidth" type="number" min="1" max="15" step="0.1"></div>
+          <div class="row" data-collar-kind="two-piece"><label for="inpCollarBodyFrontWidth" data-i18n="inspector.insp.inp-collar-body-front-width-label">칼라 끝 사선 길이 (cm)</label><input id="inpCollarBodyFrontWidth" type="number" min="1" max="15" step="0.1"></div>
+          <div class="row" data-collar-kind="two-piece"><label for="inpCollarBodyProjection" data-i18n="inspector.insp.inp-collar-body-projection-label">칼라 앞끝 돌출 (cm)</label><input id="inpCollarBodyProjection" type="number" min="0" max="15" step="0.1"></div>
+          <div class="row" data-collar-kind="two-piece"><label for="inpCollarBodyBow" data-i18n="inspector.insp.inp-collar-body-bow-label">외곽 휨 (cm)</label><input id="inpCollarBodyBow" type="number" min="-2" max="2" step="0.1"></div>
           <div class="row" data-collar-kind="two-piece" style="gap:4px">
-            <button class="btn action-primary" id="btnApplyCollarBody">카라 본체 적용</button>
-            <button class="btn" id="btnResetCollarBody">본체 초기화</button>
+            <button class="btn action-primary" id="btnApplyCollarBody" data-i18n="inspector.insp.btn-apply-collar-body">칼라 본체 적용</button>
+            <button class="btn" id="btnResetCollarBody" data-i18n="inspector.insp.btn-reset-collar-body">본체 초기화</button>
           </div>
           <!-- C3 직접 편집(관리형 선): parametric → manual 변환. 선택·편집 도구로 외곽·포인트 anchor/핸들 편집.
                endpoint(cbOuter·attachFront) 고정, 무효 시 빨강 점선. 기본형으로 돌아가기로만 관리선 제거. -->
           <div class="row" data-collar-kind="two-piece" style="gap:4px">
-            <button class="btn" id="btnCollarBodyManual" disabled>본체 직접 수정</button>
-            <button class="btn" id="btnCollarBodyRevert" hidden>수치형으로 돌아가기</button>
+            <button class="btn" id="btnCollarBodyManual" disabled data-i18n="inspector.insp.btn-collar-body-manual">본체 직접 수정</button>
+            <button class="btn" id="btnCollarBodyRevert" hidden data-i18n="inspector.insp.btn-collar-body-revert">수치형으로 돌아가기</button>
           </div>
           <div class="row note" data-collar-kind="two-piece" id="designCollarBodyNote" aria-live="polite"></div>
           <!-- 제도 보조수치(표시 전용): collarAnnotation 표시 모델. 형상·hash·완료 게이트와 무관. -->
-          <div class="row" style="margin-top:8px"><label><input type="checkbox" id="chkCollarDraftDims" checked> 제도 치수 표시</label></div>
+          <div class="row" style="margin-top:8px"><label><input type="checkbox" id="chkCollarDraftDims" checked> <span data-i18n="inspector.insp.label-22">제도 치수 표시</span></label></div>
           <div class="row note" id="collarDraftModeNote" aria-live="polite"></div>
           <div class="collar-draft-summary">
-            <div class="cds-title">제도 입력값</div><dl class="cds-list" id="collarDraftInputs"></dl>
-            <div class="cds-title">계산·정합 결과</div><dl class="cds-list" id="collarDraftResults"></dl>
+            <div class="cds-title" data-i18n="inspector.insp.div-1">제도 입력값</div><dl class="cds-list" id="collarDraftInputs"></dl>
+            <div class="cds-title" data-i18n="inspector.insp.div-2">계산·정합 결과</div><dl class="cds-list" id="collarDraftResults"></dl>
           </div>
           <!-- 카라 모양 완료(collarCheckpoint): 게이트 통과 시 working.collarResult 세션 스냅샷.
                형상 source=bodiceResult(sourceBodiceHash 고정), 소매는 작업 순서 게이트만. 시접·너치·심지·재단 미포함. -->
-          <div class="row" style="margin-top:8px"><label>카라 완료</label></div>
+          <div class="row" style="margin-top:8px"><label data-i18n="inspector.insp.label-19">칼라 완료</label></div>
           <div class="row note" id="designCollarCheckNote" aria-live="polite"></div>
           <div class="row" style="gap:4px">
-            <button class="btn" id="btnCompleteCollar">카라 모양 완료</button>
+            <button class="btn" id="btnCompleteCollar" data-i18n="inspector.insp.btn-complete-collar">칼라 모양 완료</button>
           </div>
-          <div class="row note" id="designCollarStatusNote" aria-live="polite">카라 미완료 · 세션 전용</div>
+          <div class="row note" id="designCollarStatusNote" aria-live="polite" data-i18n="inspector.insp.design-collar-status-note">칼라 미완료 · 세션 전용</div>
         </div><!-- /subtab collar -->
         <!-- 디테일: 셔츠 앞 주머니(오각 패치 1장 · js/designPocket.js · [패턴학교] P.100 ③). 설정은 working.pocket(세션) → Design 완료 시 designResult.pocket.
              폭·높이·밑각 초깃값 = 교재 도해(15·16·3). 부착 위치·입구 접어박기 초깃값 = 앱 값(교재 수치 아님). 몸판 밖/다트에 걸리면 사유만 안내(자동 이동 없음). -->
         <div class="subtab-panel" data-subtab="detail" hidden>
-          <div class="row"><label>앞 주머니 (오각 패치)</label></div>
-          <div class="row note" id="pocketBookNote">교재 [패턴학교] P.100 ③ 도해: 폭 15 · 높이 16 · 밑각 3cm. 위치는 자유(교재에 치수 없음), 입구 접기 표시만 있고 접어박기 숫자는 없음 — 아래 위치·접어박기 초깃값은 앱 값입니다.</div>
-          <div class="row"><label for="selPocketSide">다는 앞판 (착용자 기준)</label>
-            <select id="selPocketSide"><option value="left" selected>왼쪽</option><option value="right">오른쪽</option></select></div>
-          <div class="row"><label for="inpPocketW">폭 (cm)</label><input id="inpPocketW" type="number" min="5" max="30" step="0.5" value="15"></div>
-          <div class="row"><label for="inpPocketH">높이 (cm)</label><input id="inpPocketH" type="number" min="5" max="30" step="0.5" value="16"></div>
-          <div class="row"><label for="inpPocketTip">밑각 (cm · 옆 수직선 끝~맨아래 중심)</label><input id="inpPocketTip" type="number" min="0.5" max="10" step="0.5" value="3"></div>
-          <div class="row"><label for="inpPocketCx">앞중심에서 주머니 가운데까지 (cm · 앱 초깃값)</label><input id="inpPocketCx" type="number" min="0" max="40" step="0.5" value="11"></div>
-          <div class="row"><label for="inpPocketTop">가슴선에서 입구까지 (cm · 앱 초깃값)</label><input id="inpPocketTop" type="number" min="-10" max="40" step="0.5" value="2"></div>
-          <div class="row"><label for="inpPocketFold">입구 접어박기 (cm · 앱 초깃값, 교재 수치 아님)</label><input id="inpPocketFold" type="number" min="0.5" max="8" step="0.5" value="3"></div>
+          <div class="row"><label data-i18n="inspector.insp.label-20">앞 주머니 (오각 패치)</label></div>
+          <div class="row note" id="pocketBookNote" data-i18n="inspector.insp.pocket-book-note">교재 [패턴학교] P.100 ③ 도해: 폭 15 · 높이 16 · 밑각 3cm. 위치는 자유(교재에 치수 없음), 입구 접기 표시만 있고 접어박기 숫자는 없음 — 아래 위치·접어박기 초깃값은 앱 값입니다.</div>
+          <div class="row"><label for="selPocketSide" data-i18n="inspector.insp.sel-pocket-side-label">다는 앞판 (착용자 기준)</label>
+            <select id="selPocketSide"><option value="left" selected data-i18n="inspector.insp.sel-pocket-side-opt-left">왼쪽</option><option value="right" data-i18n="inspector.insp.sel-pocket-side-opt-right">오른쪽</option></select></div>
+          <div class="row"><label for="inpPocketW" data-i18n="inspector.insp.inp-pocket-w-label">폭 (cm)</label><input id="inpPocketW" type="number" min="5" max="30" step="0.5" value="15"></div>
+          <div class="row"><label for="inpPocketH" data-i18n="inspector.insp.inp-pocket-h-label">높이 (cm)</label><input id="inpPocketH" type="number" min="5" max="30" step="0.5" value="16"></div>
+          <div class="row"><label for="inpPocketTip" data-i18n="inspector.insp.inp-pocket-tip-label">밑각 (cm · 옆 수직선 끝~맨아래 중심)</label><input id="inpPocketTip" type="number" min="0.5" max="10" step="0.5" value="3"></div>
+          <div class="row"><label for="inpPocketCx" data-i18n="inspector.insp.inp-pocket-cx-label">앞중심에서 주머니 가운데까지 (cm · 앱 초깃값)</label><input id="inpPocketCx" type="number" min="0" max="40" step="0.5" value="11"></div>
+          <div class="row"><label for="inpPocketTop" data-i18n="inspector.insp.inp-pocket-top-label">가슴선에서 입구까지 (cm · 앱 초깃값)</label><input id="inpPocketTop" type="number" min="-10" max="40" step="0.5" value="2"></div>
+          <div class="row"><label for="inpPocketFold" data-i18n="inspector.insp.inp-pocket-fold-label">입구 접어박기 (cm · 앱 초깃값, 교재 수치 아님)</label><input id="inpPocketFold" type="number" min="0.5" max="8" step="0.5" value="3"></div>
           <div class="row" style="gap:4px">
-            <button class="btn action-primary" id="btnApplyPocket">주머니 적용</button>
-            <button class="btn" id="btnClearPocket" disabled>주머니 해제</button>
-            <button class="btn" id="btnPocketBook">교재 도해 값(15·16·3)</button>
+            <button class="btn action-primary" id="btnApplyPocket" data-i18n="inspector.insp.btn-apply-pocket">주머니 적용</button>
+            <button class="btn" id="btnClearPocket" disabled data-i18n="inspector.insp.btn-clear-pocket">주머니 해제</button>
+            <button class="btn" id="btnPocketBook" data-i18n="inspector.insp.btn-pocket-book">교재 도해 값(15·16·3)</button>
           </div>
           <div class="row note" id="pocketNote" aria-live="polite"></div>
-          <div class="row note" id="pocketStatusNote" aria-live="polite">주머니 없음</div>
+          <div class="row note" id="pocketStatusNote" aria-live="polite" data-i18n="inspector.insp.pocket-status-note">주머니 없음</div>
         </div><!-- /subtab detail -->
         <!-- 작업 화면 배치(designLayout). 형상은 안 움직이고 표시 offset·카메라만 조정. -->
-        <div class="row" style="margin-top:8px"><label>배치</label></div>
+        <div class="row" style="margin-top:8px"><label data-i18n="inspector.insp.label-21">배치</label></div>
         <div class="row" style="gap:4px">
-          <button class="btn" id="btnLayoutCenterBody">몸판 중앙</button>
-          <button class="btn" id="btnLayoutSleeveRight">소매 오른쪽</button>
-          <button class="btn" id="btnLayoutReset">배치 초기화</button>
+          <button class="btn" id="btnLayoutCenterBody" data-i18n="inspector.insp.btn-layout-center-body">몸판 중앙</button>
+          <button class="btn" id="btnLayoutSleeveRight" data-i18n="inspector.insp.btn-layout-sleeve-right">소매 오른쪽</button>
+          <button class="btn" id="btnLayoutReset" data-i18n="inspector.insp.btn-layout-reset">배치 초기화</button>
         </div>
-        <div class="row note">몸판과 소매를 드래그해 이동할 수 있습니다</div>
+        <div class="row note" data-i18n="inspector.insp.div-3">몸판과 소매를 드래그해 이동할 수 있습니다</div>
         <!-- 패턴선(연속선). designLineTool. 클릭 누적 · «그리기 완료» 버튼(Enter·더블클릭 호환) · Backspace/Esc.
              offset 역변환해 형상 cm 로 working.patternLines 에 저장(geometry 와 분리). -->
-        <div class="row" style="margin-top:8px"><label>패턴선</label></div>
+        <div class="row" style="margin-top:8px"><label data-i18n="header.menu-view.chk-pattern-label">패턴선</label></div>
         <div class="row" style="gap:4px">
-          <button class="btn" id="btnDesignLine" aria-pressed="false" onclick="designLineTool.toggle()">선·곡선 그리기</button>
-          <button class="btn" id="btnDesignFinish" onclick="designLineTool.finishDraw()" disabled aria-disabled="true" title="서로 다른 점을 2개 이상 찍으면(또는 곡선을 드래그하면) 누를 수 있습니다">그리기 완료</button>
-          <button class="btn" id="btnDesignSelect" aria-pressed="false" onclick="designLineTool.toggleSelect()">선택·편집</button>
+          <button class="btn" id="btnDesignLine" aria-pressed="false" onclick="designLineTool.toggle()" data-i18n="inspector.insp.btn-design-line">선·곡선 그리기</button>
+          <button class="btn" id="btnDesignFinish" onclick="designLineTool.finishDraw()" disabled aria-disabled="true" title="서로 다른 점을 2개 이상 찍으면(또는 곡선을 드래그하면) 누를 수 있습니다" data-i18n="canvas.line-quick-bar.line-quick-finish" data-i18n-attr="title:inspector.insp.btn-design-finish.title">그리기 완료</button>
+          <button class="btn" id="btnDesignSelect" aria-pressed="false" onclick="designLineTool.toggleSelect()" data-i18n="inspector.insp.btn-design-select">선택·편집</button>
         </div>
         <!-- 선택한 선의 역할 지정(표시 구분까지). 선택 시에만 활성. 실제 outline 분할은 다음 단계. -->
         <div class="row" style="gap:4px">
-          <button class="btn" id="btnRoleCut" aria-pressed="false" onclick="designLineTool.setRole('cut')" disabled>절개선</button>
-          <button class="btn" id="btnRoleBoundary" aria-pressed="false" onclick="designLineTool.setRole('boundary')" disabled>외곽</button>
-          <button class="btn" id="btnRoleGuide" aria-pressed="false" onclick="designLineTool.setRole('guide')" disabled>보조선</button>
+          <button class="btn" id="btnRoleCut" aria-pressed="false" onclick="designLineTool.setRole('cut')" disabled data-i18n="canvas.line-quick-bar.line-quick-role-cut">절개선</button>
+          <button class="btn" id="btnRoleBoundary" aria-pressed="false" onclick="designLineTool.setRole('boundary')" disabled data-i18n="canvas.line-quick-bar.line-quick-role-boundary">외곽</button>
+          <button class="btn" id="btnRoleGuide" aria-pressed="false" onclick="designLineTool.setRole('guide')" disabled data-i18n="canvas.line-quick-bar.line-quick-role-guide">보조선</button>
         </div>
         <!-- 절개선 유효성(분리 가능/실패 이유). geometry 무변경 UI 상태만. -->
         <div class="row note" id="designCutStatus" aria-live="polite"></div>
         <!-- 파트 분리: 유효 절개선 1개로 두 폐곡선 생성(원본 무변경, working.parts 저장). front/back 만. -->
         <div class="row" style="gap:4px">
-          <button class="btn" id="btnDesignSplit" onclick="designLineTool.doSplit()" disabled>파트 분리</button>
+          <button class="btn" id="btnDesignSplit" onclick="designLineTool.doSplit()" disabled data-i18n="canvas.line-quick-bar.line-quick-split">파트 분리</button>
         </div>
         <div class="row note" id="designSplitNote" aria-live="polite"></div>
         <!-- 외곽 대체선: boundary 선으로 짧은 arc(네크라인·옆선·밑단)를 교체한 파생 외곽선 미리보기.
              원본 무변경, working.boundaryPreview 저장. 원래 몸판 front/back · 소매(현재 소매 완료본 기준 · 2026-11-06)·유효 대체선 1개. -->
         <div class="row note" id="designBoundaryStatus" aria-live="polite"></div>
         <div class="row" style="gap:4px">
-          <button class="btn" id="btnDesignBoundary" onclick="designLineTool.doBoundaryPreview()" disabled>외곽 대체 미리보기</button>
+          <button class="btn" id="btnDesignBoundary" onclick="designLineTool.doBoundaryPreview()" disabled data-i18n="canvas.line-quick-bar.line-quick-boundary">외곽 대체 미리보기</button>
           <!-- 소매만: 보이는 미리보기를 확인한 뒤 명시 클릭으로 소매 외곽에 반영(→ 소매 변경됨 · 다시 완료) · 마지막 반영 되돌리기 -->
-          <button class="btn" id="btnDesignBoundaryApply" onclick="designLineTool.doBoundaryApply()" hidden disabled>외곽 반영</button>
-          <button class="btn" id="btnSleeveEditUndo" onclick="designLineTool.doSleeveEditUndo()" hidden disabled>반영 되돌리기</button>
+          <button class="btn" id="btnDesignBoundaryApply" onclick="designLineTool.doBoundaryApply()" hidden disabled data-i18n="canvas.line-quick-bar.line-quick-boundary-apply">외곽 반영</button>
+          <button class="btn" id="btnSleeveEditUndo" onclick="designLineTool.doSleeveEditUndo()" hidden disabled data-i18n="canvas.line-quick-bar.line-quick-boundary-undo">반영 되돌리기</button>
         </div>
         <div class="row note" id="designBoundaryNote" aria-live="polite"></div>
         <!-- 여러 외곽 대체선을 합성해 디자인 외곽선(working.designOutline) 생성. cut 은 이 외곽 기준.
              대체 구간이 겹치면 거부. 순서 무관. front/back·원본 geometry 불변. -->
         <div class="row" style="gap:4px">
-          <button class="btn" id="btnDesignCompose" onclick="designLineTool.doComposeDesignOutline()" disabled>디자인 외곽 합성</button>
+          <button class="btn" id="btnDesignCompose" onclick="designLineTool.doComposeDesignOutline()" disabled data-i18n="inspector.insp.btn-design-compose">디자인 외곽 합성</button>
         </div>
         <div class="row note" id="designComposeNote" aria-live="polite"></div>
         <div class="row note" id="designLineNote" aria-live="polite"></div>
@@ -716,19 +716,19 @@
   <!-- 재단 준비 1단계(js/cutPrep.js · 읽기 전용 오버레이): uiState.stage 는 "design" 그대로. Design 완료본의 조각을
        완성선 그대로(실물 치수) 보여 주고, 변별 시접(js/seamAllowance.js)을 따로 그린다. 시접 설정만 working.cutSpec 에 저장.
        너치·식서·재단 수량·배치·출력 없음. -->
-  <section class="cut-view" id="cutView" aria-label="재단 준비" hidden>
+  <section class="cut-view" id="cutView" aria-label="재단 준비" hidden data-i18n-attr="aria-label:cut.main.cut-view.aria">
     <div class="cut-head">
-      <div class="cut-title"><b>재단 준비</b><span class="cut-sub">검은 선 = 완성선(다트 긴 V 포함) · 초록 = 다트 접어 정리한 완성 외곽 · 붉은 선 = 시접(재단선) · 보라 = 맞춤 표시 · 주황 점선 원 = 보류 너치 · 선을 누르면 시접 폭</span></div>
+      <div class="cut-title"><b data-i18n="cut.main.cut-view.aria">재단 준비</b><span class="cut-sub" data-i18n="cut.cut-view.span-1">검은 선 = 완성선(다트 긴 V 포함) · 초록 = 다트 접어 정리한 완성 외곽 · 붉은 선 = 시접(재단선) · 보라 = 맞춤 표시 · 주황 점선 원 = 보류 너치 · 선을 누르면 시접 폭</span></div>
       <span class="cut-status" id="cutStatus" aria-live="polite"></span>
-      <span class="cut-defaults" id="cutDefaults" title="선택하지 않아도 보이는 기본값 — 선을 눌러 바꾼 구간만 다릅니다">기본 시접 1cm · 골선 0cm</span>
+      <span class="cut-defaults" id="cutDefaults" title="선택하지 않아도 보이는 기본값 — 선을 눌러 바꾼 구간만 다릅니다" data-i18n="cut.cut-view.cut-defaults" data-i18n-attr="title:cut.cut-view.cut-defaults.title">기본 시접 1cm · 골선 0cm</span>
       <div class="cut-actions">
-        <button type="button" class="btn" id="btnCutWidths" aria-pressed="false" title="모든 구간의 실제 적용 시접(직접 지정 *·골선 포함)을 선 위에 한꺼번에 표시합니다 — 화면 표시만">시접량 표시</button>
-        <button type="button" class="btn" id="btnCutZoomOut" aria-label="축소">−</button>
-        <button type="button" class="btn" id="btnCutFit">전체 보기</button>
-        <button type="button" class="btn" id="btnCutFitSel" disabled aria-disabled="true" title="목록이나 화면에서 조각을 먼저 고르세요">조각 보기</button>
-        <button type="button" class="btn" id="btnCutZoomIn" aria-label="확대">+</button>
-        <button type="button" class="btn" id="btnCutPrint" title="사전 점검 뒤 ① 실물 크기(1:1) A4 이어 붙이기 인쇄 창을 열거나(PDF 는 인쇄 창에서 «PDF로 저장») ② 재단 결과 DXF 파일을 저장합니다">인쇄·DXF</button>
-        <button type="button" class="btn action-primary" id="btnCutBack">디자인으로</button>
+        <button type="button" class="btn" id="btnCutWidths" aria-pressed="false" title="모든 구간의 실제 적용 시접(직접 지정 *·골선 포함)을 선 위에 한꺼번에 표시합니다 — 화면 표시만" data-i18n="cut.cut-view.btn-cut-widths" data-i18n-attr="title:cut.cut-view.btn-cut-widths.title">시접량 표시</button>
+        <button type="button" class="btn" id="btnCutZoomOut" aria-label="축소" data-i18n-attr="aria-label:canvas.main.zoom-out.title">−</button>
+        <button type="button" class="btn" id="btnCutFit" data-i18n="cut.cut-view.btn-cut-fit">전체 보기</button>
+        <button type="button" class="btn" id="btnCutFitSel" disabled aria-disabled="true" title="목록이나 화면에서 조각을 먼저 고르세요" data-i18n="cut.cut-view.btn-cut-fit-sel" data-i18n-attr="title:cut.cut-view.btn-cut-fit-sel.title">조각 보기</button>
+        <button type="button" class="btn" id="btnCutZoomIn" aria-label="확대" data-i18n-attr="aria-label:canvas.main.zoom-in.title">+</button>
+        <button type="button" class="btn" id="btnCutPrint" title="사전 점검 뒤 ① 실물 크기(1:1) A4 이어 붙이기 인쇄 창을 열거나(PDF 는 인쇄 창에서 «PDF로 저장») ② 재단 결과 DXF 파일을 저장합니다" data-i18n="cut.cut-view.btn-cut-print" data-i18n-attr="title:cut.cut-view.btn-cut-print.title">인쇄·DXF</button>
+        <button type="button" class="btn action-primary" id="btnCutBack" data-i18n="cut.cut-view.btn-cut-back">디자인으로</button>
       </div>
     </div>
     <div class="cut-body">
@@ -738,21 +738,21 @@
           <p id="cutBlockedText"></p>
           <button type="button" class="btn action-primary" id="btnCutReturnTo"></button>
         </div>
-        <ul class="cut-list" id="cutList" aria-label="재단 조각 목록"></ul>
+        <ul class="cut-list" id="cutList" aria-label="재단 조각 목록" data-i18n-attr="aria-label:cut.cut-view.cut-list.aria"></ul>
         <p class="cut-source" id="cutSource"></p>
       </div>
     </div>
     <!-- 시접 카드(선을 누르면 하단 고정) — 값은 «적용»을 눌러야 working.cutSpec 에 쓰인다 -->
-    <div class="cut-seam-card" id="cutSeamCard" role="group" aria-label="선택한 변의 시접" hidden>
+    <div class="cut-seam-card" id="cutSeamCard" role="group" aria-label="선택한 변의 시접" hidden data-i18n-attr="aria-label:cut.cut-view.cut-seam-card.aria">
       <b class="csc-name" id="cutSeamName"></b>
-      <label class="csc-field" id="cutSeamKindWrap">종류
-        <select id="cutSeamKind"><option value="fold">골선(시접 0)</option><option value="seam">봉제선(시접 있음)</option></select>
+      <label class="csc-field" id="cutSeamKindWrap"><span data-i18n="cut.cut-seam-card.cut-seam-kind-wrap">종류</span>
+        <select id="cutSeamKind"><option value="fold" data-i18n="cut.cut-seam-card.cut-seam-kind-opt-fold">골선(시접 0)</option><option value="seam" data-i18n="cut.cut-seam-card.cut-seam-kind-opt-seam">봉제선(시접 있음)</option></select>
       </label>
-      <label class="csc-field">폭
+      <label class="csc-field"><span data-i18n="cut.cut-seam-card.label-1">폭</span>
         <input id="cutSeamWidth" type="number" inputmode="decimal" min="0" max="10" step="0.1"> cm
       </label>
-      <button type="button" class="btn action-primary" id="btnCutSeamApply">적용</button>
-      <button type="button" class="btn csc-close" id="btnCutSeamClose" aria-label="시접 카드 닫기">닫기</button>
+      <button type="button" class="btn action-primary" id="btnCutSeamApply" data-i18n="canvas.context-strip.btn-dart-apply">적용</button>
+      <button type="button" class="btn csc-close" id="btnCutSeamClose" aria-label="시접 카드 닫기" data-i18n="cut.cut-seam-card.btn-cut-seam-close" data-i18n-attr="aria-label:cut.cut-seam-card.btn-cut-seam-close.aria">닫기</button>
       <p class="csc-msg" id="cutSeamMsg" aria-live="polite"></p>
       <p class="csc-msg csc-notch" id="cutNotchInfo" hidden></p>
       <div class="csc-notch-edit" id="cutNotchEdit" hidden></div>
@@ -766,8 +766,8 @@
 
 <!-- JS 파일 순서 중요: 의존성 순서대로 로드 -->
 <!-- 다국어 틀(1단계): 한국어 사전은 늘 · en/ja 는 i18n.js 가 고른 언어만 끼워 넣는다 -->
-<script src="js/locales/ko.js?v=2026112901"></script>
-<script src="js/i18n.js?v=2026112901"></script>
+<script src="js/locales/ko.js?v=2026112902"></script>
+<script src="js/i18n.js?v=2026112902"></script>
 <script src="js/state.js?v=2026070731"></script>
 <script src="js/layer.js?v=2026070731"></script>
 <script src="js/draft.js?v=2026091910"></script>

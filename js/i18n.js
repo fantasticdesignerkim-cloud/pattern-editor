@@ -46,14 +46,36 @@
   }
 
   // [data-i18n]="키" → 글자 · [data-i18n-attr]="속성:키;속성:키" → 속성
+  //   앱 JS 가 바꿔 둔 글자·속성(예: 다트 버튼 «취소», 비활성 사유 title)은 덮지 않는다 — 마지막으로 이 파일이 쓴 값
+  //   (처음엔 마크업 원문 · 아래 capture)과 지금 값이 같을 때만 쓴다. 공백 차이만 있으면 쓰지 않는다(화면 그대로).
+  function sp(s) { return String(s == null ? "" : s).replace(/\s+/g, " ").trim(); }
+  function each(r, sel, f) { if (r && r.querySelectorAll) Array.prototype.forEach.call(r.querySelectorAll(sel), f); }
+  function pairs(el) {
+    return String(el.getAttribute("data-i18n-attr")).split(";").map(function (p) { var i = p.indexOf(":"); return i < 1 ? null : [p.slice(0, i).trim(), p.slice(i + 1).trim()]; }).filter(Boolean);
+  }
+  function capture(scope) {
+    each(scope || document, "[data-i18n]", function (el) { if (el.__i18nText === undefined) el.__i18nText = el.textContent; });
+    each(scope || document, "[data-i18n-attr]", function (el) {
+      var m = el.__i18nAttr || (el.__i18nAttr = {});
+      pairs(el).forEach(function (p) { if (!(p[0] in m)) m[p[0]] = el.getAttribute(p[0]); });
+    });
+  }
   function applyDom(scope) {
     var r = scope || document;
-    if (!r.querySelectorAll) return;
-    Array.prototype.forEach.call(r.querySelectorAll("[data-i18n]"), function (el) { el.textContent = t(el.getAttribute("data-i18n")); });
-    Array.prototype.forEach.call(r.querySelectorAll("[data-i18n-attr]"), function (el) {
-      String(el.getAttribute("data-i18n-attr")).split(";").forEach(function (pair) {
-        var i = pair.indexOf(":"); if (i < 1) return;
-        el.setAttribute(pair.slice(0, i).trim(), t(pair.slice(i + 1).trim()));
+    capture(r);
+    each(r, "[data-i18n]", function (el) {
+      var v = t(el.getAttribute("data-i18n")), cur = el.textContent;
+      if (sp(cur) !== sp(el.__i18nText)) return;
+      if (sp(cur) !== sp(v)) el.textContent = v;
+      el.__i18nText = el.textContent;
+    });
+    each(r, "[data-i18n-attr]", function (el) {
+      var m = el.__i18nAttr;
+      pairs(el).forEach(function (p) {
+        var v = t(p[1]), cur = el.getAttribute(p[0]);
+        if (cur !== m[p[0]]) return;
+        if (cur !== v) el.setAttribute(p[0], v);
+        m[p[0]] = el.getAttribute(p[0]);
       });
     });
   }
@@ -88,6 +110,7 @@
   }
 
   cur = decide(); markRoot();
+  capture();   // 이 파일은 앱 스크립트보다 먼저 실행된다(index.html: state.js 앞) — 마크업 원문을 앱 JS 가 바꾸기 전에 기억
   ensure(cur, function () {
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { finish(false); });
     else finish(false);

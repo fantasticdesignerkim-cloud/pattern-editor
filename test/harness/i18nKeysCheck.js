@@ -15,7 +15,9 @@ let PASS = 0, FAIL = 0; const fails = [];
 function ok(c, n) { if (c) PASS++; else { FAIL++; fails.push(n); } }
 const read = f => fs.readFileSync(path.join(ROOT, f), "utf8");
 const LANGS = ["ko", "en", "ja"];
-// 이후 단계에서 아직 번역하지 않은 키를 허용할 목록(언어:키). 1단계는 비어 있어야 한다.
+// 아직 번역하지 않은 키(언어:키)는 allowMissing 으로 허용한다. 2a(2026-11-29): index.html 정적 글자 키는 ko 만 있다(영·일 번역 = 3단계).
+//   규칙: 번역한 키(TRANSLATED) 밖의 ko 키는 en/ja 에서 빠져도 된다 — 빠진 개수를 출력한다.
+const TRANSLATED = ["header.menu.language"];
 const allowMissing = [];
 
 function loadLocales() {
@@ -24,6 +26,7 @@ function loadLocales() {
   return sb.window.DOROBO_LOCALES;
 }
 const D = loadLocales();
+Object.keys(D.ko).filter(k => TRANSLATED.indexOf(k) < 0).forEach(k => ["en", "ja"].forEach(l => { if (!(k in D[l])) allowMissing.push(l + ":" + k); }));
 const keys = l => Object.keys(D[l] || {});
 const holders = s => [...new Set((String(s).match(/\{([A-Za-z0-9_]+)\}/g) || []))].sort().join(",");
 const base = k => k.replace(/_(zero|one|two|few|many|other)$/, "");
@@ -35,7 +38,8 @@ LANGS.slice(1).forEach(l => {
   const extra = keys(l).filter(k => !(k in D.ko) && !(base(k) in D.ko));
   ok(extra.length === 0, "3: " + l + " 에만 있는 키 없음" + (extra.length ? " — " + extra.join(", ") : ""));
 });
-ok(allowMissing.length === 0, "1: 1단계 allowMissing 은 비어 있다");
+ok(TRANSLATED.every(k => k in D.en && k in D.ja), "1: 번역한 키(언어 메뉴)는 en/ja 에 있다");
+console.log("i18nKeysCheck: ko 키 " + keys("ko").length + "개 · allowMissing en " + allowMissing.filter(x => /^en:/.test(x)).length + " · ja " + allowMissing.filter(x => /^ja:/.test(x)).length);
 // §2
 LANGS.slice(1).forEach(l => {
   const bad = keys("ko").filter(k => k in D[l] && holders(D.ko[k]) !== holders(D[l][k]));
@@ -59,6 +63,43 @@ ok(keys("ko").every(k => /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(base(k))), "2: 키 �
 // §5 ko = 원문
 ok(D.ko["header.menu.language"] === "언어" && D.en["header.menu.language"] === "Language" && D.ja["header.menu.language"] === "言語", "5: 언어 메뉴 문구 ko 언어 / en Language / ja 言語");
 ok(/<span class="ax-theme-label" data-i18n="header\.menu\.language">언어<\/span>/.test(read("index.html")), "5: 마크업 원문 = ko 값(영어를 골라도 원문은 한국어 그대로 남는다)");
+// §5 (2a) index.html 정적 글자: 태그를 단 모든 글자·속성의 원문 = ko 값 · 한글 정적 글자는 빠짐없이 키에 연결
+{
+  const html = read("index.html");
+  const un = x => String(x).replace(/&#(\d+);/g, (m, n) => String.fromCharCode(+n)).replace(/&#x([0-9a-f]+);/gi, (m, n) => String.fromCharCode(parseInt(n, 16)))
+    .replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&nbsp;/g, "\u00a0").replace(/&amp;/g, "&");
+  const sp = x => String(x).replace(/\s+/g, " ").trim();
+  // 주석·script·style·svg 를 같은 길이 공백으로 지운다
+  const blank = m => m.replace(/[^\n]/g, " ");
+  const v = html.replace(/<!--[\s\S]*?-->/g, blank).replace(/<script\b[\s\S]*?<\/script>/g, blank).replace(/<style\b[\s\S]*?<\/style>/g, blank).replace(/<svg\b[\s\S]*?<\/svg>/g, blank);
+  const VOID = /^(area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)$/i;
+  const attrOf = (tag, a) => { const m = new RegExp("\\s" + a + '="([^"]*)"').exec(tag); return m ? m[1] : null; };
+  let textBad = [], attrBad = [], untagged = [], untaggedAttr = [], nText = 0, nAttr = 0;
+  const stack = []; let last = 0; const re = /<(\/?)([a-zA-Z][a-zA-Z0-9-]*)((?:[^>"']|"[^"]*"|'[^']*')*)>/g; let m;
+  while ((m = re.exec(v))) {
+    const txt = v.slice(last, m.index); last = re.lastIndex;
+    if (/[가-힣]/.test(txt)) { const top = stack[stack.length - 1]; if (!top || !top.key) untagged.push(sp(un(txt)).slice(0, 30)); else { top.text += txt; } }
+    if (m[1]) { const top = stack.pop(); if (top && top.key) { nText++; if (sp(un(top.text)) !== sp(D.ko[top.key])) textBad.push(top.key); } continue; }
+    const tag = m[0], key = attrOf(tag, "data-i18n"), ak = attrOf(tag, "data-i18n-attr");
+    const map = {}; (ak || "").split(";").forEach(p => { const i = p.indexOf(":"); if (i > 0) map[p.slice(0, i)] = p.slice(i + 1); });
+    ["title", "aria-label", "placeholder"].forEach(a => {
+      const val = attrOf(tag, a); if (val == null || !/[가-힣]/.test(val)) return;
+      if (a === "aria-label" && /id="appVersion"/.test(tag)) return;   // 버전 aria-label 은 versionHelper 가 한국어 형식을 검사 — 옮기지 않는다
+      if (!map[a]) { untaggedAttr.push(a + ":" + val.slice(0, 30)); return; }
+      nAttr++; if (un(val) !== D.ko[map[a]]) attrBad.push(map[a]);
+    });
+    if (!VOID.test(m[2]) && !/\/$/.test(m[3])) stack.push({ key, text: "" });
+  }
+  ok(nText > 300 && textBad.length === 0, "5: data-i18n 글자 원문 = ko 값 (" + nText + "곳)" + (textBad.length ? " — 다름: " + textBad.slice(0, 5).join(", ") : ""));
+  ok(nAttr > 150 && attrBad.length === 0, "5: data-i18n-attr 속성 원문 = ko 값 (" + nAttr + "곳)" + (attrBad.length ? " — 다름: " + attrBad.slice(0, 5).join(", ") : ""));
+  ok(untagged.length === 0, "5: 한글 정적 글자는 모두 data-i18n 에 연결" + (untagged.length ? " — 빠짐: " + untagged.slice(0, 5).join(" / ") : ""));
+  ok(untaggedAttr.length === 0, "5: 한글 title·aria-label·placeholder 는 모두 data-i18n-attr 에 연결(버전 aria-label 제외)" + (untaggedAttr.length ? " — 빠짐: " + untaggedAttr.slice(0, 5).join(" / ") : ""));
+  // 표기(2026-11-29 22:45 형건님 결정 · index.html 만): 카라 → 칼라 · BL 등길이 → 등길이 · 폭 자체인 «소매 폭» → 소매통. 합성어(소매 폭선 · 진동…)는 보류
+  const vis = v.replace(/<[^>]*>/g, m0 => (m0.match(/\s(title|aria-label|placeholder)="[^"]*"/g) || []).join(" "));
+  ok(!/카라/.test(vis) && !/BL 등길이/.test(vis) && !/소매 폭(?!선)/.test(vis) && !/소매폭/.test(vis), "5: index.html 화면 글자에 옛 표기(카라 · BL 등길이 · 폭 자체 «소매 폭») 없음");
+  ok(/칼라 본체 적용/.test(vis) && /<label for="inpBL"[^>]*>등길이<|>등길이<\/label>/.test(html) && /소매통/.test(vis) && /소매 폭선/.test(vis) && /진동 아랫점/.test(vis), "5: 바꾼 표기(칼라·등길이·소매통)와 보류한 합성어(소매 폭선 · 진동 아랫점)");
+  ok(Object.keys(D.ko).every(k => !/카라|BL 등길이|소매 폭(?!선)/.test(D.ko[k])), "5: ko 사전 값에도 옛 표기 없음");
+}
 
 // §6 DXF 바이트: 같은 입력(cutDxfCheck)을 i18n 없이 · ko · en · ja 로 뽑아 비교
 {

@@ -134,7 +134,7 @@ const S = makeSession(), P = start(S);
   ok(iBtn > 0 && html.indexOf('id="btnCompleteDesign"', iBtn + 1) < 0, "6: btnCompleteDesign 1개");
   ok(iBtn < iTabs && !(iBtn > iCollar && iBtn < iCollarEnd), "6: «Design 형상 완료»가 카라 탭 밖 · 서브탭 앞(디자인 제목 옆)");
   ["designResultCheckNote", "designResultStatusNote", "cutPrepNote"].forEach(id => { const i = html.indexOf('id="' + id + '"'); ok(i > 0 && i < iTabs, "6: " + id + " 공통 위치"); });
-  ok(/id="btnApplyCollarBody">카라 본체 적용</.test(html), "6: «카라 본체 적용»");
+  ok(/id="btnApplyCollarBody"[^>]*>칼라 본체 적용</.test(html), "6: «칼라 본체 적용»(2026-11-29 표기 «카라 → 칼라» · index.html 정적 글자)");
   // 선택 화면 표시 이름: 선행 표식 제거 뒤 같은 목록 안 동명 없음(있으면 ui.js 가 원래 문구로 되돌린다 — 여기선 현재 데이터가 충돌 없음을 확인)
   const LEAD = /^\s*(?:[A-Za-z]|[Ⓐ-ⓩ])\s*·\s*/;
   const SS = makeSession();
