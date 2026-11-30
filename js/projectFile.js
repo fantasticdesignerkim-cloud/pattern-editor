@@ -460,7 +460,7 @@
     if (r === "block-schema-unsupported" && detail) t = "지원하지 않는 원형 버전입니다(파일의 원형 v" + detail + " · 이 앱이 여는 원형 v8) — 파일과 현재 작업은 그대로 두었습니다";
     return t;
   }
-  function note(msg) { var el = document.getElementById("projectFileNote"); if (el) el.textContent = msg; }
+  function note(msg) { i18n.show(document.getElementById("projectFileNote"), msg); }
   function stamp(d) {
     function z(n) { return (n < 10 ? "0" : "") + n; }
     return d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) + "-" + z(d.getHours()) + z(d.getMinutes());
@@ -473,7 +473,7 @@
   function onSave() {
     var built;
     try { built = buildFileText(); }
-    catch (e) { note("저장 안 됨 · " + reasonText(e && e.reason, e && e.detail)); sync(); return; }
+    catch (e) { note(i18n.msg("note.project-file.note-5", { reason: reasonText(e && e.reason, e && e.detail) })); sync(); return; }
     var s = built.summary;
     var name = "pattern-project_B" + s.B + "-W" + s.W + "-BL" + s.BL + "_" + stamp(new Date()) + ".json";
     var blob = new Blob([built.text], { type: "application/json" });
@@ -482,7 +482,7 @@
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
     markSaved();   // 파일 생성·다운로드 시작까지 성공한 뒤에만 «저장됨» 기준 이동(buildFileText 실패면 위에서 이미 return)
-    note("프로젝트 저장: " + name + " · " + statusLine(built.status));
+    note(i18n.msg("note.project-file.note-6", { name: name, status: statusLine(built.status) }));
   }
 
   var _pending = null;   // 검증 통과 · 확인 대기 후보
@@ -503,36 +503,36 @@
     var tok = ++_openReq;
     _pending = null; showConfirm(false);
     var reset = function () { try { input.value = ""; } catch (e) { /* noop */ } };
-    if (f.size > MAX_BYTES) { note("열지 않음 · " + reasonText("too-large")); reset(); return; }
-    note(t("note.project-file.note-1"));
+    if (f.size > MAX_BYTES) { note(i18n.msg("note.project-file.note-7", { reason: reasonText("too-large") })); reset(); return; }
+    note(i18n.msg("note.project-file.note-1"));
     f.text().then(function (text) {
       if (tok !== _openReq) return;   // 그 사이 새 열기·취소가 있었다 → 이 옛 요청은 버린다(상태·안내·입력칸 무변경)
       reset();
       var v = verifyText(text);
-      if (!v.ok) { note("열지 않음(현재 작업 그대로) · " + reasonText(v.reason, v.detail)); return; }
+      if (!v.ok) { note(i18n.msg("note.project-file.note-8", { reason: reasonText(v.reason, v.detail) })); return; }
       var c = v.candidate, s = c.summary;
-      var desc = "B" + s.B + "/W" + s.W + "/BL" + s.BL + " · 원형 v" + s.blockVersion + " · " + statusLine(c.status) + " · 저장 " + (c.savedAt || "?");
+      var desc = t("note.project-file.desc-1", { b: s.B, w: s.W, bl: s.BL, version: s.blockVersion, status: statusLine(c.status), savedAt: c.savedAt || "?" });
       if (!sessionHasWork()) { openCommit(c, desc); return; }
       _pending = { candidate: c, desc: desc, tok: tok };
       showConfirm(true, hasUnsavedChanges()
         ? t("dialog.project-file.open-confirm-unsaved", { file: desc })
         : t("dialog.project-file.open-confirm-replace", { file: desc }));
-      note(t("note.project-file.note-2"));
-    }, function () { if (tok !== _openReq) return; reset(); note(t("note.project-file.note-3")); });
+      note(i18n.msg("note.project-file.note-2"));
+    }, function () { if (tok !== _openReq) return; reset(); note(i18n.msg("note.project-file.note-3")); });
   }
   function openCommit(c, desc) {
     var U = ui();
     var unfinished = U ? U.unfinished() : [];
-    if (unfinished.length) { note("열지 않음(현재 작업 그대로) · " + reasonText("unfinished", unfinished.join(" / "))); return; }
+    if (unfinished.length) { note(i18n.msg("note.project-file.note-8", { reason: reasonText("unfinished", unfinished.join(" / ")) })); return; }
     try { commitCandidate(c); }
     catch (e) {
       note(e && e.reason === "ui-restore-failed" && e.uiRolledBack === false
-        ? t("note.project-file.note-4")
-        : "열지 않음(현재 작업 그대로 — 화면 갱신 실패로 되돌림) · " + ((e && e.reason) || "error"));
+        ? i18n.msg("note.project-file.note-4")
+        : i18n.msg("note.project-file.note-9", { reason: (e && e.reason) || "error" }));
       sync(); return;
     }
     markSaved();   // 열기 성공 = 열린 파일이 새 기준(실패·취소는 위에서 return 하므로 기준 유지)
-    note("프로젝트 열기 완료: " + desc);
+    note(i18n.msg("note.project-file.note-10", { desc: desc }));
     sync();
   }
   function onConfirmOpen() {

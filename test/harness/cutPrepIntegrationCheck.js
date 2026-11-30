@@ -199,7 +199,7 @@ function sleevePath(sym) {
   const r = sleevePath("Y");
   ok(r.ok && !r.d.pieces.some(x => x.group === "sleeve") && r.d.info.some(t => /소매 조각 없음/.test(t)) && !r.d.missing.some(m => /^sleeve/.test(m.id)), "5 Ⓨ: 일체형 = 소매 조각 없음(누락 아님 · 사실만)");
   const b = r.d.pieces.find(x => x.id === "back"), ob = r.p.working.designResult.sleeve.derivedBodice.back;
-  ok(b && b.check.ok && /진동 아랫점 3\.6µm 정합/.test(b.note) && r.d.failedPieces === 0,
+  ok(b && b.check.ok && /암홀 아랫점 3\.6µm 정합/.test(b.note) && r.d.failedPieces === 0,
     "5 Ⓨ: 파생 뒤판 = 같은 설계점(진동 아랫점 · 원래 몸판의 3자리 반올림 표기) 한 점만 정합해 폐곡선 (" + (b && b.note) + ")");
   const arm = ob.outline.filter(s => s.edge === "armhole"), lastPt = s => { const c = s.commands, lp = c[c.length - 1].points; return lp[lp.length - 1]; };
   ok(arm.some(s => near(lastPt(s).x, 23.053, 1e-9) && near(lastPt(s).y, 20.617, 1e-9)), "5 Ⓨ: 완료본 파생 뒤판 자체는 그대로(어댑터는 읽기 전용 · 완료본 무변경)");

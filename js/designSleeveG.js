@@ -307,7 +307,7 @@
         innerArc: innerArc, ma: ma, mb: mb2, redrawF: redrawF, redrawCut: redrawCut, place: app(unfold, Bin), S: cp(S), U: cp(Unew), U0: cp(sd.U), ext: ext, sewnNoExt: before + targetLen, targetLen: targetLen, redrawF0: redrawF0, Aq: Aq, Bq: Bq, Fq: Fq, redrawInfl: redrawInfl, aInfl: aInfl };
       rigid[sd.id] = { innerCap: pathOf(innerArc), outerCap: pathOf(mapList(splitListBy(sd.s < 0 ? arcs[0] : arcs[4], function (p) { return p.y - Ym; })[sd.s < 0 ? 1 : 0], function (p) { return app(Tout, p); })),
         alphaDeg: al * 180 / Math.PI, betaDeg: beta * 180 / Math.PI, outerCorner: cp(Bo), innerCorner: cp(Bin) };
-      fill[sd.id] = { pts: [cp(C), cp(Cp), cp(Fin), cp(Fo), cp(S)], note: "가운데 상승·안쪽 회전 아래 + 아래끝 틈 + ☆ 삼각 — 종이 덧댐" };
+      fill[sd.id] = { pts: [cp(C), cp(Cp), cp(Fin), cp(Fo), cp(S)], note: globalThis.t("note.design-sleeve-g.fill-note-1") };
     }
     // ── 재단선(펼침): 뒤 진동밑 → 뒤 재제도 → 뒤 b 입구 → 뒤 안쪽 → 뒤 a 입구 → 가운데 → 앞 a → 앞 안쪽 → 앞 b → 앞 재제도 → 앞 진동밑 ──
     var bk = sides.back, fr = sides.front;
@@ -369,19 +369,19 @@
         widthCm: r.W, sleeveLengthCm: r.sleeveLengthCm, hemCm: dist(aOut[3].from, aOut[3].to),
         capHeightBeforeCm: capH, capHeightAfterCm: Yb - topY, halfLineY: Ym, sp: cp(app(Tc, SP)), spBefore: cp(SP),
         tuck: { perTuckCm: t, defaultCm: TUCK_DEFAULT, maxCm: TUCK_MAX, count: 4, totalCm: 4 * t, tucks: tuckMeta,
-          direction: { rule: "Ⓕ 와 같음(김님 확정)", fold: "중심 쪽 변", topLayer: "중심 쪽" }, stitchEnd: null, stitchEndStatus: "미확정(책에 없음) — 만들지 않음" },
-        star: { cm: star, defaultCm: STAR_DEFAULT, from: cp(C), to: cp(Cp), note: "가운데 평행 상승 — 턱과 독립 입력(공식 아님)" },
+          direction: { rule: globalThis.t("note.design-sleeve-g.direction-rule-1"), fold: "중심 쪽 변", topLayer: "중심 쪽" }, stitchEnd: null, stitchEndStatus: "미확정(책에 없음) — 만들지 않음" },
+        star: { cm: star, defaultCm: STAR_DEFAULT, from: cp(C), to: cp(Cp), note: globalThis.t("note.design-sleeve-g.star-note-1") },
         sides: { back: sideMeta(bk), front: sideMeta(fr) },
         fill: fill,
         underarm: { before: { back: cp(Ub), front: cp(Uf) }, after: { back: cp(Ubn), front: cp(Ufn) } },
         widthAfterCm: Ufn.x - Ubn.x, seamsBefore: { backCm: dist(aOut[1].from, aOut[1].to), frontCm: dist(aOut[2].from, aOut[2].to) },
         rigid: rigid,
         seams: { backCm: dist(Ubn, aOut[1].to), frontCm: dist(Ufn, aOut[2].to), diffCm: dist(Ubn, aOut[1].to) - dist(Ufn, aOut[2].to) },
-        capSplit: { point: cp(app(Tc, SP)), rule: "가운데 조각 평행 상승 — SP′ = SP − ★" },
+        capSplit: { point: cp(app(Tc, SP)), rule: globalThis.t("note.design-sleeve-g.cap-split-rule-1") },
         capLengths: { sewn: lens.sewn, cut: lens.cut, sewnRefolded: sewnRe, measure: "Gauss-Legendre · 봉제 = 재단선 − 쐐기 입구(접혀 들어가는 두 겹) · 앞/뒤 분할 = SP′" },
         capLengthsA: am.capLengths ? JSON.parse(JSON.stringify(am.capLengths)) : null,
         armholeCm: ahc ? { back: ahc.back, front: ahc.front } : null,
-        easeAfter: easeSewn, easeBasis: "턱을 접은(봉제 후) 소매산 길이 − AH (김님 확정)",
+        easeAfter: easeSewn, easeBasis: globalThis.t("note.design-sleeve-f.ease-basis-1"),
         easeSourceA: am.easeAfter ? JSON.parse(JSON.stringify(am.easeAfter)) : null,
         provisional: { tuckMeasure: "현(chord)", redraw: "접은 상태 Hermite(핸들 현/3)", bApex: "b 변 연장선 교점" },
         checks: { closed: true, connected: true, maxGapCm: joinGap, selfIntersection: false, singlePiece: true, redrawG1Deg: g1R }

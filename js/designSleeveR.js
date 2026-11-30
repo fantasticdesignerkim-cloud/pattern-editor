@@ -194,7 +194,7 @@
       prev = { d: d, e: e };
     }
     if (roots.length !== 1) return fail(roots.length ? "underarm-point-not-unique" : "underarm-point-not-found",
-      { piece: piece, note: "소매 폭선 위에서 «교차점 아래 길이 같음» 해가 " + roots.length + "개 — 교차점이 없거나(두 곡선이 새 SP 에서만 닿음) 여럿", armholeHandle: p.armholeHandle, capHandle: p.capHandle });
+      { piece: piece, note: t("note.design-sleeve-r.fail-note-1", { n: roots.length }), armholeHandle: p.armholeHandle, capHandle: p.capHandle });
     var lo = roots[0][0], hi = roots[0][1], flo = evalD(lo).f;
     for (var it = 0; it < 80; it++) {
       var m = (lo + hi) / 2, em = evalD(m);

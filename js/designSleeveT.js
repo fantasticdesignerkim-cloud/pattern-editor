@@ -364,7 +364,7 @@
     if (!st.settled) return fail("cap-offset-not-converged", { iterations: st.iterations, residualCm: st.residual, note: t("note.design-sleeve-t.note-1") });
     var it2 = st.iterations - 1, settled = true;
     var chk = solve(sol, 1);   // 마지막 형상(같은 tB/tF — 통과한 뒤에는 크기를 더 고치지 않는다)에서 각 쪽 해가 하나인지 다시 확인(같은 해로 수렴해야 한다)
-    if (chk.fail) return fail(chk.fail, { piece: chk.piece, roots: chk.roots, note: "소매 폭선 위에서 «소매산 = 몸판 진동 길이» 해가 " + chk.roots + "개" });
+    if (chk.fail) return fail(chk.fail, { piece: chk.piece, roots: chk.roots, note: t("note.design-sleeve-t.fail-note-1", { n: chk.roots }) });
     if (Math.abs(chk.dB - sol.dB) > 1e-6 || Math.abs(chk.dF - sol.dF) > 1e-6) return fail("underarm-point-not-unique", { why: "joint-solution-moved", dB: [sol.dB, chk.dB], dF: [sol.dF, chk.dF] });
     return { ok: true, dB: sol.dB, dF: sol.dF, back: { cap: capB, deviation: dvB }, front: { cap: capF, deviation: dvF }, sleeveCap: r.back.concat(r.front), iterations: it2 + 1, settled: settled };
   }

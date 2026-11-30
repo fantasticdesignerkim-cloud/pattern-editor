@@ -86,7 +86,7 @@
     } else {
       var d = lab.back.length - lab.front.length, st = "diff", stText = null, basis = sideBasis.slice();
       var intent = ss && ss.intent;
-      if (intent && ss.status === "match") { st = "ease"; stText = "의도된 이즈"; basis.push("옆선 의도 «" + (intent.mode === "back-ease" ? "뒤" : "앞") + " 여유 " + f2(intent.easeCm) + "cm» 가 설정돼 있고 그 목표와 맞음"); }
+      if (intent && ss.status === "match") { st = "ease"; stText = "의도된 이즈"; basis.push(intent.mode === "back-ease" ? t("note.seam-match.basis-5", { cm: f2(intent.easeCm) }) : t("note.seam-match.basis-6", { cm: f2(intent.easeCm) })); }
       else if (ss && ss.status === "match" && Math.abs(d) < EXACT) st = "match";
       else if (ss && ss.status === "match") { st = "match"; stText = "일치(0.1 이내)"; }
       basis.push(t("note.seam-match.basis-1"));

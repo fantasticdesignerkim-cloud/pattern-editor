@@ -328,7 +328,7 @@
         { id: "④", label: "앞 몸판쪽 ▣", piece: "front", edge: "gusset-body-edge", from: cp(Ff), to: cp(Df), gusset: { from: cp(gF), to: cp(gD) } }],
       draftLayer: { back: dlB, front: dlF },
       unconfirmed: [t("note.design-sleeve-x.unconfirmed-1"),
-        "소맷부리 둘레(현 시안 약 " + (2 * (p.cuffRatio * hB + cuffF)).toFixed(1) + ")·팔꿈치 둘레(약 " + (2 * (hB + hF)).toFixed(1) + ")는 이 시안의 관찰값 — 보편 치수 아님",
+        t("note.design-sleeve-x.unconfirmed-4", { cuff: (2 * (p.cuffRatio * hB + cuffF)).toFixed(1), elbow: (2 * (hB + hF)).toFixed(1) }),
         t("note.design-sleeve-x.unconfirmed-2"),
         t("note.design-sleeve-x.unconfirmed-3")],
       checks: { closed: true, connected: true, maxGapCm: Math.max(lpB.gapCm, lpF.gapCm, lpG.gapCm), selfIntersection: false, gussetSelfIntersection: false, armholeOutsideCount: 0, pieces: 3, gussetSeparate: true,

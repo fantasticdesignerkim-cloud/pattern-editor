@@ -11,7 +11,7 @@
 // ══════════════════════════════════════════════
 (function () {
   var KEY = "dorobo.ui.lang", LANGS = ["ko", "en", "ja"];
-  var LOCALE_VER = "2026112901";   // en/ja 사전을 끼워 넣을 때 붙이는 ?v= 토큰 — locales/*.js 를 고치면 올린다
+  var LOCALE_VER = "2026113003";   // en/ja 사전을 끼워 넣을 때 붙이는 ?v= 토큰 — locales/*.js 를 고치면 올린다
   var root = document.documentElement;
   var L = window.DOROBO_LOCALES = window.DOROBO_LOCALES || {};
   var missing = {}, loading = {}, cur = null;
@@ -43,6 +43,51 @@
     var s = pick(String(key), params && typeof params.count === "number" ? params.count : undefined);
     if (!params) return s;
     return s.replace(/\{([A-Za-z0-9_]+)\}/g, function (m, n) { return Object.prototype.hasOwnProperty.call(params, n) ? String(params[n]) : m; });
+  }
+
+  // msg · cat · show — 2b 뒷부분 ②(2026-11-30): 화면 안내가 키를 기억해 언어를 바꾸면 다시 그린다.
+  //   msg(key, params) = 얼린 {key, params} · String(msg) = 그때 언어의 t(key, params) · 인자 값이 msg/cat 이면 그릴 때 같이 그린다.
+  //   cat(sep, parts) = 문자열·msg 를 sep 로 이은 목록(원문이 « · » 처럼 목록을 이은 곳만).
+  //   show(el, m) = m 이 msg/cat 이면 기억하고 String(m) 을 쓴다 · 문자열이면 기억을 지우고 그대로 쓴다(textContent = m 과 같다).
+  //   언어 전환 때 기억한 요소만 다시 그린다 — 지금 글자가 마지막으로 쓴 글자와 같을 때만(앱이 바꾼 글자는 덮지 않음) · DOM 에서 빠진 요소는 잊는다.
+  //   msg 는 화면 안내에만 쓴다 — 결과 객체·저장·hash·DXF·인쇄에는 문자열(t())만 넣는다.
+  function Msg(key, params) {
+    this.key = String(key);
+    var p = null;
+    if (params) { p = {}; for (var n in params) if (Object.prototype.hasOwnProperty.call(params, n)) p[n] = params[n]; Object.freeze(p); }
+    this.params = p; Object.freeze(this);
+  }
+  function Cat(sep, parts) { this.sep = String(sep); this.parts = Object.freeze(Array.prototype.slice.call(parts || [])); Object.freeze(this); }
+  function isM(v) { return v instanceof Msg || v instanceof Cat; }
+  Msg.prototype.toString = function () {
+    var p = this.params; if (!p) return t(this.key);
+    var q = {}; for (var n in p) q[n] = isM(p[n]) ? String(p[n]) : p[n];
+    return t(this.key, q);
+  };
+  Cat.prototype.toString = function () { return this.parts.map(function (x) { return String(x); }).join(this.sep); };
+  function msg(key, params) { return new Msg(key, params); }
+  function cat(sep, parts) { return new Cat(sep, parts); }
+  var shown = [];
+  function show(el, m) {
+    if (!el) return;
+    if (isM(m)) {
+      el.textContent = String(m);
+      el.__i18nMsg = m; el.__i18nMsgText = el.textContent;
+      if (shown.indexOf(el) < 0) shown.push(el);
+      return;
+    }
+    if (el.__i18nMsg !== undefined) { el.__i18nMsg = undefined; el.__i18nMsgText = undefined; var i = shown.indexOf(el); if (i >= 0) shown.splice(i, 1); }
+    el.textContent = m;
+  }
+  function redrawShown() {
+    shown = shown.filter(function (el) {
+      if (el.__i18nMsg === undefined || el.isConnected === false) return false;
+      if (el.textContent !== el.__i18nMsgText) { el.__i18nMsg = undefined; el.__i18nMsgText = undefined; return false; }
+      var v = String(el.__i18nMsg);
+      if (el.textContent !== v) el.textContent = v;
+      el.__i18nMsgText = el.textContent;
+      return true;
+    });
   }
 
   // [data-i18n]="키" → 글자 · [data-i18n-attr]="속성:키;속성:키" → 속성
@@ -88,7 +133,7 @@
   }
   function markRoot() { root.setAttribute("lang", cur); root.setAttribute("data-lang", cur); }
   function finish(rerender) {
-    applyDom(); syncMenu(); root.setAttribute("data-i18n-ready", "");
+    applyDom(); redrawShown(); syncMenu(); root.setAttribute("data-i18n-ready", "");
     if (rerender && typeof window.render === "function") { try { window.render(); } catch (e) {} }
   }
   // en/ja 사전이 아직 없으면 끼워 넣고, 다 읽혔거나 실패하면(→ ko 로 대체) done 을 부른다.
@@ -134,7 +179,7 @@
 
   window.t = t;
   window.i18n = {
-    t: t, lang: function () { return cur; }, langs: LANGS.slice(), setLang: setLang, apply: applyDom,
+    t: t, msg: msg, cat: cat, show: show, isMsg: isM, lang: function () { return cur; }, langs: LANGS.slice(), setLang: setLang, apply: applyDom,
     missing: function () { return Object.keys(missing); }, storageKey: KEY, localeVersion: LOCALE_VER
   };
 })();

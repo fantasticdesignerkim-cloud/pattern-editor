@@ -27,7 +27,8 @@ const I = boot("ko");
 function patchVm() {
   if (vm.__i18nPatched) return; vm.__i18nPatched = true;
   const cc = vm.createContext, rn = vm.runInNewContext;
-  const add = o => { o = o || {}; if (!("t" in o)) o.t = I.t; return o; };
+  // 2b 뒷부분 ②: i18n(msg · cat · show)도 — 앱 파일이 안내를 i18n.show(el, i18n.msg(…)) 로 쓴다. sandbox 가 i18n 을 직접 정했으면 그대로.
+  const add = o => { o = o || {}; if (!("t" in o)) o.t = I.t; if (!("i18n" in o)) o.i18n = I; return o; };
   vm.createContext = function (o, ...a) { return cc.call(vm, add(o), ...a); };
   vm.runInNewContext = function (code, o, ...a) { return rn.call(vm, code, add(o), ...a); };
 }

@@ -2218,7 +2218,7 @@ function startDartMove() {
   dartMoveState.fixedPts      = null;
   setBtn("취소", "#cc3333", true);
   setApplyEnabled(false);
-  setHint(t("note.dart-move.set-hint-1"));
+  setHint(i18n.msg("note.dart-move.set-hint-1"));
   setSideRowVisible(true);
   setSideActive(null);
   render();
@@ -2244,8 +2244,7 @@ function selectDartSide(side) {
   dartMoveState.fixedPts      = null;
   setApplyEnabled(false);
   setSideActive(side);
-  const label = side === "front" ? "앞판" : "뒤판";
-  setHint(`${label} 외곽선을 클릭하세요`);
+  setHint(side === "front" ? i18n.msg("note.dart-move.set-hint-17") : i18n.msg("note.dart-move.set-hint-18"));
   render();
 }
 
@@ -2298,7 +2297,7 @@ function resetDartMove() {
   dartMoveState.appliedBack   = null;
   setBtn("다트이동 시작", "");  // idle=회색(inline 제거 → 곡선편집과 동일)
   setApplyEnabled(false);
-  setHint(t("note.dart-move.set-hint-2"));
+  setHint(i18n.msg("note.dart-move.set-hint-2"));
   setSideRowVisible(false);
   setSideActive(null);
   render();
@@ -2363,11 +2362,11 @@ function getDartMoveUiSnapshot() {
 function applyDartMove() {
   dbg('[dartMove] applyDartMove 실행', { cutPoint: dartMoveState.cutPoint, rotateSegs: dartMoveState.rotateSegs?.length, fixedSegs: dartMoveState.fixedSegs?.length });
   if (!dartMoveState.cutPoint || dartMoveState.cutSegIndex < 0) {
-    setHint(t("note.dart-move.set-hint-3"));
+    setHint(i18n.msg("note.dart-move.set-hint-3"));
     return;
   }
   if (!dartMoveState.rotatePts) {
-    setHint(t("note.dart-move.set-hint-4"));
+    setHint(i18n.msg("note.dart-move.set-hint-4"));
     return;
   }
 
@@ -2378,7 +2377,7 @@ function applyDartMove() {
   // 퇴화 다트 차단: 회전량이 사실상 0이면 적용해도 입구가 안 벌어진 다리 두 개가
   // 같은 자리에 겹쳐 방사형 잔선만 남는다 — 적용 자체를 막는다.
   if (Math.abs(angle) < MIN_DART_ANGLE_RAD) {
-    setHint(t("note.dart-move.set-hint-5"));
+    setHint(i18n.msg("note.dart-move.set-hint-5"));
     return;
   }
 
@@ -2424,7 +2423,7 @@ function applyDartMove() {
   // 없으면 재bake·재평가하지 않고 정상 거부한다(단일 소스 유지, 상태는 그대로).
   const _ev = getCurrentDartEvaluation();
   if (!_ev) {
-    setHint(t("note.dart-move.set-hint-6"));
+    setHint(i18n.msg("note.dart-move.set-hint-6"));
     return;   // mode/userAngle/evaluation/evalCtx 미변경 (드래그 유지)
   }
 
@@ -2434,7 +2433,7 @@ function applyDartMove() {
   const _crossings = findRotationCollisions(_cleanFixed, _cleanRotate, pivot, dartMoveState.userAngle);
   if (_crossings.length > 0) {
     dbg('[apply] 조각 간 겹침으로 적용 차단', _crossings);
-    setHint(`이 위치/각도는 패턴이 겹칩니다 (${_crossings.length}건) — 각도를 줄이거나 다른 조각/위치를 선택하세요`);
+    setHint(i18n.msg("note.dart-move.set-hint-19", { n: _crossings.length }));
     return;
   }
 
@@ -2449,13 +2448,13 @@ function applyDartMove() {
       const _usedDeg = ((_m.openDartSumRad || 0) * 180 / Math.PI).toFixed(0);
       const _budDeg = (_m.budgetRatio > 1e-9)
         ? ((_m.openDartSumRad / _m.budgetRatio) * 180 / Math.PI).toFixed(0) : "?";
-      setHint(`이 위치/조각은 가슴다트를 복제합니다 (열린 다트 합 ${_usedDeg}° > 예산 ${_budDeg}°) — 다른 조각/위치를 선택하세요`);
+      setHint(i18n.msg("note.dart-move.set-hint-20", { used: _usedDeg, budget: _budDeg }));
     } else if (_r.includes("self-intersection")) {
-      setHint(t("note.dart-move.set-hint-7"));
+      setHint(i18n.msg("note.dart-move.set-hint-7"));
     } else if (_r.includes("discontinuous") || _r.includes("loop-open")) {
-      setHint(t("note.dart-move.set-hint-8"));
+      setHint(i18n.msg("note.dart-move.set-hint-8"));
     } else {
-      setHint(t("note.dart-move.set-hint-9"));
+      setHint(i18n.msg("note.dart-move.set-hint-9"));
     }
     dbg('[apply] evaluation invalid로 차단', _r);
     return;   // mode/userAngle/evaluation/evalCtx 미변경 (드래그 유지)
@@ -2523,13 +2522,12 @@ function applyDartMove() {
   dartMoveState.fixedSegs     = null;
   dartMoveState.fixedHit      = null;
   dartMoveState.rotateHit     = null;
-  const sideLabel = appliedSide === "back" ? "뒤판" : "앞판";
   setBtn("취소", "#cc3333", true);
   setApplyEnabled(false);
   setSideRowVisible(true);
   setSideActive(null);
   const appliedW = dartOpenWidth(appliedCutPoint, pivot, angle);
-  setHint(`${sideLabel} 적용 완료 (${appliedW.toFixed(1)}cm) · 앞판 / 뒤판을 선택하세요`);
+  setHint(appliedSide === "back" ? i18n.msg("note.dart-move.set-hint-21", { w: appliedW.toFixed(1) }) : i18n.msg("note.dart-move.set-hint-22", { w: appliedW.toFixed(1) }));
   render();
 }
 
@@ -2847,7 +2845,7 @@ function initDartMoveClickHandler() {
       const inA = pointInPolygon(clickPt, dartMoveState.pieceA?.pts || []);
       const inB = pointInPolygon(clickPt, dartMoveState.pieceB?.pts || []);
       const chosen = inA ? "A" : inB ? "B" : null;
-      if (!chosen) { setHint(t("note.dart-move.set-hint-10")); return; }
+      if (!chosen) { setHint(i18n.msg("note.dart-move.set-hint-10")); return; }
 
       const rotatePiece = chosen === "A" ? dartMoveState.pieceA : dartMoveState.pieceB;
       const fixedPiece  = chosen === "A" ? dartMoveState.pieceB : dartMoveState.pieceA;
@@ -2888,7 +2886,7 @@ function initDartMoveClickHandler() {
       // 다트(다리 두 개가 같은 자리에 겹친 방사선)가 남는다(실측: 무작위 재현에서
       // "필요없는 선" 잔선의 직접 원인이 이 케이스였음).
       if (!_candidate.valid) {
-        setHint(t("note.dart-move.set-hint-11"));
+        setHint(i18n.msg("note.dart-move.set-hint-11"));
         render();
         return;
       }
@@ -2909,7 +2907,7 @@ function initDartMoveClickHandler() {
       dartMoveState.pieceB        = null;
       const _baseW = dartOpenWidth(dartMoveState.cutPoint, pivot2, closeAngle);
       setApplyEnabled(true);
-      setHint(`조각 선택됨 · 드래그로 최대 ${_baseW.toFixed(1)}cm 벌릴 수 있습니다`);
+      setHint(i18n.msg("note.dart-move.set-hint-23", { w: _baseW.toFixed(1) }));
       render();
       return;
     }
@@ -2925,7 +2923,7 @@ function initDartMoveClickHandler() {
       const resultB  = findCutPointBack({ x: cx, y: cy }, segsBack, d.pts, d.formula, B);
 
       if (resultB?.blocked) {
-        setHint(t("note.dart-move.set-hint-12"));
+        setHint(i18n.msg("note.dart-move.set-hint-12"));
         render();
         return;
       }
@@ -2947,9 +2945,9 @@ function initDartMoveClickHandler() {
         dartMoveState.hoverPoint    = null;
         dartMoveState.hoverSegIndex = -1;
         setApplyEnabled(false);
-        setHint(t("note.dart-move.set-hint-13"));
+        setHint(i18n.msg("note.dart-move.set-hint-13"));
       } else {
-        setHint(`뒤판 외곽선 근처를 클릭하세요 x=${cx.toFixed(1)} y=${cy.toFixed(1)}`);
+        setHint(i18n.msg("note.dart-move.set-hint-24", { x: cx.toFixed(1), y: cy.toFixed(1) }));
       }
       render();
       return;
@@ -2987,10 +2985,10 @@ function initDartMoveClickHandler() {
       dartMoveState.hoverPoint    = null;
       dartMoveState.hoverSegIndex = -1;
       setApplyEnabled(false);
-      setHint(t("note.dart-move.set-hint-13"));
+      setHint(i18n.msg("note.dart-move.set-hint-13"));
     } else {
       setApplyEnabled(false);
-      setHint(`앞판 외곽선 근처를 클릭하세요 x=${cx.toFixed(1)} y=${cy.toFixed(1)}`);
+      setHint(i18n.msg("note.dart-move.set-hint-25", { x: cx.toFixed(1), y: cy.toFixed(1) }));
     }
     render();
   });
@@ -3047,7 +3045,7 @@ function initDartMoveClickHandler() {
     const pivot = (dartMoveState.side === "back") ? _getDraftPts()?.E : _getDraftPts()?.BP;
     if (pivot && dartMoveState.cutPoint) {
       const openW = dartOpenWidth(dartMoveState.cutPoint, pivot, dartMoveState.userAngle);
-      setHint(`끝까지 이동: ${openW.toFixed(1)}cm`);
+      setHint(i18n.msg("note.dart-move.set-hint-26", { w: openW.toFixed(1) }));
     }
     render();
   });
@@ -3125,8 +3123,7 @@ function dartRotateTo(e) {
     const baseW = dartOpenWidth(dartMoveState.cutPoint, pivot, base);
     // 스냅됐다는 걸 숨기지 않는다 — 마우스를 따라오지 않는 이유가 보여야 한다.
     const snapped = (resolved.reason === "snap-boundary");
-    setHint(`다트 벌림: ${openW.toFixed(1)}cm / 최대 ${baseW.toFixed(1)}cm`
-      + (snapped ? " — 이 각도는 겹쳐서 가장 가까운 가능 위치로 맞췄습니다" : ""));
+    setHint(i18n.msg(snapped ? "note.dart-move.set-hint-28" : "note.dart-move.set-hint-27", { w: openW.toFixed(1), max: baseW.toFixed(1) }));
     dbg('[resolve]', resolved.reason, 'deg:', (resolved.resolvedAngleRad*180/Math.PI).toFixed(2),
       'eval:', resolved.scan.evaluated, 'refine:', resolved.scan.refined);
     render();
@@ -3170,7 +3167,7 @@ function dartEndDrag(e, why) {
   const finalW = (_p && _pivot && dartMoveState.cutPoint)
     ? dartOpenWidth(dartMoveState.cutPoint, _pivot, dartMoveState.userAngle).toFixed(1)
     : "?";
-  setHint(why === "multi" ? t("note.dart-move.set-hint-16") : `확정: ${finalW}cm — 적용 버튼을 눌러 완료`);
+  setHint(why === "multi" ? i18n.msg("note.dart-move.set-hint-16") : i18n.msg("note.dart-move.set-hint-29", { w: finalW }));
   if (why === "multi") render();
 }
 function dartConsumeGestureClick(e) {
@@ -3200,8 +3197,7 @@ function setBtn(txt, bg, busy) {
 }
 
 function setHint(txt) {
-  const h = document.getElementById("dartMoveHint");
-  if (h) h.textContent = txt;
+  i18n.show(document.getElementById("dartMoveHint"), txt);
 }
 
 // 앞판/뒤판 선택 버튼 행 표시/숨김

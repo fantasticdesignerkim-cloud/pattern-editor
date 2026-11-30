@@ -126,7 +126,7 @@ const ui = () => { const c = BC.check(PROJECT), latest = BC.latest(PROJECT), v =
 // ── 정적: 상태 문구·버튼이 같은 view 에서 나온다 · 옛 일괄 문구 제거 ──
 const UPD = cut("  function updateBodiceCheckpointUI(", "  function onCompleteBodice(");
 ok(/const view = bodiceStatusView\(c, !!latest, !!\(latest && window\.bodiceCheckpoint\.isCurrentBodiceChanged\(project\)\), bodiceFailStr/.test(UPD)
-  && /btn\.disabled = !view\.canComplete/.test(UPD) && /statusNote\.textContent = view\.text/.test(UPD), "0: updateBodiceCheckpointUI = 버튼·문구 모두 bodiceStatusView(같은 check 결과)");
+  && /btn\.disabled = !view\.canComplete/.test(UPD) && /i18n\.show\(statusNote, view\.text\)/.test(UPD), "0: updateBodiceCheckpointUI = 버튼·문구 모두 bodiceStatusView(같은 check 결과)");
 ok(UI_SRC.indexOf('"몸판 변경됨 · 다시 완료 필요 · 세션 전용"') < 0, "0: 변경됨 상태에서 차단 사유를 덮던 일괄 문구 제거");
 
 // ══ 김님 실사용 경로 재현: 박시 A 앞·뒤 곡선 밑단(중심 → 옆선 50) 반영 → 몸판 완료 → 앞 밑단만 수정 → 차단 사유 · 앞뒤 맞춤 → 다시 완료 가능 · 여밈 → 다시 완료 ══
