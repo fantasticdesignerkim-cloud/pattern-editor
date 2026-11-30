@@ -16,27 +16,27 @@
   function sgn(v) { return (v >= 0 ? "+" : "") + f2(v); }
 
   var REASONS = {
-    "no-bodice": "완료된 몸판이 없습니다",
-    "bodice-not-a": "Ⓡ 은 몸판 Ⓐ(교재 A 기본 패턴, 여밈·페플럼·이음선 없음)에서만 제도합니다 — 현재 완료 몸판의 형상이 Ⓐ 와 다릅니다",
-    "bodice-a-reference-missing": "몸판 Ⓐ 비교 형상을 만들 수 없음",
-    "bodice-read-failed": "몸판 형상을 읽을 수 없음",
-    "back-shoulder-dart-not-found": "뒤 어깨 다트를 찾지 못함",
-    "invalid-input": "입력 값을 확인하세요(숫자)",
-    "input-out-of-range": "입력 범위를 확인하세요(어깨 연장·소매 폭선 위치·팔꿈치 둘레 > 0, 소매 길이 > 소매 폭선 위치, 나머지 ≥ 0)",
-    "handle-out-of-range": "곡선 부푼 정도(핸들 계수)는 0.2 ~ 0.6 사이만 입력할 수 있습니다",
-    "underarm-point-not-found": "소매 밑점을 정할 수 없습니다 — 몸판 진동과 소매산이 교차하지 않습니다(곡선 부푼 정도를 확인하세요)",
-    "underarm-point-not-unique": "소매 밑점이 하나로 정해지지 않습니다(교차 · 길이 같음 해가 여럿)",
-    "underarm-length-unmatched": "교차점 아래 봉제 길이를 맞추지 못함(수치)",
-    "underarm-line-invalid": "소매 밑선이 소맷부리 쪽으로 가지 않습니다(입력 확인)",
-    "cuff-corner-conflict": "소맷부리를 굽이 하나로 그릴 수 없습니다 — E 의 중심선 직각과 C 의 밑선 직각 두 직선이 두 끝 앞쪽에서 만나지 않습니다(소맷부리 아래 · 소매 밑선 입력 확인)",
-    "center-butt-mismatch": "앞뒤 소매 중심선이 맞닿지 않음(기하)",
-    "bodice-self-intersection": "파생 몸판 외곽이 자기 교차함(기하)",
-    "self-intersection": "한 장 소매 외곽이 자기 교차함(기하)",
-    "discontinuous": "외곽이 끊김",
-    "no-module": "소매 Ⓡ 모듈을 불러오지 못함",
-    "no-project": "디자인 프로젝트 없음"
+    "no-bodice": i18n.ko("err.sleeve.no-bodice"),
+    "bodice-not-a": i18n.ko("err.sleeve-r.bodice-not-a"),
+    "bodice-a-reference-missing": i18n.ko("err.sleeve.bodice-a-reference-missing"),
+    "bodice-read-failed": i18n.ko("err.sleeve.bodice-read-failed"),
+    "back-shoulder-dart-not-found": i18n.ko("err.sleeve.back-shoulder-dart-not-found"),
+    "invalid-input": i18n.ko("err.sleeve.invalid-input-3"),
+    "input-out-of-range": i18n.ko("err.sleeve-r.input-out-of-range"),
+    "handle-out-of-range": i18n.ko("err.sleeve-r.handle-out-of-range"),
+    "underarm-point-not-found": i18n.ko("err.sleeve-r.underarm-point-not-found"),
+    "underarm-point-not-unique": i18n.ko("err.sleeve-r.underarm-point-not-unique"),
+    "underarm-length-unmatched": i18n.ko("err.sleeve-r.underarm-length-unmatched"),
+    "underarm-line-invalid": i18n.ko("err.sleeve-r.underarm-line-invalid"),
+    "cuff-corner-conflict": i18n.ko("err.sleeve-r.cuff-corner-conflict"),
+    "center-butt-mismatch": i18n.ko("err.sleeve.center-butt-mismatch"),
+    "bodice-self-intersection": i18n.ko("err.sleeve.bodice-self-intersection"),
+    "self-intersection": i18n.ko("err.sleeve.self-intersection-3"),
+    "discontinuous": i18n.ko("err.sleeve.discontinuous-2"),
+    "no-module": i18n.ko("err.sleeve-r.no-module"),
+    "no-project": i18n.ko("err.sleeve.no-project")
   };
-  function failText(r) { return !r ? "" : (REASONS[r.reason] || ("소매 Ⓡ 를 만들 수 없음(" + r.reason + ")")); }
+  function failText(r) { return !r ? "" : (REASONS[r.reason] || (i18n.ko("err.sleeve.cannot-make", { sym: "Ⓡ", code: r.reason }))); }
   function fail(r) { var o = { ok: false, reason: r.reason }; if (r.detail !== undefined) o.detail = r.detail; o.text = failText(o); return o; }
 
   function work(project) { return project && project.working ? project.working : null; }

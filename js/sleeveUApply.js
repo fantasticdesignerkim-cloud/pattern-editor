@@ -16,29 +16,29 @@
   function keys() { return window.designSleeveT ? window.designSleeveT.KEYS.slice() : []; }
 
   var REASONS = {
-    "no-bodice": "완료된 몸판이 없습니다",
-    "bodice-not-a": "Ⓤ 는 몸판 Ⓐ(교재 A 기본 패턴, 여밈·페플럼·이음선 없음)에서만 제도합니다(P.51 «예는 몸판 Ⓐ») — 현재 완료 몸판의 형상이 Ⓐ 와 다릅니다",
-    "bodice-a-reference-missing": "몸판 Ⓐ 비교 형상을 만들 수 없음",
-    "bodice-read-failed": "몸판 형상을 읽을 수 없음",
-    "front-ah-dart-not-found": "앞 AH 다트를 찾지 못함",
-    "front-ah-dart-unclosable": "앞 AH 다트를 닫을 수 없음(입구가 맞지 않음)",
-    "side-dart-out-of-range": "옆 다트 위치는 진동 아랫점 아래 0 초과 · 허리선 위만 입력할 수 있습니다",
-    "invalid-input": "입력 값을 확인하세요(숫자 · 소매길이 필수)",
-    "input-out-of-range": "입력 범위를 확인하세요(경사·직각·비율 > 0 · 소맷부리 비율 ≤ 1 · 소매산 차이 ≥ 0 · ★ 위치 0 < 뒤 < 1, 0 < 앞 ★1 < 앞 ★2 < 1)",
-    "sleeve-length-too-short": "소매길이가 소매산 높이(◉)보다 길어야 합니다",
-    "underarm-point-not-found": "소매 아랫점을 정할 수 없습니다 — 소매 폭선 위에서 소매산이 진동 둘레와 같은 길이가 되는 점이 없습니다",
-    "underarm-point-not-unique": "소매 아랫점이 하나로 정해지지 않습니다(같은 길이 해가 여럿)",
-    "cap-offset-not-converged": "소매산이 진동에서 떨어진 최대 차이를 책 값(0.7 / 0.5 등)에 맞추지 못했습니다 — 소매산 차이·접점 위치·경사를 확인하세요",
-    "cap-length-unmatched": "소매산을 진동 둘레와 같은 길이로 맞추지 못함(수치)",
-    "front-cuff-nonpositive": "앞 소맷부리가 0 이하입니다 — 뒤에서 자른 분량 ● 이 앞 소매 폭보다 큽니다(소맷부리 비율 확인)",
-    "center-butt-mismatch": "앞뒤 소매 중심선이 맞닿지 않음(기하)",
-    "bodice-self-intersection": "파생 몸판 외곽이 자기 교차함(기하)",
-    "self-intersection": "한 장 소매 외곽이 자기 교차함(기하)",
-    "discontinuous": "외곽이 끊김",
-    "no-module": "소매 Ⓤ 모듈을 불러오지 못함",
-    "no-project": "디자인 프로젝트 없음"
+    "no-bodice": i18n.ko("err.sleeve.no-bodice"),
+    "bodice-not-a": i18n.ko("err.sleeve-u.bodice-not-a"),
+    "bodice-a-reference-missing": i18n.ko("err.sleeve.bodice-a-reference-missing"),
+    "bodice-read-failed": i18n.ko("err.sleeve.bodice-read-failed"),
+    "front-ah-dart-not-found": i18n.ko("err.sleeve.front-ah-dart-not-found"),
+    "front-ah-dart-unclosable": i18n.ko("err.sleeve.front-ah-dart-unclosable"),
+    "side-dart-out-of-range": i18n.ko("err.sleeve.side-dart-out-of-range"),
+    "invalid-input": i18n.ko("err.sleeve.invalid-input-2"),
+    "input-out-of-range": i18n.ko("err.sleeve.input-out-of-range"),
+    "sleeve-length-too-short": i18n.ko("err.sleeve.sleeve-length-too-short"),
+    "underarm-point-not-found": i18n.ko("err.sleeve.underarm-point-not-found"),
+    "underarm-point-not-unique": i18n.ko("err.sleeve.underarm-point-not-unique"),
+    "cap-offset-not-converged": i18n.ko("err.sleeve.cap-offset-not-converged"),
+    "cap-length-unmatched": i18n.ko("err.sleeve.cap-length-unmatched"),
+    "front-cuff-nonpositive": i18n.ko("err.sleeve.front-cuff-nonpositive-2"),
+    "center-butt-mismatch": i18n.ko("err.sleeve.center-butt-mismatch"),
+    "bodice-self-intersection": i18n.ko("err.sleeve.bodice-self-intersection"),
+    "self-intersection": i18n.ko("err.sleeve.self-intersection-3"),
+    "discontinuous": i18n.ko("err.sleeve.discontinuous-2"),
+    "no-module": i18n.ko("err.sleeve-u.no-module"),
+    "no-project": i18n.ko("err.sleeve.no-project")
   };
-  function failText(r) { return !r ? "" : (REASONS[r.reason] || ("소매 Ⓤ 를 만들 수 없음(" + r.reason + ")")); }
+  function failText(r) { return !r ? "" : (REASONS[r.reason] || (i18n.ko("err.sleeve.cannot-make", { sym: "Ⓤ", code: r.reason }))); }
   function fail(r) { var o = { ok: false, reason: r.reason }; if (r.detail !== undefined) o.detail = r.detail; o.text = failText(o); return o; }
 
   function work(project) { return project && project.working ? project.working : null; }

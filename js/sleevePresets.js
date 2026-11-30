@@ -39,7 +39,7 @@
   var EMPTY = Object.freeze([]);
 
   var PENDING_NOTE = t("note.sleeve-presets.pending-note-1");
-  var BLOCKED = "이 소매의 제도 쪽을 아직 판독하지 않았다(P036 은 장 표지·개요만 — 수치·절차 없음). 쪽 판독 후 별도 착수";
+  var BLOCKED = t("err.sleeve-presets.blocked");
 
   // 레코드 = 실행 가능한 프리셋. method 는 designSleeveA 의 제도 방식 이름.
   var RECORDS = [
@@ -301,7 +301,7 @@
   }
 
   // 반소매(P.46–48)의 아직 구현하지 않은 변형: 제목만 판독(2026-10-13) — 본문·도해 해석과 김님 확정 전이라 보류(blockedBy 를 들고 있다).
-  var SHORT_BLOCKED = "제목만 판독했다(P.46–48) — 본문·도해 해석과 김님의 도메인 확정(치수·분량·마무리)이 아직 없다. 변형마다 읽기 전용 해석 → 승인 후 별도 착수";
+  var SHORT_BLOCKED = t("err.sleeve-presets.short-blocked");
   function shortPending(symbol, title, page) {
     return { id: "bunka-sleeve-" + symbol, symbol: symbol, label: symbol + " · " + title, page: page, availability: "pending-page",
       presetId: null, blockedBy: SHORT_BLOCKED, note: PENDING_NOTE };

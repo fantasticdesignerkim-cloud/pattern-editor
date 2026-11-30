@@ -22,35 +22,35 @@
   function sgn(v) { return (v >= 0 ? "+" : "") + f2(v); }
 
   var REASONS = {
-    "no-sleeve-a": "Ⓖ 의 출발 소매 Ⓐ 를 만들 수 없음",
-    "invalid-sleeve-a": "Ⓐ 소매 형상을 읽을 수 없음",
-    "invalid-width": "소매폭을 읽을 수 없음",
-    "invalid-tuck": "턱 분량은 0 보다 크고 2cm 이하여야 합니다(책: 1곳 2cm 가 최대)",
-    "invalid-star": "★(가운데 상승)은 0 보다 커야 합니다",
-    "star-too-large": "★ 가 소매산 높이에 비해 너무 커서 소매 Ⓖ 지원 범위 밖입니다(기하)",
-    "tuck-star-incompatible": "이 턱 분량과 ★ 조합으로는 b 절개를 같은 분량으로 벌릴 수 없습니다 — 소매 Ⓖ 지원 범위 밖(기하). 턱 분량이나 ★ 를 바꿔 보세요",
-    "pieces-overlap": "이 조합에서는 안쪽·바깥 조각이 겹칩니다 — 소매 Ⓖ 지원 범위 밖(기하)",
-    "b-apex-invalid": "b 턱의 접는 꼭짓점을 잡을 수 없습니다 — 소매 Ⓖ 지원 범위 밖(기하)",
-    "cut-below-half": "절개선 위끝이 소매산 2등분 선 아래입니다 — 소매 Ⓖ 지원 범위 밖(기하)",
-    "redraw-inflection": "진동밑~b 위끝 재제도가 원래 소매산보다 많이 굽이칩니다 — 소매 Ⓖ 지원 범위 밖(기하)",
-    "redraw-crosses-fold": "재제도 곡선이 b 접는 선을 넘어갑니다 — 소매 Ⓖ 지원 범위 밖(기하)",
-    "redraw-g1-break": "재제도 이음이 매끄럽지 않습니다",
-    "width-too-narrow": "소매산 2등분 선이 좁아 ±3cm 절개선을 넣을 수 없습니다 — 소매 Ⓖ 지원 범위 밖(기하)",
-    "no-cap-intersection": "절개선이 소매산 곡선과 만나지 않음",
-    "tuck-too-large": "턱 분량이 기준점~소매산 거리보다 커서 소매 Ⓖ 지원 범위 밖입니다(기하)",
-    "tuck-too-deep": "접힌 턱이 이웃 조각 밖까지 들어가 소매 Ⓖ 지원 범위 밖입니다(기하)",
-    "tuck-direction": "벌림 방향이 바깥이 아님",
-    "cap-unmeasured": "소매산 길이를 잴 수 없음",
-    "self-intersection": "소매 외곽이 자기 교차함(기하)",
-    "discontinuous": "소매 외곽이 끊김",
-    "invalid-input": "입력 값을 확인하세요",
-    "no-module": "소매 Ⓖ 모듈을 불러오지 못함"
+    "no-sleeve-a": i18n.ko("err.sleeve-g.no-sleeve-a"),
+    "invalid-sleeve-a": i18n.ko("err.sleeve.invalid-sleeve-a"),
+    "invalid-width": i18n.ko("err.sleeve.invalid-width"),
+    "invalid-tuck": i18n.ko("err.sleeve-g.invalid-tuck"),
+    "invalid-star": i18n.ko("err.sleeve-g.invalid-star"),
+    "star-too-large": i18n.ko("err.sleeve-g.star-too-large"),
+    "tuck-star-incompatible": i18n.ko("err.sleeve-g.tuck-star-incompatible"),
+    "pieces-overlap": i18n.ko("err.sleeve-g.pieces-overlap"),
+    "b-apex-invalid": i18n.ko("err.sleeve-g.b-apex-invalid"),
+    "cut-below-half": i18n.ko("err.sleeve-g.cut-below-half"),
+    "redraw-inflection": i18n.ko("err.sleeve-g.redraw-inflection"),
+    "redraw-crosses-fold": i18n.ko("err.sleeve-g.redraw-crosses-fold"),
+    "redraw-g1-break": i18n.ko("err.sleeve-g.redraw-g1-break"),
+    "width-too-narrow": i18n.ko("err.sleeve-g.width-too-narrow"),
+    "no-cap-intersection": i18n.ko("err.sleeve.no-cap-intersection"),
+    "tuck-too-large": i18n.ko("err.sleeve-g.tuck-too-large"),
+    "tuck-too-deep": i18n.ko("err.sleeve-g.tuck-too-deep"),
+    "tuck-direction": i18n.ko("err.sleeve.tuck-direction"),
+    "cap-unmeasured": i18n.ko("err.sleeve.cap-unmeasured"),
+    "self-intersection": i18n.ko("err.sleeve.self-intersection"),
+    "discontinuous": i18n.ko("err.sleeve.discontinuous"),
+    "invalid-input": i18n.ko("err.sleeve.invalid-input"),
+    "no-module": i18n.ko("err.sleeve-g.no-module")
   };
   function failText(r) {
     if (!r) return "";
     var SAA = window.sleeveAApply;
     if (r.stage === "A" && SAA) return "출발 소매 Ⓐ: " + SAA.failText(r);
-    return REASONS[r.reason] || ("소매 Ⓖ 를 만들 수 없음(" + r.reason + ")");
+    return REASONS[r.reason] || (i18n.ko("err.sleeve.cannot-make", { sym: "Ⓖ", code: r.reason }));
   }
   function fail(r, stage) { var o = { ok: false, reason: r.reason }; if (r.detail !== undefined) o.detail = r.detail; if (r.outOfSupportedRange) o.outOfSupportedRange = true; if (stage) o.stage = stage; o.text = failText(o); return o; }
 
@@ -79,7 +79,7 @@
   }
   function apply(project, params) {
     var w = work(project);
-    if (!w || !w.geometry) { var e = { ok: false, reason: "no-project" }; e.text = "디자인 프로젝트 없음"; return e; }
+    if (!w || !w.geometry) { var e = { ok: false, reason: "no-project" }; e.text = i18n.ko("err.sleeve.no-project"); return e; }
     var p = { sleeveLengthCm: params && params.sleeveLengthCm, tuckCm: params && params.tuckCm, starCm: params && params.starCm };
     var r = draft(project, p.sleeveLengthCm, p.tuckCm, p.starCm);
     if (!r.ok) return r;

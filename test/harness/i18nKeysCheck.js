@@ -55,7 +55,7 @@ ok(keys("ko").every(k => /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(base(k))), "2: 키 �
   (html.match(/data-i18n="([^"]+)"/g) || []).forEach(m => used.add(m.slice(11, -1)));
   (html.match(/data-i18n-attr="([^"]+)"/g) || []).forEach(m => m.slice(16, -1).split(";").forEach(p => { const i = p.indexOf(":"); if (i > 0) used.add(p.slice(i + 1).trim()); }));
   fs.readdirSync(path.join(ROOT, "js")).filter(f => /\.js$/.test(f)).forEach(f => {
-    const s = read("js/" + f); let m; const re = /(?:^|[^A-Za-z0-9_$.])(?:i18n\.)?t\(\s*["']([a-z0-9.\-_]+)["']/g;
+    const s = read("js/" + f); let m; const re = /(?:^|[^A-Za-z0-9_$.])(?:(?:i18n\.|globalThis\.)?t|i18n\.(?:msg|ko))\(\s*["']([a-z0-9.\-_]+)["']\s*[,)]/g;
     while ((m = re.exec(s))) used.add(m[1]);
   });
   const miss = [...used].filter(k => !(k in D.ko) && !(k + "_other" in D.ko));
@@ -103,7 +103,9 @@ ok(/<span class="ax-theme-label" data-i18n="header\.menu\.language">언어<\/spa
   //   주석·script 안의 «진동» 은 화면 글자가 아니라 그대로 둔다(vis 는 그 부분을 지운 글자). JS 가 만드는 글자의 옛 표기는 2b 뒷부분·2c 범위 — 여기서 검사하지 않는다.
   ok(!/소매 폭선/.test(vis) && !/진동/.test(vis), "5: index.html 화면 글자에 옛 합성어(소매 폭선 · 진동…) 없음");
   ok(/소매통선/.test(vis) && /암홀선/.test(vis) && /암홀 아랫점/.test(vis) && /암홀 호/.test(vis) && /암홀 합류/.test(vis), "5: 바꾼 합성어(소매통선 · 암홀선 · 암홀 아랫점 · 암홀 호 · 암홀 합류)");
-  ok(Object.keys(D.ko).every(k => !/카라|BL 등길이|소매 폭(?!선)/.test(D.ko[k])), "5: ko 사전 값에도 옛 표기 없음");
+  // i18n.ko 로 읽는 키 = 저장·지문·완료본에 들어가는 글자 → 표기를 바꾸지 않는다(바이트 유지 · 2b-4a). 화면에만 쓰는 값만 검사한다.
+  const stored = new Set(); fs.readdirSync(path.join(ROOT, "js")).filter(f => /\.js$/.test(f)).forEach(f => { for (const m of read("js/" + f).matchAll(/i18n\.ko\(\s*"([a-z0-9.\-]+)"/g)) stored.add(m[1]); });
+  ok(Object.keys(D.ko).filter(k => !stored.has(k)).every(k => !/카라|BL 등길이|소매 폭(?!선)/.test(D.ko[k])), "5: ko 사전 값에도 옛 표기 없음(저장되는 i18n.ko 키 제외)");
 }
 
 // §5 (2b 앞부분) 알림·확인 창: storage.js 의 alert 17곳 · projectFile.js 열기 확인 2곳은 사전 키로 만든다(글자 리터럴 없음)

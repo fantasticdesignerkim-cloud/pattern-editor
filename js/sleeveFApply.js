@@ -27,30 +27,30 @@
   function sgn(v) { return (v >= 0 ? "+" : "") + f2(v); }
 
   var REASONS = {
-    "no-sleeve-a": "Ⓕ 의 출발 소매 Ⓐ 를 만들 수 없음",
-    "invalid-sleeve-a": "Ⓐ 소매 형상을 읽을 수 없음",
-    "invalid-width": "소매폭을 읽을 수 없음",
-    "invalid-tuck": "턱 분량은 0 보다 크고 3cm 이하여야 합니다(책: 1곳 3cm 가 최대)",
-    "width-too-narrow": "소매폭이 좁아 중심 ±3cm 절개선을 넣을 수 없습니다 — 소매 Ⓕ 지원 범위 밖",
-    "no-cap-intersection": "절개선이 소매산 곡선과 만나지 않음",
-    "tuck-too-large": "턱 분량이 기준점~소매산 거리보다 커서 소매 Ⓕ 지원 범위 밖입니다",
-    "tuck-too-deep": "접힌 턱이 이웃 조각 밖까지 들어가 소매 Ⓕ 지원 범위 밖입니다",
-    "tuck-direction": "벌림 방향이 바깥이 아님",
-    "fold-mismatch": "턱을 접은 형상이 소매 Ⓐ 와 맞지 않음",
-    "fold-layer-mismatch": "접힌 턱 천이 소매산 봉제선에 놓이지 않음",
-    "folded-cap-kink": "턱을 접은 소매산에 꺾임이 있음 — 소매 Ⓕ 지원 범위 밖",
-    "hem-opened": "소맷부리가 기준점에서 벌어짐",
-    "cap-unmeasured": "소매산 길이를 잴 수 없음",
-    "self-intersection": "소매 외곽이 자기 교차함",
-    "discontinuous": "소매 외곽이 끊김",
-    "invalid-input": "입력 값을 확인하세요",
-    "no-module": "소매 Ⓕ 모듈을 불러오지 못함"
+    "no-sleeve-a": i18n.ko("err.sleeve-f.no-sleeve-a"),
+    "invalid-sleeve-a": i18n.ko("err.sleeve.invalid-sleeve-a"),
+    "invalid-width": i18n.ko("err.sleeve.invalid-width"),
+    "invalid-tuck": i18n.ko("err.sleeve-f.invalid-tuck"),
+    "width-too-narrow": i18n.ko("err.sleeve-f.width-too-narrow"),
+    "no-cap-intersection": i18n.ko("err.sleeve.no-cap-intersection"),
+    "tuck-too-large": i18n.ko("err.sleeve-f.tuck-too-large"),
+    "tuck-too-deep": i18n.ko("err.sleeve-f.tuck-too-deep"),
+    "tuck-direction": i18n.ko("err.sleeve.tuck-direction"),
+    "fold-mismatch": i18n.ko("err.sleeve-f.fold-mismatch"),
+    "fold-layer-mismatch": i18n.ko("err.sleeve-f.fold-layer-mismatch"),
+    "folded-cap-kink": i18n.ko("err.sleeve-f.folded-cap-kink"),
+    "hem-opened": i18n.ko("err.sleeve-f.hem-opened"),
+    "cap-unmeasured": i18n.ko("err.sleeve.cap-unmeasured"),
+    "self-intersection": i18n.ko("err.sleeve.self-intersection-2"),
+    "discontinuous": i18n.ko("err.sleeve.discontinuous"),
+    "invalid-input": i18n.ko("err.sleeve.invalid-input"),
+    "no-module": i18n.ko("err.sleeve-f.no-module")
   };
   function failText(r) {
     if (!r) return "";
     var SAA = window.sleeveAApply;
     if (r.stage === "A" && SAA) return "출발 소매 Ⓐ: " + SAA.failText(r);
-    return REASONS[r.reason] || ("소매 Ⓕ 를 만들 수 없음(" + r.reason + ")");
+    return REASONS[r.reason] || (i18n.ko("err.sleeve.cannot-make", { sym: "Ⓕ", code: r.reason }));
   }
   function fail(r, stage) { var o = { ok: false, reason: r.reason }; if (r.detail !== undefined) o.detail = r.detail; if (r.outOfSupportedRange) o.outOfSupportedRange = true; if (stage) o.stage = stage; o.text = failText(o); return o; }
 
@@ -79,7 +79,7 @@
   }
   function apply(project, params) {
     var w = work(project);
-    if (!w || !w.geometry) { var e = { ok: false, reason: "no-project" }; e.text = "디자인 프로젝트 없음"; return e; }
+    if (!w || !w.geometry) { var e = { ok: false, reason: "no-project" }; e.text = i18n.ko("err.sleeve.no-project"); return e; }
     var len = params && params.sleeveLengthCm, tk = params && params.tuckCm;
     var r = draft(project, len, tk);
     if (!r.ok) return r;

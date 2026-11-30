@@ -27,13 +27,13 @@
   // 입력 → {ok, intent|null(같은 길이 = 저장 안 함), reason}. 거부는 이유 코드와 문구를 함께.
   function normalizeIntent(input) {
     var mode = input && input.mode;
-    if (!MODES[mode]) return { ok: false, reason: "intent-mode", text: "옆선 의도 선택이 올바르지 않음" };
+    if (!MODES[mode]) return { ok: false, reason: "intent-mode", text: t("err.side-seam-magnet.normalize-intent-1") };
     if (mode === "equal") return { ok: true, intent: null };
     var raw = input.easeCm;
     var e = (typeof raw === "string") ? (raw.trim() === "" ? NaN : Number(raw)) : raw;
-    if (typeof e !== "number" || !isFinite(e)) return { ok: false, reason: "intent-ease-nan", text: "여유량(cm)을 숫자로 입력하세요" };
-    if (e <= 0) return { ok: false, reason: "intent-ease-nonpositive", text: "여유량은 0 보다 커야 합니다(0 이면 «같은 길이»)" };
-    if (e > MAX_EASE_CM) return { ok: false, reason: "intent-ease-range", text: "여유량 " + MAX_EASE_CM + "cm 초과는 받지 않습니다(입력 상한)" };
+    if (typeof e !== "number" || !isFinite(e)) return { ok: false, reason: "intent-ease-nan", text: t("err.side-seam-magnet.normalize-intent-2") };
+    if (e <= 0) return { ok: false, reason: "intent-ease-nonpositive", text: t("err.side-seam-magnet.normalize-intent-3") };
+    if (e > MAX_EASE_CM) return { ok: false, reason: "intent-ease-range", text: t("err.side-seam-magnet.ease-range", { max: MAX_EASE_CM }) };
     return { ok: true, intent: { mode: mode, easeCm: round4(e) } };
   }
   // 저장된 값 검증(손상·수기 변경 방지). null/undefined = 같은 길이.
@@ -89,16 +89,16 @@
     return out;
   }
   var REASON_TEXT = {
-    "too-short": "목표가 이 구간을 곧게 편 길이보다 짧음 — 이 점으로는 불가",
-    degenerate: "이 위치에서는 점을 움직여도 길이가 변하지 않음 — 자석 없음",
-    "no-converge": "이 점·핸들 자유도로 목표 길이에 닿는 해를 찾지 못함",
-    invalid: "길이를 잴 수 없는 형상",
-    "invalid-shape": "붙일 위치에서 선이 꼬이거나 외곽과 교차 — 스냅 안 함",
-    "self-cross": "붙일 위치에서 선이 자기 자신과 교차 — 스냅 안 함",
-    "kept-cross": "붙일 위치에서 선이 남은 외곽과 교차 — 스냅 안 함",
-    far: "목표 길이 위치까지 멀다(가까이 가면 붙음)"
+    "too-short": function () { return t("err.side-seam-magnet.too-short"); },
+    degenerate: function () { return t("err.side-seam-magnet.degenerate"); },
+    "no-converge": function () { return t("err.side-seam-magnet.no-converge"); },
+    invalid: function () { return t("err.side-seam-magnet.invalid"); },
+    "invalid-shape": function () { return t("err.side-seam-magnet.invalid-shape"); },
+    "self-cross": function () { return t("err.side-seam-magnet.self-cross"); },
+    "kept-cross": function () { return t("err.side-seam-magnet.kept-cross"); },
+    far: function () { return t("err.side-seam-magnet.far"); }
   };
-  function reasonText(code) { return REASON_TEXT[code] || code || ""; }
+  function reasonText(code) { return REASON_TEXT[code] ? REASON_TEXT[code]() : code || ""; }
 
   var api = Object.freeze({ ACQUIRE_PX: ACQUIRE_PX, RELEASE_PX: RELEASE_PX, MAX_EASE_CM: MAX_EASE_CM,
     normalizeIntent: normalizeIntent, validStored: validStored, targetDiff: targetDiff, targetFor: targetFor, intentText: intentText,

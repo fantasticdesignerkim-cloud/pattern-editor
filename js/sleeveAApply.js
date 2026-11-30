@@ -21,33 +21,33 @@
 
   // 사유 → 한글. 엔진 reason 을 그대로 두고(코드 분기용) 화면용 문장만 만든다.
   var REASONS = {
-    "no-project": "디자인 프로젝트 없음",
-    "no-bodice": "몸판을 먼저 완료해야 합니다",
-    "invalid-armhole-length": "몸판 진동둘레(앞·뒤 AH)를 읽을 수 없음",
-    "no-armhole": "몸판 진동선을 찾을 수 없음",
-    "ambiguous-shoulder-point": "진동 어깨점을 하나로 정할 수 없음",
-    "ambiguous-underarm": "진동 아랫점(옆선 끝)을 하나로 정할 수 없음",
-    "armhole-chain-unsupported": "진동선이 이어지지 않아 지원하지 않는 형태",
-    "armhole-dart-missing": "열린 AH 다트의 다리를 찾을 수 없음",
-    "armhole-dart-unclosable": "AH 다트를 닫아도 입구가 맞지 않음",
-    "shoulder-dart-missing": "어깨선이 끊겼는데 어깨 다트 다리가 없음",
-    "shoulder-dart-unclosable": "어깨 다트를 닫아도 입구가 맞지 않음",
-    "armhole-underarm-mismatch": "앞·뒤 진동 아랫점 높이가 달라 지원하지 않는 몸판(진동이 회전·이동된 몸판)",
-    "armhole-placement-unverified": "다트 닫힘의 배치 회전만으로 설명되지 않는 진동 변형(진동 위 기준점 절개 등) — 측정 기준(원리) 판단이 필요해 아직 지원하지 않는 몸판",
-    "armhole-restore-unverified": "원형 등가 복원 기록(절개·허리 이음)이 몸판 형상과 맞지 않음 — 추측하지 않고 멈춤",
-    "armhole-restore-ambiguous": "원형 등가 복원 기록이 둘 이상 겹침 — 판단 필요",
-    "invalid-shoulder-height": "어깨 높이(어깨점→진동 아랫점)가 0 이하",
-    "invalid-sleeve-length": "소매길이 값 확인(소매산 높이+1cm 이상이어야 함)",
-    "invalid-elbow-length": "팔꿈치 길이 값 확인",
-    "cap-height-exceeds-line": "소매산 높이가 SP→소매 아랫점 직선보다 큼",
-    "adjust-exceeds-curve": "이세 조정량이 소매산 곡선 끝 구간을 넘음",
-    "self-intersection": "소매 외곽이 자기 교차함",
-    "cap-apex-not-sp": "소매산 곡선이 SP 위로 솟음",
-    "no-module": "소매 Ⓐ 모듈을 불러오지 못함"
+    "no-project": i18n.ko("err.sleeve.no-project"),
+    "no-bodice": i18n.ko("err.sleeve-a.no-bodice"),
+    "invalid-armhole-length": i18n.ko("err.sleeve-a.invalid-armhole-length"),
+    "no-armhole": i18n.ko("err.sleeve-a.no-armhole"),
+    "ambiguous-shoulder-point": i18n.ko("err.sleeve-a.ambiguous-shoulder-point"),
+    "ambiguous-underarm": i18n.ko("err.sleeve-a.ambiguous-underarm"),
+    "armhole-chain-unsupported": i18n.ko("err.sleeve-a.armhole-chain-unsupported"),
+    "armhole-dart-missing": i18n.ko("err.sleeve-a.armhole-dart-missing"),
+    "armhole-dart-unclosable": i18n.ko("err.sleeve-a.armhole-dart-unclosable"),
+    "shoulder-dart-missing": i18n.ko("err.sleeve-a.shoulder-dart-missing"),
+    "shoulder-dart-unclosable": i18n.ko("err.sleeve-a.shoulder-dart-unclosable"),
+    "armhole-underarm-mismatch": i18n.ko("err.sleeve-a.armhole-underarm-mismatch"),
+    "armhole-placement-unverified": i18n.ko("err.sleeve-a.armhole-placement-unverified"),
+    "armhole-restore-unverified": i18n.ko("err.sleeve-a.armhole-restore-unverified"),
+    "armhole-restore-ambiguous": i18n.ko("err.sleeve-a.armhole-restore-ambiguous"),
+    "invalid-shoulder-height": i18n.ko("err.sleeve-a.invalid-shoulder-height"),
+    "invalid-sleeve-length": i18n.ko("err.sleeve-a.invalid-sleeve-length"),
+    "invalid-elbow-length": i18n.ko("err.sleeve-a.invalid-elbow-length"),
+    "cap-height-exceeds-line": i18n.ko("err.sleeve-a.cap-height-exceeds-line"),
+    "adjust-exceeds-curve": i18n.ko("err.sleeve-a.adjust-exceeds-curve"),
+    "self-intersection": i18n.ko("err.sleeve.self-intersection-2"),
+    "cap-apex-not-sp": i18n.ko("err.sleeve-a.cap-apex-not-sp"),
+    "no-module": i18n.ko("err.sleeve-a.no-module")
   };
   function failText(r) {
     if (!r) return "";
-    var base = REASONS[r.reason] || ("소매 Ⓐ 를 만들 수 없음(" + r.reason + ")");
+    var base = REASONS[r.reason] || (i18n.ko("err.sleeve.cannot-make", { sym: "Ⓐ", code: r.reason }));
     var pc = r.piece ? pieceKo(r.piece) : "";
     var det = "";
     if (fin(r.detail)) det = " · " + f2(r.detail);
@@ -89,13 +89,13 @@
     var len = params && params.sleeveLengthCm, cuff = params && params.cuff, elbow = params && params.elbowLengthCm;
     if (!cuff) { var r0 = draftBody(project, len, elbow); return r0.ok ? { ok: true, sleeve: r0, cuff: null } : r0; }
     var DCF = (typeof window !== "undefined") && window.designCuff;
-    if (!DCF) { var m = { ok: false, reason: "no-module", stage: "cuff" }; m.text = "커프스 모듈을 불러오지 못함"; return m; }
-    var v = DCF.validate(cuff); if (!v.ok) return { ok: false, reason: "cuff-" + v.reason, stage: "cuff", detail: v.detail, text: "커프스: " + v.text };
+    if (!DCF) { var m = { ok: false, reason: "no-module", stage: "cuff" }; m.text = i18n.ko("err.sleeve-a.cuff-no-module"); return m; }
+    var v = DCF.validate(cuff); if (!v.ok) return { ok: false, reason: "cuff-" + v.reason, stage: "cuff", detail: v.detail, text: i18n.ko("err.sleeve-a.cuff", { text: v.text }) };
     var body = DCF.bodyLengthOf(len, cuff);
-    if (body == null) return { ok: false, reason: "cuff-body-length-nonpositive", stage: "cuff", text: "커프스: " + DCF.TEXT["body-length-nonpositive"] };
+    if (body == null) return { ok: false, reason: "cuff-body-length-nonpositive", stage: "cuff", text: i18n.ko("err.sleeve-a.cuff", { text: DCF.TEXT["body-length-nonpositive"] }) };
     var r = draftBody(project, body, elbow); if (!r.ok) return r;
     var c = DCF.draft(r.geometry, cuff);
-    if (!c.ok) return { ok: false, reason: "cuff-" + c.reason, stage: "cuff", detail: c.detail, text: "커프스: " + c.text + cuffDetail(c) };
+    if (!c.ok) return { ok: false, reason: "cuff-" + c.reason, stage: "cuff", detail: c.detail, text: i18n.ko("err.sleeve-a.cuff", { text: c.text + cuffDetail(c) }) };
     return { ok: true, sleeve: r, cuff: c };
   }
   function cuffDetail(c) {

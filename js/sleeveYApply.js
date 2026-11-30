@@ -17,25 +17,25 @@
   function keys() { return window.designSleeveY ? window.designSleeveY.KEYS.slice() : []; }
 
   var REASONS = {
-    "no-bodice": "완료된 몸판이 없습니다",
-    "bodice-not-a": "Ⓨ 는 몸판 Ⓐ(교재 A 기본 패턴, 여밈·페플럼·이음선 없음)에서만 제도합니다(P.55 «아래 예는 몸판 Ⓐ 를 사용») — 현재 완료 몸판의 형상이 Ⓐ 와 다릅니다",
-    "bodice-a-reference-missing": "몸판 Ⓐ 비교 형상을 만들 수 없음",
-    "bodice-read-failed": "몸판 형상을 읽을 수 없음",
-    "front-ah-dart-not-found": "앞 AH 다트를 찾지 못함",
-    "front-ah-dart-unclosable": "앞 AH 다트를 닫을 수 없음(입구가 맞지 않음)",
-    "side-dart-out-of-range": "옆 다트 위치가 옆선 길이 밖입니다(진동 아랫점 ~ 허리 사이)",
-    "invalid-input": "입력 값을 확인하세요(숫자)",
-    "input-out-of-range": "입력 범위를 확인하세요(소매길이 > 0 · 끝 내림 ≥ 0 · 옆 다트 위치 > 0 · 합류점 > 0)",
-    "right-angle-not-downward": "끝 내림이 너무 커서 새 어깨선에 직각인 방향이 아래를 향하지 않습니다",
-    "join-out-of-range": "합류점(진동 아랫점에서 호)이 원래 진동 길이 안에 있어야 합니다",
-    "join-tangent-degenerate": "합류점의 진동 접선을 정할 수 없음(기하)",
-    "join-curve-infeasible": "E 에서 직각으로 출발해 합류점에 접선으로 닿는 곡선이 원래 종이 안으로 들어가지 않고는 그려지지 않습니다 — 합류점·소매길이를 확인하세요(제1법칙)",
-    "self-intersection": "몸판 일체형 외곽이 자기 교차함(제1법칙)",
-    "discontinuous": "외곽이 끊김",
-    "no-module": "소매 Ⓨ 모듈을 불러오지 못함",
-    "no-project": "디자인 프로젝트 없음"
+    "no-bodice": i18n.ko("err.sleeve.no-bodice"),
+    "bodice-not-a": i18n.ko("err.sleeve-y.bodice-not-a"),
+    "bodice-a-reference-missing": i18n.ko("err.sleeve.bodice-a-reference-missing"),
+    "bodice-read-failed": i18n.ko("err.sleeve.bodice-read-failed"),
+    "front-ah-dart-not-found": i18n.ko("err.sleeve.front-ah-dart-not-found"),
+    "front-ah-dart-unclosable": i18n.ko("err.sleeve.front-ah-dart-unclosable"),
+    "side-dart-out-of-range": i18n.ko("err.sleeve.side-dart-out-of-range-2"),
+    "invalid-input": i18n.ko("err.sleeve.invalid-input-3"),
+    "input-out-of-range": i18n.ko("err.sleeve-y.input-out-of-range"),
+    "right-angle-not-downward": i18n.ko("err.sleeve-y.right-angle-not-downward"),
+    "join-out-of-range": i18n.ko("err.sleeve-y.join-out-of-range"),
+    "join-tangent-degenerate": i18n.ko("err.sleeve-y.join-tangent-degenerate"),
+    "join-curve-infeasible": i18n.ko("err.sleeve-y.join-curve-infeasible"),
+    "self-intersection": i18n.ko("err.sleeve.self-intersection-4"),
+    "discontinuous": i18n.ko("err.sleeve.discontinuous-2"),
+    "no-module": i18n.ko("err.sleeve-y.no-module"),
+    "no-project": i18n.ko("err.sleeve.no-project")
   };
-  function failText(r) { return !r ? "" : (REASONS[r.reason] || ("소매 Ⓨ 를 만들 수 없음(" + r.reason + ")")); }
+  function failText(r) { return !r ? "" : (REASONS[r.reason] || (i18n.ko("err.sleeve.cannot-make", { sym: "Ⓨ", code: r.reason }))); }
   function fail(r) { var o = { ok: false, reason: r.reason }; if (r.detail !== undefined) o.detail = r.detail; o.text = failText(o); return o; }
 
   function work(project) { return project && project.working ? project.working : null; }

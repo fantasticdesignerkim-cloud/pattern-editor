@@ -19,21 +19,21 @@
   function keys() { return rKeys().concat(S_KEYS); }
 
   var REASONS = {
-    "invalid-input": "입력 값을 확인하세요(숫자)",
-    "input-out-of-range": "총 벌림·띠 바깥 개더 범위는 0 이상만 입력할 수 있습니다",
-    "gather-zone-too-long": "띠 바깥 개더 범위가 반쪽 소매산(새 SP → 소매 밑점) 길이보다 깁니다",
-    "no-r-draft": "Ⓡ 제도 결과가 없음",
-    "r-geometry-unreadable": "Ⓡ 한 장 소매 형상을 읽을 수 없음",
-    "discontinuous": "외곽이 끊김",
-    "self-intersection": "한 장 소매 외곽이 자기 교차함(기하)",
-    "no-module": "소매 Ⓢ 모듈을 불러오지 못함",
-    "no-project": "디자인 프로젝트 없음"
+    "invalid-input": i18n.ko("err.sleeve.invalid-input-3"),
+    "input-out-of-range": i18n.ko("err.sleeve-s.input-out-of-range"),
+    "gather-zone-too-long": i18n.ko("err.sleeve-s.gather-zone-too-long"),
+    "no-r-draft": i18n.ko("err.sleeve-s.no-r-draft"),
+    "r-geometry-unreadable": i18n.ko("err.sleeve-s.r-geometry-unreadable"),
+    "discontinuous": i18n.ko("err.sleeve.discontinuous-2"),
+    "self-intersection": i18n.ko("err.sleeve.self-intersection-3"),
+    "no-module": i18n.ko("err.sleeve-s.no-module"),
+    "no-project": i18n.ko("err.sleeve.no-project")
   };
   function failText(r) {
     if (!r) return "";
     if (REASONS[r.reason]) return REASONS[r.reason];
     var RA = window.sleeveRApply, t = RA && RA.failText ? RA.failText(r) : "";   // Ⓡ 단계 거부(몸판 Ⓐ 아님 · 큰 둘레 충돌 등)는 Ⓡ 사유 그대로
-    return t ? "Ⓡ 단계: " + t : ("소매 Ⓢ 를 만들 수 없음(" + r.reason + ")");
+    return t ? "Ⓡ 단계: " + t : (i18n.ko("err.sleeve.cannot-make", { sym: "Ⓢ", code: r.reason }));
   }
   function fail(r) { var o = { ok: false, reason: r.reason }; if (r.detail !== undefined) o.detail = r.detail; o.text = failText(o); return o; }
 

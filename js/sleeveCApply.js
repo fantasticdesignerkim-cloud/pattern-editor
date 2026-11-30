@@ -34,37 +34,37 @@
 
   // Ⓒ 엔진 사유 → 사용자 문구. 코드 분기는 reason 으로, 화면용 문장만 만든다. Ⓐ 단계 사유는 sleeveAApply.failText 에 위임.
   var REASONS = {
-    "invalid-elbow-length": "팔꿈치 길이 EL 값을 확인하세요(0 보다 큰 수)",
-    "elbow-too-close-to-hem": "EL 이 소맷부리에 너무 가깝습니다(EL 아래 길이 1cm 이상 필요) — EL 을 줄이세요",
-    "elbow-above-underarm": "EL 이 아랫점·절개축 소매산 교점보다 위에 있습니다 — EL 을 늘리세요",
-    "cuff-chain-impossible": "소맷부리 구간(●·2●)과 다리끝 1cm 내림으로 완성 가정선을 그릴 수 없습니다 — 소매 Ⓒ 지원 범위 밖",
-    "back-leg-ends-crossed": "뒤 다트 다리끝이 뒤 절개축을 넘어갑니다 — 소매 Ⓒ 지원 범위 밖",
-    "back-wedge-degenerate": "뒤 EL 쐐기 폭이 0 이하입니다 — 소매 Ⓒ 지원 범위 밖",
-    "back-dart-not-open": "뒤 쐐기를 맞대면 뒤 다트가 벌어지지 않습니다 — 소매 Ⓒ 지원 범위 밖",
-    "front-seam-parallel": "앞 옆선 두 조각이 만나지 않습니다(평행) — 소매 Ⓒ 지원 범위 밖",
-    "front-no-overlap": "앞 EL 절개에서 겹침이 생기지 않습니다 — 소매 Ⓒ 지원 범위 밖",
-    "cuff-curve-degenerate": "소맷부리 마무리 곡선을 그릴 수 없습니다(구간이 퇴화)",
-    "cuff-curve-g1-break": "소맷부리 마무리 곡선 이음이 매끄럽지 않습니다",
-    "cuff-curve-inflection": "소맷부리 마무리 곡선에 변곡이 생깁니다 — 소매 Ⓒ 지원 범위 밖",
-    "redraw-window-invalid": "소매산 재제도 구간을 잡을 수 없습니다(꺾임이 너무 가깝거나 짧음)",
-    "redraw-g1-break": "소매산 재제도 이음이 매끄럽지 않습니다",
-    "redraw-extra-inflection": "소매산 재제도 구간에 원래 없던 변곡이 생깁니다 — 소매 Ⓒ 지원 범위 밖",
-    "no-sleeve-a": "Ⓒ 의 출발 소매 Ⓐ 를 만들 수 없음",
-    "invalid-sleeve-a": "Ⓐ 소매 형상을 읽을 수 없음",
-    "invalid-width": "소매폭을 읽을 수 없음",
-    "no-cap-intersection": "절개축이 소매산 곡선과 만나지 않음",
-    "self-intersection": "소매 외곽이 자기 교차함",
-    "discontinuous": "소매 외곽이 끊김",
-    "spike": "소매 외곽에 뾰족한 꺾임이 생김",
-    "invalid-input": "입력 값을 확인하세요",
-    "no-module": "소매 Ⓒ 모듈을 불러오지 못함"
+    "invalid-elbow-length": i18n.ko("err.sleeve-c.invalid-elbow-length"),
+    "elbow-too-close-to-hem": i18n.ko("err.sleeve-c.elbow-too-close-to-hem"),
+    "elbow-above-underarm": i18n.ko("err.sleeve-c.elbow-above-underarm"),
+    "cuff-chain-impossible": i18n.ko("err.sleeve-c.cuff-chain-impossible"),
+    "back-leg-ends-crossed": i18n.ko("err.sleeve-c.back-leg-ends-crossed"),
+    "back-wedge-degenerate": i18n.ko("err.sleeve-c.back-wedge-degenerate"),
+    "back-dart-not-open": i18n.ko("err.sleeve-c.back-dart-not-open"),
+    "front-seam-parallel": i18n.ko("err.sleeve-c.front-seam-parallel"),
+    "front-no-overlap": i18n.ko("err.sleeve-c.front-no-overlap"),
+    "cuff-curve-degenerate": i18n.ko("err.sleeve-c.cuff-curve-degenerate"),
+    "cuff-curve-g1-break": i18n.ko("err.sleeve-c.cuff-curve-g1-break"),
+    "cuff-curve-inflection": i18n.ko("err.sleeve-c.cuff-curve-inflection"),
+    "redraw-window-invalid": i18n.ko("err.sleeve.redraw-window-invalid-2"),
+    "redraw-g1-break": i18n.ko("err.sleeve.redraw-g1-break"),
+    "redraw-extra-inflection": i18n.ko("err.sleeve-c.redraw-extra-inflection"),
+    "no-sleeve-a": i18n.ko("err.sleeve-c.no-sleeve-a"),
+    "invalid-sleeve-a": i18n.ko("err.sleeve.invalid-sleeve-a"),
+    "invalid-width": i18n.ko("err.sleeve.invalid-width"),
+    "no-cap-intersection": i18n.ko("err.sleeve.no-cap-intersection-2"),
+    "self-intersection": i18n.ko("err.sleeve.self-intersection-2"),
+    "discontinuous": i18n.ko("err.sleeve.discontinuous"),
+    "spike": i18n.ko("err.sleeve-c.spike"),
+    "invalid-input": i18n.ko("err.sleeve.invalid-input"),
+    "no-module": i18n.ko("err.sleeve-c.no-module")
   };
   function failText(r) {
     if (!r) return "";
     var SAA = window.sleeveAApply;
     if (r.stage === "A" && SAA) return "출발 소매 Ⓐ: " + SAA.failText(r);
     var base = REASONS[r.reason];
-    if (!base) base = /^fairing-/.test(r.reason || "") ? "소매 곡선 정리 단계에서 조건을 만족하지 못함(" + r.reason + ")" : ("소매 Ⓒ 를 만들 수 없음(" + r.reason + ")");
+    if (!base) base = /^fairing-/.test(r.reason || "") ? i18n.ko("err.sleeve-c.fairing", { code: r.reason }) : (i18n.ko("err.sleeve.cannot-make", { sym: "Ⓒ", code: r.reason }));
     var pc = r.piece ? pieceKo(r.piece) : "";
     var det = (r.reason === "front-no-overlap" && fin(r.detail)) ? " (" + f2(r.detail) + "cm)" : "";
     return (pc ? pc + "판: " : "") + base + det;
@@ -105,7 +105,7 @@
   // 적용: 성공 시 working.sleeveC + working.geometry.sleeve 갱신. 실패 시 아무것도 바꾸지 않는다(이미 Ⓒ 가 켜져 있으면 reject 로 차단 표시는 호출부 몫).
   function apply(project, params) {
     var w = work(project);
-    if (!w || !w.geometry) { var e = { ok: false, reason: "no-project" }; e.text = "디자인 프로젝트 없음"; return e; }
+    if (!w || !w.geometry) { var e = { ok: false, reason: "no-project" }; e.text = i18n.ko("err.sleeve.no-project"); return e; }
     var len = params && params.sleeveLengthCm, el = params ? params.elbowLengthCm : undefined;
     var r = draft(project, len, el);
     if (!r.ok) return r;

@@ -69,7 +69,7 @@
   //   끝점마다 짝이 정확히 하나여야 한다(0 = 끊김 · 2 이상 = 갈래). 모두 쓰기 전에 닫히면 여러 고리.
   function buildClosedRing(segs) {
     const D = T(), n = segs.length;
-    if (!n) return { ok: false, reason: "외곽선 없음" };
+    if (!n) return { ok: false, reason: t("err.sleeve-split.build-closed-ring-1") };
     const ends = []; segs.forEach((s, i) => { ends.push({ i: i, p: s.from }); ends.push({ i: i, p: s.to }); });
     let gaps = 0, maxGap = 0, forks = 0;
     ends.forEach(e => {
@@ -77,24 +77,24 @@
       ends.forEach(f => { if (f.i === e.i) return; const d = _d(e.p, f.p); if (d <= RING_EPS) k++; else best = Math.min(best, d); });
       if (k === 0) { gaps++; maxGap = Math.max(maxGap, best); } else if (k > 1) forks++;
     });
-    if (gaps) return { ok: false, reason: "외곽선 끊김 " + Math.ceil(gaps / 2) + "곳(틈 최대 " + maxGap.toFixed(3) + "cm) — 닫힌 한 고리가 아님" };
-    if (forks) return { ok: false, reason: "외곽선 갈래(한 점에 셋 이상 모임) — 닫힌 한 고리가 아님" };
+    if (gaps) return { ok: false, reason: t("err.sleeve-split.ring-gaps", { n: Math.ceil(gaps / 2), gap: maxGap.toFixed(3) }) };
+    if (forks) return { ok: false, reason: t("err.sleeve-split.build-closed-ring-2") };
     const used = new Array(n).fill(false), chain = [], idx = [0];   // idx = 고리 순서의 원래 세그먼트 번호(외곽 대체가 다트 다리 출처를 되찾는 데 쓴다)
     let first = D.cloneSeg(segs[0]);   // 복사(의미 승계)
     chain.push(first); used[0] = true; let cur = first.to;
     for (let step = 1; step < n; step++) {
-      if (_d(cur, first.from) <= RING_EPS) return { ok: false, reason: "외곽이 여러 고리(" + step + "개 세그먼트에서 먼저 닫힘) — 한 조각이 아님" };
+      if (_d(cur, first.from) <= RING_EPS) return { ok: false, reason: t("err.sleeve-split.ring-multi", { n: step }) };
       let found = -1, oriented = null;
       for (let j = 0; j < n; j++) {
         if (used[j]) continue;
         if (_d(segs[j].from, cur) <= RING_EPS) { found = j; oriented = D.cloneSeg(segs[j]); break; }
         if (_d(segs[j].to, cur) <= RING_EPS) { found = j; oriented = D.reverseSeg(segs[j]); break; }
       }
-      if (found < 0) return { ok: false, reason: "외곽선이 이어지지 않음 — 닫힌 한 고리가 아님" };
+      if (found < 0) return { ok: false, reason: t("err.sleeve-split.build-closed-ring-3") };
       oriented.from = _pt(cur);                         // 이음점 정확 공유(drift 제거 — buildPieceRing 과 같음)
       used[found] = true; chain.push(oriented); idx.push(found); cur = oriented.to;
     }
-    if (_d(cur, first.from) > RING_EPS) return { ok: false, reason: "외곽선 고리가 닫히지 않음" };
+    if (_d(cur, first.from) > RING_EPS) return { ok: false, reason: t("err.sleeve-split.build-closed-ring-4") };
     chain[chain.length - 1].to = _pt(first.from);
     return { ok: true, ring: chain.map((s, i) => ({ seg: s, source: "outline", k: idx[i] })) };
   }
@@ -113,24 +113,24 @@
   function splitSleeve(g, cutSegs, opts) {
     opts = opts || {}; const tol = opts.onTol != null ? opts.onTol : ON_TOL, D = T();
     if (!g || g.sleevePiece === false || !Array.isArray(g.outline) || !g.outline.length)
-      return { ok: false, code: "no-piece", reason: "별도 소매 조각이 없음(소매가 몸판과 한 장) — 자를 소매 파트가 없습니다" };
-    if (!cutSegs || !cutSegs.length) return { ok: false, code: "invalid", reason: "절개선 없음" };
+      return { ok: false, code: "no-piece", reason: t("err.sleeve-split.split-sleeve-1") };
+    if (!cutSegs || !cutSegs.length) return { ok: false, code: "invalid", reason: t("err.sleeve-split.split-sleeve-2") };
     const C0 = cutSegs[0].from, C1 = cutSegs[cutSegs.length - 1].to;
     const groups = pieceGroups(g).map(gr => { const f = D.flattenLine(gr.segs); return { name: gr.name, segs: gr.segs, flat: f, d0: D.distPtToSegs(C0, f), d1: D.distPtToSegs(C1, f) }; });
     const on0 = groups.filter(x => x.d0 <= tol), on1 = groups.filter(x => x.d1 <= tol);
-    if (!on0.length) return { ok: false, code: "off-outline", reason: "절개선 시작점이 소매 외곽선 위에 없음" };
-    if (!on1.length) return { ok: false, code: "off-outline", reason: "절개선 끝점이 소매 외곽선 위에 없음" };
+    if (!on0.length) return { ok: false, code: "off-outline", reason: t("err.sleeve-split.split-sleeve-3") };
+    if (!on1.length) return { ok: false, code: "off-outline", reason: t("err.sleeve-split.split-sleeve-4") };
     const gr = on0.filter(x => on1.indexOf(x) >= 0)[0];
-    if (!gr) return { ok: false, code: "cross-piece", reason: "절개선 양끝이 서로 다른 소매 조각(" + on0[0].name + " ↔ " + on1[0].name + ") 위 — 한 조각 안에서 시작·끝나야 두 파트가 됩니다" };
+    if (!gr) return { ok: false, code: "cross-piece", reason: t("err.sleeve-split.cut-cross-piece", { a: on0[0].name, b: on1[0].name }) };
     const rb = buildClosedRing(gr.segs);
-    if (!rb.ok) return { ok: false, code: "ring", reason: "소매 외곽 형태 미지원: " + rb.reason };
+    if (!rb.ok) return { ok: false, code: "ring", reason: t("err.sleeve-split.ring-unsupported", { reason: rb.reason }) };
     const v = D.validateCut({ role: "cut", segments: cutSegs }, gr.flat, [], { onTol: tol });
     if (!v.ok) return { ok: false, code: "invalid", reason: v.reason };
     // 끝점 근처를 뺀 내부 샘플이 소매 안이어야 한다(바깥으로 돌아 나가는 선은 종이를 두 조각으로 나누지 못한다).
     const poly = _polyOf(rb.ring), samples = [];
     D.flattenLine(cutSegs).forEach(ab => { samples.push({ x: (ab[0].x + ab[1].x) / 2, y: (ab[0].y + ab[1].y) / 2 }); samples.push(ab[1]); });
     if (samples.filter(q => _d(q, C0) > tol && _d(q, C1) > tol).some(q => !_inside(q, poly)))
-      return { ok: false, code: "outside", reason: "절개선이 소매 조각 바깥을 지남 — 종이 위에서 두 조각으로 나뉘지 않음" };
+      return { ok: false, code: "outside", reason: t("err.sleeve-split.split-sleeve-5") };
     const res = D.splitRingByCut(rb.ring, cutSegs, { onTol: tol });
     if (!res.ok) return { ok: false, code: "split", reason: res.reason };
     return { ok: true, parts: res.parts, piece: gr.name };
@@ -150,12 +150,12 @@
   function _stateObj(p) { const live = liveLine(p); return live ? live.state : (p.working.sleeveDraft || null); }
   function _failText(code) { const f = window.sleeveFailText; return typeof f === "function" ? f(code) : code; }
   function sleeveRef(p) {
-    const w = p && p.working; if (!w) return { source: "pending", sym: "?", reason: "Design 프로젝트 없음" };
+    const w = p && p.working; if (!w) return { source: "pending", sym: "?", reason: t("err.sleeve-split.sleeve-ref-1") };
     const live = liveLine(p), sym = live ? live.sym : "기본", g = w.geometry && w.geometry.sleeve;
     const pend = (reason, extra) => { _quick.delete(p); return Object.assign({ source: "pending", sym: sym, reason: reason }, extra || {}); };
     if (!g || g.sleevePiece === false || !Array.isArray(g.outline) || !g.outline.length) {
       _quick.delete(p);
-      return { source: "none", sym: sym, reason: "소매 " + sym + " 는 별도 소매 조각이 없음(소매가 몸판과 한 장) — 소매 파트로 자를 대상이 없습니다 · 파생 몸판 분리는 이번 범위 밖" };
+      return { source: "none", sym: sym, reason: t("err.sleeve-split.ref-no-piece", { sym: sym }) };
     }
     if (live && live.state.blocked) return pend("소매 " + sym + " 적용이 차단됨(" + (live.state.blocked.text || live.state.blocked.reason || "차단") + ") — 화면 소매는 이전 형상입니다 · 소매 탭에서 입력을 고쳐 소매 라인을 다시 적용하세요", { blocked: true });
     const SCk = window.sleeveCheckpoint, BCk = window.bodiceCheckpoint;
@@ -164,7 +164,7 @@
     if (!bodice) return pend("몸판 모양 완료 전 — 몸판 모양을 먼저 완료하세요");
     if (BCk.isCurrentBodiceChanged(p)) return pend("몸판이 완료 후 바뀜 — 몸판 모양을 다시 완료하세요");
     const cs = SCk.currentShape(p);
-    if (!cs.ok) return pend("소매 " + sym + " 검사 미통과(" + _failText(cs.fails[0]) + ") — 소매 탭에서 확인해 소매 라인을 다시 적용하세요");
+    if (!cs.ok) return pend(t("err.sleeve-split.ref-check-failed", { sym: sym, why: _failText(cs.fails[0]) }));
     if (!cs.geometry || J(cs.geometry.outline) !== J(g.outline)) return pend("화면 소매와 현재 소매 형상이 다름 — 소매 라인을 다시 적용하세요");
     const ref = { source: "current", sym: sym, geometry: cs.geometry, sleeveHash: cs.hash, bodiceHash: bodice.hash, edited: !!cs.edited };
     Object.defineProperty(ref, "_shape", { value: cs, enumerable: false });
@@ -187,7 +187,7 @@
     if (ref.source !== "current") return Object.assign(base, { ok: true, ready: false, kind: "pending", reason: ref.reason });
     const dry = splitSleeve(g, line.segments);
     if (!dry.ok) return Object.assign(base, { ok: true, ready: false, kind: "physical", code: dry.code, reason: dry.reason });
-    return Object.assign(base, { ok: true, ready: true, kind: "ok", piece: dry.piece, reason: "분리 가능" });
+    return Object.assign(base, { ok: true, ready: true, kind: "ok", piece: dry.piece, reason: t("err.sleeve-split.cut-status-1") });
   }
 
   // ── 파트 결속 ──
@@ -239,17 +239,17 @@
   function boundarySleeve(g, bndSegs, opts) {
     opts = opts || {}; const tol = opts.onTol != null ? opts.onTol : ON_TOL, D = T();
     if (!g || g.sleevePiece === false || !Array.isArray(g.outline) || !g.outline.length)
-      return { ok: false, code: "no-piece", reason: "별도 소매 조각이 없음(소매가 몸판과 한 장) — 대체할 소매 외곽이 없습니다" };
-    if (!bndSegs || !bndSegs.length) return { ok: false, code: "replace", reason: "대체선 없음" };
+      return { ok: false, code: "no-piece", reason: t("err.sleeve-split.boundary-sleeve-1") };
+    if (!bndSegs || !bndSegs.length) return { ok: false, code: "replace", reason: t("err.sleeve-split.boundary-sleeve-2") };
     const B0 = bndSegs[0].from, B1 = bndSegs[bndSegs.length - 1].to;
     const groups = pieceGroups(g).map(gr => { const f = D.flattenLine(gr.segs); return Object.assign({}, gr, { d0: D.distPtToSegs(B0, f), d1: D.distPtToSegs(B1, f) }); });
     const on0 = groups.filter(x => x.d0 <= tol), on1 = groups.filter(x => x.d1 <= tol);
-    if (!on0.length) return { ok: false, code: "off-outline", reason: "대체선 시작점이 소매 외곽선 위에 없음" };
-    if (!on1.length) return { ok: false, code: "off-outline", reason: "대체선 끝점이 소매 외곽선 위에 없음" };
+    if (!on0.length) return { ok: false, code: "off-outline", reason: t("err.sleeve-split.boundary-sleeve-3") };
+    if (!on1.length) return { ok: false, code: "off-outline", reason: t("err.sleeve-split.boundary-sleeve-4") };
     const gr = on0.filter(x => on1.indexOf(x) >= 0)[0];
-    if (!gr) return { ok: false, code: "cross-piece", reason: "대체선 양끝이 서로 다른 소매 조각(" + on0[0].name + " ↔ " + on1[0].name + ") 위 — 한 조각의 외곽만 대체합니다(다른 조각과 잇지 않음)" };
+    if (!gr) return { ok: false, code: "cross-piece", reason: t("err.sleeve-split.boundary-cross-piece", { a: on0[0].name, b: on1[0].name }) };
     const rb = buildClosedRing(gr.segs);
-    if (!rb.ok) return { ok: false, code: "ring", reason: "소매 외곽 형태 미지원: " + rb.reason };
+    if (!rb.ok) return { ok: false, code: "ring", reason: t("err.sleeve-split.ring-unsupported", { reason: rb.reason }) };
     rb.ring.forEach(r => { if (gr.darts[r.k]) r.source = "dartleg"; });
     const r = D.replaceArcOnRing(rb.ring, bndSegs, { onTol: tol, keepDartlegs: true });
     if (!r.ok) return { ok: false, code: "replace", reason: _bndReason(r) };
@@ -265,7 +265,7 @@
     if (ref.source !== "current") return Object.assign(base, { ok: false, kind: "pending", reason: ref.reason });
     const res = boundarySleeve(ref.geometry, T().boundarySegsOf(line));
     if (!res.ok) return Object.assign(base, { ok: false, kind: res.code === "no-piece" ? "none" : "invalid", code: res.code, reason: res.reason });
-    return Object.assign(base, { ok: true, kind: "ok", piece: res.piece, outline: res.outline, reason: "대체 가능 — 소매 " + ref.sym + " 현재 형상 기준" });
+    return Object.assign(base, { ok: true, kind: "ok", piece: res.piece, outline: res.outline, reason: t("err.sleeve-split.boundary-ok", { sym: ref.sym }) });
   }
   // 미리보기 결속: 출처 소매·몸판 hash · 소매 기호 · 조각 이름 · 대체선 서명. 하나라도 현재와 다르면 «현재 결과»가 아니다.
   function makeBoundaryPreview(ref, line, st) {

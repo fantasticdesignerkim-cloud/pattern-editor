@@ -20,32 +20,32 @@
   function sgn(v) { return (v >= 0 ? "+" : "") + f2(v); }
 
   var REASONS = {
-    "no-sleeve-a": "Ⓙ 의 출발 소매 Ⓐ 를 만들 수 없음",
-    "invalid-sleeve-a": "Ⓐ 소매 형상을 읽을 수 없음",
-    "invalid-width": "소매폭을 읽을 수 없음",
-    "invalid-palm": "손바닥 둘레 값을 확인하세요",
-    "invalid-rise": "소매산 상승 값을 확인하세요(0 이상)",
-    "no-spread": "∅ = 0.7● − ■ 가 0 이하라 벌릴 분량이 없습니다(커프스 달림이 Ⓐ 소맷부리에 비해 너무 작음) — 소매 Ⓙ 지원 범위 밖",
-    "no-cap-intersection": "절개선이 소매산 곡선과 만나지 않음",
-    "flare-too-large": "벌림이 기준점~소맷부리 거리보다 커서 소매 Ⓙ 지원 범위 밖입니다(기하)",
-    "rotation-too-large": "조각 회전각이 한계(45°)를 넘어 소매 Ⓙ 지원 범위 밖입니다(기하)",
-    "flare-direction": "벌림 방향이 바깥이 아님",
-    "redraw-inflection-unavoidable": "소매산 꺾임을 변곡 없이 다시 그릴 수 없습니다 — 소매 Ⓙ 지원 범위 밖",
-    "redraw-window-invalid": "소매산 재제도 구간을 잡을 수 없습니다",
-    "redraw-g1-break": "소매산 재제도 이음이 매끄럽지 않습니다",
-    "hem-g1-break": "소맷부리 곡선 이음이 매끄럽지 않습니다",
-    "hem-fair-inflection": "소맷부리를 변곡 없이 정리할 수 없습니다 — 소매 Ⓙ 지원 범위 밖",
-    "cap-split-failed": "소매산 앞/뒤 분할점을 찾을 수 없음",
-    "self-intersection": "소매 외곽이 자기 교차함(기하)",
-    "discontinuous": "소매 외곽이 끊김",
-    "invalid-input": "입력 값을 확인하세요",
-    "no-module": "소매 Ⓙ 모듈을 불러오지 못함"
+    "no-sleeve-a": i18n.ko("err.sleeve-j.no-sleeve-a"),
+    "invalid-sleeve-a": i18n.ko("err.sleeve.invalid-sleeve-a"),
+    "invalid-width": i18n.ko("err.sleeve.invalid-width"),
+    "invalid-palm": i18n.ko("err.sleeve.invalid-palm"),
+    "invalid-rise": i18n.ko("err.sleeve.invalid-rise"),
+    "no-spread": i18n.ko("err.sleeve-j.no-spread"),
+    "no-cap-intersection": i18n.ko("err.sleeve.no-cap-intersection"),
+    "flare-too-large": i18n.ko("err.sleeve-j.flare-too-large"),
+    "rotation-too-large": i18n.ko("err.sleeve-j.rotation-too-large"),
+    "flare-direction": i18n.ko("err.sleeve.flare-direction"),
+    "redraw-inflection-unavoidable": i18n.ko("err.sleeve-j.redraw-inflection-unavoidable"),
+    "redraw-window-invalid": i18n.ko("err.sleeve.redraw-window-invalid"),
+    "redraw-g1-break": i18n.ko("err.sleeve.redraw-g1-break"),
+    "hem-g1-break": i18n.ko("err.sleeve.hem-g1-break"),
+    "hem-fair-inflection": i18n.ko("err.sleeve-j.hem-fair-inflection"),
+    "cap-split-failed": i18n.ko("err.sleeve.cap-split-failed"),
+    "self-intersection": i18n.ko("err.sleeve.self-intersection"),
+    "discontinuous": i18n.ko("err.sleeve.discontinuous"),
+    "invalid-input": i18n.ko("err.sleeve.invalid-input"),
+    "no-module": i18n.ko("err.sleeve-j.no-module")
   };
   function failText(r) {
     if (!r) return "";
     var SAA = window.sleeveAApply;
     if (r.stage === "A" && SAA) return "출발 소매 Ⓐ: " + SAA.failText(r);
-    return REASONS[r.reason] || ("소매 Ⓙ 를 만들 수 없음(" + r.reason + ")");
+    return REASONS[r.reason] || (i18n.ko("err.sleeve.cannot-make", { sym: "Ⓙ", code: r.reason }));
   }
   function fail(r, stage) { var o = { ok: false, reason: r.reason }; if (r.detail !== undefined) o.detail = r.detail; if (r.outOfSupportedRange) o.outOfSupportedRange = true; if (stage) o.stage = stage; o.text = failText(o); return o; }
 
@@ -75,7 +75,7 @@
   }
   function apply(project, params) {
     var w = work(project);
-    if (!w || !w.geometry) { var e = { ok: false, reason: "no-project" }; e.text = "디자인 프로젝트 없음"; return e; }
+    if (!w || !w.geometry) { var e = { ok: false, reason: "no-project" }; e.text = i18n.ko("err.sleeve.no-project"); return e; }
     var p = paramsOf(params), r = draft(project, p);
     if (!r.ok) return r;
     w.sleeveJ = stateOf(r, p);

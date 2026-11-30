@@ -17,30 +17,30 @@
   function keys() { return window.designSleeveX ? window.designSleeveX.KEYS.slice() : []; }
 
   var REASONS = {
-    "no-bodice": "완료된 몸판이 없습니다",
-    "bodice-not-a": "Ⓧ 는 몸판 Ⓐ(교재 A 기본 패턴, 여밈·페플럼·이음선 없음)에서만 제도합니다(P.55 «아래 예는 몸판 Ⓐ 를 사용») — 현재 완료 몸판의 형상이 Ⓐ 와 다릅니다",
-    "bodice-a-reference-missing": "몸판 Ⓐ 비교 형상을 만들 수 없음",
-    "bodice-read-failed": "몸판 형상을 읽을 수 없음",
-    "back-shoulder-dart-not-found": "뒤 어깨 다트를 찾지 못함",
-    "front-ah-dart-not-found": "앞 AH 다트를 찾지 못함",
-    "front-ah-dart-unclosable": "앞 AH 다트를 닫을 수 없음(입구가 맞지 않음)",
-    "invalid-input": "입력 값을 확인하세요(숫자 · 소매길이 필수)",
-    "input-out-of-range": "입력 범위를 확인하세요(소매길이·경사·직각·SP 다듬기 > 0 · 0 < 소맷부리 비율 ≤ 1)",
-    "neck-dart-out-of-range": "목 다트 위치는 목둘레의 5% ~ 95% 안에서만 입력할 수 있습니다",
-    "underarm-width-nonpositive": "진동 가장 안쪽과 옆선 사이 간격(ø)이 0 이하입니다(몸판 형상 이상)",
-    "sleeve-width-nonpositive": "소매 폭(☆)이 0 이하입니다 — 경사·몸판을 확인하세요",
-    "elbow-before-underarm": "소매길이가 짧아 팔꿈치(SP–소맷부리 중점)가 겨드랑이 점 Ⓑ·Ⓕ 보다 앞입니다 — 소매길이를 늘리세요",
-    "front-cuff-nonpositive": "앞 소맷부리가 0 이하입니다 — 뒤에서 자른 분량 ● 이 앞 소매 폭보다 큽니다",
-    "gusset-unclosable": "덧천 네 변(▲ · ※ · ▣ · ▣)이 폭선 ø+ø 위에서 닫히지 않습니다 — 소매길이·경사를 확인하세요",
-    "gusset-self-intersection": "덧천 외곽이 스스로 꼬입니다(기하)",
-    "fair-too-wide": "SP 다듬기 폭이 어깨선·소매 중심선 길이보다 큽니다",
-    "armhole-outside-pattern": "원래 진동 곡선이 새 외곽 밖으로 나갑니다 — 종이가 찢어지는 형상입니다(제1법칙)",
-    "self-intersection": "몸판 일체형 외곽이 자기 교차함(제1법칙 — 소매가 몸판을 가로지름)",
-    "discontinuous": "외곽이 끊김",
-    "no-module": "소매 Ⓧ 모듈을 불러오지 못함",
-    "no-project": "디자인 프로젝트 없음"
+    "no-bodice": i18n.ko("err.sleeve.no-bodice"),
+    "bodice-not-a": i18n.ko("err.sleeve-x.bodice-not-a"),
+    "bodice-a-reference-missing": i18n.ko("err.sleeve.bodice-a-reference-missing"),
+    "bodice-read-failed": i18n.ko("err.sleeve.bodice-read-failed"),
+    "back-shoulder-dart-not-found": i18n.ko("err.sleeve.back-shoulder-dart-not-found"),
+    "front-ah-dart-not-found": i18n.ko("err.sleeve.front-ah-dart-not-found"),
+    "front-ah-dart-unclosable": i18n.ko("err.sleeve.front-ah-dart-unclosable"),
+    "invalid-input": i18n.ko("err.sleeve.invalid-input-2"),
+    "input-out-of-range": i18n.ko("err.sleeve-x.input-out-of-range"),
+    "neck-dart-out-of-range": i18n.ko("err.sleeve-x.neck-dart-out-of-range"),
+    "underarm-width-nonpositive": i18n.ko("err.sleeve-x.underarm-width-nonpositive"),
+    "sleeve-width-nonpositive": i18n.ko("err.sleeve-x.sleeve-width-nonpositive"),
+    "elbow-before-underarm": i18n.ko("err.sleeve-x.elbow-before-underarm"),
+    "front-cuff-nonpositive": i18n.ko("err.sleeve.front-cuff-nonpositive"),
+    "gusset-unclosable": i18n.ko("err.sleeve-x.gusset-unclosable"),
+    "gusset-self-intersection": i18n.ko("err.sleeve-x.gusset-self-intersection"),
+    "fair-too-wide": i18n.ko("err.sleeve-x.fair-too-wide"),
+    "armhole-outside-pattern": i18n.ko("err.sleeve-x.armhole-outside-pattern"),
+    "self-intersection": i18n.ko("err.sleeve-x.self-intersection"),
+    "discontinuous": i18n.ko("err.sleeve.discontinuous-2"),
+    "no-module": i18n.ko("err.sleeve-x.no-module"),
+    "no-project": i18n.ko("err.sleeve.no-project")
   };
-  function failText(r) { return !r ? "" : (REASONS[r.reason] || ("소매 Ⓧ 를 만들 수 없음(" + r.reason + ")")); }
+  function failText(r) { return !r ? "" : (REASONS[r.reason] || (i18n.ko("err.sleeve.cannot-make", { sym: "Ⓧ", code: r.reason }))); }
   function fail(r) { var o = { ok: false, reason: r.reason }; if (r.detail !== undefined) o.detail = r.detail; o.text = failText(o); return o; }
 
   function work(project) { return project && project.working ? project.working : null; }

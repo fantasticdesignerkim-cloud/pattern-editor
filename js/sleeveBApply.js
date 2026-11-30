@@ -32,33 +32,33 @@
 
   // Ⓑ 엔진 사유 → 한글. 코드 분기는 reason 으로, 화면용 문장만 만든다. Ⓐ 단계 사유는 sleeveAApply.failText 에 위임.
   var REASONS = {
-    "invalid-palm-circumference": "손바닥 둘레 값 확인(0 보다 큰 수)",
-    "no-sleeve-a": "Ⓑ 의 출발 소매 Ⓐ 를 만들 수 없음",
-    "invalid-sleeve-a": "Ⓐ 소매 형상을 읽을 수 없음",
-    "invalid-width": "소매폭을 읽을 수 없음",
-    "no-cap-intersection": "절개축이 소매산 곡선과 만나지 않음",
-    "ambiguous-cap-intersection": "절개축이 소매산 곡선과 여러 곳에서 만남",
-    "cut-axis-degenerate": "절개축을 정할 수 없음(소매산 교점이 소맷부리에 너무 가까움)",
-    "closure-exceeds-outer-width": "맞댐량이 바깥 조각 폭보다 큼",
-    "closure-rotation-too-large": "맞댐 회전각이 한계(30°)를 넘음(극단 치수)",
-    "closure-rotation-degenerate": "맞댐 회전각을 정할 수 없음",
-    "fairing-interval-degenerate": "소매산 정리 구간을 정할 수 없음",
-    "fairing-cap-length-below-chord": "소매산 정리 곡선이 호 길이에 못 미침",
-    "fairing-cap-length-unreachable": "소매산 정리 곡선의 호 길이를 맞출 수 없음",
-    "self-intersection": "소매 외곽이 자기 교차함",
-    "fairing-cap-deviation": "소매산 정리 편차가 한계를 넘음",
-    "fairing-cap-new-inflection": "소매산 정리가 새 변곡을 만듦",
-    "fairing-cap-length-drift": "소매산 정리가 소매산 길이를 바꿈",
-    "fairing-cuff-not-monotone": "소맷부리 곡선이 위로 올라감",
-    "fairing-cuff-inflection": "소맷부리 곡선에 변곡이 생김",
-    "fairing-cuff-length-drift": "소맷부리 길이가 W×3/4 와 어긋남",
-    "no-module": "소매 Ⓑ 모듈을 불러오지 못함"
+    "invalid-palm-circumference": i18n.ko("err.sleeve-b.invalid-palm-circumference"),
+    "no-sleeve-a": i18n.ko("err.sleeve-b.no-sleeve-a"),
+    "invalid-sleeve-a": i18n.ko("err.sleeve.invalid-sleeve-a"),
+    "invalid-width": i18n.ko("err.sleeve.invalid-width"),
+    "no-cap-intersection": i18n.ko("err.sleeve.no-cap-intersection-2"),
+    "ambiguous-cap-intersection": i18n.ko("err.sleeve-b.ambiguous-cap-intersection"),
+    "cut-axis-degenerate": i18n.ko("err.sleeve-b.cut-axis-degenerate"),
+    "closure-exceeds-outer-width": i18n.ko("err.sleeve-b.closure-exceeds-outer-width"),
+    "closure-rotation-too-large": i18n.ko("err.sleeve-b.closure-rotation-too-large"),
+    "closure-rotation-degenerate": i18n.ko("err.sleeve-b.closure-rotation-degenerate"),
+    "fairing-interval-degenerate": i18n.ko("err.sleeve-b.fairing-interval-degenerate"),
+    "fairing-cap-length-below-chord": i18n.ko("err.sleeve-b.fairing-cap-length-below-chord"),
+    "fairing-cap-length-unreachable": i18n.ko("err.sleeve-b.fairing-cap-length-unreachable"),
+    "self-intersection": i18n.ko("err.sleeve.self-intersection-2"),
+    "fairing-cap-deviation": i18n.ko("err.sleeve-b.fairing-cap-deviation"),
+    "fairing-cap-new-inflection": i18n.ko("err.sleeve-b.fairing-cap-new-inflection"),
+    "fairing-cap-length-drift": i18n.ko("err.sleeve-b.fairing-cap-length-drift"),
+    "fairing-cuff-not-monotone": i18n.ko("err.sleeve-b.fairing-cuff-not-monotone"),
+    "fairing-cuff-inflection": i18n.ko("err.sleeve-b.fairing-cuff-inflection"),
+    "fairing-cuff-length-drift": i18n.ko("err.sleeve-b.fairing-cuff-length-drift"),
+    "no-module": i18n.ko("err.sleeve-b.no-module")
   };
   function failText(r) {
     if (!r) return "";
     var SAA = window.sleeveAApply;
     if (r.stage === "A" && SAA) return "출발 소매 Ⓐ: " + SAA.failText(r);
-    var base = REASONS[r.reason] || ("소매 Ⓑ 를 만들 수 없음(" + r.reason + ")");
+    var base = REASONS[r.reason] || (i18n.ko("err.sleeve.cannot-make", { sym: "Ⓑ", code: r.reason }));
     var pc = r.piece ? pieceKo(r.piece) : "";
     var det = fin(r.detail) ? " · " + f2(r.detail) : "";
     return (pc ? pc + "판: " : "") + base + det;
@@ -94,7 +94,7 @@
   // 적용: 성공 시 working.sleeveB + working.geometry.sleeve 갱신. 실패 시 아무것도 바꾸지 않는다.
   function apply(project, params) {
     var w = work(project);
-    if (!w || !w.geometry) { var e = { ok: false, reason: "no-project" }; e.text = "디자인 프로젝트 없음"; return e; }
+    if (!w || !w.geometry) { var e = { ok: false, reason: "no-project" }; e.text = i18n.ko("err.sleeve.no-project"); return e; }
     var len = params && params.sleeveLengthCm, palm = params && params.palmCircumferenceCm;
     var r = draft(project, len, palm);
     if (!r.ok) return r;

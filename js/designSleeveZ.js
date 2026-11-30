@@ -259,7 +259,7 @@
         areasCm2: { back: areaOf(lpB.loop), front: areaOf(lpF.loop) } }
     };
     var warnings = [];
-    if (KEYS.some(function (k) { return BOOK[k] !== undefined && p[k] !== BOOK[k]; })) warnings.push("책 수치(소매길이 12 · 부풀림 뒤 0.7 / 앞 0.3 · 2.5 · 2) 밖 — 검토되지 않은 값");
+    if (KEYS.some(function (k) { return BOOK[k] !== undefined && p[k] !== BOOK[k]; })) warnings.push(i18n.ko("err.design-sleeve-z.draft-sleeve-z-1"));
     // 소매 조각 없음: 렌더·배치 계약(소매 버킷 = outline/construction 배열)만 지키는 빈 버킷 — 소매 형상·길이를 만들지 않는다.
     var noSleeve = { outline: [], construction: [], pieces: [], integratedBodice: true, sleevePiece: false, centerSeam: false, butted: false };
     return { ok: true, geometry: noSleeve,

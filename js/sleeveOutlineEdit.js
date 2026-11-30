@@ -143,8 +143,8 @@
   function planEdit(g, bndSegs, ctx) {
     ctx = ctx || {};
     const rule = ctx.rule || "plain";
-    if (rule === "none" || !g || g.sleevePiece === false || !Array.isArray(g.outline) || !g.outline.length) return fail("no-piece", "별도 소매 조각이 없음(소매가 몸판과 한 장) — 반영할 소매 외곽이 없습니다");
-    if (rule === "gusset") return fail("rule", "덧천 소매(Ⓧ)의 네 변은 모두 몸판·소매와 맞물리는 봉제선 — 외곽 반영 미지원(맞물리는 쪽을 함께 고칠지 판단 필요)");
+    if (rule === "none" || !g || g.sleevePiece === false || !Array.isArray(g.outline) || !g.outline.length) return fail("no-piece", t("err.sleeve-outline-edit.plan-edit-1"));
+    if (rule === "gusset") return fail("rule", t("err.sleeve-outline-edit.plan-edit-2"));
     const pv = S().boundarySleeve(g, bndSegs);
     if (!pv.ok) return fail(pv.code, pv.reason);
     const cl = classify(g), idx = pieceIdx(g, pv.piece), D = T();
@@ -158,42 +158,42 @@
       table.forEach(r => { const d = D.projectOntoSeg(m, r.seg).dist; if (d < bd) { bd = d; best = r.i; } });
       return bd < 1e-5 ? best : -1;
     });
-    if (keptSrc.some(i => i < 0)) return fail("map", "유지 구간을 원래 외곽에 대응시키지 못함 — 반영하지 않습니다");
+    if (keptSrc.some(i => i < 0)) return fail("map", t("err.sleeve-outline-edit.plan-edit-3"));
     kept.forEach((s, k) => { klen[keptSrc[k]] += segLen(s); });
     const full = {}; idx.forEach(i => { full[i] = klen[i] >= plen[i] - 1e-5; });
     const touched = idx.filter(i => !full[i]);
-    if (!touched.length) return fail("noop", "바뀌는 외곽 구간이 없음 — 이미 같은 외곽입니다");
+    if (!touched.length) return fail("noop", t("err.sleeve-outline-edit.plan-edit-4"));
     const classes = touched.map(i => cl.cls[i]).filter((c, k, a) => a.indexOf(c) === k);
     const labels = classes.map(c => LABEL[c] || c);
-    if (classes.indexOf("unknown") >= 0) return fail("unknown", "대체되는 외곽 구간의 의미(소매산·옆선·소맷부리)를 정할 수 없음 — 반영하지 않습니다", { classes: classes });
+    if (classes.indexOf("unknown") >= 0) return fail("unknown", t("err.sleeve-outline-edit.plan-edit-5"), { classes: classes });
     // 새 소맷부리(2026-11-06 김님 확정 «양쪽 옆선을 잇는 선 = 새 소맷부리 · 아래쪽을 잘라냄»): 걸침 중 이 구성 하나만 의미가 정해진다 — hemCutOf 참고.
     //   그 밖의 걸침(소매산↔옆선 · 옆선↔소맷부리 모서리 등)은 종전대로 거부한다(일괄 허용 아님).
     const hemCut = classes.length > 1 ? hemCutOf(g, cl, idx, full, klen, plen, classes, pv.outline, bndSegs.length) : null;
-    if (classes.length > 1 && !hemCut.ok) return fail("mixed", "대체 구간이 " + labels.join("·") + "에 걸침 — 새 선을 어느 구간으로 잴지 정할 수 없습니다(필요한 선택: 새 선을 " + labels.join(" 또는 ") + " 중 하나로 지정 · 지금은 구간마다 따로 그려 주세요)" + (hemCut.why ? " · " + hemCut.why : ""), { classes: classes });
+    if (classes.length > 1 && !hemCut.ok) return fail("mixed", hemCut.why ? t("err.sleeve-outline-edit.mixed-why", { labels: labels.join("·"), choices: labels.join(t("err.sleeve-outline-edit.mixed-or")), why: hemCut.why }) : t("err.sleeve-outline-edit.mixed", { labels: labels.join("·"), choices: labels.join(t("err.sleeve-outline-edit.mixed-or")) }), { classes: classes });
     const cls = hemCut ? "hem" : classes[0];
-    if (cls === "dart") return fail("rule", "열린 다트 V 는 실제 외곽이라 바꾸지 않습니다");
-    if (cls === "raglan" || cls === "neck") return fail("rule", LABEL[cls] + "은 몸판 진동·목선과 함께 제도된 봉제선 — 반영 미지원(몸판 쪽을 함께 고칠지 판단 필요)");
-    if (cls === "gusset") return fail("rule", "덧천 봉제선 — 반영 미지원");
+    if (cls === "dart") return fail("rule", t("err.sleeve-outline-edit.plan-edit-6"));
+    if (cls === "raglan" || cls === "neck") return fail("rule", cls === "raglan" ? t("err.sleeve-outline-edit.rule-raglan") : t("err.sleeve-outline-edit.rule-neck"));
+    if (cls === "gusset") return fail("rule", t("err.sleeve-outline-edit.plan-edit-7"));
     if (cls === "cap") {
-      if (rule === "managed") return fail("rule", "관리형 소매산 선을 쓰는 소매 — 소매산은 그 관리선으로 편집합니다");
-      if (rule === "tuck") return fail("rule", "턱 소매의 소매산은 턱을 접은 길이로 잽니다 — 턱 자리를 어떻게 옮길지 정할 수 없어 소매산 반영 미지원(옆선·소맷부리는 가능)");
-      if (rule === "derived") return fail("rule", "이 소매는 몸판과 함께 제도돼(파생 몸판) 소매산이 몸판 진동과 짝 — 소매산 반영 미지원(옆선·소맷부리는 가능)");
-      if (rule !== "plain") return fail("rule", "이 소매의 소매산 반영은 지원하지 않습니다");
+      if (rule === "managed") return fail("rule", t("err.sleeve-outline-edit.plan-edit-8"));
+      if (rule === "tuck") return fail("rule", t("err.sleeve-outline-edit.plan-edit-9"));
+      if (rule === "derived") return fail("rule", t("err.sleeve-outline-edit.plan-edit-10"));
+      if (rule !== "plain") return fail("rule", t("err.sleeve-outline-edit.plan-edit-11"));
       const sp = ctx.splitPoint;
-      if (!sp) return fail("split", "소매산 앞·뒤 분할점(SP)을 알 수 없음 — 소매산 반영 불가");
-      if (D.distPtToSegs(sp, D.flattenLine(kept)) > 1e-4) return fail("split", "대체 구간이 소매산 분할점(SP)을 지남 — 새 소매산에서 앞·뒤를 나눌 점을 정할 수 없습니다(필요한 선택: 새 선 위 SP 위치 · 지금은 SP 한쪽씩 따로 그려 주세요)");
+      if (!sp) return fail("split", t("err.sleeve-outline-edit.plan-edit-12"));
+      if (D.distPtToSegs(sp, D.flattenLine(kept)) > 1e-4) return fail("split", t("err.sleeve-outline-edit.plan-edit-13"));
     }
     // 턱 표시가 닿은 구간(접는 자리 = 봉제 표시)은 바꾸지 않는다.
     const origFlat = D.flattenLine(table.map(r => r.seg)), keptFlat = D.flattenLine(kept);
     const tuckHit = (g.construction || []).some(pr => /tuck/.test(pr.role || "") && endsOf(pr).some(q => D.distPtToSegs(q, origFlat) <= ON_TOL && D.distPtToSegs(q, keptFlat) > ON_TOL));
-    if (tuckHit) return fail("construction", "턱 표시(접는 자리)가 닿은 외곽 구간 — 표시를 어떻게 옮길지 정할 수 없어 반영하지 않습니다");
+    if (tuckHit) return fail("construction", t("err.sleeve-outline-edit.plan-edit-14"));
 
     // 고리 순서: out = [대체선 …, 유지 …](순환). 새 구간 = 대체선 + 일부만 남은 원래 primitive 의 조각 — 순환상 한 덩어리여야 한다.
     const src = bndSegs.map(() => -1).concat(keptSrc), n = out.length;
     const inRun = k => src[k] < 0 || !full[src[k]];
     let st = -1;
-    for (let k = 0; k < n; k++) if (inRun(k) && !inRun((k - 1 + n) % n)) { if (st >= 0) return fail("map", "바뀌는 구간이 한 덩어리가 아님 — 반영하지 않습니다"); st = k; }
-    if (st < 0) return fail("map", "바뀌는 구간을 찾지 못함");
+    for (let k = 0; k < n; k++) if (inRun(k) && !inRun((k - 1 + n) % n)) { if (st >= 0) return fail("map", t("err.sleeve-outline-edit.plan-edit-15")); st = k; }
+    if (st < 0) return fail("map", t("err.sleeve-outline-edit.plan-edit-16"));
     const run = []; for (let k = st; run.length < n && inRun(k % n); k++) run.push(k % n);
     const tagSrc = hemCut ? touched.filter(i => cl.cls[i] === "hem") : touched;   // 새 소맷부리 = 원래 소맷부리의 표시를 잇는다(옆선 표시는 남은 옆선 조각이 그대로 든다)
     const roles = tagSrc.map(i => g.outline[i].role).filter((r, k, a) => r && a.indexOf(r) === k);
@@ -212,14 +212,14 @@
     const ng = clone(g); ng.outline = outline;
     // 독립 확인: 그 조각이 외곽만으로 닫힌 한 고리 · 자기교차 없음.
     const grp = S().pieceGroups(ng).filter(x => x.name === pv.piece)[0];
-    const rb = grp ? S().buildClosedRing(grp.segs) : { ok: false, reason: "조각 없음" };
-    if (!rb.ok) return fail("ring", "수정한 소매 외곽이 닫힌 한 고리가 아님: " + rb.reason);
-    if (!ringSimple(rb.ring.map(r => r.seg))) return fail("ring", "수정한 소매 외곽이 자기 교차");
+    const rb = grp ? S().buildClosedRing(grp.segs) : { ok: false, reason: t("err.sleeve-outline-edit.plan-edit-17") };
+    if (!rb.ok) return fail("ring", t("err.sleeve-outline-edit.ring-open", { reason: rb.reason }));
+    if (!ringSimple(rb.ring.map(r => r.seg))) return fail("ring", t("err.sleeve-outline-edit.plan-edit-18"));
     // 소매산 실측(완료와 같은 함수) — SP 가 그대로여야 한다.
     if (ctx.measureCap && ctx.capRequired) {
       const prim = ctx.measureCap(ng);
-      if (!prim) return fail("measure", "수정한 소매에서 소매산 앞·뒤 길이를 잴 수 없음 — 반영하지 않습니다");
-      if (ctx.splitPoint && prim.splitPoint && dist(prim.splitPoint, ctx.splitPoint) > 1e-6) return fail("split-moved", "수정 후 소매산 분할점(SP)이 달라짐(새 꼭대기 등) — 새 SP 를 어디로 둘지 정해야 합니다(필요한 선택: SP 위치)");
+      if (!prim) return fail("measure", t("err.sleeve-outline-edit.plan-edit-19"));
+      if (ctx.splitPoint && prim.splitPoint && dist(prim.splitPoint, ctx.splitPoint) > 1e-6) return fail("split-moved", t("err.sleeve-outline-edit.plan-edit-20"));
     }
     return { ok: true, geometry: ng, piece: pv.piece, cls: cls, label: hemCut ? HEM_CUT_LABEL : LABEL[cls], hemCut: !!hemCut, previewOutline: pv.outline };
   }
@@ -233,15 +233,15 @@
     const set = classes.slice().sort().join("+");
     if (set !== "hem+side-back+side-front") return { ok: false };
     const D = T(), ofCls = c => idx.filter(i => cl.cls[i] === c);
-    if (ofCls("hem").some(i => klen[i] > 1e-5)) return { ok: false, why: "원래 소맷부리 일부가 남음" };
+    if (ofCls("hem").some(i => klen[i] > 1e-5)) return { ok: false, why: t("err.sleeve-outline-edit.hem-cut-of-1") };
     const rest = idx.filter(i => ["hem", "side-front", "side-back"].indexOf(cl.cls[i]) < 0);   // 소매산(표시 없는 소매산 포함)·래글런·다트 등 = 전부 완전 유지
-    if (!rest.length || rest.some(i => !full[i])) return { ok: false, why: "소매산이 그대로 남지 않음" };
+    if (!rest.length || rest.some(i => !full[i])) return { ok: false, why: t("err.sleeve-outline-edit.hem-cut-of-2") };
     const keptOf = c => ofCls(c).reduce((a, i) => a + klen[i], 0);
-    if (!(keptOf("side-front") > ON_TOL && keptOf("side-back") > ON_TOL)) return { ok: false, why: "양쪽 옆선이 남지 않음" };
+    if (!(keptOf("side-front") > ON_TOL && keptOf("side-back") > ON_TOL)) return { ok: false, why: t("err.sleeve-outline-edit.hem-cut-of-3") };
     const sideFlat = c => D.flattenLine([].concat.apply([], ofCls(c).map(i => segsOfPrim(g.outline[i]))));
     const e0 = outSegs[0].from, e1 = outSegs[nB - 1].to, f = sideFlat("side-front"), b = sideFlat("side-back");
     const on = (p, fl) => D.distPtToSegs(p, fl) <= 1e-4;
-    if (!((on(e0, f) && on(e1, b)) || (on(e0, b) && on(e1, f)))) return { ok: false, why: "새 선 양끝이 앞·뒤 옆선 위가 아님" };
+    if (!((on(e0, f) && on(e1, b)) || (on(e0, b) && on(e1, f)))) return { ok: false, why: t("err.sleeve-outline-edit.hem-cut-of-4") };
     return { ok: true };
   }
   // 순수: base geometry 에 ops 를 차례로 다시 적용(출처 검증 — 같은 결과여야 현재 형상으로 인정).
@@ -250,7 +250,7 @@
     for (let i = 0; i < (ops || []).length; i++) {
       const r = planEdit(g, ops[i].segments, ctx);
       if (!r.ok) return { ok: false, step: i, reason: r.reason };
-      if (r.cls !== ops[i].cls || r.piece !== ops[i].piece) return { ok: false, step: i, reason: "반영 기록과 다른 구간" };
+      if (r.cls !== ops[i].cls || r.piece !== ops[i].piece) return { ok: false, step: i, reason: t("err.sleeve-outline-edit.replay-1") };
       g = r.geometry;
     }
     return { ok: true, geometry: g };
@@ -282,9 +282,9 @@
   function state(p) {
     const ed = editOf(p); if (!ed) return { kind: "none" };
     const w = p.working, live = S() && S().liveLine(p);
-    if (liveKey(p) !== ed.key) return { kind: "stale", edit: ed, reason: "소매 라인이 바뀜" };
-    if (live && live.state.blocked) return { kind: "stale", edit: ed, reason: "소매 적용이 차단됨" };
-    if (shapeSig(w.geometry && w.geometry.sleeve) !== shapeSig(ed.geometry)) return { kind: "stale", edit: ed, reason: "소매를 새로 적용함" };
+    if (liveKey(p) !== ed.key) return { kind: "stale", edit: ed, reason: i18n.ko("err.sleeve-outline-edit.stale-line") };
+    if (live && live.state.blocked) return { kind: "stale", edit: ed, reason: i18n.ko("err.sleeve-outline-edit.stale-blocked") };
+    if (shapeSig(w.geometry && w.geometry.sleeve) !== shapeSig(ed.geometry)) return { kind: "stale", edit: ed, reason: i18n.ko("err.sleeve-outline-edit.stale-reapplied") };
     return { kind: "active", edit: ed };
   }
   function isActive(p) { return state(p).kind === "active"; }
@@ -309,7 +309,7 @@
     const s = state(p);
     if (s.kind === "active") return { ok: true, base: s.edit.base, prevOps: s.edit.ops };
     const eb = C() && C().editBase ? C().editBase(p) : null;
-    if (!eb || !eb.ok) return { ok: false, reason: "소매 라인 검사 미통과 — 소매 탭에서 확인해 소매 라인을 다시 적용하세요" };
+    if (!eb || !eb.ok) return { ok: false, reason: t("err.sleeve-outline-edit.base-for-1") };
     return { ok: true, base: eb.base, prevOps: [] };
   }
   function isApplied(p, line) {
@@ -319,12 +319,12 @@
   }
   // 반영 가능 판정(상태 동기화 때 · v = sleeveSplit.boundaryStatus 결과). 미리보기 판정이 통과해도 반영은 따로 막힐 수 있다(의미 모호 등).
   function applyStatus(p, line, v) {
-    if (isApplied(p, line)) return { allowed: false, applied: true, reason: "이 선은 소매 외곽에 반영됨" };
-    if (!v || !v.ok) return { allowed: false, reason: v ? v.reason : "대체선 아님" };
-    const ref = v._ref; if (!ref || ref.source !== "current") return { allowed: false, reason: ref ? ref.reason : "소매 기준 없음" };
+    if (isApplied(p, line)) return { allowed: false, applied: true, reason: t("err.sleeve-outline-edit.apply-status-1") };
+    if (!v || !v.ok) return { allowed: false, reason: v ? v.reason : t("err.sleeve-outline-edit.apply-status-2") };
+    const ref = v._ref; if (!ref || ref.source !== "current") return { allowed: false, reason: ref ? ref.reason : t("err.sleeve-outline-edit.apply-status-3") };
     const bf = baseFor(p, ref); if (!bf.ok) return { allowed: false, reason: bf.reason };
     const pl = planEdit(ref.geometry, T().boundarySegsOf(line), ctxFor(p, bf.base));
-    return pl.ok ? { allowed: true, cls: pl.cls, reason: pl.label + (pl.hemCut ? "" : " 수정") + " — «외곽 반영»으로 소매에 반영" } : { allowed: false, code: pl.code, reason: pl.reason };
+    return pl.ok ? { allowed: true, cls: pl.cls, reason: pl.hemCut ? t("err.sleeve-outline-edit.status-hem-cut", { label: pl.label }) : t("err.sleeve-outline-edit.status-edit", { label: pl.label }) } : { allowed: false, code: pl.code, reason: pl.reason };
   }
   // 소매 절개선을 지금 화면 소매(수정 형상)로 다시 판정 — 남기고/이유만 모은다(자동 삭제·이동 없음).
   function cutSummary(p) {
@@ -340,30 +340,30 @@
   //   직전에 같은 판정을 다시 낸다. 연속 반영도 중간 완료 없이 — 다음 반영의 기준 = 직전 반영까지의 수정 형상(base + 기록 재적용).
   //   하나라도 어긋나면 아무것도 바꾸지 않는다(원자적). 성공 = sleeveEdit 교체 + 화면 소매 = 수정 형상 · 미리보기·소매 파트 정리.
   function apply(p, line) {
-    if (!p || !line || line.piece !== "sleeve" || line.role !== "boundary") return fail("line", "소매 외곽 대체선을 선택하세요");
+    if (!p || !line || line.piece !== "sleeve" || line.role !== "boundary") return fail("line", t("note.design-line-tool.set-boundary-note-3"));
     const SS = S(), SC = C(), w = p.working;
-    if (isApplied(p, line)) return fail("applied", "이 선은 이미 소매 외곽에 반영됨");
+    if (isApplied(p, line)) return fail("applied", t("err.sleeve-outline-edit.apply-1"));
     const v = SS.boundaryStatus(p, line);                    // ★ 반영 직전 재판정(미리보기와 같은 판정)
     if (!v.ok) return fail(v.kind || "invalid", v.reason);
     const ref = v._ref;
     const bp = w.boundaryPreview;
-    if (!bp || bp.sourceLineId !== line.id || !SS.previewCurrent(p, bp, ref)) return fail("preview", "확인한 외곽 대체 미리보기가 없거나 낡음 — 미리보기를 다시 만든 뒤 반영하세요");
-    if (J(bp.outline) !== J(v.outline)) return fail("preview", "미리보기와 지금 판정이 다름 — 미리보기를 다시 만드세요");
+    if (!bp || bp.sourceLineId !== line.id || !SS.previewCurrent(p, bp, ref)) return fail("preview", t("err.sleeve-outline-edit.apply-2"));
+    if (J(bp.outline) !== J(v.outline)) return fail("preview", t("err.sleeve-outline-edit.apply-3"));
     const bf = baseFor(p, ref); if (!bf.ok) return fail("history", bf.reason);
     const ctx = ctxFor(p, bf.base);
     const bnd = T().boundarySegsOf(line);
     const pl = planEdit(ref.geometry, bnd, ctx);
     if (!pl.ok) return pl;
-    if (J(pl.previewOutline) !== J(bp.outline)) return fail("preview", "미리보기와 반영 결과가 다름 — 반영하지 않습니다");
+    if (J(pl.previewOutline) !== J(bp.outline)) return fail("preview", t("err.sleeve-outline-edit.apply-4"));
     const op = { lineId: line.id, lineSig: SS.cutSig(line.segments), segments: clone(bnd), piece: pl.piece, cls: pl.cls, fromHash: ref.sleeveHash };   // 미리보기를 만든 현재 형상 hash
     const ops = clone(bf.prevOps).concat([op]);
     const rp = replay(bf.base.geometry, ops, ctx);
-    if (!rp.ok || J(rp.geometry) !== J(pl.geometry)) return fail("replay", "원본 소매에서 반영 기록을 다시 적용한 결과가 다름 — 반영하지 않습니다");
+    if (!rp.ok || J(rp.geometry) !== J(pl.geometry)) return fail("replay", t("err.sleeve-outline-edit.apply-5"));
     const next = deepFreeze({ schemaVersion: 1, key: ctx.key, sym: ref.sym, base: bf.base, baseHash: bf.base.hash, ops: ops, geometry: clone(pl.geometry) });
     // 가상 완료 검사(실제 상태는 아직 그대로) — 통과해야만 반영한다.
     const pw = Object.assign({}, w, { sleeveEdit: next, geometry: Object.assign({}, w.geometry, { sleeve: clone(pl.geometry) }) });
     const ck = SC.check(Object.assign({}, p, { working: pw }));
-    if (!ck.ok) return fail("check", "반영 후 소매 검사 실패(" + ck.fails[0] + ") — 반영하지 않습니다");
+    if (!ck.ok) return fail("check", t("err.sleeve-outline-edit.check-failed", { code: ck.fails[0] }));
     // 커밋
     w.sleeveEdit = next;
     w.geometry.sleeve = clone(pl.geometry);
@@ -374,13 +374,13 @@
   }
   // 마지막 반영 하나 되돌리기(한 번이면 원래 소매 완료본 형상으로). 활성 편집에서만. 그 사이 완료본이 그대로면 바로 «현재»로 돌아간다.
   function undoLast(p) {
-    const s = state(p); if (s.kind !== "active") return fail("none", "되돌릴 수동 외곽 수정 없음");
+    const s = state(p); if (s.kind !== "active") return fail("none", t("err.sleeve-outline-edit.undo-last-1"));
     const ed = s.edit, w = p.working, ops = ed.ops.slice(0, -1);
     if (!ops.length) {
       w.geometry.sleeve = clone(ed.base.geometry); w.sleeveEdit = null;
     } else {
       const ctx = ctxFor(p, ed.base), rp = replay(ed.base.geometry, ops, ctx);
-      if (!rp.ok) return fail("replay", "이전 단계 형상을 다시 만들 수 없음 — 되돌리지 않습니다");
+      if (!rp.ok) return fail("replay", t("err.sleeve-outline-edit.undo-last-2"));
       const next = deepFreeze({ schemaVersion: 1, key: ed.key, sym: ed.sym, base: ed.base, baseHash: ed.baseHash, ops: clone(ops), geometry: clone(rp.geometry) });
       w.sleeveEdit = next; w.geometry.sleeve = clone(rp.geometry);
     }
