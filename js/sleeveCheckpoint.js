@@ -1405,7 +1405,7 @@
   }
   function completeO(proj, c) {
     var dd = c._a, sb = proj.sourceBlock || {}, cap = capBlock(c);
-    cap.lengthBasis = t("note.sleeve-checkpoint.length-basis-1");
+    cap.lengthBasis = i18n.ko("note.sleeve-checkpoint.length-basis-1");
     cap.cutLengths = { front: round4(c._prim.cutLengths.front), back: round4(c._prim.cutLengths.back), total: round4(c._prim.cutLengths.total) };
     var result = {
       schemaVersion: 1,
@@ -1474,7 +1474,7 @@
       derivedBodice: clone(dd.derivedBodice),   // 몸판 일체형 뒤·앞(소매 포함) — 이 완료본 소유 · bodiceResult 무변경
       meta: clone(dd.meta), warnings: dd.warnings.slice(),
       cap: { mode: "preset", kind: "none-integrated", applicable: false, lengths: null, ease: null, manualSource: null,
-        note: t("note.sleeve-checkpoint.note-1") },
+        note: i18n.ko("note.sleeve-checkpoint.note-1") },
       completedAt: Date.now()
     };
     result.hash = hashStr(signature(result));
@@ -1494,7 +1494,7 @@
       derivedBodice: clone(dd.derivedBodice),   // 몸판 일체형 뒤·앞(소매 포함) — 이 완료본 소유 · bodiceResult 무변경
       meta: clone(dd.meta), warnings: dd.warnings.slice(),
       cap: { mode: "preset", kind: "none-integrated", applicable: false, lengths: null, ease: null, manualSource: null,
-        note: t("note.sleeve-checkpoint.note-2") },
+        note: i18n.ko("note.sleeve-checkpoint.note-2") },
       completedAt: Date.now()
     };
     result.hash = hashStr(signature(result));
@@ -1514,7 +1514,7 @@
       derivedBodice: clone(dd.derivedBodice),   // 몸판 일체형 뒤·앞(소매 포함) — 이 완료본 소유 · bodiceResult 무변경
       meta: clone(dd.meta), warnings: dd.warnings.slice(),
       cap: { mode: "preset", kind: "none-integrated", applicable: false, lengths: null, ease: null, manualSource: null,
-        note: t("note.sleeve-checkpoint.note-3") },
+        note: i18n.ko("note.sleeve-checkpoint.note-3") },
       completedAt: Date.now()
     };
     result.hash = hashStr(signature(result));
@@ -1738,7 +1738,7 @@
 
   function completeF(proj, c) {
     var dd = c._a, sb = proj.sourceBlock || {}, cap = capBlock(c);
-    cap.lengthBasis = t("note.sleeve-checkpoint.length-basis-2");
+    cap.lengthBasis = i18n.ko("note.sleeve-checkpoint.length-basis-2");
     cap.cutLengths = { front: round4(c._prim.cutLengths.front), back: round4(c._prim.cutLengths.back), total: round4(c._prim.cutLengths.total) };
     var result = {
       schemaVersion: 1,
@@ -1760,7 +1760,7 @@
 
   function completeG(proj, c) {
     var dd = c._a, sb = proj.sourceBlock || {}, cap = capBlock(c);
-    cap.lengthBasis = t("note.sleeve-checkpoint.length-basis-2");
+    cap.lengthBasis = i18n.ko("note.sleeve-checkpoint.length-basis-2");
     cap.cutLengths = { front: round4(c._prim.cutLengths.front), back: round4(c._prim.cutLengths.back), total: round4(c._prim.cutLengths.total) };
     var result = {
       schemaVersion: 1,

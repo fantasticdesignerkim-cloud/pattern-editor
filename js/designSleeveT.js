@@ -475,21 +475,21 @@
           note: V.capNote },
         back: half(hb, Tb, cB, nB), front: half(hf, Tf, cF, nF),
         cap: { back: hb.capLen, front: hf.capLen, total: hb.capLen + hf.capLen },
-        armhole: { back: hb.armholeLen, front: hf.armholeLen, total: hb.armholeLen + hf.armholeLen, note: t("note.design-sleeve-t.note-2") },
-        ease: { back: hb.capLen - hb.armholeLen, front: hf.capLen - hf.armholeLen, total: hb.capLen + hf.capLen - hb.armholeLen - hf.armholeLen, note: t("note.design-sleeve-t.note-3") },
+        armhole: { back: hb.armholeLen, front: hf.armholeLen, total: hb.armholeLen + hf.armholeLen, note: i18n.ko("note.design-sleeve-t.note-2") },
+        ease: { back: hb.capLen - hb.armholeLen, front: hf.capLen - hf.armholeLen, total: hb.capLen + hf.capLen - hb.armholeLen - hf.armholeLen, note: i18n.ko("note.design-sleeve-t.note-3") },
         cuff: { ratio: p.cuffRatio, cutCm: cut, back: cB, front: cF, totalCm: cuffTotal,
-          note: t("note.design-sleeve-t.note-4") },
+          note: i18n.ko("note.design-sleeve-t.note-4") },
         seams: {
-          underarm: { back: dist(hb.U, Cb), front: dist(hf.U, Cf), diffCm: dist(hb.U, Cb) - dist(hf.U, Cf), note: t("note.design-sleeve-r.note-4") },
-          center: { back: p.sleeveLengthCm, front: p.sleeveLengthCm, note: t("note.design-sleeve-r.note-7") }
+          underarm: { back: dist(hb.U, Cb), front: dist(hf.U, Cf), diffCm: dist(hb.U, Cb) - dist(hf.U, Cf), note: i18n.ko("note.design-sleeve-r.note-4") },
+          center: { back: p.sleeveLengthCm, front: p.sleeveLengthCm, note: i18n.ko("note.design-sleeve-r.note-7") }
         },
         frontDart: { moved: "side", apex: cp(mf.BP), angleDeg: mf.sideDart.angleDeg, mouthResidualCm: mf.mouthResidualCm, sideDropCm: p.sideDartDropCm, legs: mf.sideDart.legs.map(cp), widthCm: mf.sideDart.widthCm,
-          underarmBefore: cp(mf.U0), underarmAfter: cp(mf.U1), note: t("note.design-sleeve-t.note-5") },
-        backDart: { moved: false, note: t("note.design-sleeve-t.note-6") },
-        joints: { capAtSP: g1(capB[capB.length - 1], capF[0]), capAtSPNote: t("note.design-sleeve-t.cap-at-spnote-1") },
+          underarmBefore: cp(mf.U0), underarmAfter: cp(mf.U1), note: i18n.ko("note.design-sleeve-t.note-5") },
+        backDart: { moved: false, note: i18n.ko("note.design-sleeve-t.note-6") },
+        joints: { capAtSP: g1(capB[capB.length - 1], capF[0]), capAtSPNote: i18n.ko("note.design-sleeve-t.cap-at-spnote-1") },
         capCurve: { method: "C2 cubic spline(chord-length knots · natural ends) through bodice armhole + smooth offset targets", sampleCm: SAMPLE_CM, pieces: cj.sleeveCap.length, amplitudes: { back: hb.amplitudes, front: hf.amplitudes }, iterations: cj.iterations, settled: cj.settled },
         notches: { back: { sCm: nB.sCm, offsetCm: nB.offsetCm, mark: "‖" }, front: { sCm: nF.sCm, offsetCm: nF.offsetCm, mark: "|" },
-          note: t("note.design-sleeve-t.note-7") },
+          note: i18n.ko("note.design-sleeve-t.note-7") },
         draftLayer: { back: draftLayer(hb, cB, nB), front: draftLayer(hf, cF, nF), frontDart: { BP: cp(mf.BP), legs: [cp(mf.S3r), cp(mf.S3)], oldLegs: [cp(mf.upperMouth), cp(mf.lowerMouth)], oldUnderarm: cp(mf.U0), oldSide: L(mf.U0, mf.S3) } },
         unconfirmed: V.unconfirmed.slice(),
         checks: { closed: true, connected: true, maxGapCm: Math.max(sGap, fl.gapCm), selfIntersection: false, frontBodiceSelfIntersection: false, singlePiece: true }
@@ -501,19 +501,19 @@
     return out;
   }
   var VARIANT_T = Object.freeze({ defaults: DEFAULTS, rule: "pattern-school-p50-shirt-sleeve-T(2026-10-28 draft)",
-    capNote: t("note.design-sleeve-t.cap-note-1"),
-    unconfirmed: Object.freeze([t("note.design-sleeve-t.unconfirmed-1"),
-      t("note.design-sleeve-t.unconfirmed-2")]) });
+    capNote: i18n.ko("note.design-sleeve-t.cap-note-1"),
+    unconfirmed: Object.freeze([i18n.ko("note.design-sleeve-t.unconfirmed-1"),
+      i18n.ko("note.design-sleeve-t.unconfirmed-2")]) });
   // Ⓤ 출처 구분: book = P.51 에서 읽힌 확정 수치 · inherited = «Ⓣ 와 같이» 로 승계한 Ⓣ 의 책 절차 · convention = Ⓣ 시안 관례(책 수치 아님).
   //   ※ P.51 도해의 ★ 표시는 «소매 경사»(직각 1.3 / 0.5)를 가리킨다 — 이 엔진의 ★(소매산이 진동과 만나는 점, Ⓣ 관례)과 다른 기호다.
   var VARIANT_U = Object.freeze({ defaults: DEFAULTS_U, rule: "pattern-school-p51-shirt-sleeve-U(2026-10-29 draft, T engine)",
-    capNote: t("note.design-sleeve-t.cap-note-2"),
-    unconfirmed: Object.freeze([t("note.design-sleeve-t.unconfirmed-3"),
-      t("note.design-sleeve-t.unconfirmed-4"),
-      t("note.design-sleeve-t.unconfirmed-5"),
-      t("note.design-sleeve-t.unconfirmed-6")]),
+    capNote: i18n.ko("note.design-sleeve-t.cap-note-2"),
+    unconfirmed: Object.freeze([i18n.ko("note.design-sleeve-t.unconfirmed-3"),
+      i18n.ko("note.design-sleeve-t.unconfirmed-4"),
+      i18n.ko("note.design-sleeve-t.unconfirmed-5"),
+      i18n.ko("note.design-sleeve-t.unconfirmed-6")]),
     lineage: Object.freeze({ sameAs: "T", page: 51,
-      book: Object.freeze([t("note.design-sleeve-t.book-1"), t("note.design-sleeve-t.book-2"), t("note.design-sleeve-t.book-3"), t("note.design-sleeve-t.book-4"), t("note.design-sleeve-t.book-5")]),
+      book: Object.freeze([i18n.ko("note.design-sleeve-t.book-1"), i18n.ko("note.design-sleeve-t.book-2"), i18n.ko("note.design-sleeve-t.book-3"), i18n.ko("note.design-sleeve-t.book-4"), i18n.ko("note.design-sleeve-t.book-5")]),
       inherited: Object.freeze(["옆 다트 위치 3(P.140 «적당하게»)", "소맷부리 뒤 폭 × 3/4 · 앞 = 폭 − ●(P.141 4·7)", "앞뒤 중심선 맞대 한 장(P.157)"]),
       convention: Object.freeze(["소매산 = 맞댄 한 장 전체 곡률 연속 곡선(목표점 3cm)", "진동 접점 위치 0.72 / 0.44 · 0.72(도해 참고)", "SP 쪽 볼록 기울기 상한 = 중심선 직각"]) }) });
   function draftSleeveT(bodice, aGeometry, params) { return draftShirt(bodice, aGeometry, params, VARIANT_T); }

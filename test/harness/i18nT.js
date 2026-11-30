@@ -17,10 +17,12 @@ function boot(lang) {
   };
   sb.globalThis = sb; vm.createContext(sb);
   vm.runInContext(read("js/locales/ko.js"), sb, { filename: "ko.js" });
+  // I18N_MARK=1 (i18nSavedBytesCheck): en 사전 = 모든 키를 «§키§» 표지로 채우고 언어 = en — 저장값이 언어를 따라가면 표지가 남는다.
+  if (process.env.I18N_MARK && lang === "en") { const L = sb.window.DOROBO_LOCALES; L.en = {}; Object.keys(L.ko).forEach(k => { L.en[k] = "§" + k + "§"; }); }
   vm.runInContext(read("js/i18n.js"), sb, { filename: "i18n.js" });
   return sb.window.i18n;
 }
-const I = boot("ko");
+const I = boot(process.env.I18N_MARK ? "en" : "ko");
 // patchVm() — 2b 뒷부분 ①(2026-11-30): js 안내 문구가 t() 를 쓰게 되어 앱 파일 대부분이 전역 t 를 부른다.
 //   하네스 파일 맨 위에서 한 번 부르면, 이 프로세스의 vm.createContext / runInNewContext 가 받은 sandbox 에
 //   t 가 없을 때만 위 ko t 를 넣는다(sandbox 가 t 를 직접 정한 경우는 그대로 · 실제 localStorage 무접촉).

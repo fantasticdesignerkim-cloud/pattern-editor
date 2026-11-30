@@ -1,0 +1,116 @@
+{
+ "file": "1b088668d65cee0c70cfe8d8",
+ "graph": "5155f0baf82b4b9e88635bc7",
+ "hashes": [
+  "6d2fbbff",
+  "83d96371",
+  "9805d81c",
+  "f71bf274"
+ ],
+ "sleeves": {
+  "A": {
+   "complete": "90c2129e",
+   "state": "48d2d9ff53e62bcc9a002424"
+  },
+  "B": {
+   "complete": "f3702365",
+   "state": "a687ae9dfa819b9d04ecfa99"
+  },
+  "C": {
+   "complete": "bc6697e2",
+   "state": "93ad3e3146c8517e15c449d5"
+  },
+  "D": {
+   "complete": "bb2cd217",
+   "state": "62851cb4f042f30f4dde170d"
+  },
+  "E": {
+   "complete": "c25ae878",
+   "state": "5cb7d4de275b661ddbf74082"
+  },
+  "F": {
+   "complete": "3ab63f86",
+   "state": "2e63cb013a3289fc3aa3ceb9"
+  },
+  "G": {
+   "complete": "4fc07494",
+   "state": "1a212f49fbeb41d7f21cac73"
+  },
+  "H": {
+   "complete": "25f2b780",
+   "state": "372424ced41ceb12235e4859"
+  },
+  "I": {
+   "complete": "8886e67e",
+   "state": "21e2794e1cd6d984ca3aa569"
+  },
+  "J": {
+   "complete": "1daf0ff3",
+   "state": "c0cb91a38138f157d8cc0516"
+  },
+  "K": {
+   "complete": "1f36de4c",
+   "state": "38a3544888fcfa66477dc8b1"
+  },
+  "L": {
+   "complete": "dddc2f99",
+   "state": "bd124a14534e8215c6cb82b9"
+  },
+  "M": {
+   "complete": "a7c00e1b",
+   "state": "f19c214451093dca8f34e5ab"
+  },
+  "N": {
+   "complete": "22258e15",
+   "state": "91b5e1dc5196ba9f0a808299"
+  },
+  "O": {
+   "complete": "36fffd16",
+   "state": "10e7d7a7af27a97e4e814b35"
+  },
+  "P": {
+   "complete": "41bc74c4",
+   "state": "b0517ee686f01759fbde1033"
+  },
+  "Q": {
+   "complete": "d6cb3c20",
+   "state": "dbe8ecf68eeb728452a818c3"
+  },
+  "R": {
+   "complete": "8274b1b1",
+   "state": "24cf0e2f2962bb4252fe7e9a"
+  },
+  "S": {
+   "complete": "bf6995db",
+   "state": "2b9b2e8ef725239568b2c2a0"
+  },
+  "T": {
+   "complete": "1d4d244e",
+   "state": "71e7338ef183045fd2a27829"
+  },
+  "U": {
+   "complete": "fa0c35ae",
+   "state": "56d66de5d42e6bfa366fbe59"
+  },
+  "V": {
+   "complete": "251d7b59",
+   "state": "43db6f5b763c50a4281940cd"
+  },
+  "W": {
+   "complete": "5bc100f3",
+   "state": "92c1c57de00897ad57d8ed7d"
+  },
+  "X": {
+   "complete": "32282b00",
+   "state": "75b327818da8a388a9f86d56"
+  },
+  "Y": {
+   "complete": "530479d7",
+   "state": "a9892b33feec88c37ea93c44"
+  },
+  "Z": {
+   "complete": "1a617f54",
+   "state": "6f2f42969c067ba955cc7af3"
+  }
+ }
+}

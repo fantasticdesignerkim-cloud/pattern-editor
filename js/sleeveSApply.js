@@ -94,7 +94,7 @@
     lines.push("소매산 개더 구간 " + f2(g.zoneCm) + " = 띠 " + f2(g.addedCm) + " + 띠 바깥 양쪽 각 " + f2(g.sideCm) + "(봉제선 호 길이) · 소맷부리는 전체 둘레 개더");
     lines.push("소매산 뒤 " + f2(m.cap.back) + " · 앞 " + f2(m.cap.front) + " / 새 몸판 진동 " + f2(m.armhole.total) + " → 결과 차 " + sgn(m.ease.total) + " = Ⓡ 기본 이세 " + sgn(m.ease.baseRCm) + " + 추가 개더 " + f2(m.ease.addedGatherCm));
     lines.push("소맷부리: 커프스 달림 ● " + f2(m.cuff.attachCm) + " · 직선 산식 2● + G = " + f2(m.cuff.formulaHemCm) + " · 곡선 실측 " + f2(m.cuff.measuredHemCm) + " (Ⓡ " + f2(m.cuff.rMeasuredHemCm) + " + " + f2(m.spreadCm) + ") · 실제 개더 " + f2(m.cuff.gatherActualCm));
-    lines.push("소매 밑선 뒤 " + f2(m.seams.underarm.back) + " · 앞 " + f2(m.seams.underarm.front) + " · 몸판 = Ⓡ 파생 몸판 그대로 · 원래 반쪽 = 강체 평행 이동 · 미확인(Ⓡ 계승): " + m.unconfirmed.join(" / "));
+    lines.push("소매 밑선 뒤 " + f2(m.seams.underarm.back) + " · 앞 " + f2(m.seams.underarm.front) + " · 몸판 = Ⓡ 파생 몸판 그대로 · 원래 반쪽 = 강체 평행 이동 · 미확인(Ⓡ 계승): " + m.unconfirmed.map(i18n.fromKo).join(" / "));
     return lines;
   }
 

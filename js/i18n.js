@@ -11,7 +11,7 @@
 // ══════════════════════════════════════════════
 (function () {
   var KEY = "dorobo.ui.lang", LANGS = ["ko", "en", "ja"];
-  var LOCALE_VER = "2026113004";   // en/ja 사전을 끼워 넣을 때 붙이는 ?v= 토큰 — locales/*.js 를 고치면 올린다
+  var LOCALE_VER = "2026113005";   // en/ja 사전을 끼워 넣을 때 붙이는 ?v= 토큰 — locales/*.js 를 고치면 올린다
   var root = document.documentElement;
   var L = window.DOROBO_LOCALES = window.DOROBO_LOCALES || {};
   var missing = {}, loading = {}, cur = null;
@@ -44,6 +44,13 @@
   }
   // ko(key, params) — 2b 뒷부분 ③(2026-11-30): 지금 언어와 무관하게 늘 ko 값. 저장·지문·완료 hash 에 들어가는 글자(예: working.sleeve?.blocked.text)에만 쓴다.
   function ko(key, params) { var v = lookup("ko", String(key)); return fill(typeof v === "string" ? v : String(key), params); }
+  // fromKo(글자) — 저장된 ko 글자(i18n.ko 값 그대로)를 화면에 보일 때만 지금 언어로 바꾼다. ko 이거나 사전 값과 똑같은 글자가 아니면 그대로 · 저장에는 쓰지 않는다.
+  var koRev = null;
+  function fromKo(text) {
+    if ((cur || decide()) === "ko" || typeof text !== "string") return text;
+    if (!koRev) { koRev = Object.create(null); var d = L.ko || {}; for (var k in d) if (Object.prototype.hasOwnProperty.call(d, k) && typeof d[k] === "string" && !(d[k] in koRev)) koRev[d[k]] = k; }
+    return koRev[text] ? t(koRev[text]) : text;
+  }
   function fill(s, params) {
     if (!params) return s;
     return s.replace(/\{([A-Za-z0-9_]+)\}/g, function (m, n) { return Object.prototype.hasOwnProperty.call(params, n) ? String(params[n]) : m; });
@@ -183,7 +190,7 @@
 
   window.t = t;
   window.i18n = {
-    t: t, ko: ko, msg: msg, cat: cat, show: show, isMsg: isM, lang: function () { return cur; }, langs: LANGS.slice(), setLang: setLang, apply: applyDom,
+    t: t, ko: ko, fromKo: fromKo, msg: msg, cat: cat, show: show, isMsg: isM, lang: function () { return cur; }, langs: LANGS.slice(), setLang: setLang, apply: applyDom,
     missing: function () { return Object.keys(missing); }, storageKey: KEY, localeVersion: LOCALE_VER
   };
 })();

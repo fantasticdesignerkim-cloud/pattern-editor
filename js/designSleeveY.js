@@ -247,12 +247,12 @@
       backDart: { kind: "뒤 어깨 다트 — 열린 채(외곽 · 도해)", apex: cp(bDart[0].dart.apexAt === "from" ? bDart[0].from : bDart[0].to), legCm: seams.shoulderDartLegs },
       seams: seams,
       armhole: { backOrigCm: armOrig.back, frontOrigCm: armOrig.front, totalOrigCm: armOrig.back + armOrig.front, easeApplicable: false,
-        note: t("note.design-sleeve-y.note-1") },
+        note: i18n.ko("note.design-sleeve-y.note-1") },
       addedAreaCm2: { back: areaOf(lpB.loop) - areaOf(bOrig.loop), front: areaOf(lpF.loop) - areaOf(fOrig.loop) },
       draftLayer: { back: dlB, front: dlF },
-      unconfirmed: [t("note.design-sleeve-y.unconfirmed-1"),
-        t("note.design-sleeve-y.unconfirmed-2"),
-        t("note.design-sleeve-y.unconfirmed-3")],
+      unconfirmed: [i18n.ko("note.design-sleeve-y.unconfirmed-1"),
+        i18n.ko("note.design-sleeve-y.unconfirmed-2"),
+        i18n.ko("note.design-sleeve-y.unconfirmed-3")],
       checks: { closed: true, connected: true, maxGapCm: Math.max(lpB.gap, lpF.gap), selfIntersection: false, curveInsideOriginal: 0, pieces: 2, sleevePiece: false,
         areasCm2: { back: areaOf(lpB.loop), front: areaOf(lpF.loop) } }
     };

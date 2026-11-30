@@ -106,7 +106,7 @@
     lines.push("새 몸판 진동 뒤 " + f2(m.armhole.back) + " · 앞 " + f2(m.armhole.front) + " · 소매산 뒤 " + f2(m.cap.back) + " · 앞 " + f2(m.cap.front) + " cm · 결과 이세(강제 아님) 뒤 " + sgn(m.ease.back) + " · 앞 " + sgn(m.ease.front) + " · 합 " + sgn(m.ease.total));
     lines.push("소맷부리: 직선 기준 ● " + f2(m.cuff.attachCm) + " × 2 = 식 " + f2(m.cuff.formulaHemCm) + " · 최종 곡선 실측 " + f2(m.cuff.measuredHemCm) + " · 커프스 달림 " + f2(m.cuff.attachCm) + " · 개더 참고(책 1배) " + f2(m.cuff.gatherReferenceCm) + " · 실제 개더 " + f2(m.cuff.gatherActualCm) + " cm");
     lines.push("솔기 실측(맞춤 강제 없음): 소매 밑선 뒤 " + f2(m.seams.underarm.back) + " · 앞 " + f2(m.seams.underarm.front) + " (차 " + sgn(m.seams.underarm.diffCm) + ") · 몸판 어깨 뒤 " + f2(m.seams.shoulder.back) + " · 앞 " + f2(m.seams.shoulder.front) + " (차 " + sgn(m.seams.shoulder.diffCm) + ") · 옆선 " + f2(m.seams.side.back) + " / " + f2(m.seams.side.front));
-    lines.push("앞 AH 다트 박지 않음(새 진동 안쪽 여유) · 뒤 어깨 다트 닫고 진동 쪽 벌림 · 원본 몸판 완료본 무변경 · 미확인: " + m.unconfirmed.join(" / "));
+    lines.push("앞 AH 다트 박지 않음(새 진동 안쪽 여유) · 뒤 어깨 다트 닫고 진동 쪽 벌림 · 원본 몸판 완료본 무변경 · 미확인: " + m.unconfirmed.map(i18n.fromKo).join(" / "));
     return lines;
   }
 

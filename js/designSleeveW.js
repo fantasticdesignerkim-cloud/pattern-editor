@@ -141,25 +141,25 @@
     m.settings = { inputs: clone(p), defaults: clone(DEFAULTS), book: Object.keys(BOOK), draftChoices: Object.keys(DRAFT), newForW: NEW_FOR_W.slice(),
       inheritedFromV: Object.keys(DRAFT).filter(function (k) { return NEW_FOR_W.indexOf(k) < 0; }),
       constants: { fairHandle: v.meta.settings.constants.fairHandle, cuffHandle: v.meta.settings.constants.cuffHandle, pieceGapCm: 0 },
-      vEngine: { spCorner: "keep", pieceGapCm: 0, note: t("note.design-sleeve-w.note-1") } };
-    m.capHeight.note = t("note.design-sleeve-w.note-2");
+      vEngine: { spCorner: "keep", pieceGapCm: 0, note: i18n.ko("note.design-sleeve-w.note-1") } };
+    m.capHeight.note = i18n.ko("note.design-sleeve-w.note-2");
     m.seams = {
       dart: { back: lenB, front: lenF, diffCm: lenB - lenF, angleDeg: dartDeg, neckOpenCm: dist(snpB, snpF), apex: cp(SPs), snp: { back: cp(snpB), front: cp(snpF) },
-        note: t("note.design-sleeve-w.note-3") },
-      butt: { back: chainLen([cB.butt]), front: chainLen([cF.butt]), maxDevCm: buttDev, note: t("note.design-sleeve-w.note-4") },
+        note: i18n.ko("note.design-sleeve-w.note-3") },
+      butt: { back: chainLen([cB.butt]), front: chainLen([cF.butt]), maxDevCm: buttDev, note: i18n.ko("note.design-sleeve-w.note-4") },
       underarm: clone(v.meta.seams.underarm), cuff: clone(v.meta.seams.cuff), hemCm: chainLen(hem)
     };
     m.fairing.spCm = null;
-    m.fairing.note = t("note.design-sleeve-w.note-5");
+    m.fairing.note = i18n.ko("note.design-sleeve-w.note-5");
     m.widthBasis = { back: widthBasisOf(m, "back"), front: widthBasisOf(m, "front"),
-      rule: t("note.design-sleeve-w.rule-1"),
-      bookFigure: t("note.design-sleeve-w.book-figure-1"),
+      rule: i18n.ko("note.design-sleeve-w.rule-1"),
+      bookFigure: i18n.ko("note.design-sleeve-w.book-figure-1"),
       support: "B83 · 소매길이 54 에서 확인한 범위: 뒤·앞 17 ~ 20 은 소매 아래 곡선이 같은 치수로 이어짐 · 21 은 거부(under-curve-unreachable). 다른 치수의 기본값은 미검토" };
     m.sleevePoints.dart = { apex: cp(SPs), back: cp(snpB), front: cp(snpF) };
     m.sleevePoints.butt = { from: cp(SPs), to: cp(Es) };
-    m.joints.neckSNPNote = t("note.design-sleeve-w.neck-snpnote-1");
-    m.unconfirmed = [t("note.design-sleeve-w.unconfirmed-1"),
-      t("note.design-sleeve-w.unconfirmed-2"), t("note.design-sleeve-w.unconfirmed-3"),
+    m.joints.neckSNPNote = i18n.ko("note.design-sleeve-w.neck-snpnote-1");
+    m.unconfirmed = [i18n.ko("note.design-sleeve-w.unconfirmed-1"),
+      i18n.ko("note.design-sleeve-w.unconfirmed-2"), i18n.ko("note.design-sleeve-w.unconfirmed-3"),
       "카라 단계는 bodiceResult 목둘레를 그대로 쓴다(래글런 목 분할·뒤 소매 목 회전·어깨 다트 미반영 — 목둘레 길이는 같음)"];
     m.checks = { closed: true, connected: true, maxGapCm: Math.max(v.meta.checks.maxGapCm, lp.gapCm), selfIntersection: false, bodiceSelfIntersection: false,
       pieces: 1, centerSeam: false, butted: true, overlap: false, buttMaxDevCm: buttDev, sideExtentCm: { backMaxX: side.back, frontMinX: side.front } };

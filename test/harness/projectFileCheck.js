@@ -158,6 +158,27 @@ let T1 = null, S2 = null;
   const before = fp(S), snaps = S.snapCount();
   const built = S.PF.buildFileText({ savedAt: "2026-11-09T00:00:00.000Z" });
   T1 = built.text;
+  // PROJECT_DUMP=<파일> (i18nSavedBytesCheck): 저장되는 것 전부(완료 프로젝트 저장 파일·지문 그래프·완료 hash 4개 + 소매 Ⓐ~Ⓩ 적용·완료·차단 상태 그래프)를 적는다.
+  if (process.env.PROJECT_DUMP) {
+    const norm = s => s.replace(/([:,\[])1[6-9]\d{11}(?=[,}\]])/g, "$1T").replace(/20\d\d-\d\d-\d\dT[\d:.]+Z/g, "ISO").replace(/"payload":"[0-9a-f]+"/g, '"payload":"_"');   // 시각(정수 ms · ISO)과 그 시각이 든 integrity 만 뺀다 — 좌표 소수는 건드리지 않는다
+    const out = { file: norm(T1), graph: norm(J(S.PF.encodeGraph({ block: S.BW.latest(), project: P }))),
+      hashes: [P.working.bodiceResult.hash, P.working.sleeveResult.hash, P.working.collarResult.hash, P.working.designResult.hash], sleeves: {} };
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").forEach(L => {
+      const Z = makeSession(), p = Z.start(), bc = Z.BC.complete(p), ap = Z.W["sleeve" + L + "Apply"], rec = { bodice: bc.ok && bc.result.hash };
+      const dp = Object.assign({}, Z.defaultsOf(L), L === "Y" ? { dropCm: 0.9, sleeveLengthCm: 6 } : L === "Z" ? { sleeveLengthCm: 13 } : {});   // Ⓨ·Ⓩ = 책 수치 밖(warnings 가 저장되는 값)
+      const r = ap.apply(p, dp); rec.applied = r.ok;
+      if (r.ok) {
+        const c = Z.SC.complete(p); rec.complete = c.ok ? c.result.hash : null;
+        const f = ap.apply(p, Object.assign({}, dp, { [dp.sleeveLengthCm !== undefined ? "sleeveLengthCm" : "heightRatio"]: -5 }));
+        if (!f.ok && ap.reject) { ap.reject(p, f); rec.rejected = p.working["sleeve" + L].blocked; }
+        rec.g1 = norm(J(Z.PF.encodeGraph(p)));
+        const keep = p.working.bodiceResult; p.working.bodiceResult = null; ap.rederive(p); p.working.bodiceResult = keep; rec.rederived = p.working["sleeve" + L].blocked;
+      }
+      rec.g2 = norm(J(Z.PF.encodeGraph(p))); rec.lines = ap.infoLines(p); out.sleeves[L] = rec;
+      ap.clear(p); const r2 = ap.apply(p, dp); rec.screen = r2.ok ? ap.infoLines(p) : [];
+    });
+    require("fs").writeFileSync(process.env.PROJECT_DUMP, JSON.stringify(out));
+  }
   ok(fp(S) === before && S.snapCount() === snaps, "1: 저장이 세션을 바꾸지 않음(원형 재캡처 없음)");
   ok(/^\{"format":"bunka-pattern-editor\.project","schemaVersion":1,/.test(T1), "1: format 식별자 + schemaVersion");
 

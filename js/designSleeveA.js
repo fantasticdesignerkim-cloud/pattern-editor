@@ -198,7 +198,7 @@
             placeRot = { apex: ap1, angleRad: pAng };
             base.shoulder = rot(SP, ap1, pAng); base.underarm = rot(U, ap1, pAng); base.underarmBlock = base.underarm;
             base.placement = { kind: "front-dart-closed-by-moving-lower-side", apex: ap1, angleRad: pAng, legsApartCm: dist(upM, loM),
-              note: t("note.design-sleeve-a.note-1") };
+              note: i18n.ko("note.design-sleeve-a.note-1") };
           }
         }
       }
@@ -237,7 +237,7 @@
           var carried = wrapPi(Math.atan2(nkMouth.y - sApex.y, nkMouth.x - sApex.x) - Math.atan2(neckEnd.y - sApex.y, neckEnd.x - sApex.x));
           base.underarmBlock = rot(U, sApex, -carried);
           base.placement = { kind: "back-shoulder-dart-already-closed", apex: sApex, closedAngleRad: carried, spanGapCm: dist(neckEnd, M),
-            note: t("note.design-sleeve-a.note-2") };
+            note: i18n.ko("note.design-sleeve-a.note-2") };
         }
         mi = -1;
       }
@@ -327,7 +327,7 @@
       });
       return { ok: true, piece: outPc, armhole: outArm, forward: fwd, excludedCm: 0,
         restore: { kind: "flare-slash-undo", center: cp(P), angleDeg: fsRec.angleDeg, movedArmholeSegments: moved.length, excludedCm: 0, rule: fsRec.rule || null,
-          note: t("note.design-sleeve-a.note-3") } };
+          note: i18n.ko("note.design-sleeve-a.note-3") } };
     }
     // 허리 이음선 Ⓜ·Ⓝ
     var A = wsRec.apex, th = wsRec.dartAngleRad, T = wsRec.slashEnd, Tp = wsRec.slashEndRotated, e0 = wsRec.armholeEaseCm;
@@ -357,7 +357,7 @@
     return { ok: true, piece: outPc, armhole: outArm, forward: fwd, excludedCm: gapLen,
       restore: { kind: "waist-seam-undo", center: cp(A), angleDeg: th * 180 / Math.PI, dartId: wsRec.dartId || null, movedArmholeSegments: mv.length,
         excludedCm: gapLen, gapLine: { from: cp(arm[gaps[0]].from), to: cp(arm[gaps[0]].to) },
-        note: t("note.design-sleeve-a.note-4") } };
+        note: i18n.ko("note.design-sleeve-a.note-4") } };
   }
   // 반환 { ok, bodice(측정 복사본 — 기록 없으면 원본 그대로), restore:{front,back}|null, forward:{front,back} } | { ok:false, reason, detail }
   function blockEquivalentBodice(bodiceResult) {

@@ -96,9 +96,9 @@
     lines.push("소매산 = 몸판 진동(여유분 줄임 없음): 뒤 " + f2(m.cap.back) + " = " + f2(m.armhole.back) + " · 앞 " + f2(m.cap.front) + " = " + f2(m.armhole.front) + " · 이세 " + sgn(m.ease.total) + " · 진동과 차이 실측 뒤 바깥 " + f2(b.deviation.maxOutCm) + " · 앞 바깥 " + f2(f.deviation.maxOutCm) + " / 안 " + f2(f.deviation.maxInCm) + " (책 0.5 · 0.5 · 0.5)");
     lines.push("소매 폭 뒤 " + f2(b.widthCm) + " · 앞 " + f2(f.widthCm) + " = " + f2(m.widthCm) + " · 소맷부리 뒤 " + f2(m.cuff.back) + " (뒤 폭 × " + f2(m.cuff.ratio) + ") · ● " + f2(m.cuff.cutCm) + " · 앞 " + f2(m.cuff.front) + " (앞 폭 − ●) = " + f2(m.cuff.totalCm));
     lines.push("소매 밑선 뒤 " + f2(m.seams.underarm.back) + " · 앞 " + f2(m.seams.underarm.front) + " (차 " + sgn(m.seams.underarm.diffCm) + ") · 맞춤 표시 SP 에서 뒤 ‖ " + f2(m.notches.back.sCm) + " · 앞 | " + f2(m.notches.front.sCm) + " · SP 맞닿는 각 " + f2(m.joints.capAtSP) + "°");
-    lines.push("앞 AH 다트 → 옆(진동 아랫점 아래 " + f2(m.frontDart.sideDropCm) + ") " + f2(m.frontDart.angleDeg) + "° · 입구 " + f2(m.frontDart.widthCm) + " · 뒤 어깨 다트 그대로 · 원본 몸판 완료본 무변경 · 미확인: " + m.unconfirmed.join(" / "));
+    lines.push("앞 AH 다트 → 옆(진동 아랫점 아래 " + f2(m.frontDart.sideDropCm) + ") " + f2(m.frontDart.angleDeg) + "° · 입구 " + f2(m.frontDart.widthCm) + " · 뒤 어깨 다트 그대로 · 원본 몸판 완료본 무변경 · 미확인: " + m.unconfirmed.map(i18n.fromKo).join(" / "));
     var lg = m.lineage;
-    if (lg) lines.push("출처 구분 — 책 P.51: " + lg.book.join(" · ") + " / Ⓣ 승계: " + lg.inherited.join(" · ") + " / 시안 관례: " + lg.convention.join(" · "));
+    if (lg) lines.push("출처 구분 — 책 P.51: " + lg.book.map(i18n.fromKo).join(" · ") + " / Ⓣ 승계: " + lg.inherited.map(i18n.fromKo).join(" · ") + " / 시안 관례: " + lg.convention.map(i18n.fromKo).join(" · "));
     return lines;
   }
 

@@ -119,7 +119,7 @@
       if (canon(bodice[pc].construction || []) !== canon(aGeometry[pc].construction || [])) diff.push(pc + ".construction");
     });
     if (diff.length) return fail("bodice-not-a", { why: "shape-differs-from-A", parts: diff });
-    return { ok: true, presetId: PRESET_A, rule: t("note.design-sleeve-r.rule-1") };
+    return { ok: true, presetId: PRESET_A, rule: i18n.ko("note.design-sleeve-r.rule-1") };
   }
 
   // ── 몸판 한 쪽 읽기(Ⓐ 형상 전제 — 게이트 통과 후) ──
@@ -320,24 +320,24 @@
         cap: { back: hb.capLen, front: hf.capLen, total: hb.capLen + hf.capLen },
         armhole: { back: hb.armholeLen, front: hf.armholeLen, total: hb.armholeLen + hf.armholeLen },
         ease: { back: hb.capLen - hb.armholeLen, front: hf.capLen - hf.armholeLen, total: hb.capLen + hf.capLen - hb.armholeLen - hf.armholeLen,
-          note: t("note.design-sleeve-r.note-1") },
+          note: i18n.ko("note.design-sleeve-r.note-1") },
         cuff: { attachCm: p.cuffCm, gatherReferenceCm: p.cuffCm, formulaHemCm: 2 * p.cuffCm, measuredHemCm: cuffTotal, gatherActualCm: cuffTotal - p.cuffCm,
-          curve: { construction: "tangent-corner", back: cuffCurveOf(hb), front: cuffCurveOf(hf), note: t("note.design-sleeve-r.note-2") },
-          note: t("note.design-sleeve-r.note-3") },
+          curve: { construction: "tangent-corner", back: cuffCurveOf(hb), front: cuffCurveOf(hf), note: i18n.ko("note.design-sleeve-r.note-2") },
+          note: i18n.ko("note.design-sleeve-r.note-3") },
         seams: {
-          underarm: { back: hb.underarmLen, front: hf.underarmLen, diffCm: hb.underarmLen - hf.underarmLen, note: t("note.design-sleeve-r.note-4") },
-          shoulder: { back: shoulderLen.back, front: shoulderLen.front, diffCm: shoulderLen.back - shoulderLen.front, note: t("note.design-sleeve-r.note-5") },
-          side: { back: hb.read.hemY - hb.S.y, front: hf.read.hemY - hf.S.y, note: t("note.design-sleeve-r.note-6") },
-          center: { back: p.sleeveLengthCm, front: p.sleeveLengthCm, note: t("note.design-sleeve-r.note-7") }
+          underarm: { back: hb.underarmLen, front: hf.underarmLen, diffCm: hb.underarmLen - hf.underarmLen, note: i18n.ko("note.design-sleeve-r.note-4") },
+          shoulder: { back: shoulderLen.back, front: shoulderLen.front, diffCm: shoulderLen.back - shoulderLen.front, note: i18n.ko("note.design-sleeve-r.note-5") },
+          side: { back: hb.read.hemY - hb.S.y, front: hf.read.hemY - hf.S.y, note: i18n.ko("note.design-sleeve-r.note-6") },
+          center: { back: p.sleeveLengthCm, front: p.sleeveLengthCm, note: i18n.ko("note.design-sleeve-r.note-7") }
         },
         joints: { capAtSP: g1(capB, capF), hemAtCenter: g1(revQ(cufF), cufB), cuffAtCornerBackDeg: angleDeg(cubicD1(hb.cuffQ, 1), sub(hb.C, hb.U)), cuffAtCornerFrontDeg: angleDeg(cubicD1(hf.cuffQ, 1), sub(hf.C, hf.U)) },
-        backShoulder: { closure: hb.closure, neckMouthOffLineCm: neckM1, figure: shoulderFigure, note: t("note.design-sleeve-r.note-8") },
-        frontDart: { sewn: false, apex: rb.front.closedDart ? cp(rb.front.closedDart.apex) : null, note: t("note.design-sleeve-r.note-9") },
+        backShoulder: { closure: hb.closure, neckMouthOffLineCm: neckM1, figure: shoulderFigure, note: i18n.ko("note.design-sleeve-r.note-8") },
+        frontDart: { sewn: false, apex: rb.front.closedDart ? cp(rb.front.closedDart.apex) : null, note: i18n.ko("note.design-sleeve-r.note-9") },
         draftLayer: { back: dlB, front: dlF },
         unconfirmed: [
-          t("note.design-sleeve-r.unconfirmed-1"),
-          t("note.design-sleeve-r.unconfirmed-2"),
-          t("note.design-sleeve-r.unconfirmed-3")
+          i18n.ko("note.design-sleeve-r.unconfirmed-1"),
+          i18n.ko("note.design-sleeve-r.unconfirmed-2"),
+          i18n.ko("note.design-sleeve-r.unconfirmed-3")
         ],
         checks: { closed: true, connected: true, maxGapCm: Math.max(sGap, db.closeGapCm, df.closeGapCm), selfIntersection: false, bodiceSelfIntersection: false, singlePiece: true, piecesOverlap: false }
       },

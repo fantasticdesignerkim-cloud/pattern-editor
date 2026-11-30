@@ -332,7 +332,7 @@
         }
         if (best) { across = { lowerMouth: cp(cur), upperMouth: best.upMouth, mouthResidualCm: best.res, lowerArcCm: walked, apex: cp(closedDart.apex), angleRad: closedDart.angleRad }; k = best.k; rev = best.rev; }
       }
-      if (k < 0) return { status: "beyond-continuous-armhole", reachedCm: walked, note: closedDart ? t("note.design-sleeve-q.status-1") : t("note.design-sleeve-q.note-1") };
+      if (k < 0) return { status: "beyond-continuous-armhole", reachedCm: walked, note: closedDart ? i18n.ko("note.design-sleeve-q.status-1") : i18n.ko("note.design-sleeve-q.note-1") };
       used[k] = true; chain++;
       var pts = rev ? polys[k].slice().reverse() : polys[k];
       for (var j = 1; j < pts.length; j++) {
@@ -343,7 +343,7 @@
           if (across) {   // 위쪽 조각 위의 점: 보관 좌표(표시) + 닫힌 봉제 좌표(= 닫힘 회전) · 대응 근거 기록
             res0.acrossClosedDart = true; res0.owner = "upper-armhole-piece"; res0.closedPoint = rotP(pnt, across.angleRad, across.apex);
             res0.closure = { apex: across.apex, angleDeg: across.angleRad * 180 / Math.PI, lowerMouth: across.lowerMouth, upperMouth: across.upperMouth, mouthResidualCm: across.mouthResidualCm, lowerArcCm: across.lowerArcCm,
-              note: t("note.design-sleeve-q.note-2") };
+              note: i18n.ko("note.design-sleeve-q.note-2") };
           }
           return res0;
         }
@@ -366,7 +366,7 @@
         var mp = cp(e.point);
         e.point = rotP(mp, fw.angleRad, fw.center); e.measurePoint = mp;
         e.restoreOwner = { kind: R.restore ? R.restore.kind : null, center: cp(fw.center), angleDeg: fw.angleRad * 180 / Math.PI,
-          note: t("note.design-sleeve-q.note-3") };
+          note: i18n.ko("note.design-sleeve-q.note-3") };
       }
       delete e.segIndex;
       e.underarm = cp(R.underarmStored); out[pc] = e;
@@ -413,18 +413,18 @@
         rule: "pattern-school-p48-cap-sleeve-Q(2026-10-26)",
         widthCm: r.W, sleeveLengthCm: yh - SP.y,   // 소매 좌표 y(SP = 0) — 소맷부리 높이 = 중심 길이 H(1 − r)
         settings: { heightRatio: ratio, defaults: { heightRatio: RATIO_DEFAULT }, range: { min: RATIO_MIN, max: RATIO_MAX, inclusive: true },
-          note: t("note.design-sleeve-q.note-4") },
+          note: i18n.ko("note.design-sleeve-q.note-4") },
         capHeightCm: H, bicepY: bicepY, hemY: yh, hemPoints: { back: Pb, front: Pf },
-        hem: { lengthCm: dist(Pb, Pf), straight: true, horizontal: Math.abs(Pb.y - Pf.y) < 1e-9, note: t("note.design-sleeve-q.note-5") },
-        excludedArcCm: excluded, excludedNote: t("note.design-sleeve-q.note-6"),
-        centerLength: { inputCm: null, spreadCm: yh - SP.y, formulaCm: H * (1 - ratio), note: t("note.design-sleeve-q.note-7") },
+        hem: { lengthCm: dist(Pb, Pf), straight: true, horizontal: Math.abs(Pb.y - Pf.y) < 1e-9, note: i18n.ko("note.design-sleeve-q.note-5") },
+        excludedArcCm: excluded, excludedNote: i18n.ko("note.design-sleeve-q.note-6"),
+        centerLength: { inputCm: null, spreadCm: yh - SP.y, formulaCm: H * (1 - ratio), note: i18n.ko("note.design-sleeve-q.note-7") },
         capLengths: { back: capBack, front: capFront, total: capTotal, measure: "Gauss-Legendre(final curve) · 앞/뒤 분할 = SP(중심선)" },
         capLengthsA: am.capLengths ? JSON.parse(JSON.stringify(am.capLengths)) : null,
         armholeCm: ah ? { back: ah.back, front: ah.front } : null,
         sewnArmholeCm: ah ? { back: ah.back - excluded.back, front: ah.front - excluded.front } : null,
         easeAfter: ah ? { back: capBack - (ah.back - excluded.back), front: capFront - (ah.front - excluded.front), total: capTotal - (ah.back - excluded.back) - (ah.front - excluded.front) } : null,
-        easeBasis: t("note.design-sleeve-q.ease-basis-1"),
-        rigid: { originalUpper: originalUpper, cutAway: cutAway, note: t("note.design-sleeve-q.note-8") },
+        easeBasis: i18n.ko("note.design-sleeve-q.ease-basis-1"),
+        rigid: { originalUpper: originalUpper, cutAway: cutAway, note: i18n.ko("note.design-sleeve-q.note-8") },
         sp: cp(SP), capSplit: { point: cp(SP) },
         underarm: { before: { back: cp(Ub), front: cp(Uf) }, after: { back: cp(Pb), front: cp(Pf) } },
         symbolCenterLoops: "책 중심선 점선 고리 기호 — 의미 미확정(형상 계산에 쓰지 않음)",
