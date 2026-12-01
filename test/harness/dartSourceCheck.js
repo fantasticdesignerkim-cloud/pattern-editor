@@ -93,7 +93,7 @@ ok((rf2.status !== "applied" || J(T.E.dartMoveState.appliedFront.src) === src1) 
   const wf = fs.readFileSync(path.join(ROOT, "js", "blockWorkflow.js"), "utf8"), ui = fs.readFileSync(path.join(ROOT, "js", "ui.js"), "utf8"), rd = fs.readFileSync(path.join(ROOT, "js", "render.js"), "utf8"), dm = fs.readFileSync(path.join(ROOT, "js", "dartMove.js"), "utf8");
   ok(/if \(measurementsDirty\(\)\) fail\("measure-dirty"\);[^\n]*\n[^\n]*\n\s*if \(typeof dartAppliedStatus === "function" && \["front", "back"\]\.some\([^)]*\) \{ var st = dartAppliedStatus\(sd\)\.state; return st === "stale" \|\| st === "unsigned"; \}\)\) fail\("dart-stale"\);/.test(wf),
     "6: 원형 완료 = stale/unsigned 다트 결과가 있으면 막음(dart-stale · 캡처 전)");
-  ok(/reason === "dart-stale" \? "다트 이동 결과가 지금 몸판과 맞지 않습니다/.test(ui), "6: 완료 실패 안내 문구");
+  ok(/reason === "dart-stale" \? i18n\.msg\("note\.ui\.block-status-dart-stale"\)/.test(ui) && /^다트 이동 결과가 지금 몸판과 맞지 않습니다/.test(require("./i18nT").t("note.ui.block-status-dart-stale")), "6: 완료 실패 안내 문구");
   ok(!/dartMoveState\??\.applied(Front|Back)/.test(rd) && (rd.match(/liveApplied(Front|Back)\(\)/g) || []).length >= 10 && /syncDartStaleNotice\(\)/.test(rd), "6: render.js 는 적용 결과를 liveAppliedFront/Back 으로만 읽는다(옛 결과를 그리지 않음) · 안내 갱신");
   ok(/const baked = liveAppliedFront\(\)\?\.bakedSegments;/.test(dm) && /const baked = liveAppliedBack\(\)\?\.bakedSegments;/.test(dm) && /if \(_prevApplied && dartAppliedStatus\(side\)\.state !== "live"\)/.test(dm), "6: 다음 절개 바탕·적용도 live 결과만");
   const bm = fs.readFileSync(path.join(ROOT, "js", "blockMaster.js"), "utf8");

@@ -157,7 +157,7 @@
       _quick.delete(p);
       return { source: "none", sym: sym, reason: t("err.sleeve-split.ref-no-piece", { sym: sym }) };
     }
-    if (live && live.state.blocked) return pend("소매 " + sym + " 적용이 차단됨(" + (live.state.blocked.text || live.state.blocked.reason || "차단") + ") — 화면 소매는 이전 형상입니다 · 소매 탭에서 입력을 고쳐 소매 라인을 다시 적용하세요", { blocked: true });
+    if (live && live.state.blocked) return pend("소매 " + sym + " 적용이 차단됨(" + (i18n.fromKo(live.state.blocked.text) || live.state.blocked.reason || "차단") + ") — 화면 소매는 이전 형상입니다 · 소매 탭에서 입력을 고쳐 소매 라인을 다시 적용하세요", { blocked: true });
     const SCk = window.sleeveCheckpoint, BCk = window.bodiceCheckpoint;
     if (!SCk || !BCk || !SCk.currentShape) return pend("소매·몸판 검사 모듈 없음");
     const bodice = BCk.latest(p);

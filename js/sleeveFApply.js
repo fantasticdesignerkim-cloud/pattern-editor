@@ -107,7 +107,7 @@
   function infoLines(project) {
     var w = work(project), s = w && w.sleeveF; if (!s) return [];
     var lines = ["턱 소매 Ⓕ · 소매 Ⓐ 에서 중심선과 평행한 절개 4개(±1·±3cm)를 소맷부리 기준점으로 잘라서 소매산을 벌림 (P.43)"];
-    if (s.blocked) { lines.push("⚠ 차단: " + s.blocked.text + " · 화면의 소매는 이전 입력·몸판의 형상이라 완료할 수 없습니다 — 입력·몸판을 확인한 뒤 다시 적용하세요"); return lines; }
+    if (s.blocked) { lines.push("⚠ 차단: " + i18n.fromKo(s.blocked.text) + " · 화면의 소매는 이전 입력·몸판의 형상이라 완료할 수 없습니다 — 입력·몸판을 확인한 뒤 다시 적용하세요"); return lines; }
     var m = s.meta, tk = m.tuck, op = tk.tucks;
     lines.push("턱 분량 각 " + f2(tk.perTuckCm) + " × 4 = " + f2(tk.totalCm) + " cm (실제 뒤 바깥 " + f2(op["back-outer"].openedCm) + " · 뒤 안 " + f2(op["back-inner"].openedCm) + " · 앞 안 " + f2(op["front-inner"].openedCm) + " · 앞 바깥 " + f2(op["front-outer"].openedCm) + ")");
     lines.push("턱 방향: 바깥쪽으로 접음 · 소매 중심 쪽 천이 위 · 박기 끝 미확정(표시 안 함)");

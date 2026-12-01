@@ -100,7 +100,7 @@
   function infoLines(project) {
     var w = work(project), s = w && w.sleeveJ; if (!s) return [];
     var lines = ["퍼프 소매 Ⓙ (화면 검토용 시안) · 소매 Ⓐ 중심선을 잘라 두 반쪽을 좌우 ∅/2 씩 평행 이동(회전 없음) — 기준 = 틈 가운데(원래 중심선) (P.45)"];
-    if (s.blocked) { lines.push("⚠ 차단: " + s.blocked.text + " · 화면의 소매는 이전 입력·몸판의 형상이라 완료할 수 없습니다 — 입력·몸판을 확인한 뒤 다시 적용하세요"); return lines; }
+    if (s.blocked) { lines.push("⚠ 차단: " + i18n.fromKo(s.blocked.text) + " · 화면의 소매는 이전 입력·몸판의 형상이라 완료할 수 없습니다 — 입력·몸판을 확인한 뒤 다시 적용하세요"); return lines; }
     var m = s.meta, fo = m.formula, hm = m.hem;
     lines.push("커프스 달림 ● = 손바닥 둘레 " + f2(m.cuff.palmCm) + " + 3 = " + f2(m.cuff.lengthCm) + " cm · 폭 " + f2(m.cuff.widthCm) + " cm (치수 정보 — 커프스 조각 없음)");
     lines.push("산식: ■ = Ⓐ 소맷부리 " + f2(m.widthCm) + " − ● = " + f2(fo.square) + " · ∅ = 0.7● − ■ = " + f2(fo.spread) + " (좌우 ∅/2 = " + f2(fo.spread / 2) + " · 개더 계수 0.7 = 책 설정 · 책 «9 정도»는 예시)");

@@ -114,7 +114,7 @@
     var w = work(project), s = w && w.sleeveO; if (!s) return [];
     var st0 = s.parameters;
     var lines = ["턱트 슬리브 Ⓞ (화면 검토용 시안) · 소매길이 " + f2(st0.sleeveLengthCm) + " 의 소매 Ⓐ 에 평행 절개 4개(중심에서 ±" + f2(st0.innerOffsetCm) + " · ±" + f2(st0.innerOffsetCm + st0.cutSpacingCm) + ", 중심선은 자르지 않음) — 평행 벌림 (P.47)"];
-    if (s.blocked) { lines.push("⚠ 차단: " + s.blocked.text + " · 화면의 소매는 이전 입력·몸판의 형상이라 완료할 수 없습니다 — 입력·몸판을 확인한 뒤 다시 적용하세요"); return lines; }
+    if (s.blocked) { lines.push("⚠ 차단: " + i18n.fromKo(s.blocked.text) + " · 화면의 소매는 이전 입력·몸판의 형상이라 완료할 수 없습니다 — 입력·몸판을 확인한 뒤 다시 적용하세요"); return lines; }
     var m = s.meta, st = m.settings, sh = m.spread.shiftCm, hm = m.hem, cp = m.cap, fo = m.folded;
     lines.push("설정(책 기본값 — 수정 가능, 산식 아님): 안쪽 절개 중심에서 좌우 각 " + f2(st.innerOffsetCm) + "(가운데 띠 " + f2(2 * st.innerOffsetCm) + ") · 절개 간격 " + f2(st.cutSpacingCm) + " · 틈마다 벌림 " + f2(st.spreadCm) + " · 소맷부리 박기 끝 " + f2(st.stitchEndCm) + " cm");
     lines.push("이동(평행 · 회전 없음): 가운데 띠(SP·중심선) 고정 · 안쪽 띠 " + f2(sh.backInner) + " / +" + f2(sh.frontInner) + " · 바깥 조각 " + f2(sh.backOuter) + " / +" + f2(sh.frontOuter) + " cm · 소매폭 " + f2(m.widthCm) + " → " + f2(m.widthAfterCm));

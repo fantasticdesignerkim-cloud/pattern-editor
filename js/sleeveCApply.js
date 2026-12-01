@@ -143,7 +143,7 @@
   function infoLines(project) {
     var w = work(project), s = w && w.sleeveC; if (!s) return [];
     var lines = ["타이트 소매 Ⓒ · 소매 Ⓐ 에서 소맷부리 W×3/4 + 뒤 소맷부리 다트 (P.41)"];
-    if (s.blocked) { lines.push("⚠ 차단: " + s.blocked.text + " · 화면의 소매는 이전 입력·몸판의 형상이라 완료할 수 없습니다 — 입력·몸판을 확인한 뒤 다시 적용하세요"); return lines; }
+    if (s.blocked) { lines.push("⚠ 차단: " + i18n.fromKo(s.blocked.text) + " · 화면의 소매는 이전 입력·몸판의 형상이라 완료할 수 없습니다 — 입력·몸판을 확인한 뒤 다시 적용하세요"); return lines; }
     var m = s.meta, sec = m.sections, wh = sec.white, fi = sec.final;
     lines.push("소맷부리 목표 W×3/4 " + f2(m.hemTargetCm) + " · 실측(마무리 곡선) " + f2(m.hemCm) + " cm · 소매폭 " + f2(m.widthCm) + " · 소매길이 " + f2(m.sleeveLengthCm));
     lines.push("● = 소맷부리÷4 = " + f2(sec.unitCm) + " · 완성 가정선 구간 뒤 " + f2(wh.backOuter) + " : 중앙 " + f2(wh.center) + " : 앞 " + f2(wh.frontOuter) + " (앞 최종 " + f2(fi.frontOuter) + " — 소매구 연장 반영)");

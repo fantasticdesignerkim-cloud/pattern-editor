@@ -248,10 +248,10 @@
     }
     if (note) {
       // 정직한 표현: 완료 후 draft 를 수정했어도 자동 비교 전에는 "완료본 v_ 보관 중".
-      i18n.show(note, dirty ? "패턴을 다시 생성한 뒤 완료하세요"
-        : busy ? "현재 작업을 종료한 뒤 완료하세요"
-        : completed ? "완료본 v" + latestV + " 보관 중 · 세션 전용"
-        : "원형 미완료 · 세션 전용");
+      i18n.show(note, dirty ? i18n.msg("note.ui.block-status-dirty")
+        : busy ? i18n.msg("note.ui.block-status-busy")
+        : completed ? i18n.msg("note.ui.block-status-kept", { v: latestV })
+        : i18n.msg("inspector.insp.block-status-note"));
     }
 
     // ── 디자인 시작/계속 버튼(D3b-1) ──
@@ -292,10 +292,10 @@
     if (ok) { refresh(); return; }
     const note = document.getElementById("blockStatusNote");
     if (note) {
-      i18n.show(note, reason === "measure-dirty" ? "패턴을 다시 생성한 뒤 완료하세요"
-        : reason === "dart-stale" ? "다트 이동 결과가 지금 몸판과 맞지 않습니다 — 그때 몸판으로 되돌리거나 «리셋» 뒤 다시 적용하고 완료하세요"
-        : (reason === "dart-busy" || reason === "edit-busy") ? "현재 작업을 종료한 뒤 완료하세요"
-        : "완료할 수 없습니다 · 원형을 다시 생성해 주세요");
+      i18n.show(note, reason === "measure-dirty" ? i18n.msg("note.ui.block-status-dirty")
+        : reason === "dart-stale" ? i18n.msg("note.ui.block-status-dart-stale")
+        : (reason === "dart-busy" || reason === "edit-busy") ? i18n.msg("note.ui.block-status-busy")
+        : i18n.msg("note.ui.block-status-failed"));
     }
     // refresh 를 부르지 않아 성공 상태·문구를 오염시키지 않고 실패 안내를 유지한다.
   }
@@ -318,7 +318,7 @@
     } catch (e) { reason = (e && e.reason) || "start-failed"; }
     if (!project) {
       const note = document.getElementById("blockStatusNote");
-      if (note) i18n.show(note, reason === "stale-schema-version" ? "원형 완료본이 이전 형식입니다 · 원형을 다시 완료하세요" : "디자인을 시작할 수 없습니다 · 다시 시도하세요");
+      if (note) i18n.show(note, reason === "stale-schema-version" ? i18n.msg("note.ui.block-status-stale-schema") : i18n.msg("note.ui.block-status-start-failed"));
       return; // draft 유지, project/version 오염 0
     }
     setWorkspaceStage("design"); // 성공 후에만(내부에서 hasProject·busy 게이트 재확인)
@@ -1030,13 +1030,13 @@
     const ok = !!(c && c.ok), fails = (c && c.fails) || [];
     const ss = c && c.sideSeam, r2 = v => (Math.round(v * 100) / 100).toFixed(2);
     const seamNums = (ss && fails.some(f => /^side-seam/.test(f)) && ss.status !== "unmeasured" && isFinite(ss.front) && isFinite(ss.back))
-      ? " · 지금 옆선 앞 " + r2(ss.front) + " · 뒤 " + r2(ss.back) + " · 뒤−앞 " + (ss.back - ss.front >= 0.005 ? "+" : ss.back - ss.front <= -0.005 ? "−" : "±") + r2(Math.abs(ss.back - ss.front)) + "cm" : "";
-    const why = t("err.ui.bodice-status-view-1", { n: fails.length, v: fails.map(failText).join(" · "), seamNums: seamNums });
+      ? i18n.msg("note.ui.bodice-status-seam", { front: r2(ss.front), back: r2(ss.back), diff: (ss.back - ss.front >= 0.005 ? "+" : ss.back - ss.front <= -0.005 ? "−" : "±") + r2(Math.abs(ss.back - ss.front)) }) : "";
+    const why = { n: fails.length, v: i18n.cat(" · ", fails.map(f => i18n.lazy(() => failText(f)))), seamNums: seamNums };
     let text;
-    if (!hasLatest) text = ok ? "완료 가능 · 세션 전용" : "완료 전 검사(" + why;
-    else if (changed) text = ok ? "몸판 변경됨(완료본과 다름) · 검사 통과 — «몸판 모양 완료»로 다시 완료할 수 있습니다 · 세션 전용"
-      : "몸판 변경됨(완료본과 다름) · 다시 완료 전 검사(" + why + " — 고친 뒤 «몸판 모양 완료» · 세션 전용";
-    else text = "몸판 완료됨(원형 v" + sourceVersion + ") · 세션 전용";
+    if (!hasLatest) text = ok ? i18n.msg("note.ui.status-ready") : i18n.msg("note.ui.bodice-status-blocked", why);
+    else if (changed) text = ok ? i18n.msg("note.ui.bodice-status-changed-ok")
+      : i18n.msg("note.ui.bodice-status-changed-blocked", why);
+    else text = i18n.msg("note.ui.bodice-status-done", { v: sourceVersion });
     return { canComplete: ok, text: text };
   }
   // refresh 에서 읽기 전용 — check() 실행해 검사 요약·완료 버튼·상태(미완료/완료/변경됨) 갱신.
@@ -1047,7 +1047,7 @@
     if (!project || !window.bodiceCheckpoint) {
       if (btn) btn.disabled = true;
       if (checkNote) i18n.show(checkNote, "");
-      if (statusNote) i18n.show(statusNote, "몸판 미완료 · 세션 전용");
+      if (statusNote) i18n.show(statusNote, i18n.msg("inspector.insp.design-bodice-status-note"));
       return;
     }
     const c = window.bodiceCheckpoint.check(project);
@@ -1067,12 +1067,12 @@
     if (!project || !window.bodiceCheckpoint) return;
     const r = window.bodiceCheckpoint.complete(project);
     const statusNote = document.getElementById("designBodiceStatusNote");
-    if (!r.ok) { if (statusNote) i18n.show(statusNote, "완료 불가: " + bodiceFailStr(r.reason)); updateBodiceCheckpointUI(project); return; }
+    if (!r.ok) { if (statusNote) i18n.show(statusNote, i18n.msg("note.ui.status-cannot", { why: i18n.lazy(() => bodiceFailStr(r.reason)) })); updateBodiceCheckpointUI(project); return; }
     refreshSleeve(project);   // 재완료 → sleeveDraft.sourceBodiceHash 를 새 완료본으로 갱신(S1 하부 설정 재사용)
     refreshCollarStale(project);   // 몸판 hash 변경 시 카라 geometry 숨김(높이 파라미터 보존, 재적용 필요)
     updateBodiceCheckpointUI(project);
     if (typeof render === "function") render();
-    if (statusNote) i18n.show(statusNote, "몸판 완료됨(원형 v" + r.result.sourceVersion + ") · 세션 전용");
+    if (statusNote) i18n.show(statusNote, i18n.msg("note.ui.bodice-status-done", { v: r.result.sourceVersion }));
   }
 
   // ── 소매산 봉제선 정합 확인(읽기 전용) ── 완료 몸판 진동 ↔ 소매산 ↔ 이세. 소매 형상·시접 미변경.
@@ -1265,9 +1265,9 @@
     if (keep !== "Z" && window.sleeveZApply) window.sleeveZApply.clear(project);
   }
   function applySleeveI(project) {   // Ⓘ 적용 — 입력 = 소매길이 · 손바닥(Ⓗ 와 같은 입력칸 inpSleeveHPalm)
-    const rejectI = (text, reason) => {
+    const rejectI = (text, reason, pre) => {
       if (sleeveIOn(project)) { window.sleeveIApply.reject(project, { reason: reason || "invalid-input", text: text }); syncSleeveLineUI(project); }
-      setSleeveNote(sleeveIOn(project) ? "소매 Ⓘ 차단: " + text + " · 완료 불가" : text + " · 이전 소매 유지");
+      setSleeveNote(sleeveIOn(project) ? i18n.cat("", ["소매 Ⓘ 차단: ", i18n.saved(text), " · 완료 불가"]) : i18n.cat("", [pre || "", i18n.saved(text), " · 이전 소매 유지"]));
       return false;
     };
     const len = readNum("inpSleeveLength", 10, 90);
@@ -1275,7 +1275,7 @@
     const palm = readPos("inpSleeveHPalm");
     if (!palm.valid) return rejectI(i18n.ko("err.ui.apply-sleeve-i-2", { why: palm.why }), "invalid-palm");
     const r = window.sleeveIApply.apply(project, { sleeveLengthCm: len.v, palmCircumferenceCm: palm.v });
-    if (!r.ok) return rejectI((sleeveIOn(project) ? "" : "소매 Ⓘ 적용 불가: ") + r.text, r.reason);
+    if (!r.ok) return rejectI(r.text, r.reason, sleeveIOn(project) ? "" : "소매 Ⓘ 적용 불가: ");
     clearOtherSleeveLines(project, "I");
     relayoutSleeve();
     if (typeof render === "function") render();
@@ -1283,9 +1283,9 @@
     return true;
   }
   function applySleeveJ(project) {   // Ⓙ 적용 — 입력 = 소매길이 · 손바닥(inpSleeveHPalm 공용) · 소매산 상승(inpSleeveRise, 기본 0.7 · 0 허용)
-    const rejectJ = (text, reason) => {
+    const rejectJ = (text, reason, pre) => {
       if (sleeveJOn(project)) { window.sleeveJApply.reject(project, { reason: reason || "invalid-input", text: text }); syncSleeveLineUI(project); }
-      setSleeveNote(sleeveJOn(project) ? "소매 Ⓙ 차단: " + text + " · 완료 불가" : text + " · 이전 소매 유지");
+      setSleeveNote(sleeveJOn(project) ? i18n.cat("", ["소매 Ⓙ 차단: ", i18n.saved(text), " · 완료 불가"]) : i18n.cat("", [pre || "", i18n.saved(text), " · 이전 소매 유지"]));
       return false;
     };
     const len = readNum("inpSleeveLength", 10, 90);
@@ -1295,7 +1295,7 @@
     const re = document.getElementById("inpSleeveRise"), rraw = re ? String(re.value).trim() : "", rise = Number(rraw);
     if (rraw === "" || !isFinite(rise) || rise < 0) return rejectJ(i18n.ko("err.ui.apply-sleeve-j-1"), "invalid-rise");
     const r = window.sleeveJApply.apply(project, { sleeveLengthCm: len.v, palmCircumferenceCm: palm.v, riseCm: rise });
-    if (!r.ok) return rejectJ((sleeveJOn(project) ? "" : "소매 Ⓙ 적용 불가: ") + r.text, r.reason);
+    if (!r.ok) return rejectJ(r.text, r.reason, sleeveJOn(project) ? "" : "소매 Ⓙ 적용 불가: ");
     clearOtherSleeveLines(project, "J");
     relayoutSleeve();
     if (typeof render === "function") render();
@@ -1318,14 +1318,14 @@
   }
   function applySleeveT(project) {   // Ⓣ 적용 — 완료 몸판(Ⓐ 형상만)의 진동에 소매를 겹쳐 제도(앞 AH 다트 → 옆 · bodiceResult 무변경)
     const inp = readSleeveTInputs();
-    const rejectT = (text, reason) => {
+    const rejectT = (text, reason, pre) => {
       if (sleeveTOn(project)) { window.sleeveTApply.reject(project, { reason: reason || "invalid-input", text: text, attemptedInputs: inp.raw }); syncSleeveLineUI(project); }
-      setSleeveNote(sleeveTOn(project) ? "소매 Ⓣ 차단: " + text + " · 완료 불가" : text + " · 이전 소매 유지");
+      setSleeveNote(sleeveTOn(project) ? i18n.cat("", ["소매 Ⓣ 차단: ", i18n.saved(text), " · 완료 불가"]) : i18n.cat("", [pre || "", i18n.saved(text), " · 이전 소매 유지"]));
       return false;
     };
     if (inp.bad) return rejectT(i18n.ko("err.ui.apply-sleeve-t-1", { bad: inp.bad }), "invalid-input");
     const r = window.sleeveTApply.apply(project, inp.values);
-    if (!r.ok) return rejectT((sleeveTOn(project) ? "" : "소매 Ⓣ 적용 불가: ") + r.text, r.reason);
+    if (!r.ok) return rejectT(r.text, r.reason, sleeveTOn(project) ? "" : "소매 Ⓣ 적용 불가: ");
     clearOtherSleeveLines(project, "T");
     relayoutSleeve();
     if (typeof render === "function") render();
@@ -1334,14 +1334,14 @@
   }
   function applySleeveU(project) {   // Ⓤ 적용 — Ⓣ 와 같은 절차(P.51 «Ⓣ 와 같이») · 같은 몸판 Ⓐ 게이트 · bodiceResult 무변경
     const inp = readSleeveTInputs("U");
-    const rejectU = (text, reason) => {
+    const rejectU = (text, reason, pre) => {
       if (sleeveUOn(project)) { window.sleeveUApply.reject(project, { reason: reason || "invalid-input", text: text, attemptedInputs: inp.raw }); syncSleeveLineUI(project); }
-      setSleeveNote(sleeveUOn(project) ? "소매 Ⓤ 차단: " + text + " · 완료 불가" : text + " · 이전 소매 유지");
+      setSleeveNote(sleeveUOn(project) ? i18n.cat("", ["소매 Ⓤ 차단: ", i18n.saved(text), " · 완료 불가"]) : i18n.cat("", [pre || "", i18n.saved(text), " · 이전 소매 유지"]));
       return false;
     };
     if (inp.bad) return rejectU(i18n.ko("err.ui.apply-sleeve-t-1", { bad: inp.bad }), "invalid-input");
     const r = window.sleeveUApply.apply(project, inp.values);
-    if (!r.ok) return rejectU((sleeveUOn(project) ? "" : "소매 Ⓤ 적용 불가: ") + r.text, r.reason);
+    if (!r.ok) return rejectU(r.text, r.reason, sleeveUOn(project) ? "" : "소매 Ⓤ 적용 불가: ");
     clearOtherSleeveLines(project, "U");
     relayoutSleeve();
     if (typeof render === "function") render();
@@ -1350,14 +1350,14 @@
   }
   function applySleeveV(project) {   // Ⓥ 적용 — 완료 몸판(Ⓐ 형상만)에 소매 달림선을 그려 몸판·소매를 함께 나눈다(두 장 소매 · bodiceResult 무변경)
     const inp = readSleeveTInputs("V");
-    const rejectV = (text, reason) => {
+    const rejectV = (text, reason, pre) => {
       if (sleeveVOn(project)) { window.sleeveVApply.reject(project, { reason: reason || "invalid-input", text: text, attemptedInputs: inp.raw }); syncSleeveLineUI(project); }
-      setSleeveNote(sleeveVOn(project) ? "소매 Ⓥ 차단: " + text + " · 완료 불가" : text + " · 이전 소매 유지");
+      setSleeveNote(sleeveVOn(project) ? i18n.cat("", ["소매 Ⓥ 차단: ", i18n.saved(text), " · 완료 불가"]) : i18n.cat("", [pre || "", i18n.saved(text), " · 이전 소매 유지"]));
       return false;
     };
     if (inp.bad) return rejectV(i18n.ko("err.ui.apply-sleeve-t-1", { bad: inp.bad }), "invalid-input");
     const r = window.sleeveVApply.apply(project, inp.values);
-    if (!r.ok) return rejectV((sleeveVOn(project) ? "" : "소매 Ⓥ 적용 불가: ") + r.text, r.reason);
+    if (!r.ok) return rejectV(r.text, r.reason, sleeveVOn(project) ? "" : "소매 Ⓥ 적용 불가: ");
     clearOtherSleeveLines(project, "V");
     relayoutSleeve();
     if (typeof render === "function") render();
@@ -1366,14 +1366,14 @@
   }
   function applySleeveW(project) {   // Ⓦ 적용 — Ⓥ 와 같은 몸판 공정 + 한 장 소매(앞뒤 중심선 맞댐 · 어깨 다트 끝 = SP · bodiceResult 무변경)
     const inp = readSleeveTInputs("W");
-    const rejectW = (text, reason) => {
+    const rejectW = (text, reason, pre) => {
       if (sleeveWOn(project)) { window.sleeveWApply.reject(project, { reason: reason || "invalid-input", text: text, attemptedInputs: inp.raw }); syncSleeveLineUI(project); }
-      setSleeveNote(sleeveWOn(project) ? "소매 Ⓦ 차단: " + text + " · 완료 불가" : text + " · 이전 소매 유지");
+      setSleeveNote(sleeveWOn(project) ? i18n.cat("", ["소매 Ⓦ 차단: ", i18n.saved(text), " · 완료 불가"]) : i18n.cat("", [pre || "", i18n.saved(text), " · 이전 소매 유지"]));
       return false;
     };
     if (inp.bad) return rejectW(i18n.ko("err.ui.apply-sleeve-t-1", { bad: inp.bad }), "invalid-input");
     const r = window.sleeveWApply.apply(project, inp.values);
-    if (!r.ok) return rejectW((sleeveWOn(project) ? "" : "소매 Ⓦ 적용 불가: ") + r.text, r.reason);
+    if (!r.ok) return rejectW(r.text, r.reason, sleeveWOn(project) ? "" : "소매 Ⓦ 적용 불가: ");
     clearOtherSleeveLines(project, "W");
     relayoutSleeve();
     if (typeof render === "function") render();
@@ -1382,14 +1382,14 @@
   }
   function applySleeveX(project) {   // Ⓧ 적용 — 완료 몸판(Ⓐ 형상만)에서 소매를 몸판에 이어 제도 + 별도 덧천(앞 AH 다트 → 목둘레 · bodiceResult 무변경)
     const inp = readSleeveTInputs("X");
-    const rejectX = (text, reason) => {
+    const rejectX = (text, reason, pre) => {
       if (sleeveXOn(project)) { window.sleeveXApply.reject(project, { reason: reason || "invalid-input", text: text, attemptedInputs: inp.raw }); syncSleeveLineUI(project); }
-      setSleeveNote(sleeveXOn(project) ? "소매 Ⓧ 차단: " + text + " · 완료 불가" : text + " · 이전 소매 유지");
+      setSleeveNote(sleeveXOn(project) ? i18n.cat("", ["소매 Ⓧ 차단: ", i18n.saved(text), " · 완료 불가"]) : i18n.cat("", [pre || "", i18n.saved(text), " · 이전 소매 유지"]));
       return false;
     };
     if (inp.bad) return rejectX(i18n.ko("err.ui.apply-sleeve-t-1", { bad: inp.bad }), "invalid-input");
     const r = window.sleeveXApply.apply(project, inp.values);
-    if (!r.ok) return rejectX((sleeveXOn(project) ? "" : "소매 Ⓧ 적용 불가: ") + r.text, r.reason);
+    if (!r.ok) return rejectX(r.text, r.reason, sleeveXOn(project) ? "" : "소매 Ⓧ 적용 불가: ");
     clearOtherSleeveLines(project, "X");
     relayoutSleeve();
     if (typeof render === "function") render();
@@ -1398,14 +1398,14 @@
   }
   function applySleeveY(project) {   // Ⓨ 적용 — 완료 몸판(Ⓐ 형상만)의 어깨를 연장해 몸판 일체형 짧은 소매(앞 AH 다트 → 옆 · 별도 소매 조각 없음 · bodiceResult 무변경)
     const inp = readSleeveTInputs("Y");
-    const rejectY = (text, reason) => {
+    const rejectY = (text, reason, pre) => {
       if (sleeveYOn(project)) { window.sleeveYApply.reject(project, { reason: reason || "invalid-input", text: text, attemptedInputs: inp.raw }); syncSleeveLineUI(project); }
-      setSleeveNote(sleeveYOn(project) ? "소매 Ⓨ 차단: " + text + " · 완료 불가" : text + " · 이전 소매 유지");
+      setSleeveNote(sleeveYOn(project) ? i18n.cat("", ["소매 Ⓨ 차단: ", i18n.saved(text), " · 완료 불가"]) : i18n.cat("", [pre || "", i18n.saved(text), " · 이전 소매 유지"]));
       return false;
     };
     if (inp.bad) return rejectY(i18n.ko("err.ui.apply-sleeve-t-1", { bad: inp.bad }), "invalid-input");
     const r = window.sleeveYApply.apply(project, inp.values);
-    if (!r.ok) return rejectY((sleeveYOn(project) ? "" : "소매 Ⓨ 적용 불가: ") + r.text, r.reason);
+    if (!r.ok) return rejectY(r.text, r.reason, sleeveYOn(project) ? "" : "소매 Ⓨ 적용 불가: ");
     clearOtherSleeveLines(project, "Y");
     relayoutSleeve();
     if (typeof render === "function") render();
@@ -1414,14 +1414,14 @@
   }
   function applySleeveZ(project) {   // Ⓩ 적용 — 완료 몸판(Ⓐ 형상만)의 어깨를 12 연장해 옆선으로 잇는 몸판 일체형 프렌치 슬리브(앞 AH 다트 → 옆 · 별도 소매 조각 없음 · bodiceResult 무변경)
     const inp = readSleeveTInputs("Z");
-    const rejectZ = (text, reason) => {
+    const rejectZ = (text, reason, pre) => {
       if (sleeveZOn(project)) { window.sleeveZApply.reject(project, { reason: reason || "invalid-input", text: text, attemptedInputs: inp.raw }); syncSleeveLineUI(project); }
-      setSleeveNote(sleeveZOn(project) ? "소매 Ⓩ 차단: " + text + " · 완료 불가" : text + " · 이전 소매 유지");
+      setSleeveNote(sleeveZOn(project) ? i18n.cat("", ["소매 Ⓩ 차단: ", i18n.saved(text), " · 완료 불가"]) : i18n.cat("", [pre || "", i18n.saved(text), " · 이전 소매 유지"]));
       return false;
     };
     if (inp.bad) return rejectZ(i18n.ko("err.ui.apply-sleeve-t-1", { bad: inp.bad }), "invalid-input");
     const r = window.sleeveZApply.apply(project, inp.values);
-    if (!r.ok) return rejectZ((sleeveZOn(project) ? "" : "소매 Ⓩ 적용 불가: ") + r.text, r.reason);
+    if (!r.ok) return rejectZ(r.text, r.reason, sleeveZOn(project) ? "" : "소매 Ⓩ 적용 불가: ");
     clearOtherSleeveLines(project, "Z");
     relayoutSleeve();
     if (typeof render === "function") render();
@@ -1430,16 +1430,16 @@
   }
   // Ⓠ 입력칸: 소매산 높이 비율(inpSleeveQRatio, 기본 1/4 = 0.25 · 1/4 ~ 3/4). 범위·빈 값·숫자 아님은 엔진·여기서 사유와 함께 거부(clamp 없음).
   function applySleeveQ(project) {   // Ⓠ 적용 — 입력 = 높이 비율 하나(기장 입력 없음)
-    const rejectQ = (text, reason) => {
+    const rejectQ = (text, reason, pre) => {
       const raw = { heightRatio: (document.getElementById("inpSleeveQRatio") || {}).value };   // 거부된 입력 원문
       if (sleeveQOn(project)) { window.sleeveQApply.reject(project, { reason: reason || "invalid-input", text: text, attemptedInputs: raw }); syncSleeveLineUI(project); }
-      setSleeveNote(sleeveQOn(project) ? "소매 Ⓠ 차단: " + text + " · 완료 불가" : text + " · 이전 소매 유지");
+      setSleeveNote(sleeveQOn(project) ? i18n.cat("", ["소매 Ⓠ 차단: ", i18n.saved(text), " · 완료 불가"]) : i18n.cat("", [pre || "", i18n.saved(text), " · 이전 소매 유지"]));
       return false;
     };
     const el = document.getElementById("inpSleeveQRatio"), raw = el ? String(el.value).trim() : "", v = Number(raw);
     if (raw === "" || !isFinite(v)) return rejectQ(raw === "" ? i18n.ko("err.ui.apply-sleeve-q-1") : i18n.ko("err.ui.apply-sleeve-q-2"), "invalid-height-ratio");
     const r = window.sleeveQApply.apply(project, { heightRatio: v });
-    if (!r.ok) return rejectQ((sleeveQOn(project) ? "" : "소매 Ⓠ 적용 불가: ") + r.text, r.reason);
+    if (!r.ok) return rejectQ(r.text, r.reason, sleeveQOn(project) ? "" : "소매 Ⓠ 적용 불가: ");
     clearOtherSleeveLines(project, "Q");
     relayoutSleeve();
     if (typeof render === "function") render();
@@ -1472,14 +1472,14 @@
   }
   function applySleeveS(project) {   // Ⓢ 적용 — 같은 완료 몸판(Ⓐ 형상만)에서 Ⓡ 를 읽기 전용으로 다시 제도 → 중심 평행 개더 띠(bodiceResult·working.sleeveR 무변경)
     const inp = readSleeveSInputs();
-    const rejectS = (text, reason) => {
+    const rejectS = (text, reason, pre) => {
       if (sleeveSOn(project)) { window.sleeveSApply.reject(project, { reason: reason || "invalid-input", text: text, attemptedInputs: inp.raw }); syncSleeveLineUI(project); }
-      setSleeveNote(sleeveSOn(project) ? "소매 Ⓢ 차단: " + text + " · 완료 불가" : text + " · 이전 소매 유지");
+      setSleeveNote(sleeveSOn(project) ? i18n.cat("", ["소매 Ⓢ 차단: ", i18n.saved(text), " · 완료 불가"]) : i18n.cat("", [pre || "", i18n.saved(text), " · 이전 소매 유지"]));
       return false;
     };
     if (inp.bad) return rejectS(i18n.ko("err.ui.apply-sleeve-t-1", { bad: inp.bad }), "invalid-input");
     const r = window.sleeveSApply.apply(project, inp.values);
-    if (!r.ok) return rejectS((sleeveSOn(project) ? "" : "소매 Ⓢ 적용 불가: ") + r.text, r.reason);
+    if (!r.ok) return rejectS(r.text, r.reason, sleeveSOn(project) ? "" : "소매 Ⓢ 적용 불가: ");
     clearOtherSleeveLines(project, "S");
     relayoutSleeve();
     if (typeof render === "function") render();
@@ -1488,14 +1488,14 @@
   }
   function applySleeveR(project) {   // Ⓡ 적용 — 완료 몸판(Ⓐ 형상만)에서 몸판·소매를 함께 제도(bodiceResult 무변경)
     const inp = readSleeveRInputs();
-    const rejectR = (text, reason) => {
+    const rejectR = (text, reason, pre) => {
       if (sleeveROn(project)) { window.sleeveRApply.reject(project, { reason: reason || "invalid-input", text: text, attemptedInputs: inp.raw }); syncSleeveLineUI(project); }
-      setSleeveNote(sleeveROn(project) ? "소매 Ⓡ 차단: " + text + " · 완료 불가" : text + " · 이전 소매 유지");
+      setSleeveNote(sleeveROn(project) ? i18n.cat("", ["소매 Ⓡ 차단: ", i18n.saved(text), " · 완료 불가"]) : i18n.cat("", [pre || "", i18n.saved(text), " · 이전 소매 유지"]));
       return false;
     };
     if (inp.bad) return rejectR(i18n.ko("err.ui.apply-sleeve-t-1", { bad: inp.bad }), "invalid-input");
     const r = window.sleeveRApply.apply(project, inp.values);
-    if (!r.ok) return rejectR((sleeveROn(project) ? "" : "소매 Ⓡ 적용 불가: ") + r.text, r.reason);
+    if (!r.ok) return rejectR(r.text, r.reason, sleeveROn(project) ? "" : "소매 Ⓡ 적용 불가: ");
     clearOtherSleeveLines(project, "R");
     relayoutSleeve();
     if (typeof render === "function") render();
@@ -1504,10 +1504,10 @@
   }
   // Ⓟ 입력칸: 플레어 계수(inpSleevePFlare, 책 기본 0.7 — 수정 가능). 빈 값·0 이하는 거부(값을 고쳐 쓰지 않는다).
   function applySleeveP(project) {   // Ⓟ 적용 — 입력 = 소매길이(기본 20) + 플레어 계수. 범위 밖이면 사유를 내고 멈춘다(clamp·대체 없음).
-    const rejectP = (text, reason) => {
+    const rejectP = (text, reason, pre) => {
       const raw = { sleeveLength: (document.getElementById("inpSleeveLength") || {}).value, flareRatio: (document.getElementById("inpSleevePFlare") || {}).value };   // 거부된 입력 원문
       if (sleevePOn(project)) { window.sleevePApply.reject(project, { reason: reason || "invalid-input", text: text, attemptedInputs: raw }); syncSleeveLineUI(project); }
-      setSleeveNote(sleevePOn(project) ? "소매 Ⓟ 차단: " + text + " · 완료 불가" : text + " · 이전 소매 유지");
+      setSleeveNote(sleevePOn(project) ? i18n.cat("", ["소매 Ⓟ 차단: ", i18n.saved(text), " · 완료 불가"]) : i18n.cat("", [pre || "", i18n.saved(text), " · 이전 소매 유지"]));
       return false;
     };
     const len = readNum("inpSleeveLength", 10, 90);
@@ -1515,7 +1515,7 @@
     const k = readPos("inpSleevePFlare");
     if (!k.valid) return rejectP(i18n.ko("err.ui.apply-sleeve-p-1", { why: k.why }), "invalid-flare-ratio");
     const r = window.sleevePApply.apply(project, { sleeveLengthCm: len.v, flareRatio: k.v });
-    if (!r.ok) return rejectP((sleevePOn(project) ? "" : "소매 Ⓟ 적용 불가: ") + r.text, r.reason);
+    if (!r.ok) return rejectP(r.text, r.reason, sleevePOn(project) ? "" : "소매 Ⓟ 적용 불가: ");
     clearOtherSleeveLines(project, "P");
     relayoutSleeve();
     if (typeof render === "function") render();
@@ -1525,11 +1525,11 @@
   // Ⓞ 입력칸(책 기본 설정값 — 수정 가능): 안쪽 절개(중심에서 좌우 각) · 절개 간격(안쪽 → 바깥) · 벌림(틈마다) · 소맷부리 박기 끝. 빈 값·0 이하는 거부(값을 고쳐 쓰지 않는다).
   const SLEEVE_O_FIELDS = [["innerOffsetCm", "inpSleeveOInner", "안쪽 절개"], ["cutSpacingCm", "inpSleeveOSpacing", "절개 간격"], ["spreadCm", "inpSleeveOSpread", "벌림"], ["stitchEndCm", "inpSleeveOStitch", "박기 끝"]];
   function applySleeveO(project) {   // Ⓞ 적용 — 입력 = 소매길이(기본 20) + SLEEVE_O_FIELDS. 범위 밖이면 사유를 내고 멈춘다(clamp·대체 없음).
-    const rejectO = (text, reason) => {
+    const rejectO = (text, reason, pre) => {
       const raw = { sleeveLength: (document.getElementById("inpSleeveLength") || {}).value };   // 거부된 입력 원문(패널 갱신이 덮어쓰기 전)
       SLEEVE_O_FIELDS.forEach(f => { raw[f[0]] = (document.getElementById(f[1]) || {}).value; });
       if (sleeveOOn(project)) { window.sleeveOApply.reject(project, { reason: reason || "invalid-input", text: text, attemptedInputs: raw }); syncSleeveLineUI(project); }
-      setSleeveNote(sleeveOOn(project) ? "소매 Ⓞ 차단: " + text + " · 완료 불가" : text + " · 이전 소매 유지");
+      setSleeveNote(sleeveOOn(project) ? i18n.cat("", ["소매 Ⓞ 차단: ", i18n.saved(text), " · 완료 불가"]) : i18n.cat("", [pre || "", i18n.saved(text), " · 이전 소매 유지"]));
       return false;
     };
     const len = readNum("inpSleeveLength", 10, 90);
@@ -1541,7 +1541,7 @@
       p[f[0]] = v.v;
     }
     const r = window.sleeveOApply.apply(project, p);
-    if (!r.ok) return rejectO((sleeveOOn(project) ? "" : "소매 Ⓞ 적용 불가: ") + r.text, r.reason);
+    if (!r.ok) return rejectO(r.text, r.reason, sleeveOOn(project) ? "" : "소매 Ⓞ 적용 불가: ");
     clearOtherSleeveLines(project, "O");
     relayoutSleeve();
     if (typeof render === "function") render();
@@ -1551,11 +1551,11 @@
   // Ⓝ 입력칸(책 기본 설정값 — 수정 가능): 절개 위치(중심선 좌우 각) · 가운데 벌림 · 양옆 벌림(각) · 박기 끝(소맷부리에서). 빈 값·0 이하는 거부(값을 고쳐 쓰지 않는다).
   const SLEEVE_N_FIELDS = [["cutOffsetCm", "inpSleeveNCut", "절개 위치"], ["centerTuckCm", "inpSleeveNCenter", "가운데 벌림"], ["sideTuckCm", "inpSleeveNSide", "양옆 벌림"], ["stitchEndCm", "inpSleeveNStitch", "박기 끝"]];
   function applySleeveN(project) {   // Ⓝ 적용 — 입력 = 소매길이(기본 20) + SLEEVE_N_FIELDS. 범위 밖이면 사유를 내고 멈춘다(clamp·대체 없음).
-    const rejectN = (text, reason) => {
+    const rejectN = (text, reason, pre) => {
       const raw = { sleeveLength: (document.getElementById("inpSleeveLength") || {}).value };   // 거부된 입력 원문(패널 갱신이 덮어쓰기 전)
       SLEEVE_N_FIELDS.forEach(f => { raw[f[0]] = (document.getElementById(f[1]) || {}).value; });
       if (sleeveNOn(project)) { window.sleeveNApply.reject(project, { reason: reason || "invalid-input", text: text, attemptedInputs: raw }); syncSleeveLineUI(project); }
-      setSleeveNote(sleeveNOn(project) ? "소매 Ⓝ 차단: " + text + " · 완료 불가" : text + " · 이전 소매 유지");
+      setSleeveNote(sleeveNOn(project) ? i18n.cat("", ["소매 Ⓝ 차단: ", i18n.saved(text), " · 완료 불가"]) : i18n.cat("", [pre || "", i18n.saved(text), " · 이전 소매 유지"]));
       return false;
     };
     const len = readNum("inpSleeveLength", 10, 90);
@@ -1567,7 +1567,7 @@
       p[f[0]] = v.v;
     }
     const r = window.sleeveNApply.apply(project, p);
-    if (!r.ok) return rejectN((sleeveNOn(project) ? "" : "소매 Ⓝ 적용 불가: ") + r.text, r.reason);
+    if (!r.ok) return rejectN(r.text, r.reason, sleeveNOn(project) ? "" : "소매 Ⓝ 적용 불가: ");
     clearOtherSleeveLines(project, "N");
     relayoutSleeve();
     if (typeof render === "function") render();
@@ -1575,10 +1575,10 @@
     return true;
   }
   function applySleeveM(project) {   // Ⓜ 적용 — 입력 = 소매길이(기본 20) · 위팔 둘레(inpSleeveUpperArm, 기본 26) · 소매산 상승(inpSleeveRise, 기본 0.5 · 0 허용). 값을 고쳐 쓰지 않는다.
-    const rejectM = (text, reason) => {
+    const rejectM = (text, reason, pre) => {
       const raw = { sleeveLength: (document.getElementById("inpSleeveLength") || {}).value, upperArm: (document.getElementById("inpSleeveUpperArm") || {}).value, rise: (document.getElementById("inpSleeveRise") || {}).value };   // 거부된 입력 원문
       if (sleeveMOn(project)) { window.sleeveMApply.reject(project, { reason: reason || "invalid-input", text: text, attemptedInputs: raw }); syncSleeveLineUI(project); }
-      setSleeveNote(sleeveMOn(project) ? "소매 Ⓜ 차단: " + text + " · 완료 불가" : text + " · 이전 소매 유지");
+      setSleeveNote(sleeveMOn(project) ? i18n.cat("", ["소매 Ⓜ 차단: ", i18n.saved(text), " · 완료 불가"]) : i18n.cat("", [pre || "", i18n.saved(text), " · 이전 소매 유지"]));
       return false;
     };
     const len = readNum("inpSleeveLength", 10, 90);
@@ -1588,7 +1588,7 @@
     const re = document.getElementById("inpSleeveRise"), rraw = re ? String(re.value).trim() : "", rise = Number(rraw);
     if (rraw === "" || !isFinite(rise) || rise < 0) return rejectM(i18n.ko("err.ui.apply-sleeve-j-1"), "invalid-rise");
     const r = window.sleeveMApply.apply(project, { sleeveLengthCm: len.v, upperArmCm: arm.v, riseCm: rise });
-    if (!r.ok) return rejectM((sleeveMOn(project) ? "" : "소매 Ⓜ 적용 불가: ") + r.text, r.reason);
+    if (!r.ok) return rejectM(r.text, r.reason, sleeveMOn(project) ? "" : "소매 Ⓜ 적용 불가: ");
     clearOtherSleeveLines(project, "M");
     relayoutSleeve();
     if (typeof render === "function") render();
@@ -1596,10 +1596,10 @@
     return true;
   }
   function applySleeveL(project) {   // Ⓛ 적용 — 입력 = 소매길이(기본 20 · SP → 출발 밑단) · 위팔 둘레(inpSleeveUpperArm, 기본 26). 값을 고쳐 쓰지 않는다(범위 밖이면 사유를 내고 멈춤).
-    const rejectL = (text, reason) => {
+    const rejectL = (text, reason, pre) => {
       const raw = { sleeveLength: (document.getElementById("inpSleeveLength") || {}).value, upperArm: (document.getElementById("inpSleeveUpperArm") || {}).value };   // 거부된 입력 원문(패널 갱신이 덮어쓰기 전)
       if (sleeveLOn(project)) { window.sleeveLApply.reject(project, { reason: reason || "invalid-input", text: text, attemptedInputs: raw }); syncSleeveLineUI(project); }
-      setSleeveNote(sleeveLOn(project) ? "소매 Ⓛ 차단: " + text + " · 완료 불가" : text + " · 이전 소매 유지");
+      setSleeveNote(sleeveLOn(project) ? i18n.cat("", ["소매 Ⓛ 차단: ", i18n.saved(text), " · 완료 불가"]) : i18n.cat("", [pre || "", i18n.saved(text), " · 이전 소매 유지"]));
       return false;
     };
     const len = readNum("inpSleeveLength", 10, 90);
@@ -1607,7 +1607,7 @@
     const arm = readPos("inpSleeveUpperArm");
     if (!arm.valid) return rejectL(i18n.ko("err.ui.apply-sleeve-m-1", { why: arm.why }), "invalid-upper-arm");
     const r = window.sleeveLApply.apply(project, { sleeveLengthCm: len.v, upperArmCm: arm.v });
-    if (!r.ok) return rejectL((sleeveLOn(project) ? "" : "소매 Ⓛ 적용 불가: ") + r.text, r.reason);
+    if (!r.ok) return rejectL(r.text, r.reason, sleeveLOn(project) ? "" : "소매 Ⓛ 적용 불가: ");
     clearOtherSleeveLines(project, "L");
     relayoutSleeve();
     if (typeof render === "function") render();
@@ -1640,9 +1640,9 @@
     sleeveRiseAuto = step("riseCm", "inpSleeveRise", sleeveRiseAuto);
   }
   function applySleeveK(project) {   // Ⓚ 적용 — 입력 = 소매길이 · 손바닥(inpSleeveHPalm 공용) · 소매산 상승(inpSleeveRise, 기본 0.7 · 0 허용)
-    const rejectK = (text, reason) => {
+    const rejectK = (text, reason, pre) => {
       if (sleeveKOn(project)) { window.sleeveKApply.reject(project, { reason: reason || "invalid-input", text: text }); syncSleeveLineUI(project); }
-      setSleeveNote(sleeveKOn(project) ? "소매 Ⓚ 차단: " + text + " · 완료 불가" : text + " · 이전 소매 유지");
+      setSleeveNote(sleeveKOn(project) ? i18n.cat("", ["소매 Ⓚ 차단: ", i18n.saved(text), " · 완료 불가"]) : i18n.cat("", [pre || "", i18n.saved(text), " · 이전 소매 유지"]));
       return false;
     };
     const len = readNum("inpSleeveLength", 10, 90);
@@ -1652,7 +1652,7 @@
     const re = document.getElementById("inpSleeveRise"), rraw = re ? String(re.value).trim() : "", rise = Number(rraw);
     if (rraw === "" || !isFinite(rise) || rise < 0) return rejectK(i18n.ko("err.ui.apply-sleeve-j-1"), "invalid-rise");
     const r = window.sleeveKApply.apply(project, { sleeveLengthCm: len.v, palmCircumferenceCm: palm.v, riseCm: rise });
-    if (!r.ok) return rejectK((sleeveKOn(project) ? "" : "소매 Ⓚ 적용 불가: ") + r.text, r.reason);
+    if (!r.ok) return rejectK(r.text, r.reason, sleeveKOn(project) ? "" : "소매 Ⓚ 적용 불가: ");
     clearOtherSleeveLines(project, "K");
     relayoutSleeve();
     if (typeof render === "function") render();
@@ -1667,9 +1667,9 @@
     return { v: v, valid: isFinite(v) && v > 0, why: i18n.ko("err.ui.read-pos-2") };
   }
   function applySleeveH(project) {
-    const rejectH = (text, reason) => {
+    const rejectH = (text, reason, pre) => {
       if (sleeveHOn(project)) { window.sleeveHApply.reject(project, { reason: reason || "invalid-input", text: text }); syncSleeveLineUI(project); }
-      setSleeveNote(sleeveHOn(project) ? "소매 Ⓗ 차단: " + text + " · 완료 불가" : text + " · 이전 소매 유지");
+      setSleeveNote(sleeveHOn(project) ? i18n.cat("", ["소매 Ⓗ 차단: ", i18n.saved(text), " · 완료 불가"]) : i18n.cat("", [pre || "", i18n.saved(text), " · 이전 소매 유지"]));
       return false;
     };
     const len = readNum("inpSleeveLength", 10, 90);
@@ -1681,7 +1681,7 @@
     const drop = readPos("inpSleeveDrop");
     if (!drop.valid) return rejectH(i18n.ko("err.ui.apply-sleeve-h-2", { why: drop.why }), "invalid-drop");
     const h = window.sleeveHApply.apply(project, { sleeveLengthCm: len.v, elbowLengthCm: el.v, palmCircumferenceCm: palm.v, dropCm: drop.v });
-    if (!h.ok) return rejectH((sleeveHOn(project) ? "" : "소매 Ⓗ 적용 불가: ") + h.text, h.reason);
+    if (!h.ok) return rejectH(h.text, h.reason, sleeveHOn(project) ? "" : "소매 Ⓗ 적용 불가: ");
     clearOtherSleeveLines(project, "H");
     relayoutSleeve();
     if (typeof render === "function") render();
@@ -1697,9 +1697,9 @@
   }
   // Ⓖ 적용 — Ⓕ 와 같은 결 + ★. 턱 분량은 Ⓖ 에서 2cm 이하(책 본문).
   function applySleeveG(project) {
-    const rejectG = (text, reason) => {
+    const rejectG = (text, reason, pre) => {
       if (sleeveGOn(project)) { window.sleeveGApply.reject(project, { reason: reason || "invalid-input", text: text }); syncSleeveLineUI(project); }
-      setSleeveNote(sleeveGOn(project) ? "소매 Ⓖ 차단: " + text + " · 완료 불가" : text + " · 이전 소매 유지");
+      setSleeveNote(sleeveGOn(project) ? i18n.cat("", ["소매 Ⓖ 차단: ", i18n.saved(text), " · 완료 불가"]) : i18n.cat("", [pre || "", i18n.saved(text), " · 이전 소매 유지"]));
       return false;
     };
     const len = readNum("inpSleeveLength", 10, 90);
@@ -1709,7 +1709,7 @@
     const st = readStar();
     if (!st.valid) return rejectG(i18n.ko("err.ui.apply-sleeve-g-2", { why: st.why }), "invalid-star");
     const g = window.sleeveGApply.apply(project, { sleeveLengthCm: len.v, tuckCm: tk.v, starCm: st.v });
-    if (!g.ok) return rejectG((sleeveGOn(project) ? "" : "소매 Ⓖ 적용 불가: ") + g.text, g.reason);
+    if (!g.ok) return rejectG(g.text, g.reason, sleeveGOn(project) ? "" : "소매 Ⓖ 적용 불가: ");
     clearOtherSleeveLines(project, "G");
     relayoutSleeve();
     if (typeof render === "function") render();
@@ -1725,9 +1725,9 @@
   }
   // Ⓕ 적용 — Ⓔ 와 같은 결 + 턱 분량.
   function applySleeveF(project) {
-    const rejectF = (text, reason) => {
+    const rejectF = (text, reason, pre) => {
       if (sleeveFOn(project)) { window.sleeveFApply.reject(project, { reason: reason || "invalid-input", text: text }); syncSleeveLineUI(project); }
-      setSleeveNote(sleeveFOn(project) ? "소매 Ⓕ 차단: " + text + " · 완료 불가" : text + " · 이전 소매 유지");
+      setSleeveNote(sleeveFOn(project) ? i18n.cat("", ["소매 Ⓕ 차단: ", i18n.saved(text), " · 완료 불가"]) : i18n.cat("", [pre || "", i18n.saved(text), " · 이전 소매 유지"]));
       return false;
     };
     const len = readNum("inpSleeveLength", 10, 90);
@@ -1735,7 +1735,7 @@
     const tk = readTuck();
     if (!tk.valid) return rejectF(i18n.ko("err.ui.apply-sleeve-f-1", { why: tk.why }), "invalid-tuck");
     const f = window.sleeveFApply.apply(project, { sleeveLengthCm: len.v, tuckCm: tk.v });
-    if (!f.ok) return rejectF((sleeveFOn(project) ? "" : "소매 Ⓕ 적용 불가: ") + f.text, f.reason);
+    if (!f.ok) return rejectF(f.text, f.reason, sleeveFOn(project) ? "" : "소매 Ⓕ 적용 불가: ");
     clearOtherSleeveLines(project, "F");
     relayoutSleeve();
     if (typeof render === "function") render();
@@ -1744,15 +1744,15 @@
   }
   // Ⓔ 적용 — Ⓓ 와 같은 결(입력 = 소매길이만).
   function applySleeveE(project) {
-    const rejectE = (text, reason) => {
+    const rejectE = (text, reason, pre) => {
       if (sleeveEOn(project)) { window.sleeveEApply.reject(project, { reason: reason || "invalid-input", text: text }); syncSleeveLineUI(project); }
-      setSleeveNote(sleeveEOn(project) ? "소매 Ⓔ 차단: " + text + " · 완료 불가" : text + " · 이전 소매 유지");
+      setSleeveNote(sleeveEOn(project) ? i18n.cat("", ["소매 Ⓔ 차단: ", i18n.saved(text), " · 완료 불가"]) : i18n.cat("", [pre || "", i18n.saved(text), " · 이전 소매 유지"]));
       return false;
     };
     const len = readNum("inpSleeveLength", 10, 90);
     if (!len.valid || !(len.v > 0)) return rejectE(i18n.ko("err.ui.apply-sleeve-i-1"), "invalid-sleeve-length");
     const e = window.sleeveEApply.apply(project, { sleeveLengthCm: len.v });
-    if (!e.ok) return rejectE((sleeveEOn(project) ? "" : "소매 Ⓔ 적용 불가: ") + e.text, e.reason);
+    if (!e.ok) return rejectE(e.text, e.reason, sleeveEOn(project) ? "" : "소매 Ⓔ 적용 불가: ");
     clearOtherSleeveLines(project, "E");
     relayoutSleeve();
     if (typeof render === "function") render();
@@ -1761,15 +1761,15 @@
   }
   // Ⓓ 적용(라인 적용·«소매 적용»/Enter 공용). 성공 시 다른 라인 해제. 실패하면 이전 소매 유지 — Ⓓ 가 이미 켜져 있으면 차단 표시.
   function applySleeveD(project) {
-    const rejectD = (text, reason) => {
+    const rejectD = (text, reason, pre) => {
       if (sleeveDOn(project)) { window.sleeveDApply.reject(project, { reason: reason || "invalid-input", text: text }); syncSleeveLineUI(project); }
-      setSleeveNote(sleeveDOn(project) ? "소매 Ⓓ 차단: " + text + " · 완료 불가" : text + " · 이전 소매 유지");
+      setSleeveNote(sleeveDOn(project) ? i18n.cat("", ["소매 Ⓓ 차단: ", i18n.saved(text), " · 완료 불가"]) : i18n.cat("", [pre || "", i18n.saved(text), " · 이전 소매 유지"]));
       return false;
     };
     const len = readNum("inpSleeveLength", 10, 90);
     if (!len.valid || !(len.v > 0)) return rejectD(i18n.ko("err.ui.apply-sleeve-i-1"), "invalid-sleeve-length");
     const d = window.sleeveDApply.apply(project, { sleeveLengthCm: len.v });
-    if (!d.ok) return rejectD((sleeveDOn(project) ? "" : "소매 Ⓓ 적용 불가: ") + d.text, d.reason);
+    if (!d.ok) return rejectD(d.text, d.reason, sleeveDOn(project) ? "" : "소매 Ⓓ 적용 불가: ");
     clearOtherSleeveLines(project, "D");
     relayoutSleeve();
     if (typeof render === "function") render();
@@ -1791,9 +1791,9 @@
   }
   // Ⓒ 적용(라인 적용·«소매 적용»/Enter 공용). 성공 시 다른 라인 상태를 해제하고 true. 실패하면 이전 소매 유지 — 단 Ⓒ 가 이미 켜져 있으면 차단 표시(이전 형상을 현재 입력의 결과로 쓰지 않는다).
   function applySleeveC(project) {
-    const rejectC = (text, reason) => {
+    const rejectC = (text, reason, pre) => {
       if (sleeveCOn(project)) { window.sleeveCApply.reject(project, { reason: reason || "invalid-input", text: text }); syncSleeveLineUI(project); }
-      setSleeveNote(sleeveCOn(project) ? "소매 Ⓒ 차단: " + text + " · 완료 불가" : text + " · 이전 소매 유지");
+      setSleeveNote(sleeveCOn(project) ? i18n.cat("", ["소매 Ⓒ 차단: ", i18n.saved(text), " · 완료 불가"]) : i18n.cat("", [pre || "", i18n.saved(text), " · 이전 소매 유지"]));
       return false;
     };
     const len = readNum("inpSleeveLength", 10, 90);
@@ -1801,7 +1801,7 @@
     const el = readElbow();
     if (!el.valid) return rejectC(i18n.ko("err.ui.apply-sleeve-h-1", { why: el.why }), "invalid-elbow-length");
     const c = window.sleeveCApply.apply(project, { sleeveLengthCm: len.v, elbowLengthCm: el.v });
-    if (!c.ok) return rejectC((sleeveCOn(project) ? "" : "소매 Ⓒ 적용 불가: ") + c.text, c.reason);
+    if (!c.ok) return rejectC(c.text, c.reason, sleeveCOn(project) ? "" : "소매 Ⓒ 적용 불가: ");
     clearOtherSleeveLines(project, "C");   // 기본/Ⓐ/Ⓑ/Ⓒ 배타 — geometry.sleeve 는 Ⓒ 가 이미 덮어씀
     relayoutSleeve();
     if (typeof render === "function") render();
@@ -1822,7 +1822,7 @@
     const palm = readPalm();
     if (!palm.valid) { setSleeveNote(i18n.msg("note.ui.set-sleeve-note-2")); return false; }
     const b = window.sleeveBApply.apply(project, { sleeveLengthCm: len.v, palmCircumferenceCm: palm.v });
-    if (!b.ok) { setSleeveNote(i18n.msg("note.ui.sleeve-blocked-2", { sym: "Ⓑ", reason: b.text })); return false; }
+    if (!b.ok) { setSleeveNote(i18n.msg("note.ui.sleeve-blocked-2", { sym: "Ⓑ", reason: i18n.saved(b.text) })); return false; }
     clearOtherSleeveLines(project, "B");   // 기본/Ⓐ/Ⓑ/Ⓒ 배타 — geometry.sleeve 는 Ⓑ 가 이미 덮어씀
     relayoutSleeve();
     if (typeof render === "function") render();
@@ -1881,6 +1881,7 @@
     el.setAttribute("data-blocked", project && api && api.isBlocked(project) ? "1" : "0");
     el.replaceChildren.apply(el, lines.map(t => { const d = document.createElement("div"); d.textContent = t; return d; }));
   }
+  i18n.onChange(() => renderSleeveAInfo(designProjectNow()));   // 언어를 바꾸면 정보 줄을 바로 다시 그린다(읽기 전용)
   function syncSleeveLineUI(project) {
     project = project || designProjectNow();
     rebuildSleeveFamilyOptions(); rebuildSleeveVariantOptions();
@@ -1990,7 +1991,8 @@
   }
   function noteSleeveKept(project, selSym) {
     const n = document.getElementById("designSleeveNote"); if (!n) return;
-    n.textContent = n.textContent + sleeveKeptSuffix(selSym, sleeveLineOn(project) ? sleeveLineSymbol(project) : null);
+    // 앞 안내가 기억한 키면 이어 붙여도 기억을 지킨다(언어 전환 때 사유가 바로 바뀜 · 2c)
+    i18n.show(n, i18n.cat("", [n.__i18nMsg !== undefined && n.textContent === n.__i18nMsgText ? n.__i18nMsg : n.textContent, sleeveKeptSuffix(selSym, sleeveLineOn(project) ? sleeveLineSymbol(project) : null)]));
   }
   function onApplySleevePreset() {
     const project = designProjectNow(); if (!project || !window.sleevePresets || !window.sleeveAApply) return;
@@ -2138,11 +2140,11 @@
     const len = readNum("inpSleeveLength", 10, 90);
     if (!len.valid || !(len.v > 0)) { setSleeveNote(i18n.msg("note.ui.set-sleeve-note-1")); noteSleeveKept(project, selSym); return; }
     const cf = readCuffInputs();
-    if (!cf.valid) { setSleeveNote(i18n.msg("note.ui.set-sleeve-note-71", { why: cf.why })); noteSleeveKept(project, selSym); return; }
+    if (!cf.valid) { setSleeveNote(i18n.msg("note.ui.set-sleeve-note-71", { why: i18n.saved(cf.why) })); noteSleeveKept(project, selSym); return; }
     const eA = readElbowA();
-    if (!eA.valid) { setSleeveNote(i18n.msg("note.ui.set-sleeve-note-72", { why: eA.why })); noteSleeveKept(project, selSym); return; }
+    if (!eA.valid) { setSleeveNote(i18n.msg("note.ui.set-sleeve-note-72", { why: i18n.saved(eA.why) })); noteSleeveKept(project, selSym); return; }
     const a = window.sleeveAApply.apply(project, { sleeveLengthCm: len.v, cuff: cf.cuff, elbowLengthCm: eA.v });
-    if (!a.ok) { setSleeveNote(i18n.msg("note.ui.sleeve-blocked-2", { sym: "Ⓐ", reason: a.text })); noteSleeveKept(project, selSym); return; }   // 추측 폴백 없음 — 사유만 표시
+    if (!a.ok) { setSleeveNote(i18n.msg("note.ui.sleeve-blocked-2", { sym: "Ⓐ", reason: i18n.saved(a.text) })); noteSleeveKept(project, selSym); return; }   // 추측 폴백 없음 — 사유만 표시
     clearOtherSleeveLines(project, "A");   // 기본/Ⓐ/Ⓑ/Ⓒ 배타
     relayoutSleeve();
     if (typeof render === "function") render();
@@ -2458,11 +2460,11 @@
       const len = readNum("inpSleeveLength", 10, 90);
       if (!len.valid || !(len.v > 0)) { setSleeveNote(i18n.msg("note.ui.set-sleeve-note-1")); return; }
       const cf = readCuffInputs();
-      if (!cf.valid) { setSleeveNote(i18n.msg("note.ui.set-sleeve-note-71", { why: cf.why })); return; }
+      if (!cf.valid) { setSleeveNote(i18n.msg("note.ui.set-sleeve-note-71", { why: i18n.saved(cf.why) })); return; }
       const eA = readElbowA();
-      if (!eA.valid) { setSleeveNote(i18n.msg("note.ui.set-sleeve-note-72", { why: eA.why })); return; }
+      if (!eA.valid) { setSleeveNote(i18n.msg("note.ui.set-sleeve-note-72", { why: i18n.saved(eA.why) })); return; }
       const a = window.sleeveAApply.apply(project, { sleeveLengthCm: len.v, cuff: cf.cuff, elbowLengthCm: eA.v });
-      if (!a.ok) { setSleeveNote(i18n.msg("note.ui.sleeve-blocked-2", { sym: "Ⓐ", reason: a.text })); return; }
+      if (!a.ok) { setSleeveNote(i18n.msg("note.ui.sleeve-blocked-2", { sym: "Ⓐ", reason: i18n.saved(a.text) })); return; }
       relayoutSleeve();
       if (typeof render === "function") render();
       setSleeveNote(i18n.msg(cf.cuff ? "note.ui.set-sleeve-note-84" : "note.ui.set-sleeve-note-83", { len: fmtL(len.v) }));
@@ -2543,68 +2545,68 @@
       const elA = document.getElementById("inpSleeveElbow");   // EL 이 실제로 그려진 Ⓐ 만 입력칸에 되돌린다(EL 없는 옛 저장본·짧은 소매는 칸을 건드리지 않음 — 다른 라인과 칸을 공유)
       if (elA && document.activeElement !== elA && !sa.blocked && Number.isFinite(sa.parameters.elbowLengthCm)) elA.value = String(sa.parameters.elbowLengthCm);
       if (!sa.blocked) { setIf("inpSleeveCuff", sa.meta.bicepCm); setIf("inpSleeveBicep", sa.meta.bicepCm); setIf("inpSleeveCapHeight", sa.meta.capHeightCm); }
-      setSleeveNote(sa.blocked ? i18n.msg("note.ui.sleeve-blocked-1", { sym: "Ⓐ", reason: sa.blocked.text }) : sa.parameters.cuff ? i18n.msg("note.ui.set-sleeve-note-69") : i18n.msg("note.ui.set-sleeve-note-70"));
+      setSleeveNote(sa.blocked ? i18n.msg("note.ui.sleeve-blocked-1", { sym: "Ⓐ", reason: i18n.saved(sa.blocked.text) }) : sa.parameters.cuff ? i18n.msg("note.ui.set-sleeve-note-69") : i18n.msg("note.ui.set-sleeve-note-70"));
     }
     else if (sleeveVOn(project)) {   // 소매 Ⓥ: 소매길이(공용 칸) + 설정값 칸(입력 원문) · 부리 = 소맷부리 실측 합 · 소매폭 = 뒤 + 앞(읽기 전용)
       const sv = project.working.sleeveV, src = sv.blocked && sv.blocked.attemptedInputs ? sv.blocked.attemptedInputs : sv.parameters;
       (window.sleeveVApply ? window.sleeveVApply.keys() : []).forEach(k => { const el = document.getElementById(k === "sleeveLengthCm" ? "inpSleeveLength" : "inpSleeveV_" + k); if (el && document.activeElement !== el && src && src[k] != null) el.value = String(src[k]); });
       if (!sv.blocked) { setIf("inpSleeveCuff", sv.meta.seams.cuff.totalCm); setIf("inpSleeveBicep", sv.meta.widthCm.total); setIf("inpSleeveCapHeight", sv.meta.capHeight.cm); }
-      setSleeveNote(sv.blocked ? i18n.msg("note.ui.sleeve-blocked-1", { sym: "Ⓥ", reason: sv.blocked.text }) : i18n.msg("note.ui.set-sleeve-note-44"));
+      setSleeveNote(sv.blocked ? i18n.msg("note.ui.sleeve-blocked-1", { sym: "Ⓥ", reason: i18n.saved(sv.blocked.text) }) : i18n.msg("note.ui.set-sleeve-note-44"));
     }
     else if (sleeveZOn(project)) {   // 소매 Ⓩ: 소매길이(공용 칸 = 어깨 연장) + 설정값 칸(입력 원문) · 부리 = 새 팔구멍(소맷부리) 둘레(실측, 읽기 전용) · 소매폭·소매산 높이 = 해당 없음(별도 소매 조각 없음)
       const sz = project.working.sleeveZ, src = sz.blocked && sz.blocked.attemptedInputs ? sz.blocked.attemptedInputs : sz.parameters;
       (window.sleeveZApply ? window.sleeveZApply.keys() : []).forEach(k => { const el = document.getElementById(k === "sleeveLengthCm" ? "inpSleeveLength" : "inpSleeveZ_" + k); if (el && document.activeElement !== el && src && src[k] != null) el.value = String(src[k]); });
       if (!sz.blocked) { setIf("inpSleeveCuff", sz.meta.seams.opening.total); ["inpSleeveBicep", "inpSleeveCapHeight"].forEach(id => { const el = document.getElementById(id); if (el && document.activeElement !== el) el.value = ""; }); }
-      setSleeveNote(sz.blocked ? i18n.msg("note.ui.sleeve-blocked-1", { sym: "Ⓩ", reason: sz.blocked.text }) : i18n.msg("note.ui.set-sleeve-note-45"));
+      setSleeveNote(sz.blocked ? i18n.msg("note.ui.sleeve-blocked-1", { sym: "Ⓩ", reason: i18n.saved(sz.blocked.text) }) : i18n.msg("note.ui.set-sleeve-note-45"));
     }
     else if (sleeveYOn(project)) {   // 소매 Ⓨ: 소매길이(공용 칸 = 어깨 연장) + 설정값 칸(입력 원문) · 부리 = 새 팔구멍 둘레(실측, 읽기 전용) · 소매폭·소매산 높이 = 해당 없음(별도 소매 조각 없음)
       const sy = project.working.sleeveY, src = sy.blocked && sy.blocked.attemptedInputs ? sy.blocked.attemptedInputs : sy.parameters;
       (window.sleeveYApply ? window.sleeveYApply.keys() : []).forEach(k => { const el = document.getElementById(k === "sleeveLengthCm" ? "inpSleeveLength" : "inpSleeveY_" + k); if (el && document.activeElement !== el && src && src[k] != null) el.value = String(src[k]); });
       if (!sy.blocked) { setIf("inpSleeveCuff", sy.meta.seams.opening.total); ["inpSleeveBicep", "inpSleeveCapHeight"].forEach(id => { const el = document.getElementById(id); if (el && document.activeElement !== el) el.value = ""; }); }
-      setSleeveNote(sy.blocked ? i18n.msg("note.ui.sleeve-blocked-1", { sym: "Ⓨ", reason: sy.blocked.text }) : i18n.msg("note.ui.set-sleeve-note-46"));
+      setSleeveNote(sy.blocked ? i18n.msg("note.ui.sleeve-blocked-1", { sym: "Ⓨ", reason: i18n.saved(sy.blocked.text) }) : i18n.msg("note.ui.set-sleeve-note-46"));
     }
     else if (sleeveXOn(project)) {   // 소매 Ⓧ: 소매길이(공용 칸) + 설정값 칸(입력 원문) · 부리 = 소맷부리 둘레 관찰값 · 소매폭 = 뒤 + 앞(읽기 전용) · 소매산 높이 = 적용 안 됨
       const sx = project.working.sleeveX, src = sx.blocked && sx.blocked.attemptedInputs ? sx.blocked.attemptedInputs : sx.parameters;
       (window.sleeveXApply ? window.sleeveXApply.keys() : []).forEach(k => { const el = document.getElementById(k === "sleeveLengthCm" ? "inpSleeveLength" : "inpSleeveX_" + k); if (el && document.activeElement !== el && src && src[k] != null) el.value = String(src[k]); });
       if (!sx.blocked) { setIf("inpSleeveCuff", sx.meta.circumference.cuffCm); setIf("inpSleeveBicep", sx.meta.widthCm.total); const ch = document.getElementById("inpSleeveCapHeight"); if (ch && document.activeElement !== ch) ch.value = ""; }
-      setSleeveNote(sx.blocked ? i18n.msg("note.ui.sleeve-blocked-1", { sym: "Ⓧ", reason: sx.blocked.text }) : i18n.msg("note.ui.set-sleeve-note-47"));
+      setSleeveNote(sx.blocked ? i18n.msg("note.ui.sleeve-blocked-1", { sym: "Ⓧ", reason: i18n.saved(sx.blocked.text) }) : i18n.msg("note.ui.set-sleeve-note-47"));
     }
     else if (sleeveWOn(project)) {   // 소매 Ⓦ: 소매길이(공용 칸) + 설정값 칸(입력 원문) · 부리 = 소맷부리 실측 합 · 소매폭 = 뒤 + 앞(읽기 전용)
       const sw = project.working.sleeveW, src = sw.blocked && sw.blocked.attemptedInputs ? sw.blocked.attemptedInputs : sw.parameters;
       (window.sleeveWApply ? window.sleeveWApply.keys() : []).forEach(k => { const el = document.getElementById(k === "sleeveLengthCm" ? "inpSleeveLength" : "inpSleeveW_" + k); if (el && document.activeElement !== el && src && src[k] != null) el.value = String(src[k]); });
       if (!sw.blocked) { setIf("inpSleeveCuff", sw.meta.seams.cuff.totalCm); setIf("inpSleeveBicep", sw.meta.widthCm.total); setIf("inpSleeveCapHeight", sw.meta.capHeight.cm); }
-      setSleeveNote(sw.blocked ? i18n.msg("note.ui.sleeve-blocked-1", { sym: "Ⓦ", reason: sw.blocked.text }) : i18n.msg("note.ui.set-sleeve-note-48"));
+      setSleeveNote(sw.blocked ? i18n.msg("note.ui.sleeve-blocked-1", { sym: "Ⓦ", reason: i18n.saved(sw.blocked.text) }) : i18n.msg("note.ui.set-sleeve-note-48"));
     }
     else if (sleeveUOn(project)) {   // 소매 Ⓤ: Ⓣ 와 같은 표시 · 자기 칸(inpSleeveU_<key>)
       const su = project.working.sleeveU, src = su.blocked && su.blocked.attemptedInputs ? su.blocked.attemptedInputs : su.parameters;
       (window.sleeveUApply ? window.sleeveUApply.keys() : []).forEach(k => { const el = document.getElementById(k === "sleeveLengthCm" ? "inpSleeveLength" : "inpSleeveU_" + k); if (el && document.activeElement !== el && src && src[k] != null) el.value = String(src[k]); });
       if (!su.blocked) { setIf("inpSleeveCuff", su.meta.cuff.totalCm); setIf("inpSleeveBicep", su.meta.widthCm); setIf("inpSleeveCapHeight", su.meta.capHeight.cm); }
-      setSleeveNote(su.blocked ? i18n.msg("note.ui.sleeve-blocked-1", { sym: "Ⓤ", reason: su.blocked.text }) : i18n.msg("note.ui.set-sleeve-note-49"));
+      setSleeveNote(su.blocked ? i18n.msg("note.ui.sleeve-blocked-1", { sym: "Ⓤ", reason: i18n.saved(su.blocked.text) }) : i18n.msg("note.ui.set-sleeve-note-49"));
     }
     else if (sleeveTOn(project)) {   // 소매 Ⓣ: 소매길이(공용 칸) + 설정값 칸(입력 원문) · 부리 완성둘레 = 소맷부리 실측(읽기 전용)
       const st = project.working.sleeveT, src = st.blocked && st.blocked.attemptedInputs ? st.blocked.attemptedInputs : st.parameters;
       (window.sleeveTApply ? window.sleeveTApply.keys() : []).forEach(k => { const el = document.getElementById(k === "sleeveLengthCm" ? "inpSleeveLength" : "inpSleeveT_" + k); if (el && document.activeElement !== el && src && src[k] != null) el.value = String(src[k]); });
       if (!st.blocked) { setIf("inpSleeveCuff", st.meta.cuff.totalCm); setIf("inpSleeveBicep", st.meta.widthCm); setIf("inpSleeveCapHeight", st.meta.capHeight.cm); }
-      setSleeveNote(st.blocked ? i18n.msg("note.ui.sleeve-blocked-1", { sym: "Ⓣ", reason: st.blocked.text }) : i18n.msg("note.ui.set-sleeve-note-50"));
+      setSleeveNote(st.blocked ? i18n.msg("note.ui.sleeve-blocked-1", { sym: "Ⓣ", reason: i18n.saved(st.blocked.text) }) : i18n.msg("note.ui.set-sleeve-note-50"));
     }
     else if (sleeveSOn(project)) {   // 소매 Ⓢ: Ⓡ 설정값 칸 + Ⓢ 칸(입력 원문) · 부리 완성둘레 = 소맷부리 곡선 실측(읽기 전용)
       const ss = project.working.sleeveS, src = ss.blocked && ss.blocked.attemptedInputs ? ss.blocked.attemptedInputs : ss.parameters;
       (window.sleeveRApply ? window.sleeveRApply.KEYS : []).forEach(k => { const el = document.getElementById("inpSleeveR_" + k); if (el && document.activeElement !== el && src && src[k] != null) el.value = String(src[k]); });
       (window.sleeveSApply ? window.sleeveSApply.S_KEYS : []).forEach(k => { const el = document.getElementById("inpSleeveS_" + k); if (el && document.activeElement !== el && src && src[k] != null) el.value = String(src[k]); });
       if (!ss.blocked) { setIf("inpSleeveLength", ss.meta.sleeveLengthCm); setIf("inpSleeveCuff", ss.meta.cuff.measuredHemCm); setIf("inpSleeveBicep", ss.meta.widthCm); setIf("inpSleeveCapHeight", ss.meta.capHeightCm); }
-      setSleeveNote(ss.blocked ? i18n.msg("note.ui.sleeve-blocked-1", { sym: "Ⓢ", reason: ss.blocked.text }) : i18n.msg("note.ui.set-sleeve-note-51"));
+      setSleeveNote(ss.blocked ? i18n.msg("note.ui.sleeve-blocked-1", { sym: "Ⓢ", reason: i18n.saved(ss.blocked.text) }) : i18n.msg("note.ui.set-sleeve-note-51"));
     }
     else if (sleeveROn(project)) {   // 소매 Ⓡ: 입력칸은 설정값(입력 원문) · 공용 소매길이 칸은 쓰지 않는다 · 부리 완성둘레 = 소맷부리 곡선 실측(읽기 전용)
       const sr = project.working.sleeveR, src = sr.blocked && sr.blocked.attemptedInputs ? sr.blocked.attemptedInputs : sr.parameters;
       (window.sleeveRApply ? window.sleeveRApply.KEYS : []).forEach(k => { const el = document.getElementById("inpSleeveR_" + k); if (el && document.activeElement !== el && src && src[k] != null) el.value = String(src[k]); });
       if (!sr.blocked) { setIf("inpSleeveLength", sr.meta.sleeveLengthCm); setIf("inpSleeveCuff", sr.meta.cuff.measuredHemCm); setIf("inpSleeveBicep", sr.meta.widthCm); setIf("inpSleeveCapHeight", sr.meta.capHeightCm); }
-      setSleeveNote(sr.blocked ? i18n.msg("note.ui.sleeve-blocked-1", { sym: "Ⓡ", reason: sr.blocked.text }) : i18n.msg("note.ui.set-sleeve-note-52"));
+      setSleeveNote(sr.blocked ? i18n.msg("note.ui.sleeve-blocked-1", { sym: "Ⓡ", reason: i18n.saved(sr.blocked.text) }) : i18n.msg("note.ui.set-sleeve-note-52"));
     }
     else if (sleeveQOn(project)) {   // 소매 Ⓠ: 입력칸은 높이 비율(입력 원문) · 소매길이 칸은 쓰지 않는다(결과 중심 길이를 읽기 전용 표시)
       const sq = project.working.sleeveQ, qe = document.getElementById("inpSleeveQRatio");
       if (!sq.blocked) { if (qe && document.activeElement !== qe) qe.value = String(sq.parameters.heightRatio); setIf("inpSleeveCuff", sq.meta.hem.lengthCm); setIf("inpSleeveBicep", sq.meta.widthCm); const ch = document.getElementById("inpSleeveCapHeight"); if (ch) ch.value = ""; }
       if (sq.blocked) { const at = sq.blocked.attemptedInputs; if (qe && document.activeElement !== qe && at && at.heightRatio != null) qe.value = String(at.heightRatio); }
-      setSleeveNote(sq.blocked ? i18n.msg("note.ui.sleeve-blocked-1", { sym: "Ⓠ", reason: sq.blocked.text }) : i18n.msg("note.ui.set-sleeve-note-53"));
+      setSleeveNote(sq.blocked ? i18n.msg("note.ui.sleeve-blocked-1", { sym: "Ⓠ", reason: i18n.saved(sq.blocked.text) }) : i18n.msg("note.ui.set-sleeve-note-53"));
     }
     else if (sleevePOn(project)) {   // 소매 Ⓟ: 입력칸은 소매길이·플레어 계수(입력 원문), 소매부리 완성둘레 = 소맷부리 곡선 실측(읽기 전용)
       const sp = project.working.sleeveP;
@@ -2615,7 +2617,7 @@
         if (le && document.activeElement !== le) le.value = String(at && at.sleeveLength != null ? at.sleeveLength : sp.parameters.sleeveLengthCm);
         if (ke && document.activeElement !== ke && at && at.flareRatio != null) ke.value = String(at.flareRatio);
       }
-      setSleeveNote(sp.blocked ? i18n.msg("note.ui.sleeve-blocked-1", { sym: "Ⓟ", reason: sp.blocked.text }) : i18n.msg("note.ui.set-sleeve-note-54"));
+      setSleeveNote(sp.blocked ? i18n.msg("note.ui.sleeve-blocked-1", { sym: "Ⓟ", reason: i18n.saved(sp.blocked.text) }) : i18n.msg("note.ui.set-sleeve-note-54"));
     }
     else if (sleeveOOn(project)) {   // 소매 Ⓞ: 입력칸은 소매길이 + 절개·간격·벌림·박기 끝(입력 원문), 소매부리 완성둘레 = 턱 접은 봉제 길이(실측, 읽기 전용)
       const so = project.working.sleeveO;
@@ -2626,7 +2628,7 @@
         setRaw("inpSleeveLength", at && at.sleeveLength != null ? at.sleeveLength : so.parameters.sleeveLengthCm);
         if (at) SLEEVE_O_FIELDS.forEach(f => setRaw(f[1], at[f[0]]));
       }
-      setSleeveNote(so.blocked ? i18n.msg("note.ui.sleeve-blocked-1", { sym: "Ⓞ", reason: so.blocked.text }) : i18n.msg("note.ui.set-sleeve-note-55"));
+      setSleeveNote(so.blocked ? i18n.msg("note.ui.sleeve-blocked-1", { sym: "Ⓞ", reason: i18n.saved(so.blocked.text) }) : i18n.msg("note.ui.set-sleeve-note-55"));
     }
     else if (sleeveNOn(project)) {   // 소매 Ⓝ: 입력칸은 소매길이 + 절개 위치·벌림·박기 끝(입력 원문), 소매부리 완성둘레 = 턱 접은 봉제 길이(실측, 읽기 전용)
       const sn = project.working.sleeveN;
@@ -2637,7 +2639,7 @@
         setRaw("inpSleeveLength", at && at.sleeveLength != null ? at.sleeveLength : sn.parameters.sleeveLengthCm);
         if (at) SLEEVE_N_FIELDS.forEach(f => setRaw(f[1], at[f[0]]));
       }
-      setSleeveNote(sn.blocked ? i18n.msg("note.ui.sleeve-blocked-1", { sym: "Ⓝ", reason: sn.blocked.text }) : i18n.msg("note.ui.set-sleeve-note-56"));
+      setSleeveNote(sn.blocked ? i18n.msg("note.ui.sleeve-blocked-1", { sym: "Ⓝ", reason: i18n.saved(sn.blocked.text) }) : i18n.msg("note.ui.set-sleeve-note-56"));
     }
     else if (sleeveMOn(project)) {   // 소매 Ⓜ: 입력칸은 소매길이·위팔 둘레·상승(입력 원문), 소맷부리 = 곡선 실측(읽기 전용)
       const sm = project.working.sleeveM;
@@ -2649,7 +2651,7 @@
         if (ae && document.activeElement !== ae && at && at.upperArm != null) ae.value = String(at.upperArm);
         if (rie && document.activeElement !== rie && at && at.rise != null) rie.value = String(at.rise);
       }
-      setSleeveNote(sm.blocked ? i18n.msg("note.ui.sleeve-blocked-1", { sym: "Ⓜ", reason: sm.blocked.text }) : i18n.msg("note.ui.set-sleeve-note-57"));
+      setSleeveNote(sm.blocked ? i18n.msg("note.ui.sleeve-blocked-1", { sym: "Ⓜ", reason: i18n.saved(sm.blocked.text) }) : i18n.msg("note.ui.set-sleeve-note-57"));
     }
     else if (sleeveLOn(project)) {   // 소매 Ⓛ: 입력칸은 소매길이·위팔 둘레(입력 원문), 소맷부리 = 곡선 실측(읽기 전용)
       const sl = project.working.sleeveL;
@@ -2660,56 +2662,56 @@
         if (le && document.activeElement !== le) le.value = String(at && at.sleeveLength != null ? at.sleeveLength : sl.parameters.sleeveLengthCm);
         if (ae && document.activeElement !== ae && at && at.upperArm != null) ae.value = String(at.upperArm);
       }
-      setSleeveNote(sl.blocked ? i18n.msg("note.ui.sleeve-blocked-1", { sym: "Ⓛ", reason: sl.blocked.text }) : i18n.msg("note.ui.set-sleeve-note-58"));
+      setSleeveNote(sl.blocked ? i18n.msg("note.ui.sleeve-blocked-1", { sym: "Ⓛ", reason: i18n.saved(sl.blocked.text) }) : i18n.msg("note.ui.set-sleeve-note-58"));
     }
     else if (sleeveKOn(project)) {   // 소매 Ⓚ: 입력칸은 소매길이·손바닥·상승(입력 원문), 소맷부리 = 곡선 실측(읽기 전용)
       const sk = project.working.sleeveK;
       const putK = (id, v) => { const e = document.getElementById(id); if (e && document.activeElement !== e && !sk.blocked) e.value = String(v); };
       if (!sk.blocked) { setIf("inpSleeveLength", sk.parameters.sleeveLengthCm); setIf("inpSleeveCuff", sk.meta.hem.lengthCm); setIf("inpSleeveBicep", sk.meta.widthCm); const ch = document.getElementById("inpSleeveCapHeight"); if (ch) ch.value = ""; }
       putK("inpSleeveHPalm", sk.parameters.palmCircumferenceCm); putK("inpSleeveRise", sk.parameters.riseCm);
-      setSleeveNote(sk.blocked ? i18n.msg("note.ui.sleeve-blocked-1", { sym: "Ⓚ", reason: sk.blocked.text }) : i18n.msg("note.ui.set-sleeve-note-59"));
+      setSleeveNote(sk.blocked ? i18n.msg("note.ui.sleeve-blocked-1", { sym: "Ⓚ", reason: i18n.saved(sk.blocked.text) }) : i18n.msg("note.ui.set-sleeve-note-59"));
     }
     else if (sleeveJOn(project)) {   // 소매 Ⓙ: 입력칸은 소매길이·손바닥·상승(입력 원문), 소맷부리 = 직선 1.7●(읽기 전용)
       const sj = project.working.sleeveJ;
       const put = (id, v) => { const e = document.getElementById(id); if (e && document.activeElement !== e && !sj.blocked) e.value = String(v); };
       if (!sj.blocked) { setIf("inpSleeveLength", sj.parameters.sleeveLengthCm); setIf("inpSleeveCuff", sj.meta.hem.lengthCm); setIf("inpSleeveBicep", sj.meta.widthAfterCm); const ch = document.getElementById("inpSleeveCapHeight"); if (ch) ch.value = ""; }
       put("inpSleeveHPalm", sj.parameters.palmCircumferenceCm); put("inpSleeveRise", sj.parameters.riseCm);
-      setSleeveNote(sj.blocked ? i18n.msg("note.ui.sleeve-blocked-1", { sym: "Ⓙ", reason: sj.blocked.text }) : i18n.msg("note.ui.set-sleeve-note-60"));
+      setSleeveNote(sj.blocked ? i18n.msg("note.ui.sleeve-blocked-1", { sym: "Ⓙ", reason: i18n.saved(sj.blocked.text) }) : i18n.msg("note.ui.set-sleeve-note-60"));
     }
     else if (sleeveIOn(project)) {   // 소매 Ⓘ: 입력칸은 소매길이·손바닥(입력 원문), 소맷부리 = 곡선 실측(읽기 전용)
       const si = project.working.sleeveI;
       const pe = document.getElementById("inpSleeveHPalm");
       if (!si.blocked) { setIf("inpSleeveLength", si.parameters.sleeveLengthCm); if (pe && document.activeElement !== pe) pe.value = String(si.parameters.palmCircumferenceCm); setIf("inpSleeveCuff", si.meta.hem.lengthCm); setIf("inpSleeveBicep", si.meta.widthCm); const ch = document.getElementById("inpSleeveCapHeight"); if (ch) ch.value = ""; }
-      setSleeveNote(si.blocked ? i18n.msg("note.ui.sleeve-blocked-1", { sym: "Ⓘ", reason: si.blocked.text }) : i18n.msg("note.ui.set-sleeve-note-61"));
+      setSleeveNote(si.blocked ? i18n.msg("note.ui.sleeve-blocked-1", { sym: "Ⓘ", reason: i18n.saved(si.blocked.text) }) : i18n.msg("note.ui.set-sleeve-note-61"));
     }
     else if (sleeveHOn(project)) {   // 소매 Ⓗ: 입력칸은 소매길이·EL·손바닥·★(입력 원문), 소맷부리 = 곡선 실측(읽기 전용)
       const sh = project.working.sleeveH;
       const put = (id, v) => { const e = document.getElementById(id); if (e && document.activeElement !== e && !sh.blocked) e.value = String(v); };
       if (!sh.blocked) { setIf("inpSleeveLength", sh.parameters.sleeveLengthCm); setIf("inpSleeveCuff", sh.meta.hem.lengthCm); setIf("inpSleeveBicep", sh.meta.widthCm); const ch = document.getElementById("inpSleeveCapHeight"); if (ch) ch.value = ""; }
       put("inpSleeveElbow", sh.parameters.elbowLengthCm); put("inpSleeveHPalm", sh.parameters.palmCircumferenceCm); put("inpSleeveDrop", sh.parameters.dropCm);
-      setSleeveNote(sh.blocked ? i18n.msg("note.ui.sleeve-blocked-1", { sym: "Ⓗ", reason: sh.blocked.text }) : i18n.msg("note.ui.set-sleeve-note-62"));
+      setSleeveNote(sh.blocked ? i18n.msg("note.ui.sleeve-blocked-1", { sym: "Ⓗ", reason: i18n.saved(sh.blocked.text) }) : i18n.msg("note.ui.set-sleeve-note-62"));
     }
     else if (sleeveGOn(project)) {   // 소매 Ⓖ: 입력칸은 소매길이·턱·★(입력 원문), 소매폭·소맷부리는 Ⓐ 그대로(읽기 전용)
       const sg = project.working.sleeveG;
       const tkEl = document.getElementById("inpSleeveTuck"), stEl = document.getElementById("inpSleeveStar");
       if (!sg.blocked) { setIf("inpSleeveLength", sg.parameters.sleeveLengthCm); if (tkEl && document.activeElement !== tkEl) tkEl.value = String(sg.parameters.tuckCm); if (stEl && document.activeElement !== stEl) stEl.value = String(sg.parameters.starCm); setIf("inpSleeveCuff", sg.meta.hemCm); setIf("inpSleeveBicep", sg.meta.widthAfterCm); setIf("inpSleeveCapHeight", sg.meta.capHeightAfterCm); }
-      setSleeveNote(sg.blocked ? i18n.msg("note.ui.sleeve-blocked-1", { sym: "Ⓖ", reason: sg.blocked.text }) : i18n.msg("note.ui.set-sleeve-note-63"));
+      setSleeveNote(sg.blocked ? i18n.msg("note.ui.sleeve-blocked-1", { sym: "Ⓖ", reason: i18n.saved(sg.blocked.text) }) : i18n.msg("note.ui.set-sleeve-note-63"));
     }
     else if (sleeveFOn(project)) {   // 소매 Ⓕ: 입력칸은 소매길이·턱 분량(입력 원문), 소매폭·소맷부리는 Ⓕ 결과 값을 읽기 전용으로
       const sf = project.working.sleeveF;
       const tkEl = document.getElementById("inpSleeveTuck");
       if (!sf.blocked) { setIf("inpSleeveLength", sf.parameters.sleeveLengthCm); if (tkEl && document.activeElement !== tkEl) tkEl.value = String(sf.parameters.tuckCm); setIf("inpSleeveCuff", sf.meta.hemCm); setIf("inpSleeveBicep", sf.meta.widthAfterCm); const ch = document.getElementById("inpSleeveCapHeight"); if (ch) ch.value = ""; }
-      setSleeveNote(sf.blocked ? i18n.msg("note.ui.sleeve-blocked-1", { sym: "Ⓕ", reason: sf.blocked.text }) : i18n.msg("note.ui.set-sleeve-note-64"));
+      setSleeveNote(sf.blocked ? i18n.msg("note.ui.sleeve-blocked-1", { sym: "Ⓕ", reason: i18n.saved(sf.blocked.text) }) : i18n.msg("note.ui.set-sleeve-note-64"));
     }
     else if (sleeveEOn(project)) {   // 소매 Ⓔ: 입력칸은 소매길이, 소매폭·소맷부리는 Ⓔ 결과 값을 읽기 전용으로
       const se = project.working.sleeveE;
       if (!se.blocked) { setIf("inpSleeveLength", se.parameters.sleeveLengthCm); setIf("inpSleeveCuff", se.meta.hemCm); setIf("inpSleeveBicep", se.meta.widthCm); const ch = document.getElementById("inpSleeveCapHeight"); if (ch) ch.value = ""; }
-      setSleeveNote(se.blocked ? i18n.msg("note.ui.sleeve-blocked-1", { sym: "Ⓔ", reason: se.blocked.text }) : i18n.msg("note.ui.set-sleeve-note-65"));
+      setSleeveNote(se.blocked ? i18n.msg("note.ui.sleeve-blocked-1", { sym: "Ⓔ", reason: i18n.saved(se.blocked.text) }) : i18n.msg("note.ui.set-sleeve-note-65"));
     }
     else if (sleeveDOn(project)) {   // 소매 Ⓓ: 입력칸은 소매길이(입력 원문), 소매폭·소맷부리 둘레는 Ⓓ 결과 값을 읽기 전용으로
       const sd = project.working.sleeveD;
       if (!sd.blocked) { setIf("inpSleeveLength", sd.parameters.sleeveLengthCm); setIf("inpSleeveCuff", sd.meta.hemCm); setIf("inpSleeveBicep", sd.meta.widthCm); const ch = document.getElementById("inpSleeveCapHeight"); if (ch) ch.value = ""; }
-      setSleeveNote(sd.blocked ? i18n.msg("note.ui.sleeve-blocked-1", { sym: "Ⓓ", reason: sd.blocked.text }) : i18n.msg("note.ui.set-sleeve-note-66"));
+      setSleeveNote(sd.blocked ? i18n.msg("note.ui.sleeve-blocked-1", { sym: "Ⓓ", reason: i18n.saved(sd.blocked.text) }) : i18n.msg("note.ui.set-sleeve-note-66"));
     }
     else if (sleeveCOn(project)) {   // 소매 Ⓒ: 입력칸은 소매길이·EL(사용자 입력 원문), 소매폭·소맷부리 둘레는 Ⓒ 결과 값을 읽기 전용으로
       const sc = project.working.sleeveC;
@@ -2717,7 +2719,7 @@
       const elEl = document.getElementById("inpSleeveElbow");
       if (elEl && document.activeElement !== elEl && !sc.blocked) elEl.value = String(sc.parameters.elbowLengthCm);   // 차단 중에는 사용자가 입력한(잘못된) 값을 지우지 않는다
       if (!sc.blocked) { setIf("inpSleeveCuff", sc.meta.hemCm); setIf("inpSleeveBicep", sc.meta.widthCm); const ch = document.getElementById("inpSleeveCapHeight"); if (ch) ch.value = ""; }
-      setSleeveNote(sc.blocked ? i18n.msg("note.ui.sleeve-blocked-1", { sym: "Ⓒ", reason: sc.blocked.text }) : i18n.msg("note.ui.set-sleeve-note-67"));
+      setSleeveNote(sc.blocked ? i18n.msg("note.ui.sleeve-blocked-1", { sym: "Ⓒ", reason: i18n.saved(sc.blocked.text) }) : i18n.msg("note.ui.set-sleeve-note-67"));
     }
     else if (sleeveBOn(project)) {   // 소매 Ⓑ: 입력칸은 Ⓑ 결과 값(소매폭·소맷부리 둘레)을 읽기 전용으로 보여 준다. 손바닥 둘레는 입력값 그대로(반올림 표시로 값이 변하지 않게 원문).
       const sb = project.working.sleeveB;
@@ -2725,7 +2727,7 @@
       const palmEl = document.getElementById("inpSleevePalm");
       if (palmEl && document.activeElement !== palmEl) palmEl.value = sb.parameters.palmCircumferenceCm === null ? "" : String(sb.parameters.palmCircumferenceCm);
       if (!sb.blocked) { setIf("inpSleeveCuff", sb.meta.hemCm); setIf("inpSleeveBicep", sb.meta.widthCm); const ch = document.getElementById("inpSleeveCapHeight"); if (ch) ch.value = ""; }
-      setSleeveNote(sb.blocked ? i18n.msg("note.ui.sleeve-blocked-1", { sym: "Ⓑ", reason: sb.blocked.text }) : i18n.msg("note.ui.set-sleeve-note-68"));
+      setSleeveNote(sb.blocked ? i18n.msg("note.ui.sleeve-blocked-1", { sym: "Ⓑ", reason: i18n.saved(sb.blocked.text) }) : i18n.msg("note.ui.set-sleeve-note-68"));
     }
     else if (sleeveCapInvalid(project)) setSleeveNote(i18n.msg("note.ui.set-sleeve-note-87", { reason: capInvalidReasonStr(project.working.sleeveDraft.capInvalidReason) }));
     else if (sleeveManual(project)) setSleeveNote(i18n.msg("note.ui.set-sleeve-note-18"));
@@ -2757,11 +2759,19 @@
     return m[reason] || reason;
   }
   window.sleeveFailText = sleeveCPFailStr;   // 소매 분리·외곽 판정 보류 이유를 같은 문구로(sleeveSplit.sleeveRef)
+  // 소매 완료 상태 문구(2c · 2026-12-01): 라인/기본 × 수동 외곽 수정 유무 — 갈래마다 키 하나.
+  function sleeveDoneMsg(res) {
+    const preset = window.sleeveCheckpoint.kindOf(res) === "preset", p = { v: res.sourceBlock.version != null ? res.sourceBlock.version : "?" };
+    if (preset) p.sym = presetSymbolOfResult(res);
+    if (res.manualEdit) p.n = res.manualEdit.ops.length;
+    return preset ? (res.manualEdit ? i18n.msg("note.ui.sleeve-status-done-preset-edit", p) : i18n.msg("note.ui.sleeve-status-done-preset", p))
+      : (res.manualEdit ? i18n.msg("note.ui.sleeve-status-done-edit", p) : i18n.msg("note.ui.sleeve-status-done", p));
+  }
   function updateSleeveCheckpointUI(project) {
     const checkNote = document.getElementById("designSleeveCheckNote");
     const statusNote = document.getElementById("designSleeveStatusNote");
     const btn = document.getElementById("btnCompleteSleeve");
-    if (!project || !window.sleeveCheckpoint) { if (btn) btn.disabled = true; if (checkNote) i18n.show(checkNote, ""); if (statusNote) i18n.show(statusNote, "소매 미완료 · 세션 전용"); return; }
+    if (!project || !window.sleeveCheckpoint) { if (btn) btn.disabled = true; if (checkNote) i18n.show(checkNote, ""); if (statusNote) i18n.show(statusNote, i18n.msg("inspector.insp.design-sleeve-status-note")); return; }
     if (window.sleeveOutlineEdit) window.sleeveOutlineEdit.prune(project);   // 소매를 새로 적용했으면 낡은 수동 외곽 수정 해제(다른 형상에 옮기지 않음)
     const c = window.sleeveCheckpoint.check(project);
     const sgn = v => (v >= 0 ? "+" : "") + fmtL(v);
@@ -2786,15 +2796,16 @@
     if (btn) btn.disabled = !c.ok;
     const latest = window.sleeveCheckpoint.latest(project);
     if (statusNote) {
+      let msg;
       // 흐름(2026-11-06 김님): 라인 적용 → 수정(필요한 만큼) → «소매 모양 완료» 한 번. 수정 전에 완료할 필요 없음.
-      if (!latest) i18n.show(statusNote, !c.ok ? "완료 전 검사: " + sleeveCPFailStr(c.fails[0])
-        : ed ? t("err.ui.update-sleeve-checkpoint-ui-1", { n: ed.ops.length })
-        : t("err.ui.update-sleeve-checkpoint-ui-2"));
-      else if (window.sleeveCheckpoint.invalidatedByBodice(project)) i18n.show(statusNote, "몸판 변경으로 소매 무효 · 다시 완료 필요");
-      else if (window.sleeveCheckpoint.isCurrentSleeveChanged(project)) i18n.show(statusNote, ed ? "소매 변경됨(수동 외곽 수정 " + ed.ops.length + "회) · 이전 완료본은 그대로 · 다 고치면 «소매 모양 완료» · 세션 전용"
-        : "소매 변경됨 · 다시 완료 필요 · 세션 전용");
-      else i18n.show(statusNote, (window.sleeveCheckpoint.kindOf(latest) === "preset" ? "소매 " + presetSymbolOfResult(latest) + " 완료됨(원형 v" : "소매 완료됨(원형 v") + (latest.sourceBlock.version != null ? latest.sourceBlock.version : "?") + ")" + (latest.manualEdit ? " · 수동 외곽 수정 " + latest.manualEdit.ops.length + "회 포함" : "") + " · 세션 전용");
-      if (dropped && !ed) statusNote.textContent += " · 수동 외곽 수정 " + dropped.count + "회는 해제됨(" + dropped.reason + " — 이전 수정은 새 소매에 옮기지 않음)";
+      if (!latest) msg = !c.ok ? i18n.msg("note.ui.status-check", { why: i18n.lazy(() => sleeveCPFailStr(c.fails[0])) })
+        : ed ? i18n.msg("err.ui.update-sleeve-checkpoint-ui-1", { n: ed.ops.length })
+        : i18n.msg("err.ui.update-sleeve-checkpoint-ui-2");
+      else if (window.sleeveCheckpoint.invalidatedByBodice(project)) msg = i18n.msg("note.ui.sleeve-status-invalidated");
+      else if (window.sleeveCheckpoint.isCurrentSleeveChanged(project)) msg = ed ? i18n.msg("note.ui.sleeve-status-changed-edit", { n: ed.ops.length })
+        : i18n.msg("note.ui.sleeve-status-changed");
+      else msg = sleeveDoneMsg(latest);
+      i18n.show(statusNote, dropped && !ed ? i18n.cat("", [msg, i18n.msg("note.ui.sleeve-status-dropped", { n: dropped.count, reason: i18n.saved(dropped.reason) })]) : msg);
     }
     refreshCollarUI(project);   // 소매 완료/변경은 카라 탭 게이트에 영향 → 카라 UI 동기화(refresh 종점)
   }
@@ -2803,12 +2814,12 @@
     if (!project || !window.sleeveCheckpoint) return;
     const r = window.sleeveCheckpoint.complete(project);
     const statusNote = document.getElementById("designSleeveStatusNote");
-    if (!r.ok) { if (statusNote) i18n.show(statusNote, "완료 불가: " + sleeveCPFailStr(r.reason)); updateSleeveCheckpointUI(project); return; }
+    if (!r.ok) { if (statusNote) i18n.show(statusNote, i18n.msg("note.ui.status-cannot", { why: i18n.lazy(() => sleeveCPFailStr(r.reason)) })); updateSleeveCheckpointUI(project); return; }
     project.working.sleeveEditDropped = null;
     updateSleeveCheckpointUI(project);
     if (window.designLineTool && window.designLineTool.syncCutStatus) window.designLineTool.syncCutStatus();   // 재완료 → 소매 절개선·외곽 판정이 새 완료본 기준으로
     if (typeof render === "function") render();
-    if (statusNote) i18n.show(statusNote, (window.sleeveCheckpoint.kindOf(r.result) === "preset" ? "소매 " + presetSymbolOfResult(r.result) + " 완료됨(원형 v" : "소매 완료됨(원형 v") + (r.result.sourceBlock.version != null ? r.result.sourceBlock.version : "?") + ")" + (r.result.manualEdit ? " · 수동 외곽 수정 " + r.result.manualEdit.ops.length + "회 포함" : "") + " · 세션 전용");
+    if (statusNote) i18n.show(statusNote, sleeveDoneMsg(r.result));
   }
 
   // ── 카라 모양(C1: 2피스 셔츠 칼라의 칼라 스탠드) ── designCollar.computeStand(bodiceResult) →
@@ -3256,13 +3267,12 @@
     const cd = project && project.working && project.working.collarDraft;
     return (cd && cd.type === "frill-collar" && cd.frill) ? (cd.frill.measure || null) : null;
   }
-  function frillCollarSummary(m) {
-    if (m.styleCode === 0) return "완성 달림선 " + fmtL(m.finishedAttachLenCm) + "cm · 재단 달림변 " + fmtL(m.cutAttachLenCm) +
-      "cm(목둘레 ×" + fmtL(m.gatherRatio) + ") · 개더분 " + fmtL(m.cutAttachLenCm - m.finishedAttachLenCm) +
-      "cm · 폭 " + fmtL(m.collarWidthCm) + "cm · 세션 전용";
-    return (m.styleCode === 2 ? "V 목둘레 " : "몸판 목둘레 ") + fmtL(m.neckTargetCm) + "cm · 달림선 " + fmtL(m.cutAttachLenCm) +
-      "cm · 폭 " + fmtL(m.collarWidthCm) + "cm · 절개 " + m.spreadCount + "곳×" + fmtL(m.spreadEachCm) +
-      "cm(총 전개 " + fmtL(m.spreadTotalCm) + ") · 외곽 " + fmtL(m.outerLenCm) + "cm · 세션 전용";
+  // 본문(« · 세션 전용» 없음) — 꼬리는 쓰는 자리에서 붙인다(2c).
+  function frillCollarBody(m) {
+    if (m.styleCode === 0) return i18n.msg("note.ui.frill-summary-gather", { finished: fmtL(m.finishedAttachLenCm), cut: fmtL(m.cutAttachLenCm), ratio: fmtL(m.gatherRatio),
+      gather: fmtL(m.cutAttachLenCm - m.finishedAttachLenCm), width: fmtL(m.collarWidthCm) });
+    const p = { neck: fmtL(m.neckTargetCm), attach: fmtL(m.cutAttachLenCm), width: fmtL(m.collarWidthCm), count: m.spreadCount, each: fmtL(m.spreadEachCm), total: fmtL(m.spreadTotalCm), outer: fmtL(m.outerLenCm) };
+    return m.styleCode === 2 ? i18n.msg("note.ui.frill-summary-v", p) : i18n.msg("note.ui.frill-summary-neck", p);
   }
   function updateFrillCollarPanel(project, gate, pd) {
     const applyBtn = document.getElementById("btnApplyCollar"), resetBtn = document.getElementById("btnResetCollar");
@@ -3273,7 +3283,7 @@
     if (!gate) setCollarNote(i18n.msg("note.ui.set-collar-note-2"));
     else if (!pd.ok) setCollarNote(collarSelectionStr(pd.reason) + (m ? " · 현재 카라 형상은 그대로 유지" : ""));
     else if (m && stale) setCollarNote(i18n.msg("note.ui.set-collar-note-15"));
-    else if (m) setCollarNote(frillCollarSummary(m));
+    else if (m) setCollarNote(i18n.cat(" · ", [frillCollarBody(m), i18n.msg("note.ui.session-only")]));
     else setCollarNote(i18n.msg("note.ui.set-collar-note-16"));
     syncCollarBodyModeUI(project); updateCollarCheckpointUI(project); updateCollarDraftSummary(project);
   }
@@ -3823,11 +3833,11 @@
     const checkNote = document.getElementById("designCollarCheckNote");
     const statusNote = document.getElementById("designCollarStatusNote");
     const btn = document.getElementById("btnCompleteCollar");
-    if (!project || !window.collarCheckpoint) { if (btn) btn.disabled = true; if (checkNote) i18n.show(checkNote, ""); if (statusNote) i18n.show(statusNote, "카라 미완료 · 세션 전용"); return; }
+    if (!project || !window.collarCheckpoint) { if (btn) btn.disabled = true; if (checkNote) i18n.show(checkNote, ""); if (statusNote) i18n.show(statusNote, i18n.msg("inspector.insp.design-collar-status-note")); return; }
     if (collarNoneApplied(project) && !project.working.collarDraft) {   // «카라 없음»: 카라 완료 단계 자체가 없다
       if (btn) btn.disabled = true;
       if (checkNote) i18n.show(checkNote, "");
-      if (statusNote) i18n.show(statusNote, "카라 없음 선택 · 카라 완료 불필요 · 세션 전용");
+      if (statusNote) i18n.show(statusNote, i18n.msg("note.ui.collar-status-none"));
       updateDesignResultUI(project);
       return;
     }
@@ -3853,7 +3863,7 @@
     else if (checkNote && cd && cd.type === "frill-collar") {
       const m = (cd.frill && cd.frill.measure) || null;
       const sym = collarDraftSymbol(cd);
-      i18n.show(checkNote, m ? "프릴 칼라" + (sym ? " " + sym : "") + ": " + frillCollarSummary(m).replace(" · 세션 전용", "") : "");
+      i18n.show(checkNote, m ? (sym ? i18n.msg("note.ui.frill-check-sym", { sym: sym, body: frillCollarBody(m) }) : i18n.msg("note.ui.frill-check", { body: frillCollarBody(m) })) : "");
     }
     else if (checkNote && cd && cd.type === "hood") {
       const m = (cd.hood && cd.hood.measure) || null;
@@ -3899,11 +3909,11 @@
     if (btn) btn.disabled = !c.ok;
     const latest = window.collarCheckpoint.latest(project);
     if (statusNote) {
-      if (!latest) i18n.show(statusNote, c.ok ? "완료 가능 · 세션 전용" : "완료 전 검사: " + collarCPFailStr(c.fails[0]));
-      else if (window.collarCheckpoint.invalidatedByBodice(project)) i18n.show(statusNote, "몸판 변경으로 카라 무효 · 다시 완료 필요");
-      else if (window.collarCheckpoint.isCurrentCollarChanged(project)) i18n.show(statusNote, "카라 변경됨 · 다시 완료 필요 · 세션 전용");
-      else if (window.collarCheckpoint.sleeveStepChanged(project)) i18n.show(statusNote, "카라 완료됨 · 소매 단계 변경됨 · 작업 순서 확인 필요");
-      else i18n.show(statusNote, "카라 완료됨(원형 v" + (latest.sourceBlock.version != null ? latest.sourceBlock.version : "?") + ") · 세션 전용");
+      if (!latest) i18n.show(statusNote, c.ok ? i18n.msg("note.ui.status-ready") : i18n.msg("note.ui.status-check", { why: i18n.lazy(() => collarCPFailStr(c.fails[0])) }));
+      else if (window.collarCheckpoint.invalidatedByBodice(project)) i18n.show(statusNote, i18n.msg("note.ui.collar-status-invalidated"));
+      else if (window.collarCheckpoint.isCurrentCollarChanged(project)) i18n.show(statusNote, i18n.msg("note.ui.collar-status-changed"));
+      else if (window.collarCheckpoint.sleeveStepChanged(project)) i18n.show(statusNote, i18n.msg("note.ui.collar-status-sleeve-step"));
+      else i18n.show(statusNote, i18n.msg("note.ui.collar-status-done", { v: latest.sourceBlock.version != null ? latest.sourceBlock.version : "?" }));
     }
     updateDesignResultUI(project);   // 카라 완료 상태는 Design 통합 게이트에 영향 → 함께 갱신
   }
@@ -3911,9 +3921,9 @@
     const project = designProjectNow(); if (!project || !window.collarCheckpoint) return;
     const r = window.collarCheckpoint.complete(project);
     const statusNote = document.getElementById("designCollarStatusNote");
-    if (!r.ok) { if (statusNote) i18n.show(statusNote, "완료 불가: " + collarCPFailStr(r.reason)); updateCollarCheckpointUI(project); return; }
+    if (!r.ok) { if (statusNote) i18n.show(statusNote, i18n.msg("note.ui.status-cannot", { why: i18n.lazy(() => collarCPFailStr(r.reason)) })); updateCollarCheckpointUI(project); return; }
     updateCollarCheckpointUI(project);
-    if (statusNote) i18n.show(statusNote, r.idempotent ? "카라 완료됨(변경 없음) · 세션 전용" : "카라 완료됨(원형 v" + (r.result.sourceBlock.version != null ? r.result.sourceBlock.version : "?") + ") · 세션 전용");
+    if (statusNote) i18n.show(statusNote, r.idempotent ? i18n.msg("note.ui.collar-status-done-same") : i18n.msg("note.ui.collar-status-done", { v: r.result.sourceBlock.version != null ? r.result.sourceBlock.version : "?" }));
   }
 
   // ── Design 형상 통합 완료(designResult) — 몸판+소매+카라 형상 패키지. 재단 패턴 아님. ──
@@ -3932,9 +3942,9 @@
     if (reason === "buttons-invalid") return t("err.ui.design-result-fail-text-1", { base: base, v: c && c.buttonholeReject ? " — " + c.buttonholeReject : "" });
     if (reason === "pocket-invalid") return t("err.ui.design-result-fail-text-2", { base: base, v: c && c.pocketReject ? " — " + c.pocketReject : "" });
     const rj = c && c.cutRejects; if (reason !== "cut-invalid-on-final-bodice" || !rj || !rj.length) return base;
-    const who = c._sleeve ? "소매 " + presetSymbolOfResult(c._sleeve) + " 파생 몸판" : "최종 몸판";
-    const one = rj.map(x => (x.piece === "front" ? "앞판" : x.piece === "back" ? "뒤판" : x.piece) + " 절개선 " + (x.lineId != null ? x.lineId : "?") + ": " + x.reason).join(" / ");
-    return base + "(" + who + " 기준) — " + one + " · 원래 몸판에서는 맞던 선입니다 · 몸판 탭에서 그 절개선을 고치거나 지운 뒤 다시 완료하세요";
+    const one = rj.map(x => { const p = { piece: x.piece, id: x.lineId != null ? x.lineId : "?", reason: x.reason };
+      return x.piece === "front" ? t("note.ui.design-status-cut-front", p) : x.piece === "back" ? t("note.ui.design-status-cut-back", p) : t("note.ui.design-status-cut", p); }).join(" / ");
+    return c._sleeve ? t("note.ui.design-status-cuts-derived", { base: base, sym: presetSymbolOfResult(c._sleeve), one: one }) : t("note.ui.design-status-cuts-final", { base: base, one: one });
   }
   // ── 디테일: 앞 주머니(오각 패치 1장 · js/designPocket.js) ──
   //   설정은 working.pocket(세션 → 프로젝트 저장 → Design 완료 시 designResult.pocket). 걸리면 사유만 안내(자동 이동 없음).
@@ -3974,11 +3984,11 @@
     const clr = document.getElementById("btnClearPocket"); if (clr) clr.disabled = !applied;
     const apl = document.getElementById("btnApplyPocket"); if (apl) apl.disabled = !ok;
     const st = document.getElementById("pocketStatusNote"); if (!st) return;
-    if (!applied) { i18n.show(st, ok ? "주머니 없음 · «주머니 적용»으로 달 수 있습니다 (" + DP.APP_NOTE + ")" : "주머니 없음 · 몸판 완료 후 달 수 있습니다"); return; }
+    if (!applied) { i18n.show(st, ok ? i18n.msg("note.ui.pocket-status-none", { note: i18n.msg("note.design-pocket.app-note-1") }) : i18n.msg("note.ui.pocket-status-locked")); return; }
     const pv = DP.previewFor(project);
     i18n.show(st, pv && pv.ok
-      ? "주머니 적용 중 · 착용자 " + (applied.side === "left" ? "왼쪽" : "오른쪽") + " 앞판 · 폭 " + applied.widthCm + " × 높이 " + applied.heightCm + " · 밑각 " + applied.tipDepthCm + " · 입구 접어박기 " + applied.mouthFoldCm + "cm(앱 초깃값 기준) · 디자인 화면 점선이 부착 위치 · 세션 전용"
-      : (pv ? t("err.ui.update-pocket-panel-1", { reason: pv.reason }) : t("err.ui.update-pocket-panel-2")));
+      ? i18n.msg(applied.side === "left" ? "note.ui.pocket-status-left" : "note.ui.pocket-status-right", { w: applied.widthCm, h: applied.heightCm, tip: applied.tipDepthCm, fold: applied.mouthFoldCm })
+      : (pv ? i18n.msg("err.ui.update-pocket-panel-1", { reason: i18n.lazy(() => { const q = DP.previewFor(project); return q && !q.ok ? q.reason : pv.reason; }) }) : i18n.msg("err.ui.update-pocket-panel-2")));
   }
   function onApplyPocket() {
     const project = designProjectNow(), DP = window.designPocket; if (!project || !DP) return;
@@ -4007,16 +4017,16 @@
     const checkNote = document.getElementById("designResultCheckNote");
     const statusNote = document.getElementById("designResultStatusNote");
     const btn = document.getElementById("btnCompleteDesign");
-    if (!project || !window.designResult) { if (btn) btn.disabled = true; if (checkNote) i18n.show(checkNote, ""); if (statusNote) i18n.show(statusNote, "Design 미완료 · 세션 전용"); return; }
+    if (!project || !window.designResult) { if (btn) btn.disabled = true; if (checkNote) i18n.show(checkNote, ""); if (statusNote) i18n.show(statusNote, i18n.msg("inspector.insp.design-result-status-note")); return; }
     const c = window.designResult.check(project);
     if (window.designDoneMarks) window.designDoneMarks.update(project, c);   // 완료 표시 캐시(같은 권위 검사 결과 · render 매 프레임 재검사 없음)
     if (checkNote) i18n.show(checkNote, c.ok ? ((c._collarNone ? "몸판·소매 완료 · 카라 없음" : "몸판·소매·카라 완료") + " · 유효 절개선 " + c._cuts.length + "개") : ("완료 전 검사: " + designResultFailText(c, c.fails[0])));
     if (btn) btn.disabled = !c.ok;
     const latest = window.designResult.latest(project);
     if (statusNote) {
-      if (!latest) i18n.show(statusNote, c.ok ? "Design 완료 가능 · 세션 전용" : "완료 전 검사: " + designResultFailText(c, c.fails[0]));
-      else if (window.designResult.isCurrentDesignChanged(project)) i18n.show(statusNote, "Design 변경됨 · 다시 완료 필요 · 세션 전용");
-      else i18n.show(statusNote, "Design 형상 완료됨(원형 v" + (latest.sourceBlock.version != null ? latest.sourceBlock.version : "?") + ") · 유효 절개선 " + latest.structuralLines.cut.length + "개 · 세션 전용");
+      if (!latest) i18n.show(statusNote, c.ok ? i18n.msg("note.ui.design-status-ready") : i18n.msg("note.ui.status-check", { why: i18n.lazy(() => designResultFailText(c, c.fails[0])) }));
+      else if (window.designResult.isCurrentDesignChanged(project)) i18n.show(statusNote, i18n.msg("note.ui.design-status-changed"));
+      else i18n.show(statusNote, i18n.msg("note.ui.design-status-done", { v: latest.sourceBlock.version != null ? latest.sourceBlock.version : "?", n: latest.structuralLines.cut.length }));
     }
     // 몸판 탭 절개선 상태도 같은 최종 몸판 기준으로 다시 맞춘다(소매 완료·전환·탭 이동 뒤 이전 문구를 남기지 않음 · 선택한 절개선이 없으면 즉시 끝).
     if (window.designLineTool && window.designLineTool.syncCutStatus) window.designLineTool.syncCutStatus();
@@ -4025,9 +4035,9 @@
     const project = designProjectNow(); if (!project || !window.designResult) return;
     const r = window.designResult.complete(project);
     const statusNote = document.getElementById("designResultStatusNote");
-    if (!r.ok) { if (statusNote) i18n.show(statusNote, "완료 불가: " + designResultFailText(r.check, r.reason)); updateDesignResultUI(project); return; }
+    if (!r.ok) { if (statusNote) i18n.show(statusNote, i18n.msg("note.ui.status-cannot", { why: i18n.lazy(() => designResultFailText(r.check, r.reason)) })); updateDesignResultUI(project); return; }
     updateDesignResultUI(project);
-    if (statusNote) i18n.show(statusNote, r.idempotent ? "Design 형상 완료됨(변경 없음) · 세션 전용" : "Design 형상 완료됨(원형 v" + (r.result.sourceBlock.version != null ? r.result.sourceBlock.version : "?") + ") · 유효 절개선 " + r.result.structuralLines.cut.length + "개 · 세션 전용");
+    if (statusNote) i18n.show(statusNote, r.idempotent ? i18n.msg("note.ui.design-status-done-same") : i18n.msg("note.ui.design-status-done", { v: r.result.sourceBlock.version != null ? r.result.sourceBlock.version : "?", n: r.result.structuralLines.cut.length }));
   }
 
   // refresh 훅: design 진입/재진입 시 committed 값을 표시(포커스 중 입력은 안 덮음) + 버튼 상태 +

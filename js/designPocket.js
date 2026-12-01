@@ -211,7 +211,7 @@
   var memo = { key: null, val: null };
   function previewFor(proj) {
     proj = proj || project(); var raw = get(proj); if (!raw) return null;
-    var ctx = contextOf(proj), key = JSON.stringify(raw) + "|" + (ctx.bodice ? ctx.bodice.hash : "-") + "|" + (ctx.sleeve ? ctx.sleeve.hash : "-");
+    var ctx = contextOf(proj), key = JSON.stringify(raw) + "|" + (ctx.bodice ? ctx.bodice.hash : "-") + "|" + (ctx.sleeve ? ctx.sleeve.hash : "-") + "|" + i18n.lang();   // 사유 문구가 언어를 따른다(2c)
     if (memo.key === key) return memo.val;
     var ev = evaluate(raw, ctx), val = ev.ok ? { ok: true, side: ev.side, attach: ev.attach, label: "주머니 달림선 · 착용자 " + (ev.side === "left" ? "왼쪽" : "오른쪽") } : { ok: false, reason: ev.reason };
     memo.key = key; memo.val = val; return val;

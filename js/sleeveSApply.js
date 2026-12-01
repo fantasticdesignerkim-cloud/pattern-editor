@@ -88,7 +88,7 @@
   function infoLines(project) {
     var w = work(project), s = w && w.sleeveS; if (!s) return [];
     var lines = ["돌먼 Ⓢ (화면 검토용 시안) · Ⓡ 한 장 소매를 중심선에서 나눠 평행으로 벌리고 가운데 개더 띠 추가 (P.49 하단)"];
-    if (s.blocked) { lines.push("⚠ 차단: " + s.blocked.text + " · 화면은 이전 입력·몸판의 형상이라 완료할 수 없습니다 — 입력·몸판을 확인한 뒤 다시 적용하세요"); return lines; }
+    if (s.blocked) { lines.push("⚠ 차단: " + i18n.fromKo(s.blocked.text) + " · 화면은 이전 입력·몸판의 형상이라 완료할 수 없습니다 — 입력·몸판을 확인한 뒤 다시 적용하세요"); return lines; }
     var m = s.meta, g = m.gather.cap;
     lines.push("총 벌림 G " + f2(m.spreadCm) + " (뒤 −" + f2(m.halfShiftCm) + " · 앞 +" + f2(m.halfShiftCm) + " 평행 이동 · 회전·상승 없음) · 소매 폭 " + f2(m.widthCm));
     lines.push("소매산 개더 구간 " + f2(g.zoneCm) + " = 띠 " + f2(g.addedCm) + " + 띠 바깥 양쪽 각 " + f2(g.sideCm) + "(봉제선 호 길이) · 소맷부리는 전체 둘레 개더");

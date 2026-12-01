@@ -421,13 +421,13 @@ function countSavedCurveKeys(st){
 }
 function updateSaveCount(){
   const st = readCurveStore();
-  let text = '저장 ' + countSavedCurveKeys(st) + '건 (치수별)';
-  if(st.invalid) text += ' · 읽을 수 없는 항목 ' + st.invalid + '건(원문 보존)';
-  if(st.problems.length) text += ' · ⚠ ' + st.problems.join(' / ');
-  if(curveStoreNotice) text += ' · ⚠ ' + curveStoreNotice;
-  const el = document.getElementById('saveCount');
-  if(el) el.textContent = text;
-  return text;
+  const parts = [i18n.msg("note.storage.save-count", { n: countSavedCurveKeys(st) })];
+  if(st.invalid) parts.push(i18n.msg("note.storage.save-count-invalid", { n: st.invalid }));
+  if(st.problems.length) parts.push(i18n.cat('', ['⚠ ', i18n.cat(' / ', st.problems)]));
+  if(curveStoreNotice) parts.push(i18n.cat('', ['⚠ ', curveStoreNotice]));
+  const m = i18n.cat(' · ', parts);
+  i18n.show(document.getElementById('saveCount'), m);
+  return String(m);
 }
 
 // ── 저장 데이터 구조 ──────────

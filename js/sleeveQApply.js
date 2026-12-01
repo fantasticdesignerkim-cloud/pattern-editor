@@ -95,7 +95,7 @@
   function infoLines(project) {
     var w = work(project), s = w && w.sleeveQ; if (!s) return [];
     var lines = ["캡 슬리브 Ⓠ (화면 검토용 시안) · 소매 Ⓐ 소매산에서 위팔선 위 H × " + s.parameters.heightRatio + " 높이에 수평 소맷부리선 — 직선 소맷부리 (P.48)"];
-    if (s.blocked) { lines.push("⚠ 차단: " + s.blocked.text + " · 화면의 소매는 이전 입력·몸판의 형상이라 완료할 수 없습니다 — 입력·몸판을 확인한 뒤 다시 적용하세요"); return lines; }
+    if (s.blocked) { lines.push("⚠ 차단: " + i18n.fromKo(s.blocked.text) + " · 화면의 소매는 이전 입력·몸판의 형상이라 완료할 수 없습니다 — 입력·몸판을 확인한 뒤 다시 적용하세요"); return lines; }
     var m = s.meta, ex = m.excludedArcCm, at = m.attach;
     lines.push("높이 비율 " + m.settings.heightRatio + "(기본 1/4 · 허용 1/4 ~ 3/4) · 소매산 높이 H " + f2(m.capHeightCm) + " · 위팔선 위 " + f2(m.capHeightCm * m.settings.heightRatio) + " cm · 기장 입력 없음(출발 Ⓐ 기장과 무관)");
     lines.push("결과 중심 길이 SP → 소맷부리 = H × (1 − r) " + f2(m.centerLength.spreadCm) + " cm · 직선 소맷부리 " + f2(m.hem.lengthCm) + " cm(수평)");

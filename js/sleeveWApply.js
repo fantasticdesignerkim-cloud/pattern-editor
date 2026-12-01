@@ -99,7 +99,7 @@
   function infoLines(project) {
     var w = work(project), s = w && w.sleeveW; if (!s) return [];
     var lines = ["래글런 슬리브 Ⓦ (시안) · 몸판 Ⓐ 에 소매 달림선을 그리고 직접 제도 · 소매산 높이 = 평균 어깨 길이 × 1/2 · 한 장 소매(앞뒤 중심선 맞댐 — 솔기 아님) · 어깨 = 다트(끝 = SP) · 앞 AH 다트 → 옆 · 뒤 어깨 다트 소매 쪽에서 닫음 (P.53 · 제도 방법 P.142–143 · 맞댄다 P.157 · 닫는다 P.160)"];
-    if (s.blocked) { lines.push("⚠ 차단: " + s.blocked.text + " · 화면은 이전 입력·몸판의 형상이라 완료할 수 없습니다 — 입력·몸판을 확인한 뒤 다시 적용하세요"); return lines; }
+    if (s.blocked) { lines.push("⚠ 차단: " + i18n.fromKo(s.blocked.text) + " · 화면은 이전 입력·몸판의 형상이라 완료할 수 없습니다 — 입력·몸판을 확인한 뒤 다시 적용하세요"); return lines; }
     var m = s.meta, p = m.settings.inputs, rb = m.raglan.back, rf = m.raglan.front, sc = m.seams, wb = m.widthBasis;
     lines.push("경사: 어깨선 연장 " + f2(p.slopeRunCm) + " 에서 직각 뒤 " + f2(p.backSlopeDropCm) + " / 앞 " + f2(p.frontSlopeDropCm) + " → 중심선 · 소매길이 " + f2(p.sleeveLengthCm) + " · 소매산 높이 ◉ " + f2(m.capHeight.cm) + " = 평균 어깨 길이 " + f2(m.capHeight.averageShoulderCm) + " × " + f2(p.capHeightRatio));
     lines.push("소매 달림선(몸판 = 소매): 뒤 " + f3(rb.body.totalCm) + " = " + f3(rb.sleeve.totalCm) + " · 앞 " + f3(rf.body.totalCm) + " = " + f3(rf.sleeve.totalCm) + " · 구간 뒤 목→① " + f3(rb.body.neckToNotchCm) + " · ①→★ " + f3(rb.body.notchToStarCm) + " · ★→아랫점 " + f3(rb.body.starToUnderarmCm) + " / 앞 " + f3(rf.body.neckToNotchCm) + " · " + f3(rf.body.notchToStarCm) + " · " + f3(rf.body.starToUnderarmCm));

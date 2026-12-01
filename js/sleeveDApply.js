@@ -103,7 +103,7 @@
   function infoLines(project) {
     var w = work(project), s = w && w.sleeveD; if (!s) return [];
     var lines = ["플레어 소매 Ⓓ · 소매 Ⓐ 에서 절개 2개를 기준점 중심으로 잘라서 벌림 (P.42)"];
-    if (s.blocked) { lines.push("⚠ 차단: " + s.blocked.text + " · 화면의 소매는 이전 입력·몸판의 형상이라 완료할 수 없습니다 — 입력·몸판을 확인한 뒤 다시 적용하세요"); return lines; }
+    if (s.blocked) { lines.push("⚠ 차단: " + i18n.fromKo(s.blocked.text) + " · 화면의 소매는 이전 입력·몸판의 형상이라 완료할 수 없습니다 — 입력·몸판을 확인한 뒤 다시 적용하세요"); return lines; }
     var m = s.meta, fl = m.flare;
     lines.push("플레어 ∅ = 소매폭 " + f2(m.widthCm) + " × 0.5 = " + f2(fl.totalCm) + " · 절개마다 " + f2(fl.perCutCm) + " (실제 뒤 " + f2(fl.openedCm.back) + " · 앞 " + f2(fl.openedCm.front) + ")");
     lines.push("옆 조각 회전(기준점 중심) 뒤 " + f2(m.rotationDeg.back) + "° · 앞 " + f2(m.rotationDeg.front) + "° · 소매길이 " + f2(m.sleeveLengthCm));

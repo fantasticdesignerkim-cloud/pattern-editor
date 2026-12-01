@@ -91,7 +91,7 @@
   function infoLines(project) {
     var w = work(project), s = w && w.sleeveX; if (!s) return [];
     var lines = ["기모노 슬리브 Ⓧ (시안) · 소매 붙임선 없이 몸판에서 이어진 소매 + 겨드랑이 별도 덧천 · 앞 AH 다트 → 목둘레(옆 이동 불가) · 뒤 어깨 다트는 열린 채 (P.54 · 제도 방법 P.144–145 · 닫는다·벌린다 P.161)"];
-    if (s.blocked) { lines.push("⚠ 차단: " + s.blocked.text + " · 화면은 이전 입력·몸판의 형상이라 완료할 수 없습니다 — 입력·몸판을 확인한 뒤 다시 적용하세요"); return lines; }
+    if (s.blocked) { lines.push("⚠ 차단: " + i18n.fromKo(s.blocked.text) + " · 화면은 이전 입력·몸판의 형상이라 완료할 수 없습니다 — 입력·몸판을 확인한 뒤 다시 적용하세요"); return lines; }
     var m = s.meta, p = m.settings.inputs, sc = m.seams, fd = m.frontDart, g = m.gusset, wd = m.widthCm;
     lines.push("경사: 어깨선 연장 " + f2(p.slopeRunCm) + " 에서 직각 뒤 " + f2(p.backSlopeDropCm) + " / 앞 " + f2(p.frontSlopeDropCm) + " → 소매 중심선(소매 윗선) · 소매길이 " + f2(p.sleeveLengthCm) + " (SP 에서 중심선을 따라) · 중심선 기울기 뒤 " + f2(m.slope.backCenterDeg) + "° / 앞 " + f2(180 - m.slope.frontCenterDeg) + "°");
     lines.push("앞 AH 다트 → 목둘레: 닫음 " + f2(fd.angleDeg) + "° (입구 잔차 " + f3(fd.mouthResidualCm) + ") · 목 다트 폭 " + f2(fd.neckDartWidthCm) + " · 다리 " + f3(fd.legCm[0]) + " / " + f3(fd.legCm[1]) + " · 목 SNP 에서 " + f2(fd.positionRatio * 100) + "% (구현 관례) · 앞 어깨 기울기 " + f2(180 - m.slope.frontShoulderBeforeDeg) + "° → " + f2(180 - m.slope.frontShoulderAfterDeg) + "°");

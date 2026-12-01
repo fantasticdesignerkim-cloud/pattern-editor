@@ -153,7 +153,7 @@
     var w = work(project), s = w && w.sleeveA; if (!s) return [];
     var P = window.sleevePresets, v = P && P.variant("straight-sleeve", PRESET_ID);
     var lines = [(v ? "스트레이트 소매 Ⓐ" : "소매 Ⓐ") + " · 완성 몸판 진동둘레 기준 (P.137)"];
-    if (s.blocked) { lines.push("⚠ 차단: " + s.blocked.text); return lines; }
+    if (s.blocked) { lines.push("⚠ 차단: " + i18n.fromKo(s.blocked.text)); return lines; }
     var m = s.meta, a = m.armholeCm, et = m.easeTarget, ea = m.easeAfter;
     if (s.cuff) lines.push("소매산 높이 " + f2(m.capHeightCm) + " · 소매폭 " + f2(m.bicepCm) + " · 소매길이 " + f2(s.parameters.sleeveLengthCm) + "(커프스 포함) = 본체 " + f2(m.sleeveLengthCm) + " + 커프스 " + f2(s.parameters.cuff.widthCm) + " cm");
     else lines.push("소매산 높이 " + f2(m.capHeightCm) + " · 소매폭 " + f2(m.bicepCm) + " · 소매길이 " + f2(m.sleeveLengthCm) + " cm");

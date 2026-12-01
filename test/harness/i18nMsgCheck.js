@@ -56,6 +56,24 @@ I.setLang("ko", false);
 ok(e1.textContent === "나(가 3개)" && e2.textContent === "다 · 끝", "3: ko 로 돌리면 원래대로");
 ok(e3.textContent === "앱이 직접 바꾼 글자" && e5.textContent === "다", "3: 잊은 요소는 ko 로 돌려도 그대로");
 
+// §5 (2c · 2026-12-01) lazy · saved · onChange · 저장된 글자는 보이는 자리에서만 번역
+{
+  const J2 = boot(), x1 = mkEl(), x2 = mkEl(), x3 = mkEl(); let hook = 0; J2.onChange(() => { hook++; throw new Error("무시"); }); J2.onChange(() => { hook++; });
+  J2.show(x1, J2.msg("test.b", { inner: J2.lazy(() => J2.t("test.c")) }));
+  J2.show(x2, J2.cat("", ["⚠ ", J2.saved("다")])); J2.show(x3, J2.cat("", ["⚠ ", J2.saved("사전에 없는 옛 글자")]));
+  ok(x1.textContent === "나(다)" && x2.textContent === "⚠ 다" && x3.textContent === "⚠ 사전에 없는 옛 글자" && hook === 0, "5: ko = 원문 그대로 · 처음 로드에는 onChange 없음");
+  J2.setLang("en", false);
+  ok(x1.textContent === "EN-B (EN-C)" && x2.textContent === "⚠ EN-C" && x3.textContent === "⚠ 사전에 없는 옛 글자", "5: en = lazy·saved 바로 다시 그림 · 사전에 없는 글자는 원문");
+  ok(hook === 2, "5: onChange 는 앞 함수가 실패해도 모두 부른다");
+  J2.setLang("ko", false);
+  ok(x1.textContent === "나(다)" && x2.textContent === "⚠ 다", "5: ko 로 돌리면 원래대로");
+  ok(J2.isMsg(J2.lazy(() => "")) && J2.isMsg(J2.saved("")), "5: lazy·saved 도 show 가 기억하는 값");
+  const APPLY = fs.readdirSync(path.join(ROOT, "js")).filter(f => /^sleeve[A-Z]Apply\.js$/.test(f));
+  ok(APPLY.length === 26 && APPLY.every(f => /"⚠ 차단: " \+ i18n\.fromKo\(s\.blocked\.text\)/.test(read("js/" + f))), "5: 소매 정보 줄 26개 «⚠ 차단» = fromKo");
+  ok(!/\.blocked\.text/.test(read("js/ui.js").replace(/i18n\.saved\(s[a-z]\.blocked\.text\)/g, "")) && !/statusNote\.textContent/.test(read("js/ui.js")), "5: ui.js 저장 사유 = saved · 상태 안내 줄은 i18n.show 만");
+  ok(!/fromKo|i18n\.saved|i18n\.lazy/.test(read("js/projectFile.js") + read("js/cutDxf.js") + read("js/blockMaster.js")), "5: 저장·DXF 파일은 화면 번역 함수를 쓰지 않는다");
+}
+
 // §4 소스
 const SETTERS = [["js/ui.js", ["setBodyNote", "setPlacketNote", "setButtonsNote", "setSleeveNote", "setCollarNote", "setCollarBodyNote", "setPocketNote"]],
   ["js/designLineTool.js", ["setNote", "setSplitNote", "setBoundaryNote", "setComposeNote"]], ["js/cutPrep.js", ["setNote"]], ["js/dartMove.js", ["setHint"]], ["js/projectFile.js", ["note"]]];

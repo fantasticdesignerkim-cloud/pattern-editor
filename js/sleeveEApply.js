@@ -104,7 +104,7 @@
   function infoLines(project) {
     var w = work(project), s = w && w.sleeveE; if (!s) return [];
     var lines = ["플레어 소매 Ⓔ · 소매 Ⓐ 에서 절개 3개(가운데 SP 대칭 → 바깥)로 잘라서 벌림 (P.42)"];
-    if (s.blocked) { lines.push("⚠ 차단: " + s.blocked.text + " · 화면의 소매는 이전 입력·몸판의 형상이라 완료할 수 없습니다 — 입력·몸판을 확인한 뒤 다시 적용하세요"); return lines; }
+    if (s.blocked) { lines.push("⚠ 차단: " + i18n.fromKo(s.blocked.text) + " · 화면의 소매는 이전 입력·몸판의 형상이라 완료할 수 없습니다 — 입력·몸판을 확인한 뒤 다시 적용하세요"); return lines; }
     var m = s.meta, fl = m.flare;
     lines.push("플레어 ∅ = 소매폭 " + f2(m.widthCm) + " × 1 = " + f2(fl.totalCm) + " · 틈마다 " + f2(fl.perCutCm) + " (실제 뒤 " + f2(fl.openedCm.back) + " · 가운데 " + f2(fl.openedCm.center) + " · 앞 " + f2(fl.openedCm.front) + ")");
     lines.push("회전 가운데 ±" + f2(m.rotationDeg.center) + "°(SP 대칭) · 바깥 누적 뒤 " + f2(m.rotationDeg.backOuterTotal) + "° · 앞 " + f2(m.rotationDeg.frontOuterTotal) + "° · 소매길이 " + f2(m.sleeveLengthCm));

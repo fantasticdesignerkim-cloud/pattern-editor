@@ -101,7 +101,7 @@
   function infoLines(project) {
     var w = work(project), s = w && w.sleeveK; if (!s) return [];
     var lines = ["퍼프 소매 Ⓚ (화면 검토용 시안) · 소매 Ⓐ 에 절개 3개 — 가운데 좌우 ∅/6 평행 이동 → 각 반쪽의 바깥 조각만 소매산 기준점에서 회전 (P.45)"];
-    if (s.blocked) { lines.push("⚠ 차단: " + s.blocked.text + " · 화면의 소매는 이전 입력·몸판의 형상이라 완료할 수 없습니다 — 입력·몸판을 확인한 뒤 다시 적용하세요"); return lines; }
+    if (s.blocked) { lines.push("⚠ 차단: " + i18n.fromKo(s.blocked.text) + " · 화면의 소매는 이전 입력·몸판의 형상이라 완료할 수 없습니다 — 입력·몸판을 확인한 뒤 다시 적용하세요"); return lines; }
     var m = s.meta, fo = m.formula, hm = m.hem, op = m.flare.openedCm, fr = hm.fair, rdw = m.redraw;
     lines.push("커프스 달림 ● = 손바닥 둘레 " + f2(m.cuff.palmCm) + " + 3 = " + f2(m.cuff.lengthCm) + " cm · 폭 " + f2(m.cuff.widthCm) + " cm (치수 정보 — 커프스 조각 없음)");
     lines.push("산식: ■ = Ⓐ 소맷부리 " + f2(m.widthCm) + " − ● = " + f2(fo.square) + " · ∅ = 1.5● − ■ = " + f2(fo.spread) + " · 틈마다 ∅/3 " + f2(fo.perCut) + " (실제 뒤 " + f2(op.back) + " · 가운데 " + f2(op.center) + " · 앞 " + f2(op.front) + ") · 개더 계수 1.5 = 책 설정(Ⓙ 의 0.7 과 다른 값)");

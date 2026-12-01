@@ -99,7 +99,7 @@
   function infoLines(project) {
     var w = work(project), s = w && w.sleeveR; if (!s) return [];
     var lines = ["돌먼 Ⓡ (화면 검토용 시안) · 몸판 Ⓐ 에 직접 제도 — 파생 몸판 + 한 장 소매 (P.49 · 팔꿈치 둘레 기본 P.8)"];
-    if (s.blocked) { lines.push("⚠ 차단: " + s.blocked.text + " · 화면은 이전 입력·몸판의 형상이라 완료할 수 없습니다 — 입력·몸판을 확인한 뒤 다시 적용하세요"); return lines; }
+    if (s.blocked) { lines.push("⚠ 차단: " + i18n.fromKo(s.blocked.text) + " · 화면은 이전 입력·몸판의 형상이라 완료할 수 없습니다 — 입력·몸판을 확인한 뒤 다시 적용하세요"); return lines; }
     var m = s.meta, p = m.settings.inputs, b = m.back, f = m.front;
     lines.push("설정: 어깨 연장 " + f2(p.shoulderExtCm) + " · 옆 여유 뒤 " + f2(p.backSideEaseCm) + " / 앞 " + f2(p.frontSideEaseCm) + " · 소매 폭선(새 SP 에서) " + f2(p.capHeightCm) + " · 소매 길이 " + f2(p.sleeveLengthCm) + " · 팔꿈치 둘레 " + f2(p.elbowGirthCm) + " + " + f2(p.cuffAddCm) + " · 소맷부리 아래 " + f2(p.hemDropCm) + " · 곡선 핸들 진동 " + f2(p.armholeHandle) + " / 소매산 " + f2(p.capHandle));
     lines.push("소매 밑점(소매 폭선 위 · 교차점 아래 같은 길이): 뒤 폭선 " + f2(b.widthLineCm) + " · 앞 " + f2(f.widthLineCm) + " cm → 소매 폭 " + f2(m.widthCm) + " cm · 교차점 아래 진동/소매산 뒤 " + f2(b.lower.armholeLowerCm) + "/" + f2(b.lower.capLowerCm) + " · 앞 " + f2(f.lower.armholeLowerCm) + "/" + f2(f.lower.capLowerCm));

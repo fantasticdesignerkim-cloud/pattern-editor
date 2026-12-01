@@ -146,13 +146,13 @@
     }).filter(Boolean);
     const notes = [];
     if (fm) {
-      notes.push({ key: "frontAh", piece: "front", at: fm.seamPoints.bp, text: "AH 다트 " + r2(fm.closedDart.angleDeg) + "° 닫음(BP 고정)" });
-      notes.push({ key: "frontShoulder", piece: "front", at: fm.seamPoints.shoulder, text: "어깨 " + Math.round(fm.shoulderRatio * 100) + "%(" + r1(fm.shoulderFromNpCm) + "cm)" });
-      notes.push({ key: "frontWaist", piece: "front", at: fm.seamPoints.waistApex, text: "다트 a " + r2(fm.waistDart.widthCm) + "cm" + (pm.waistDartExtra && pm.waistDartExtra.front && pm.waistDartExtra.front.a ? "(+" + r2(pm.waistDartExtra.front.a.extraCm) + ")" : "") + " → 이음선" });
+      notes.push({ key: "frontAh", piece: "front", at: fm.seamPoints.bp, text: t("note.design-layout.front-ah", { deg: r2(fm.closedDart.angleDeg) }) });
+      notes.push({ key: "frontShoulder", piece: "front", at: fm.seamPoints.shoulder, text: t("note.design-layout.front-shoulder", { pct: Math.round(fm.shoulderRatio * 100), cm: r1(fm.shoulderFromNpCm) }) });
+      notes.push({ key: "frontWaist", piece: "front", at: fm.seamPoints.waistApex, text: pm.waistDartExtra && pm.waistDartExtra.front && pm.waistDartExtra.front.a ? t("note.design-layout.front-waist-extra", { cm: r2(fm.waistDart.widthCm), extra: r2(pm.waistDartExtra.front.a.extraCm) }) : t("note.design-layout.front-waist", { cm: r2(fm.waistDart.widthCm) }) });
     }
     if (bm) {
-      notes.push({ key: "backDart", piece: "back", at: bm.seamPoints.shoulderApex, text: "어깨 다트 " + r1(bm.absorbedDart.mouthWidthCm) + "cm → 이음선" });
-      notes.push({ key: "backWaist", piece: "back", at: bm.seamPoints.waistApex, text: "다트 e " + r2(bm.waistDart.widthCm) + "cm" + (pm.waistDartExtra && pm.waistDartExtra.back && pm.waistDartExtra.back.e ? "(+" + r2(pm.waistDartExtra.back.e.extraCm) + ")" : "") + " → 이음선" });
+      notes.push({ key: "backDart", piece: "back", at: bm.seamPoints.shoulderApex, text: t("note.design-layout.back-dart", { cm: r1(bm.absorbedDart.mouthWidthCm) }) });
+      notes.push({ key: "backWaist", piece: "back", at: bm.seamPoints.waistApex, text: pm.waistDartExtra && pm.waistDartExtra.back && pm.waistDartExtra.back.e ? t("note.design-layout.back-waist-extra", { cm: r2(bm.waistDart.widthCm), extra: r2(pm.waistDartExtra.back.e.extraCm) }) : t("note.design-layout.back-waist", { cm: r2(bm.waistDart.widthCm) }) });
     }
     return { labels, seams, notes };
   }

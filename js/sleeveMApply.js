@@ -113,7 +113,7 @@
   function infoLines(project) {
     var w = work(project), s = w && w.sleeveM; if (!s) return [];
     var lines = ["반소매 퍼프 Ⓜ (화면 검토용 시안) · 소매길이 " + f2(s.parameters.sleeveLengthCm) + " 의 소매 Ⓐ 에 절개 5개 — 가운데 평행 → 중간 조각 → 바깥 조각 순서로 소매산 기준점에서 회전 (P.46)"];
-    if (s.blocked) { lines.push("⚠ 차단: " + s.blocked.text + " · 화면의 소매는 이전 입력·몸판의 형상이라 완료할 수 없습니다 — 입력·몸판을 확인한 뒤 다시 적용하세요"); return lines; }
+    if (s.blocked) { lines.push("⚠ 차단: " + i18n.fromKo(s.blocked.text) + " · 화면의 소매는 이전 입력·몸판의 형상이라 완료할 수 없습니다 — 입력·몸판을 확인한 뒤 다시 적용하세요"); return lines; }
     var m = s.meta, fo = m.formula, hm = m.hem, op = m.flare.openedCm, fr = hm.fair, rd = m.redraw, rt = m.rotationDeg;
     lines.push("커프스 달림 ● = 위팔 둘레 " + f2(m.cuff.upperArmCm) + " + 4 = " + f2(m.cuff.lengthCm) + " cm · 폭 " + f2(m.cuff.widthCm) + " cm (치수 정보 — 커프스 조각 없음)");
     lines.push("산식: ■ = Ⓐ 소매폭 " + f2(m.widthCm) + " − ● = " + f2(fo.square) + " · ∅ = 0.7● − ■ = " + f2(fo.spread) + " · ⊠ = ∅/10 = " + f2(fo.unit) + " · 틈(현) 뒤 → 앞 ⊠ · 2⊠ · 4⊠ · 2⊠ · ⊠ (실제 "

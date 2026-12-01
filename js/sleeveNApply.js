@@ -122,7 +122,7 @@
   function infoLines(project) {
     var w = work(project), s = w && w.sleeveN; if (!s) return [];
     var lines = ["반소매 퍼프·소맷부리 턱 Ⓝ (화면 검토용 시안) · 소매길이 " + f2(s.parameters.sleeveLengthCm) + " 의 소매 Ⓐ 에 절개 3개(중심선 + 좌우 각 " + f2(s.parameters.cutOffsetCm) + ") — 가운데 SP 대칭 → 바깥 조각을 함께 움직인 기준점에서 회전 (P.47)"];
-    if (s.blocked) { lines.push("⚠ 차단: " + s.blocked.text + " · 화면의 소매는 이전 입력·몸판의 형상이라 완료할 수 없습니다 — 입력·몸판을 확인한 뒤 다시 적용하세요"); return lines; }
+    if (s.blocked) { lines.push("⚠ 차단: " + i18n.fromKo(s.blocked.text) + " · 화면의 소매는 이전 입력·몸판의 형상이라 완료할 수 없습니다 — 입력·몸판을 확인한 뒤 다시 적용하세요"); return lines; }
     var m = s.meta, st = m.settings, op = m.spread.openedCm, hm = m.hem, rd = m.redraw, rt = m.rotationDeg, fo = m.folded, tk = m.tucks;
     lines.push("설정(책 기본값 — 수정 가능, 산식 아님): 절개 중심선 좌우 각 " + f2(st.cutOffsetCm) + " · 벌림(소맷부리 현) 가운데 " + f2(st.centerTuckCm) + " · 양옆 각 " + f2(st.sideTuckCm) + " · 박기 끝 " + f2(st.stitchEndCm) + " cm · 커프스·개더 없음");
     lines.push("이동: 가운데 두 조각 SP 대칭 ±" + f2(rt.center) + "° → 바깥 조각 추가 뒤 " + f2(rt.backOuterRelative) + "° · 앞 " + f2(rt.frontOuterRelative) + "°(함께 운반된 기준점 중심) · 실제 벌림(현) 뒤 " + f2(op.back) + " · 가운데 " + f2(op.center) + " · 앞 " + f2(op.front));

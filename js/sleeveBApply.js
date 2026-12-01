@@ -126,7 +126,7 @@
     var w = work(project), s = w && w.sleeveB; if (!s) return [];
     var P = window.sleevePresets, v = P && P.variant("tight-sleeve", PRESET_ID);
     var lines = [(v ? "타이트 소매 Ⓑ" : "소매 Ⓑ") + " · 소매 Ⓐ 에서 소맷부리 W×3/4 로 맞댐 (P.41)"];
-    if (s.blocked) { lines.push("⚠ 차단: " + s.blocked.text); return lines; }
+    if (s.blocked) { lines.push("⚠ 차단: " + i18n.fromKo(s.blocked.text)); return lines; }
     var m = s.meta;
     lines.push("소매폭 " + f2(m.widthCm) + " → 소맷부리 " + f2(m.hemCm) + " (목표 " + f2(m.hemTargetCm) + ") · 맞댐 ● " + f2(m.closeTotalCm) + " · 소매길이 " + f2(m.sleeveLengthCm) + " cm");
     var BC = window.bodiceCheckpoint, DS = window.designSleeve, bodice = BC && BC.latest(project);

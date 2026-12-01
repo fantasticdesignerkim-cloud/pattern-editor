@@ -20,7 +20,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 function boot(inputs, pre = {}, { withTemp = true } = {}) {
   const store = Object.assign({}, pre);
   const sb = {
-    console, JSON, Math, Object, Array, Set, Error, Date, t: require("./i18nT").t,   // 다국어 2b: storage.js 알림 문구 = t() (ko)
+    console, JSON, Math, Object, Array, Set, Error, Date, t: require("./i18nT").t, i18n: require("./i18nT").i18n,   // 다국어 2b: storage.js 알림 문구 = t() (ko)
     localStorage: {
       getItem: k => (k in store ? store[k] : null),
       setItem: (k, v) => { store[k] = String(v); },

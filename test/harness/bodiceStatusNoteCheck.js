@@ -121,7 +121,7 @@ vm.runInContext("var window = this.window;\n" + SRC_FAIL + SRC_VIEW + SRC_PK.rep
   "\nthis.__fail = bodiceFailStr; this.__view = bodiceStatusView; this.__placket = computeFrontPlacket;", sb, { filename: "ui.js#bodiceStatus" });
 const FAILT = sb.__fail, VIEW = sb.__view, PLACKET = sb.__placket;
 // updateBodiceCheckpointUI 와 같은 호출(버튼 disabled = !view.canComplete · 문구 = view.text)
-const ui = () => { const c = BC.check(PROJECT), latest = BC.latest(PROJECT), v = VIEW(c, !!latest, !!(latest && BC.isCurrentBodiceChanged(PROJECT)), FAILT, latest && latest.sourceVersion); return { c: c, text: v.text, disabled: !v.canComplete }; };
+const ui = () => { const c = BC.check(PROJECT), latest = BC.latest(PROJECT), v = VIEW(c, !!latest, !!(latest && BC.isCurrentBodiceChanged(PROJECT)), FAILT, latest && latest.sourceVersion); return { c: c, text: String(v.text), disabled: !v.canComplete }; };
 
 // ── 정적: 상태 문구·버튼이 같은 view 에서 나온다 · 옛 일괄 문구 제거 ──
 const UPD = cut("  function updateBodiceCheckpointUI(", "  function onCompleteBodice(");
@@ -193,11 +193,11 @@ ok(UI_SRC.indexOf('"몸판 변경됨 · 다시 완료 필요 · 세션 전용"')
     [mk(false, ["side-seam-unmeasured"], { status: "unmeasured", front: null, back: null }), true, true],
     [mk(false, ["side-seam-mismatch"], { status: "mismatch", front: 29.37, back: 37.38 }), false, false]];
   ok(cases.every(k => VIEW(k[0], k[1], k[2], FAILT, 2).canComplete === k[0].ok), "6: 모든 조합 버튼 활성 = c.ok");
-  const v4 = VIEW(cases[3][0], true, true, FAILT, 2).text;
+  const v4 = String(VIEW(cases[3][0], true, true, FAILT, 2).text);
   ok(v4.indexOf("앞판 외곽이 연결되지 않음") > 0 && v4.indexOf("옆허리 다트 c 허리 부착 불일치") > 0 && /다시 완료 전 검사\(2건\)/.test(v4) && v4.indexOf("지금 옆선") < 0, "6: 변경됨 + 옆선 외 사유 2건 전부(옆선 숫자 없음)");
-  const v5 = VIEW(cases[4][0], true, true, FAILT, 2).text;
+  const v5 = String(VIEW(cases[4][0], true, true, FAILT, 2).text);
   ok(/다시 완료 전 검사\(1건\)/.test(v5) && v5.indexOf("지금 옆선") < 0, "6: 측정 불가 = 사유만(가짜 숫자 없음)");
-  ok(VIEW(cases[5][0], false, false, FAILT, 2).text.indexOf("지금 옆선 앞 29.37 · 뒤 37.38 · 뒤−앞 +8.01cm") > 0, "6: 미완료 옆선 차단도 앞·뒤·차 숫자");
+  ok(String(VIEW(cases[5][0], false, false, FAILT, 2).text).indexOf("지금 옆선 앞 29.37 · 뒤 37.38 · 뒤−앞 +8.01cm") > 0, "6: 미완료 옆선 차단도 앞·뒤·차 숫자");
 }
 
 console.log("══════════════════════════════════════════════");

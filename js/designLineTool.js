@@ -714,7 +714,7 @@
     const curSym = live ? live.sym : null;
     const pend = reason => ({ source: "pending", sym: curSym || doneSym, reason: reason });
     if (!SCk || !BCk || !DR || !DR.finalBodiceOf) return pend(t("err.design-line-tool.edit-bodice-ref-1"));
-    if (live && live.state.blocked) return pend("소매 " + curSym + " 적용이 차단됨(" + (live.state.blocked.text || live.state.blocked.reason || "차단") + ") — 화면은 원래 몸판만 보입니다 · 소매 탭에서 고쳐 다시 적용·완료하세요");
+    if (live && live.state.blocked) return pend("소매 " + curSym + " 적용이 차단됨(" + (i18n.fromKo(live.state.blocked.text) || live.state.blocked.reason || "차단") + ") — 화면은 원래 몸판만 보입니다 · 소매 탭에서 고쳐 다시 적용·완료하세요");
     const bodice = BCk.latest(p);
     if (!bodice) return pend("몸판 모양 완료 전");
     if (BCk.isCurrentBodiceChanged(p)) return pend("몸판이 완료 후 바뀜 — 몸판·소매 모양을 다시 완료해야 최종 몸판이 정해집니다");

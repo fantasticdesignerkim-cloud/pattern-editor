@@ -86,7 +86,7 @@
   function infoLines(project) {
     var w = work(project), s = w && w.sleeveY; if (!s) return [];
     var lines = ["프렌치 슬리브 Ⓨ (시안) · 소매 붙임선 없이 몸판에서 이어진 짧은 소매 · 별도 소매 조각·덧천 없음 · 앞 AH 다트 → 옆 · 뒤 어깨 다트는 열린 채 (P.55 위)"];
-    if (s.blocked) { lines.push("⚠ 차단: " + s.blocked.text + " · 화면은 이전 입력·몸판의 형상이라 완료할 수 없습니다 — 입력·몸판을 확인한 뒤 다시 적용하세요"); return lines; }
+    if (s.blocked) { lines.push("⚠ 차단: " + i18n.fromKo(s.blocked.text) + " · 화면은 이전 입력·몸판의 형상이라 완료할 수 없습니다 — 입력·몸판을 확인한 뒤 다시 적용하세요"); return lines; }
     var m = s.meta, p = m.settings.inputs, sc = m.seams, pb = m.points.back, pf = m.points.front, fd = m.frontDart;
     lines.push("① 어깨선 연장 " + f2(p.sleeveLengthCm) + " (SP → K · 소매길이) → ② K 에서 연장선 직각으로 " + f2(p.dropCm) + " 내림 → E · 새 어깨선 SP–E (SP 에서 방향 변화 뒤 " + f2(pb.spTurnDeg) + "° / 앞 " + f2(pf.spTurnDeg) + "° — 어깨 전체는 다시 그리지 않음)");
     lines.push("③ E 에서 새 어깨선에 직각 (뒤 " + f2(pb.angleAtEDeg) + "° / 앞 " + f2(pf.angleAtEDeg) + "°) → ④ 완만한 곡선으로 원래 진동에 접선 합류 J (진동 아랫점에서 호 " + f2(p.joinFromBottomCm) + " · 접선 꺾임 뒤 " + f2(pb.kinkAtJDeg) + "° / 앞 " + f2(pf.kinkAtJDeg) + "°) · J 아래 겨드랑이·옆선은 원래 그대로");

@@ -89,7 +89,7 @@
   function infoLines(project) {
     var w = work(project), s = w && w.sleeveU; if (!s) return [];
     var lines = ["셔츠 슬리브 Ⓤ (화면 검토용 시안) · Ⓣ 와 같이 몸판 Ⓐ 진동에 직접 제도 · 소매산을 낮춰(× 1/2) 소매 폭을 넓힘 — 앞 AH 다트 → 옆 다트 · 한 장 소매 (P.51 · 제도 방법 P.140–141)"];
-    if (s.blocked) { lines.push("⚠ 차단: " + s.blocked.text + " · 화면은 이전 입력·몸판의 형상이라 완료할 수 없습니다 — 입력·몸판을 확인한 뒤 다시 적용하세요"); return lines; }
+    if (s.blocked) { lines.push("⚠ 차단: " + i18n.fromKo(s.blocked.text) + " · 화면은 이전 입력·몸판의 형상이라 완료할 수 없습니다 — 입력·몸판을 확인한 뒤 다시 적용하세요"); return lines; }
     var m = s.meta, p = m.settings.inputs, b = m.back, f = m.front, ch = m.capHeight;
     lines.push("경사: 어깨선 연장 " + f2(p.slopeRunCm) + " 에서 직각 뒤 " + f2(p.backSlopeDropCm) + " / 앞 " + f2(p.frontSlopeDropCm) + " → 중심선 · 소매길이 " + f2(p.sleeveLengthCm));
     lines.push("소매산 높이 ◉ " + f2(ch.cm) + " = 평균 어깨 길이 " + f2(ch.averageShoulderCm) + " (뒤 " + f2(ch.shoulderHeightsCm.back) + " · 앞 " + f2(ch.shoulderHeightsCm.front) + ", P.137 봉제 상태) × " + f2(ch.ratio));

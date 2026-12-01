@@ -11,7 +11,7 @@
 // ══════════════════════════════════════════════
 (function () {
   var KEY = "dorobo.ui.lang", LANGS = ["ko", "en", "ja"];
-  var LOCALE_VER = "2026120101";   // en/ja 사전을 끼워 넣을 때 붙이는 ?v= 토큰 — locales/*.js 를 고치면 올린다
+  var LOCALE_VER = "2026120102";   // en/ja 사전을 끼워 넣을 때 붙이는 ?v= 토큰 — locales/*.js 를 고치면 올린다
   var root = document.documentElement;
   var L = window.DOROBO_LOCALES = window.DOROBO_LOCALES || {};
   var missing = {}, loading = {}, cur = null;
@@ -69,7 +69,15 @@
     this.params = p; Object.freeze(this);
   }
   function Cat(sep, parts) { this.sep = String(sep); this.parts = Object.freeze(Array.prototype.slice.call(parts || [])); Object.freeze(this); }
-  function isM(v) { return v instanceof Msg || v instanceof Cat; }
+  function isM(v) { return v instanceof Msg || v instanceof Cat || v instanceof Lazy; }
+  // lazy(f) — 2c(2026-12-01): 그릴 때마다 f() 를 불러 글자를 만든다(사유 코드 → 지금 언어 문구). saved(글자) = 저장된 ko 글자를 그릴 때 fromKo 로 바꾼다. 둘 다 화면 전용.
+  function Lazy(f) { this.f = f; Object.freeze(this); }
+  Lazy.prototype.toString = function () { return String(this.f()); };
+  function lazy(f) { return new Lazy(f); }
+  function savedMsg(text) { return new Lazy(function () { return fromKo(text); }); }
+  // onChange(f) — 언어를 바꾼 뒤(사전이 준비된 뒤) f() 를 부른다. 다시 그리기만 하고 프로젝트·저장을 건드리지 않는 함수만 넣는다.
+  var changed = [];
+  function onChange(f) { changed.push(f); }
   Msg.prototype.toString = function () {
     var p = this.params; if (!p) return t(this.key);
     var q = {}; for (var n in p) q[n] = isM(p[n]) ? String(p[n]) : p[n];
@@ -145,6 +153,7 @@
   function markRoot() { root.setAttribute("lang", cur); root.setAttribute("data-lang", cur); }
   function finish(rerender) {
     applyDom(); redrawShown(); syncMenu(); root.setAttribute("data-i18n-ready", "");
+    if (rerender) changed.forEach(function (f) { try { f(); } catch (e) {} });
     if (rerender && typeof window.render === "function") { try { window.render(); } catch (e) {} }
   }
   // en/ja 사전이 아직 없으면 끼워 넣고, 다 읽혔거나 실패하면(→ ko 로 대체) done 을 부른다.
@@ -190,7 +199,7 @@
 
   window.t = t;
   window.i18n = {
-    t: t, ko: ko, fromKo: fromKo, msg: msg, cat: cat, show: show, isMsg: isM, lang: function () { return cur; }, langs: LANGS.slice(), setLang: setLang, apply: applyDom,
+    t: t, ko: ko, fromKo: fromKo, msg: msg, cat: cat, lazy: lazy, saved: savedMsg, onChange: onChange, show: show, isMsg: isM, lang: function () { return cur; }, langs: LANGS.slice(), setLang: setLang, apply: applyDom,
     missing: function () { return Object.keys(missing); }, storageKey: KEY, localeVersion: LOCALE_VER
   };
 })();

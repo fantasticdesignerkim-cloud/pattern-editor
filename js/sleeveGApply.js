@@ -107,7 +107,7 @@
   function infoLines(project) {
     var w = work(project), s = w && w.sleeveG; if (!s) return [];
     var lines = ["턱 소매 Ⓖ · 소매 Ⓐ 의 소매산 높이 2등분 위만 a·b 절개 — 가운데 ★ 상승 → a 벌림 → 좌우 ☆ 기준 b 벌림 (P.43)"];
-    if (s.blocked) { lines.push("⚠ 차단: " + s.blocked.text + " · 화면의 소매는 이전 입력·몸판의 형상이라 완료할 수 없습니다 — 입력·몸판을 확인한 뒤 다시 적용하세요"); return lines; }
+    if (s.blocked) { lines.push("⚠ 차단: " + i18n.fromKo(s.blocked.text) + " · 화면의 소매는 이전 입력·몸판의 형상이라 완료할 수 없습니다 — 입력·몸판을 확인한 뒤 다시 적용하세요"); return lines; }
     var m = s.meta, tk = m.tuck.tucks, sb = m.sides.back, sf = m.sides.front;
     lines.push("턱 분량 각 " + f2(m.tuck.perTuckCm) + " × 4 (실제 a 뒤 " + f2(tk["back-a"].openedCm) + " · 앞 " + f2(tk["front-a"].openedCm) + " · b 뒤 " + f2(tk["back-b"].openedCm) + " · 앞 " + f2(tk["front-b"].openedCm) + ") · ★ " + f2(m.star.cm) + " (독립 입력)");
     lines.push("고정 중심 O(중심선 × 위팔선) · 펼친 중심 길이 SP′→소맷부리 " + f2(m.sleeveLengthCm - m.sp.y) + " cm = 입력 소매길이 " + f2(m.sleeveLengthCm) + " + ★ " + f2(m.star.cm) + " (길이 보정 안 함, 김님)");
