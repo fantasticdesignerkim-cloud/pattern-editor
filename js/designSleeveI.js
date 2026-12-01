@@ -404,7 +404,7 @@
           status: "화면 검토용 시안(최종 형상 승인 전)" },
         centerLength: { inputCm: r.sleeveLengthCm, spreadCm: fin(cHem) ? cHem - top.y : null, note: i18n.ko("note.design-sleeve-i.note-2") },
         rigid: { cap: pathOf(RAW), hemPoints: hemPts.map(cp), pieces: pieces, note: i18n.ko("note.design-sleeve-i.note-3") },
-        provisional: { capSplit: "최종 곡선 × 소매 중심선(x = SP.x)", flareMeasure: "현(chord)", redrawEllCm: REDRAW_ELL, redrawMinCm: REDRAW_MIN, redrawStepCm: REDRAW_STEP, redrawRatio: REDRAW_RATIO, hemCurve: "오목 B-spline truing" },
+        provisional: { capSplit: i18n.ko("note.design-sleeve-e.note-1"), flareMeasure: "현(chord)", redrawEllCm: REDRAW_ELL, redrawMinCm: REDRAW_MIN, redrawStepCm: REDRAW_STEP, redrawRatio: REDRAW_RATIO, hemCurve: "오목 B-spline truing" },
         sp: cp(top), spBefore: cp(SP), capSplit: { point: cp(top) },
         underarm: { before: { back: cp(Ub), front: cp(Uf) }, after: { back: cp(UbM), front: cp(UfM) } },
         capLengths: { back: capBack, front: capFront, total: capTotal, measure: "Gauss-Legendre(final curve) · 앞/뒤 분할 = 최종 곡선 × 소매 중심선(잠정)" },

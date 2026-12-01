@@ -124,7 +124,7 @@
       });
       if (s.bodice && now.length) {
         if (s.bodice === "done") now.forEach(el => el.classList.add("stage-done"));
-        badge(root, "bodice", s.bodice, s.bodice === "done" ? "몸판 완료" : "몸판 변경됨 · 다시 완료", now);
+        badge(root, "bodice", s.bodice, s.bodice === "done" ? t("err.design-done-marks.apply-1") : t("err.design-done-marks.apply-2"), now);
       }
     }
     if (s.sleeve) {
@@ -142,7 +142,7 @@
             root.querySelectorAll('path.design-line[data-piece="sleeve"][data-line-id="' + String(o.lineId).replace(/"/g, "") + '"]').forEach(p => { if (!p.classList.contains("selected")) p.classList.add("stage-done"); });
           });
         }
-        badge(root, "sleeve", s.sleeve, s.sleeve === "done" ? "소매 완료" : "소매 변경됨 · 다시 완료", els);
+        badge(root, "sleeve", s.sleeve, s.sleeve === "done" ? t("err.design-done-marks.apply-3") : t("err.design-done-marks.apply-4"), els);
       }
     }
     if (s.collar) {
@@ -151,7 +151,7 @@
       groups.forEach(gn => root.querySelectorAll('[data-design-root="collar"] [data-design-collar="' + gn + '"]').forEach(g => g.querySelectorAll(COLLAR_OUTLINE).forEach(p => els.push(p))));
       if (els.length) {
         if (s.collar === "done") els.forEach(el => el.classList.add("stage-done"));
-        badge(root, "collar", s.collar, s.collar === "done" ? "카라 완료" : "카라 변경됨 · 다시 완료", els);
+        badge(root, "collar", s.collar, s.collar === "done" ? t("err.design-done-marks.apply-5") : t("err.design-done-marks.apply-6"), els);
       }
     }
   }

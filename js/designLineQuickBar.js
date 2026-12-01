@@ -436,8 +436,8 @@
   }
   // 막대에서 바로 할 수 있는 조치(문구만 · 자동 수정 없음). 없는 사유는 이름만 보인다(오른쪽 몸판 패널에서 처리).
   const FAIL_ACT = {
-    "front-outline-not-connected": "외곽으로 반영한 선의 끝점이 외곽선 위에 있지 않음 — 끝점을 외곽선(모서리 포함)에 다시 맞추거나 선을 지우세요",
-    "back-outline-not-connected": "외곽으로 반영한 선의 끝점이 외곽선 위에 있지 않음 — 끝점을 외곽선(모서리 포함)에 다시 맞추거나 선을 지우세요"
+    get "front-outline-not-connected"() { return t("err.design-line-quick-bar.fail-act-1"); },
+    get "back-outline-not-connected"() { return t("err.design-line-quick-bar.fail-act-1"); }
   };
   function fmt(v) { return (Math.round(v * 100) / 100).toFixed(2); }
   function actCompleteBodice() { const b = document.getElementById("btnCompleteBodice"); if (!b || b.disabled) return false; b.click(); sync(); return true; }   // 오른쪽 «몸판 모양 완료»와 같은 명령

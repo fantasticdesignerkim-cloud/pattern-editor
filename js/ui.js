@@ -233,17 +233,17 @@
     const latestV = completed ? wf.latest().version : 0;
 
     if (btn) {
-      btn.textContent = completed ? "다시 완료" : "원형 완료";
+      btn.textContent = completed ? t("note.ui.btn-complete-again") : t("inspector.insp.btn-complete-draft");
       const blocked = dirty || busy;
       btn.disabled = blocked;
       if (blocked) {
         btn.setAttribute("aria-disabled", "true");
         btn.setAttribute("title", dirty
-          ? "패턴을 다시 생성한 뒤 완료할 수 있습니다"
-          : "현재 작업을 종료한 뒤 완료할 수 있습니다");
+          ? t("note.ui.btn-complete-title-dirty")
+          : t("note.ui.btn-complete-title-busy"));
       } else {
         btn.removeAttribute("aria-disabled");
-        btn.setAttribute("title", "현재 원형을 세션 완료본으로 기록합니다");
+        btn.setAttribute("title", t("note.ui.btn-complete-title"));
       }
     }
     if (note) {
@@ -263,18 +263,18 @@
       const dw = window.designWorkflow;
       const hasProject = !!(dw && dw.hasProject());
       const startEnabled = completed && !busy;   // dirty 무관
-      startBtn.textContent = hasProject ? "디자인 계속" : "디자인 시작";
+      startBtn.textContent = hasProject ? t("note.ui.btn-design-continue") : t("inspector.insp.btn-start-design");
       startBtn.disabled = !startEnabled;
       if (!startEnabled) {
         startBtn.setAttribute("aria-disabled", "true");
         startBtn.setAttribute("title", !completed
-          ? "원형을 완료한 뒤 디자인을 시작할 수 있습니다"
-          : "현재 작업을 종료한 뒤 디자인을 시작할 수 있습니다");
+          ? t("note.ui.btn-start-title-off")
+          : t("note.ui.btn-start-title-busy"));
       } else {
         startBtn.removeAttribute("aria-disabled");
         startBtn.setAttribute("title", hasProject
-          ? "원형 v" + dw.current().sourceBlock.version + " 디자인 계속"
-          : "완료본 v" + latestV + "으로 디자인 시작");
+          ? t("note.ui.btn-start-title-continue", { version: dw.current().sourceBlock.version })
+          : t("note.ui.btn-start-title", { version: latestV }));
       }
     }
   }
@@ -717,7 +717,7 @@
     return parts.length ? parts.join(" · ") + " · 세션 전용" : "여유량·길이·옆선 실루엣·네크라인으로 몸판을 조정합니다";
   }
   function noteForReason(reason, detail) {
-    if (reason === "extension-intersection") return "연장선이 기존 패턴과 겹칩니다 · 값을 조정하세요";
+    if (reason === "extension-intersection") return t("err.ui.note-for-reason-1");
     if (reason === "invalid-side-extension") return "이 길이로는 옆선을 연장할 수 없습니다";
     if (reason === "invalid-body-length" || reason === "invalid-body-ease") return "여유량·길이는 0–100 사이여야 합니다";
     if (reason === "invalid-body-side-offset") return "옆선 이동은 −30–30 사이여야 합니다";
@@ -907,11 +907,11 @@
   function setButtonsNote(txt) { i18n.show(document.getElementById("designButtonsNote"), txt); }
   function buttonsNoteFor(reason) {
     const DBn = window.designButtons;
-    return ({ "no-frame": "먼저 앞중심 여밈을 적용하세요", "invalid-diameter": "지름은 " + (DBn ? DBn.MIN_DIAMETER + "~" + DBn.MAX_DIAMETER : "0.5~5") + "cm 여야 합니다", "invalid-count": "개수는 1~" + (DBn ? DBn.MAX_COUNT : 40) + " 정수여야 합니다",
+    return ({ "no-frame": t("err.ui.no-frame"), "invalid-diameter": t("err.ui.invalid-diameter", { v: DBn ? DBn.MIN_DIAMETER + "~" + DBn.MAX_DIAMETER : "0.5~5" }), "invalid-count": "개수는 1~" + (DBn ? DBn.MAX_COUNT : 40) + " 정수여야 합니다",
       "invalid-hole": "단춧구멍 길이는 0 초과 " + (DBn ? DBn.MAX_HOLE : 6) + "cm 이하여야 합니다", "hole-shorter-than-diameter": "단춧구멍 길이가 단추 지름보다 짧습니다 · 단추가 들어가지 않습니다",
       "hole-exceeds-placket": "단춧구멍 끝이 완성 앞단(여밈분)에 닿거나 넘어갑니다 · 구멍 길이를 줄이거나 여밈분을 늘리세요", "hole-on-edge": "단춧구멍이 목선·밑단 가장자리에 닿습니다 · 첫·끝 단추를 안쪽으로 옮기세요", "mismatch": "저장된 단춧구멍이 현재 여밈과 맞지 않습니다",
       "invalid-position": "시작·끝 거리를 숫자로 입력하세요", "out-of-range": "시작·끝은 0 이상, 여밈 길이(목점~밑단) 이하여야 합니다",
-      "start-equals-end": "개수 2 이상은 시작과 끝이 달라야 합니다", "reversed": "끝이 시작보다 아래(큰 값)여야 합니다" })[reason] || "단추를 적용할 수 없습니다";
+      "start-equals-end": t("err.ui.start-equals-end"), "reversed": t("err.ui.reversed") })[reason] || "단추를 적용할 수 없습니다";
   }
   function noHoleChecked() { const c = document.getElementById("chkButtonNoHole"); return !!(c && c.checked); }   // «단춧구멍 없음» = 단추 위치만(구멍 길이 생략 → compute 가 구멍을 만들지 않는다)
   function readButtonInputs() {
@@ -1010,13 +1010,13 @@
   function bodiceStatusStr(s) { return s === "match" ? "정합" : s === "check" ? "확인" : s === "unmeasured" ? "측정 불가" : "불일치"; }
   function bodiceFailStr(reason) {
     const m = {
-      "front-outline-not-connected": "앞판 외곽이 연결되지 않음", "back-outline-not-connected": "뒤판 외곽이 연결되지 않음",
-      "side-seam-mismatch": "앞·뒤 옆선 봉제 길이 차 > 0.3cm(이전에 저장된 여유 의도가 있으면 그 목표와의 잔차) — 캔버스 옆선 치수를 보고 선을 직접 고치세요", "side-seam-intent-invalid": "옆선 의도(여유량) 값이 올바르지 않음", "side-seam-unmeasured": "옆선 측정 불가(유효 외곽에 명시 옆선 없음)",
-      "side-waist-dart-missing": "옆허리 다트 c 반쪽 누락", "side-waist-dart-duplicate": "옆허리 다트 c 반쪽 중복", "side-waist-dart-shared": "옆허리 다트 c 가 공용으로 놓임",
-      "side-waist-dart-unlocked": "옆허리 다트 c 고정 해제됨", "side-waist-dart-legs": "옆허리 다트 c 다리 수 오류", "side-waist-dart-attachment": "옆허리 다트 c 허리 부착 불일치",
-      "side-waist-dart-intake": "옆허리 다트 c 분량 측정 불가", "side-waist-dart-total": "옆허리 다트 c 총량 불일치", "front-armhole-unmeasured": "앞 진동둘레 측정 불가",
-      "back-armhole-unmeasured": "뒤 진동둘레 측정 불가", "neckline-unmeasured": "목둘레 측정 불가",
-      "neckline-preview-invalid": "네크라인 미리보기 무효", "no-project": "프로젝트 없음"
+      "front-outline-not-connected": t("err.ui.front-outline-not-connected"), "back-outline-not-connected": t("err.ui.back-outline-not-connected"),
+      "side-seam-mismatch": t("err.ui.side-seam-mismatch"), "side-seam-intent-invalid": t("err.ui.side-seam-intent-invalid"), "side-seam-unmeasured": t("err.ui.side-seam-unmeasured"),
+      "side-waist-dart-missing": t("err.ui.side-waist-dart-missing"), "side-waist-dart-duplicate": t("err.ui.side-waist-dart-duplicate"), "side-waist-dart-shared": t("err.ui.side-waist-dart-shared"),
+      "side-waist-dart-unlocked": t("err.ui.side-waist-dart-unlocked"), "side-waist-dart-legs": t("err.ui.side-waist-dart-legs"), "side-waist-dart-attachment": t("err.ui.side-waist-dart-attachment"),
+      "side-waist-dart-intake": t("err.ui.side-waist-dart-intake"), "side-waist-dart-total": t("err.ui.side-waist-dart-total"), "front-armhole-unmeasured": t("err.ui.front-armhole-unmeasured"),
+      "back-armhole-unmeasured": t("err.ui.back-armhole-unmeasured"), "neckline-unmeasured": t("err.ui.neckline-unmeasured"),
+      "neckline-preview-invalid": t("err.ui.neckline-preview-invalid"), "no-project": t("err.ui.no-project")
     };
     return m[reason] || reason;
   }
@@ -1031,7 +1031,7 @@
     const ss = c && c.sideSeam, r2 = v => (Math.round(v * 100) / 100).toFixed(2);
     const seamNums = (ss && fails.some(f => /^side-seam/.test(f)) && ss.status !== "unmeasured" && isFinite(ss.front) && isFinite(ss.back))
       ? " · 지금 옆선 앞 " + r2(ss.front) + " · 뒤 " + r2(ss.back) + " · 뒤−앞 " + (ss.back - ss.front >= 0.005 ? "+" : ss.back - ss.front <= -0.005 ? "−" : "±") + r2(Math.abs(ss.back - ss.front)) + "cm" : "";
-    const why = fails.length + "건): " + fails.map(failText).join(" · ") + seamNums;
+    const why = t("err.ui.bodice-status-view-1", { n: fails.length, v: fails.map(failText).join(" · "), seamNums: seamNums });
     let text;
     if (!hasLatest) text = ok ? "완료 가능 · 세션 전용" : "완료 전 검사(" + why;
     else if (changed) text = ok ? "몸판 변경됨(완료본과 다름) · 검사 통과 — «몸판 모양 완료»로 다시 완료할 수 있습니다 · 세션 전용"
@@ -1108,7 +1108,7 @@
     if (sleeveLineOn(project)) { el.textContent = ""; return; }   // Ⓐ·Ⓑ 는 이세를 Ⓐ 확인 정보에 표시(원형 소매 측정과 혼동 금지)
     const r = sleeveEaseRelation(project);
     if (!r.ok) {
-      const m = { "no-bodice": "몸판 완료 후 소매산 이세 확인", "bodice-stale": "몸판 변경됨 · 다시 완료 후 이세 확인", "source-mismatch": "소매 출처가 몸판 완료본과 다름(source-mismatch)", "cap-unmeasured": "소매산 봉제선 측정 불가", "armhole-unmeasured": "몸판 봉제 진동 길이 측정 불가(복원 기록 불일치)", "cap-invalid": "소매산 편집 무효 · 이세 현재 유효하지 않음", "no-module": "" };
+      const m = { "no-bodice": t("err.ui.no-bodice"), "bodice-stale": t("err.ui.bodice-stale"), "source-mismatch": t("err.ui.source-mismatch"), "cap-unmeasured": t("err.ui.cap-unmeasured"), "armhole-unmeasured": t("err.ui.armhole-unmeasured"), "cap-invalid": t("err.ui.cap-invalid"), "no-module": "" };
       el.textContent = m[r.reason] || ""; return;
     }
     // 수치만 표시(합격/불합격 판정 없음). 음수 이세는 fmtL 이 부호를 그대로 노출.
@@ -1168,7 +1168,7 @@
   }
   function setSleeveNote(t) { i18n.show(document.getElementById("designSleeveNote"), t); }
   function sleeveFailStr(reason) {
-    const m = { "no-sleeve": "소매 외곽을 찾을 수 없음", "invalid-length": "소매길이 값 확인", "invalid-cuff": "소매부리 완성둘레 값 확인", "invalid-side-shape": "옆선 형태 확인", "invalid-bicep": "위팔 완성둘레 값 확인", "invalid-cap-height": "소매산 높이 값 확인", "degenerate-cap": "원형 소매산이 퇴화됨", "cap-unmeasured": "소매산 봉제선 측정 불가", "self-intersection": "소매 형상이 교차합니다 · 값을 조정하세요", "no-module": "" };
+    const m = { "no-sleeve": t("err.ui.no-sleeve"), "invalid-length": t("err.ui.invalid-length"), "invalid-cuff": t("err.ui.invalid-cuff"), "invalid-side-shape": t("err.ui.invalid-side-shape"), "invalid-bicep": t("err.ui.invalid-bicep"), "invalid-cap-height": t("err.ui.invalid-cap-height"), "degenerate-cap": t("err.ui.degenerate-cap"), "cap-unmeasured": t("err.ui.cap-unmeasured"), "self-intersection": t("err.ui.self-intersection"), "no-module": "" };
     return m[reason] || "소매를 적용할 수 없습니다";
   }
   // ── 소매 라인 카탈로그(P.36–) + 소매 Ⓐ(P.137–139 타입 4) ──
@@ -1185,7 +1185,7 @@
   function readCuffInputs() {
     const chk = document.getElementById("chkSleeveCuff");
     if (!chk || !chk.checked) return { on: false, valid: true, cuff: null };
-    const DCF = window.designCuff; if (!DCF) return { on: true, valid: false, why: "커프스 모듈을 불러오지 못함" };
+    const DCF = window.designCuff; if (!DCF) return { on: true, valid: false, why: t("err.ui.read-cuff-inputs-1") };
     const c = DCF.defaults();
     CUFF_INPUTS.forEach(([id, key]) => {
       const el = document.getElementById(id), t = el ? String(el.value).trim() : "", v = t === "" ? NaN : Number(t);
@@ -1271,9 +1271,9 @@
       return false;
     };
     const len = readNum("inpSleeveLength", 10, 90);
-    if (!len.valid || !(len.v > 0)) return rejectI("소매길이 10–90 범위를 확인하세요", "invalid-sleeve-length");
+    if (!len.valid || !(len.v > 0)) return rejectI(i18n.ko("err.ui.apply-sleeve-i-1"), "invalid-sleeve-length");
     const palm = readPos("inpSleeveHPalm");
-    if (!palm.valid) return rejectI("손바닥 둘레 값을 확인하세요(" + palm.why + ")", "invalid-palm");
+    if (!palm.valid) return rejectI(i18n.ko("err.ui.apply-sleeve-i-2", { why: palm.why }), "invalid-palm");
     const r = window.sleeveIApply.apply(project, { sleeveLengthCm: len.v, palmCircumferenceCm: palm.v });
     if (!r.ok) return rejectI((sleeveIOn(project) ? "" : "소매 Ⓘ 적용 불가: ") + r.text, r.reason);
     clearOtherSleeveLines(project, "I");
@@ -1289,11 +1289,11 @@
       return false;
     };
     const len = readNum("inpSleeveLength", 10, 90);
-    if (!len.valid || !(len.v > 0)) return rejectJ("소매길이 10–90 범위를 확인하세요", "invalid-sleeve-length");
+    if (!len.valid || !(len.v > 0)) return rejectJ(i18n.ko("err.ui.apply-sleeve-i-1"), "invalid-sleeve-length");
     const palm = readPos("inpSleeveHPalm");
-    if (!palm.valid) return rejectJ("손바닥 둘레 값을 확인하세요(" + palm.why + ")", "invalid-palm");
+    if (!palm.valid) return rejectJ(i18n.ko("err.ui.apply-sleeve-i-2", { why: palm.why }), "invalid-palm");
     const re = document.getElementById("inpSleeveRise"), rraw = re ? String(re.value).trim() : "", rise = Number(rraw);
-    if (rraw === "" || !isFinite(rise) || rise < 0) return rejectJ("소매산 상승 값을 확인하세요(0 이상)", "invalid-rise");
+    if (rraw === "" || !isFinite(rise) || rise < 0) return rejectJ(i18n.ko("err.ui.apply-sleeve-j-1"), "invalid-rise");
     const r = window.sleeveJApply.apply(project, { sleeveLengthCm: len.v, palmCircumferenceCm: palm.v, riseCm: rise });
     if (!r.ok) return rejectJ((sleeveJOn(project) ? "" : "소매 Ⓙ 적용 불가: ") + r.text, r.reason);
     clearOtherSleeveLines(project, "J");
@@ -1311,7 +1311,7 @@
     (rec ? rec.inputs : []).forEach(f => {
       const el = document.getElementById(f.key === "sleeveLengthCm" ? "inpSleeveLength" : "inpSleeve" + sym + "_" + f.key), t = el ? String(el.value).trim() : "", n = Number(t);
       raw[f.key] = el ? el.value : null;
-      if (!bad && (t === "" || !isFinite(n))) bad = f.label + " — " + (t === "" ? "비어 있음" : "숫자 아님");
+      if (!bad && (t === "" || !isFinite(n))) bad = (t === "" ? i18n.ko("err.ui.read-sleeve-t-inputs-1", { label: f.label }) : i18n.ko("err.ui.read-sleeve-t-inputs-2", { label: f.label }));
       v[f.key] = n;
     });
     return { values: v, raw: raw, bad: bad };
@@ -1323,7 +1323,7 @@
       setSleeveNote(sleeveTOn(project) ? "소매 Ⓣ 차단: " + text + " · 완료 불가" : text + " · 이전 소매 유지");
       return false;
     };
-    if (inp.bad) return rejectT("입력 값을 확인하세요(" + inp.bad + ")", "invalid-input");
+    if (inp.bad) return rejectT(i18n.ko("err.ui.apply-sleeve-t-1", { bad: inp.bad }), "invalid-input");
     const r = window.sleeveTApply.apply(project, inp.values);
     if (!r.ok) return rejectT((sleeveTOn(project) ? "" : "소매 Ⓣ 적용 불가: ") + r.text, r.reason);
     clearOtherSleeveLines(project, "T");
@@ -1339,7 +1339,7 @@
       setSleeveNote(sleeveUOn(project) ? "소매 Ⓤ 차단: " + text + " · 완료 불가" : text + " · 이전 소매 유지");
       return false;
     };
-    if (inp.bad) return rejectU("입력 값을 확인하세요(" + inp.bad + ")", "invalid-input");
+    if (inp.bad) return rejectU(i18n.ko("err.ui.apply-sleeve-t-1", { bad: inp.bad }), "invalid-input");
     const r = window.sleeveUApply.apply(project, inp.values);
     if (!r.ok) return rejectU((sleeveUOn(project) ? "" : "소매 Ⓤ 적용 불가: ") + r.text, r.reason);
     clearOtherSleeveLines(project, "U");
@@ -1355,7 +1355,7 @@
       setSleeveNote(sleeveVOn(project) ? "소매 Ⓥ 차단: " + text + " · 완료 불가" : text + " · 이전 소매 유지");
       return false;
     };
-    if (inp.bad) return rejectV("입력 값을 확인하세요(" + inp.bad + ")", "invalid-input");
+    if (inp.bad) return rejectV(i18n.ko("err.ui.apply-sleeve-t-1", { bad: inp.bad }), "invalid-input");
     const r = window.sleeveVApply.apply(project, inp.values);
     if (!r.ok) return rejectV((sleeveVOn(project) ? "" : "소매 Ⓥ 적용 불가: ") + r.text, r.reason);
     clearOtherSleeveLines(project, "V");
@@ -1371,7 +1371,7 @@
       setSleeveNote(sleeveWOn(project) ? "소매 Ⓦ 차단: " + text + " · 완료 불가" : text + " · 이전 소매 유지");
       return false;
     };
-    if (inp.bad) return rejectW("입력 값을 확인하세요(" + inp.bad + ")", "invalid-input");
+    if (inp.bad) return rejectW(i18n.ko("err.ui.apply-sleeve-t-1", { bad: inp.bad }), "invalid-input");
     const r = window.sleeveWApply.apply(project, inp.values);
     if (!r.ok) return rejectW((sleeveWOn(project) ? "" : "소매 Ⓦ 적용 불가: ") + r.text, r.reason);
     clearOtherSleeveLines(project, "W");
@@ -1387,7 +1387,7 @@
       setSleeveNote(sleeveXOn(project) ? "소매 Ⓧ 차단: " + text + " · 완료 불가" : text + " · 이전 소매 유지");
       return false;
     };
-    if (inp.bad) return rejectX("입력 값을 확인하세요(" + inp.bad + ")", "invalid-input");
+    if (inp.bad) return rejectX(i18n.ko("err.ui.apply-sleeve-t-1", { bad: inp.bad }), "invalid-input");
     const r = window.sleeveXApply.apply(project, inp.values);
     if (!r.ok) return rejectX((sleeveXOn(project) ? "" : "소매 Ⓧ 적용 불가: ") + r.text, r.reason);
     clearOtherSleeveLines(project, "X");
@@ -1403,7 +1403,7 @@
       setSleeveNote(sleeveYOn(project) ? "소매 Ⓨ 차단: " + text + " · 완료 불가" : text + " · 이전 소매 유지");
       return false;
     };
-    if (inp.bad) return rejectY("입력 값을 확인하세요(" + inp.bad + ")", "invalid-input");
+    if (inp.bad) return rejectY(i18n.ko("err.ui.apply-sleeve-t-1", { bad: inp.bad }), "invalid-input");
     const r = window.sleeveYApply.apply(project, inp.values);
     if (!r.ok) return rejectY((sleeveYOn(project) ? "" : "소매 Ⓨ 적용 불가: ") + r.text, r.reason);
     clearOtherSleeveLines(project, "Y");
@@ -1419,7 +1419,7 @@
       setSleeveNote(sleeveZOn(project) ? "소매 Ⓩ 차단: " + text + " · 완료 불가" : text + " · 이전 소매 유지");
       return false;
     };
-    if (inp.bad) return rejectZ("입력 값을 확인하세요(" + inp.bad + ")", "invalid-input");
+    if (inp.bad) return rejectZ(i18n.ko("err.ui.apply-sleeve-t-1", { bad: inp.bad }), "invalid-input");
     const r = window.sleeveZApply.apply(project, inp.values);
     if (!r.ok) return rejectZ((sleeveZOn(project) ? "" : "소매 Ⓩ 적용 불가: ") + r.text, r.reason);
     clearOtherSleeveLines(project, "Z");
@@ -1437,7 +1437,7 @@
       return false;
     };
     const el = document.getElementById("inpSleeveQRatio"), raw = el ? String(el.value).trim() : "", v = Number(raw);
-    if (raw === "" || !isFinite(v)) return rejectQ("소매산 높이 비율 값을 확인하세요(" + (raw === "" ? "비어 있음" : "숫자 아님") + ")", "invalid-height-ratio");
+    if (raw === "" || !isFinite(v)) return rejectQ(raw === "" ? i18n.ko("err.ui.apply-sleeve-q-1") : i18n.ko("err.ui.apply-sleeve-q-2"), "invalid-height-ratio");
     const r = window.sleeveQApply.apply(project, { heightRatio: v });
     if (!r.ok) return rejectQ((sleeveQOn(project) ? "" : "소매 Ⓠ 적용 불가: ") + r.text, r.reason);
     clearOtherSleeveLines(project, "Q");
@@ -1453,7 +1453,7 @@
     (rec ? rec.inputs : []).forEach(f => {
       const el = document.getElementById("inpSleeveR_" + f.key), t = el ? String(el.value).trim() : "", n = Number(t);
       raw[f.key] = el ? el.value : null;
-      if (!bad && (t === "" || !isFinite(n))) bad = f.label + " — " + (t === "" ? "비어 있음" : "숫자 아님");
+      if (!bad && (t === "" || !isFinite(n))) bad = (t === "" ? i18n.ko("err.ui.read-sleeve-t-inputs-1", { label: f.label }) : i18n.ko("err.ui.read-sleeve-t-inputs-2", { label: f.label }));
       v[f.key] = n;
     });
     return { values: v, raw: raw, bad: bad };
@@ -1465,7 +1465,7 @@
     (rec ? rec.inputs : []).forEach(f => {
       const el = document.getElementById("inpSleeveS_" + f.key), t = el ? String(el.value).trim() : "", n = Number(t);
       raw[f.key] = el ? el.value : null;
-      if (!bad && (t === "" || !isFinite(n))) bad = f.label + " — " + (t === "" ? "비어 있음" : "숫자 아님");
+      if (!bad && (t === "" || !isFinite(n))) bad = (t === "" ? i18n.ko("err.ui.read-sleeve-t-inputs-1", { label: f.label }) : i18n.ko("err.ui.read-sleeve-t-inputs-2", { label: f.label }));
       v[f.key] = n;
     });
     return { values: v, raw: raw, bad: bad };
@@ -1477,7 +1477,7 @@
       setSleeveNote(sleeveSOn(project) ? "소매 Ⓢ 차단: " + text + " · 완료 불가" : text + " · 이전 소매 유지");
       return false;
     };
-    if (inp.bad) return rejectS("입력 값을 확인하세요(" + inp.bad + ")", "invalid-input");
+    if (inp.bad) return rejectS(i18n.ko("err.ui.apply-sleeve-t-1", { bad: inp.bad }), "invalid-input");
     const r = window.sleeveSApply.apply(project, inp.values);
     if (!r.ok) return rejectS((sleeveSOn(project) ? "" : "소매 Ⓢ 적용 불가: ") + r.text, r.reason);
     clearOtherSleeveLines(project, "S");
@@ -1493,7 +1493,7 @@
       setSleeveNote(sleeveROn(project) ? "소매 Ⓡ 차단: " + text + " · 완료 불가" : text + " · 이전 소매 유지");
       return false;
     };
-    if (inp.bad) return rejectR("입력 값을 확인하세요(" + inp.bad + ")", "invalid-input");
+    if (inp.bad) return rejectR(i18n.ko("err.ui.apply-sleeve-t-1", { bad: inp.bad }), "invalid-input");
     const r = window.sleeveRApply.apply(project, inp.values);
     if (!r.ok) return rejectR((sleeveROn(project) ? "" : "소매 Ⓡ 적용 불가: ") + r.text, r.reason);
     clearOtherSleeveLines(project, "R");
@@ -1511,9 +1511,9 @@
       return false;
     };
     const len = readNum("inpSleeveLength", 10, 90);
-    if (!len.valid || !(len.v > 0)) return rejectP("소매길이 10–90 범위를 확인하세요", "invalid-sleeve-length");
+    if (!len.valid || !(len.v > 0)) return rejectP(i18n.ko("err.ui.apply-sleeve-i-1"), "invalid-sleeve-length");
     const k = readPos("inpSleevePFlare");
-    if (!k.valid) return rejectP("플레어 계수 값을 확인하세요(" + k.why + ")", "invalid-flare-ratio");
+    if (!k.valid) return rejectP(i18n.ko("err.ui.apply-sleeve-p-1", { why: k.why }), "invalid-flare-ratio");
     const r = window.sleevePApply.apply(project, { sleeveLengthCm: len.v, flareRatio: k.v });
     if (!r.ok) return rejectP((sleevePOn(project) ? "" : "소매 Ⓟ 적용 불가: ") + r.text, r.reason);
     clearOtherSleeveLines(project, "P");
@@ -1533,11 +1533,11 @@
       return false;
     };
     const len = readNum("inpSleeveLength", 10, 90);
-    if (!len.valid || !(len.v > 0)) return rejectO("소매길이 10–90 범위를 확인하세요", "invalid-sleeve-length");
+    if (!len.valid || !(len.v > 0)) return rejectO(i18n.ko("err.ui.apply-sleeve-i-1"), "invalid-sleeve-length");
     const p = { sleeveLengthCm: len.v };
     for (const f of SLEEVE_O_FIELDS) {
       const v = readPos(f[1]);
-      if (!v.valid) return rejectO(f[2] + " 값을 확인하세요(" + v.why + ")", "invalid-input");
+      if (!v.valid) return rejectO(i18n.ko("err.ui.apply-sleeve-o-1", { f: f[2], why: v.why }), "invalid-input");
       p[f[0]] = v.v;
     }
     const r = window.sleeveOApply.apply(project, p);
@@ -1559,11 +1559,11 @@
       return false;
     };
     const len = readNum("inpSleeveLength", 10, 90);
-    if (!len.valid || !(len.v > 0)) return rejectN("소매길이 10–90 범위를 확인하세요", "invalid-sleeve-length");
+    if (!len.valid || !(len.v > 0)) return rejectN(i18n.ko("err.ui.apply-sleeve-i-1"), "invalid-sleeve-length");
     const p = { sleeveLengthCm: len.v };
     for (const f of SLEEVE_N_FIELDS) {
       const v = readPos(f[1]);
-      if (!v.valid) return rejectN(f[2] + " 값을 확인하세요(" + v.why + ")", "invalid-input");
+      if (!v.valid) return rejectN(i18n.ko("err.ui.apply-sleeve-o-1", { f: f[2], why: v.why }), "invalid-input");
       p[f[0]] = v.v;
     }
     const r = window.sleeveNApply.apply(project, p);
@@ -1582,11 +1582,11 @@
       return false;
     };
     const len = readNum("inpSleeveLength", 10, 90);
-    if (!len.valid || !(len.v > 0)) return rejectM("소매길이 10–90 범위를 확인하세요", "invalid-sleeve-length");
+    if (!len.valid || !(len.v > 0)) return rejectM(i18n.ko("err.ui.apply-sleeve-i-1"), "invalid-sleeve-length");
     const arm = readPos("inpSleeveUpperArm");
-    if (!arm.valid) return rejectM("위팔 둘레 값을 확인하세요(" + arm.why + ")", "invalid-upper-arm");
+    if (!arm.valid) return rejectM(i18n.ko("err.ui.apply-sleeve-m-1", { why: arm.why }), "invalid-upper-arm");
     const re = document.getElementById("inpSleeveRise"), rraw = re ? String(re.value).trim() : "", rise = Number(rraw);
-    if (rraw === "" || !isFinite(rise) || rise < 0) return rejectM("소매산 상승 값을 확인하세요(0 이상)", "invalid-rise");
+    if (rraw === "" || !isFinite(rise) || rise < 0) return rejectM(i18n.ko("err.ui.apply-sleeve-j-1"), "invalid-rise");
     const r = window.sleeveMApply.apply(project, { sleeveLengthCm: len.v, upperArmCm: arm.v, riseCm: rise });
     if (!r.ok) return rejectM((sleeveMOn(project) ? "" : "소매 Ⓜ 적용 불가: ") + r.text, r.reason);
     clearOtherSleeveLines(project, "M");
@@ -1603,9 +1603,9 @@
       return false;
     };
     const len = readNum("inpSleeveLength", 10, 90);
-    if (!len.valid || !(len.v > 0)) return rejectL("소매길이 10–90 범위를 확인하세요", "invalid-sleeve-length");
+    if (!len.valid || !(len.v > 0)) return rejectL(i18n.ko("err.ui.apply-sleeve-i-1"), "invalid-sleeve-length");
     const arm = readPos("inpSleeveUpperArm");
-    if (!arm.valid) return rejectL("위팔 둘레 값을 확인하세요(" + arm.why + ")", "invalid-upper-arm");
+    if (!arm.valid) return rejectL(i18n.ko("err.ui.apply-sleeve-m-1", { why: arm.why }), "invalid-upper-arm");
     const r = window.sleeveLApply.apply(project, { sleeveLengthCm: len.v, upperArmCm: arm.v });
     if (!r.ok) return rejectL((sleeveLOn(project) ? "" : "소매 Ⓛ 적용 불가: ") + r.text, r.reason);
     clearOtherSleeveLines(project, "L");
@@ -1646,11 +1646,11 @@
       return false;
     };
     const len = readNum("inpSleeveLength", 10, 90);
-    if (!len.valid || !(len.v > 0)) return rejectK("소매길이 10–90 범위를 확인하세요", "invalid-sleeve-length");
+    if (!len.valid || !(len.v > 0)) return rejectK(i18n.ko("err.ui.apply-sleeve-i-1"), "invalid-sleeve-length");
     const palm = readPos("inpSleeveHPalm");
-    if (!palm.valid) return rejectK("손바닥 둘레 값을 확인하세요(" + palm.why + ")", "invalid-palm");
+    if (!palm.valid) return rejectK(i18n.ko("err.ui.apply-sleeve-i-2", { why: palm.why }), "invalid-palm");
     const re = document.getElementById("inpSleeveRise"), rraw = re ? String(re.value).trim() : "", rise = Number(rraw);
-    if (rraw === "" || !isFinite(rise) || rise < 0) return rejectK("소매산 상승 값을 확인하세요(0 이상)", "invalid-rise");
+    if (rraw === "" || !isFinite(rise) || rise < 0) return rejectK(i18n.ko("err.ui.apply-sleeve-j-1"), "invalid-rise");
     const r = window.sleeveKApply.apply(project, { sleeveLengthCm: len.v, palmCircumferenceCm: palm.v, riseCm: rise });
     if (!r.ok) return rejectK((sleeveKOn(project) ? "" : "소매 Ⓚ 적용 불가: ") + r.text, r.reason);
     clearOtherSleeveLines(project, "K");
@@ -1662,9 +1662,9 @@
   // Ⓗ 입력(김님 확정 기본값, 모두 수정 가능): 손바닥 둘레(기본 21) · ★ 가운데 내림(기본 3.5). 빈 값·0 이하는 거부(기본값으로 바꾸지 않는다). 상한은 엔진 기하 가드.
   function readPos(id) {
     const el = document.getElementById(id), raw = el ? String(el.value).trim() : "";
-    if (raw === "") return { v: null, valid: false, why: "비어 있음" };
+    if (raw === "") return { v: null, valid: false, why: i18n.ko("err.ui.read-pos-1") };
     const v = Number(raw);
-    return { v: v, valid: isFinite(v) && v > 0, why: "0 초과" };
+    return { v: v, valid: isFinite(v) && v > 0, why: i18n.ko("err.ui.read-pos-2") };
   }
   function applySleeveH(project) {
     const rejectH = (text, reason) => {
@@ -1673,13 +1673,13 @@
       return false;
     };
     const len = readNum("inpSleeveLength", 10, 90);
-    if (!len.valid || !(len.v > 0)) return rejectH("소매길이 10–90 범위를 확인하세요", "invalid-sleeve-length");
+    if (!len.valid || !(len.v > 0)) return rejectH(i18n.ko("err.ui.apply-sleeve-i-1"), "invalid-sleeve-length");
     const el = readElbow();
-    if (!el.valid) return rejectH("팔꿈치 길이 EL 값을 확인하세요(" + el.why + ")", "invalid-elbow-length");
+    if (!el.valid) return rejectH(i18n.ko("err.ui.apply-sleeve-h-1", { why: el.why }), "invalid-elbow-length");
     const palm = readPos("inpSleeveHPalm");
-    if (!palm.valid) return rejectH("손바닥 둘레 값을 확인하세요(" + palm.why + ")", "invalid-palm");
+    if (!palm.valid) return rejectH(i18n.ko("err.ui.apply-sleeve-i-2", { why: palm.why }), "invalid-palm");
     const drop = readPos("inpSleeveDrop");
-    if (!drop.valid) return rejectH("★(가운데 내림) 값을 확인하세요(" + drop.why + ")", "invalid-drop");
+    if (!drop.valid) return rejectH(i18n.ko("err.ui.apply-sleeve-h-2", { why: drop.why }), "invalid-drop");
     const h = window.sleeveHApply.apply(project, { sleeveLengthCm: len.v, elbowLengthCm: el.v, palmCircumferenceCm: palm.v, dropCm: drop.v });
     if (!h.ok) return rejectH((sleeveHOn(project) ? "" : "소매 Ⓗ 적용 불가: ") + h.text, h.reason);
     clearOtherSleeveLines(project, "H");
@@ -1691,9 +1691,9 @@
   // ★(Ⓖ 입력, 가운데 상승): 빈 값·0 이하는 거부. 상한은 책 규칙이 아니라 엔진 기하 가드가 판정한다.
   function readStar() {
     const el = document.getElementById("inpSleeveStar"), raw = el ? String(el.value).trim() : "";
-    if (raw === "") return { v: null, valid: false, why: "비어 있음" };
+    if (raw === "") return { v: null, valid: false, why: i18n.ko("err.ui.read-pos-1") };
     const v = Number(raw);
-    return { v: v, valid: isFinite(v) && v > 0, why: "0 초과" };
+    return { v: v, valid: isFinite(v) && v > 0, why: i18n.ko("err.ui.read-pos-2") };
   }
   // Ⓖ 적용 — Ⓕ 와 같은 결 + ★. 턱 분량은 Ⓖ 에서 2cm 이하(책 본문).
   function applySleeveG(project) {
@@ -1703,11 +1703,11 @@
       return false;
     };
     const len = readNum("inpSleeveLength", 10, 90);
-    if (!len.valid || !(len.v > 0)) return rejectG("소매길이 10–90 범위를 확인하세요", "invalid-sleeve-length");
+    if (!len.valid || !(len.v > 0)) return rejectG(i18n.ko("err.ui.apply-sleeve-i-1"), "invalid-sleeve-length");
     const tk = readTuck();
-    if (!tk.valid || tk.v > 2) return rejectG("턱 분량 값을 확인하세요(Ⓖ: 0 초과 2 이하)", "invalid-tuck");
+    if (!tk.valid || tk.v > 2) return rejectG(i18n.ko("err.ui.apply-sleeve-g-1"), "invalid-tuck");
     const st = readStar();
-    if (!st.valid) return rejectG("★ 값을 확인하세요(" + st.why + ")", "invalid-star");
+    if (!st.valid) return rejectG(i18n.ko("err.ui.apply-sleeve-g-2", { why: st.why }), "invalid-star");
     const g = window.sleeveGApply.apply(project, { sleeveLengthCm: len.v, tuckCm: tk.v, starCm: st.v });
     if (!g.ok) return rejectG((sleeveGOn(project) ? "" : "소매 Ⓖ 적용 불가: ") + g.text, g.reason);
     clearOtherSleeveLines(project, "G");
@@ -1719,9 +1719,9 @@
   // 턱 분량(Ⓕ 입력, 각 턱): 빈 값·0 이하·3 초과는 거부(기본값으로 바꾸지 않는다). 책: 1곳 3cm 가 최대, 도해 1.5.
   function readTuck() {
     const el = document.getElementById("inpSleeveTuck"), raw = el ? String(el.value).trim() : "";
-    if (raw === "") return { v: null, valid: false, why: "비어 있음" };
+    if (raw === "") return { v: null, valid: false, why: i18n.ko("err.ui.read-pos-1") };
     const v = Number(raw);
-    return { v: v, valid: isFinite(v) && v > 0 && v <= 3, why: "0 초과 3 이하" };
+    return { v: v, valid: isFinite(v) && v > 0 && v <= 3, why: i18n.ko("err.ui.read-tuck-1") };
   }
   // Ⓕ 적용 — Ⓔ 와 같은 결 + 턱 분량.
   function applySleeveF(project) {
@@ -1731,9 +1731,9 @@
       return false;
     };
     const len = readNum("inpSleeveLength", 10, 90);
-    if (!len.valid || !(len.v > 0)) return rejectF("소매길이 10–90 범위를 확인하세요", "invalid-sleeve-length");
+    if (!len.valid || !(len.v > 0)) return rejectF(i18n.ko("err.ui.apply-sleeve-i-1"), "invalid-sleeve-length");
     const tk = readTuck();
-    if (!tk.valid) return rejectF("턱 분량 값을 확인하세요(" + tk.why + ")", "invalid-tuck");
+    if (!tk.valid) return rejectF(i18n.ko("err.ui.apply-sleeve-f-1", { why: tk.why }), "invalid-tuck");
     const f = window.sleeveFApply.apply(project, { sleeveLengthCm: len.v, tuckCm: tk.v });
     if (!f.ok) return rejectF((sleeveFOn(project) ? "" : "소매 Ⓕ 적용 불가: ") + f.text, f.reason);
     clearOtherSleeveLines(project, "F");
@@ -1750,7 +1750,7 @@
       return false;
     };
     const len = readNum("inpSleeveLength", 10, 90);
-    if (!len.valid || !(len.v > 0)) return rejectE("소매길이 10–90 범위를 확인하세요", "invalid-sleeve-length");
+    if (!len.valid || !(len.v > 0)) return rejectE(i18n.ko("err.ui.apply-sleeve-i-1"), "invalid-sleeve-length");
     const e = window.sleeveEApply.apply(project, { sleeveLengthCm: len.v });
     if (!e.ok) return rejectE((sleeveEOn(project) ? "" : "소매 Ⓔ 적용 불가: ") + e.text, e.reason);
     clearOtherSleeveLines(project, "E");
@@ -1767,7 +1767,7 @@
       return false;
     };
     const len = readNum("inpSleeveLength", 10, 90);
-    if (!len.valid || !(len.v > 0)) return rejectD("소매길이 10–90 범위를 확인하세요", "invalid-sleeve-length");
+    if (!len.valid || !(len.v > 0)) return rejectD(i18n.ko("err.ui.apply-sleeve-i-1"), "invalid-sleeve-length");
     const d = window.sleeveDApply.apply(project, { sleeveLengthCm: len.v });
     if (!d.ok) return rejectD((sleeveDOn(project) ? "" : "소매 Ⓓ 적용 불가: ") + d.text, d.reason);
     clearOtherSleeveLines(project, "D");
@@ -1779,9 +1779,9 @@
   // 팔꿈치 길이 EL(Ⓒ 입력): 빈 값·0 이하·범위 밖은 거부(기본값으로 바꾸지 않는다). 엔진 지원 범위(EL 아래 길이·아랫점 위치 등)는 엔진이 다시 검증한다.
   function readElbow() {
     const el = document.getElementById("inpSleeveElbow"), raw = el ? String(el.value).trim() : "";
-    if (raw === "") return { v: null, valid: false, why: "비어 있음" };
+    if (raw === "") return { v: null, valid: false, why: i18n.ko("err.ui.read-pos-1") };
     const v = Number(raw);
-    return { v: v, valid: isFinite(v) && v >= 10 && v <= 60, why: "10–60 범위" };
+    return { v: v, valid: isFinite(v) && v >= 10 && v <= 60, why: i18n.ko("err.ui.read-elbow-1") };
   }
   // Ⓐ 의 팔꿈치선 EL(선택 · 표시선): 빈 값 = EL 안 그림 · 값이 있으면 10–60 범위만 받는다(기본 31.4 = 입력칸 초깃값). 본체 길이 안에 안 들어가면(짧은 소매) sleeveAApply 가 EL 만 뺀다.
   function readElbowA() {
@@ -1797,9 +1797,9 @@
       return false;
     };
     const len = readNum("inpSleeveLength", 10, 90);
-    if (!len.valid || !(len.v > 0)) return rejectC("소매길이 10–90 범위를 확인하세요", "invalid-sleeve-length");
+    if (!len.valid || !(len.v > 0)) return rejectC(i18n.ko("err.ui.apply-sleeve-i-1"), "invalid-sleeve-length");
     const el = readElbow();
-    if (!el.valid) return rejectC("팔꿈치 길이 EL 값을 확인하세요(" + el.why + ")", "invalid-elbow-length");
+    if (!el.valid) return rejectC(i18n.ko("err.ui.apply-sleeve-h-1", { why: el.why }), "invalid-elbow-length");
     const c = window.sleeveCApply.apply(project, { sleeveLengthCm: len.v, elbowLengthCm: el.v });
     if (!c.ok) return rejectC((sleeveCOn(project) ? "" : "소매 Ⓒ 적용 불가: ") + c.text, c.reason);
     clearOtherSleeveLines(project, "C");   // 기본/Ⓐ/Ⓑ/Ⓒ 배타 — geometry.sleeve 는 Ⓒ 가 이미 덮어씀
@@ -2174,7 +2174,7 @@
   function sleeveCapInvalid(project) { const d = project && project.working && project.working.sleeveDraft; return !!(d && d.capInvalid); }
   // 무효 사유(사용자 확정 문구).
   function capInvalidReasonStr(reason) {
-    const m = { "cap-order": "소매산 순서가 잘못됨", "self-intersection": "소매산이 자기 교차함", "no-cap-line": "진동밑 연결이 끊김", "cap-split": "SP 분할을 측정할 수 없음", "cap-unmeasured": "SP 분할을 측정할 수 없음" };
+    const m = { "cap-order": t("err.ui.cap-order"), "self-intersection": t("err.ui.self-intersection-2"), "no-cap-line": t("err.ui.no-cap-line"), "cap-split": t("err.ui.cap-split"), "cap-unmeasured": t("err.ui.cap-split") };
     return m[reason] || "소매산 편집이 유효하지 않음";
   }
   // body apply / 재완료 후 재파생. ★ 조건부 hash 규칙(사용자 확정): lower 는 재사용, cap 은 완료본
@@ -2739,21 +2739,21 @@
 
   // ── 소매 모양 완료 체크포인트(S5, sleeveCheckpoint) ──
   function sleeveCPFailStr(reason) {
-    const m = { "no-bodice": "몸판 완료 필요", "bodice-stale": "몸판 변경됨 · 다시 완료 필요", "no-sleeve": "소매를 먼저 적용",
-      "source-mismatch": "소매 출처가 몸판 완료본과 다름", "cap-invalid": "소매산 편집 무효", "manual-line-missing": "관리형 소매산 선 없음",
-      "cap-unmeasured": "소매산 앞·뒤 분리 불가",
-      "manual-edit-base-stale": "수동 외곽 수정의 원래 소매가 지금 소매 입력·몸판과 다름 · 소매를 다시 적용하세요(수정은 해제됨)", "manual-edit-base-invalid": "수동 외곽 수정의 원래 소매 기록이 맞지 않음",
-      "manual-edit-replay-mismatch": "수동 외곽 수정 기록을 다시 적용한 결과가 지금 소매와 다름", "edit-base-hash": "소매 확인 실패 · 소매 라인을 다시 적용하세요", "manual-edit-split-moved": "수정 후 소매산 분할점(SP)이 달라짐", "self-intersection": "소매 형상이 교차함", "ease-unmeasured": "이세 측정 불가", "no-project": "프로젝트 없음",
-      "sleeve-a-blocked": "소매 Ⓐ 차단 중(위 사유 확인) · 몸판을 확인하거나 원형 소매로 돌아가기",
-      "sleeve-x-blocked": "소매 Ⓧ 차단 중(위 사유 확인) · 입력·몸판을 확인하거나 원형 소매로 돌아가기", "sleeve-z-blocked": "소매 Ⓩ 차단 중(위 사유 확인) · 입력·몸판을 확인하거나 원형 소매로 돌아가기", "sleeve-z-redraft-failed": "소매 Ⓩ 를 다시 제도할 수 없음", "sleeve-z-geometry-mismatch": "소매 형상이 Ⓩ 제도 결과와 다름 · 소매 라인 다시 적용", "sleeve-y-blocked": "소매 Ⓨ 차단 중(위 사유 확인) · 입력·몸판을 확인하거나 원형 소매로 돌아가기", "sleeve-y-redraft-failed": "소매 Ⓨ 를 다시 제도할 수 없음", "sleeve-y-geometry-mismatch": "소매 형상이 Ⓨ 제도 결과와 다름 · 소매 라인 다시 적용", "sleeve-piece-unexpected": "Ⓨ 는 별도 소매 조각이 없어야 함 · 소매 라인 다시 적용", "sleeve-x-redraft-failed": "소매 Ⓧ 를 다시 제도할 수 없음", "sleeve-x-geometry-mismatch": "소매 형상이 Ⓧ 제도 결과와 다름 · 소매 라인 다시 적용", "gusset-missing": "덧천 형상이 없음 · 소매 라인 다시 적용", "derived-bodice-missing": "몸판 일체형 파생 형상이 없음 · 다시 적용",
-      "sleeve-w-blocked": "소매 Ⓦ 차단 중(위 사유 확인) · 입력·몸판을 확인하거나 원형 소매로 돌아가기", "sleeve-w-redraft-failed": "소매 Ⓦ 를 다시 제도할 수 없음", "sleeve-w-geometry-mismatch": "소매 형상이 Ⓦ 제도 결과와 다름 · 소매 라인 다시 적용", "sleeve-preset-unsupported": "지원하지 않는 소매 라인",
-      "invalid-sleeve-length": "소매길이 값 확인", "sleeve-a-redraft-failed": "소매 Ⓐ 를 다시 제도할 수 없음", "sleeve-a-geometry-mismatch": "소매 형상이 Ⓐ 제도 결과와 다름 · 소매 라인 다시 적용",
-      "no-module": "소매 Ⓐ·Ⓑ·Ⓒ 모듈을 불러오지 못함",
-      "sleeve-b-blocked": "소매 Ⓑ 차단 중(위 사유 확인) · 몸판을 확인하거나 원형 소매로 돌아가기", "sleeve-b-redraft-failed": "소매 Ⓑ 를 다시 제도할 수 없음",
-      "sleeve-b-geometry-mismatch": "소매 형상이 Ⓑ 제도 결과와 다름 · 소매 라인 다시 적용", "invalid-palm-circumference": "손바닥 둘레 값 확인",
-      "sleeve-line-conflict": "소매 Ⓐ·Ⓑ·Ⓒ 중 둘 이상이 함께 켜져 있음 · 소매 라인 다시 적용",
-      "sleeve-c-blocked": "소매 Ⓒ 차단 중(위 사유 확인) · 입력을 고쳐 다시 적용하거나 원형 소매로 돌아가기", "sleeve-c-redraft-failed": "소매 Ⓒ 를 다시 제도할 수 없음",
-      "sleeve-c-geometry-mismatch": "소매 형상이 Ⓒ 제도 결과와 다름 · 소매 라인 다시 적용", "sleeve-d-blocked": "소매 Ⓓ 차단 중(위 사유 확인) · 입력을 고쳐 다시 적용하거나 원형 소매로 돌아가기", "sleeve-d-redraft-failed": "소매 Ⓓ 를 다시 제도할 수 없음", "sleeve-d-geometry-mismatch": "소매 형상이 Ⓓ 제도 결과와 다름 · 소매 라인 다시 적용", "sleeve-e-blocked": "소매 Ⓔ 차단 중(위 사유 확인) · 입력을 고쳐 다시 적용하거나 원형 소매로 돌아가기", "sleeve-e-redraft-failed": "소매 Ⓔ 를 다시 제도할 수 없음", "sleeve-e-geometry-mismatch": "소매 형상이 Ⓔ 제도 결과와 다름 · 소매 라인 다시 적용", "sleeve-f-blocked": "소매 Ⓕ 차단 중(위 사유 확인) · 입력을 고쳐 다시 적용하거나 원형 소매로 돌아가기", "sleeve-f-redraft-failed": "소매 Ⓕ 를 다시 제도할 수 없음", "sleeve-f-geometry-mismatch": "소매 형상이 Ⓕ 제도 결과와 다름 · 소매 라인 다시 적용", "invalid-tuck": "턱 분량 값 확인(Ⓕ 3 이하 · Ⓖ 2 이하)", "sleeve-g-blocked": "소매 Ⓖ 차단 중(위 사유 확인) · 입력을 고쳐 다시 적용하거나 원형 소매로 돌아가기", "sleeve-g-redraft-failed": "소매 Ⓖ 를 다시 제도할 수 없음", "sleeve-g-geometry-mismatch": "소매 형상이 Ⓖ 제도 결과와 다름 · 소매 라인 다시 적용", "invalid-star": "★ 값 확인(0 초과)", "sleeve-h-blocked": "소매 Ⓗ 차단 중(위 사유 확인) · 입력을 고쳐 다시 적용하거나 원형 소매로 돌아가기", "sleeve-h-redraft-failed": "소매 Ⓗ 를 다시 제도할 수 없음", "sleeve-h-geometry-mismatch": "소매 형상이 Ⓗ 제도 결과와 다름 · 소매 라인 다시 적용", "sleeve-i-blocked": "소매 Ⓘ 차단 중(위 사유 확인) · 입력을 고쳐 다시 적용하거나 원형 소매로 돌아가기", "sleeve-j-blocked": "소매 Ⓙ 차단 중(위 사유 확인) · 입력을 고쳐 다시 적용하거나 원형 소매로 돌아가기", "sleeve-j-redraft-failed": "소매 Ⓙ 를 다시 제도할 수 없음", "sleeve-j-geometry-mismatch": "소매 형상이 Ⓙ 제도 결과와 다름 · 소매 라인 다시 적용", "sleeve-k-blocked": "소매 Ⓚ 차단 중(위 사유 확인) · 입력을 고쳐 다시 적용하거나 원형 소매로 돌아가기", "sleeve-k-redraft-failed": "소매 Ⓚ 를 다시 제도할 수 없음", "sleeve-k-geometry-mismatch": "소매 형상이 Ⓚ 제도 결과와 다름 · 소매 라인 다시 적용", "sleeve-l-blocked": "소매 Ⓛ 차단 중(위 사유 확인) · 입력을 고쳐 다시 적용하거나 원형 소매로 돌아가기", "sleeve-l-redraft-failed": "소매 Ⓛ 를 다시 제도할 수 없음", "sleeve-l-geometry-mismatch": "소매 형상이 Ⓛ 제도 결과와 다름 · 소매 라인 다시 적용", "sleeve-m-blocked": "소매 Ⓜ 차단 중(위 사유 확인) · 입력을 고쳐 다시 적용하거나 원형 소매로 돌아가기", "sleeve-m-redraft-failed": "소매 Ⓜ 를 다시 제도할 수 없음", "sleeve-m-geometry-mismatch": "소매 형상이 Ⓜ 제도 결과와 다름 · 소매 라인 다시 적용", "sleeve-n-blocked": "소매 Ⓝ 차단 중(위 사유 확인) · 입력을 고쳐 다시 적용하거나 원형 소매로 돌아가기", "sleeve-n-redraft-failed": "소매 Ⓝ 를 다시 제도할 수 없음", "sleeve-n-geometry-mismatch": "소매 형상이 Ⓝ 제도 결과와 다름 · 소매 라인 다시 적용", "hem-unmeasured": "소맷부리 길이를 잴 수 없음", "hem-length-mismatch": "소맷부리 실측 길이가 Ⓝ 제도 결과와 다름 · 소매 라인 다시 적용", "sleeve-o-blocked": "소매 Ⓞ 차단 중(위 사유 확인) · 입력을 고쳐 다시 적용하거나 원형 소매로 돌아가기", "sleeve-o-redraft-failed": "소매 Ⓞ 를 다시 제도할 수 없음", "sleeve-o-geometry-mismatch": "소매 형상이 Ⓞ 제도 결과와 다름 · 소매 라인 다시 적용", "length-mismatch": "실측 길이가 제도 결과와 다름 · 소매 라인 다시 적용", "sleeve-p-blocked": "소매 Ⓟ 차단 중(위 사유 확인) · 입력을 고쳐 다시 적용하거나 원형 소매로 돌아가기", "sleeve-p-redraft-failed": "소매 Ⓟ 를 다시 제도할 수 없음", "sleeve-p-geometry-mismatch": "소매 형상이 Ⓟ 제도 결과와 다름 · 소매 라인 다시 적용", "sleeve-q-blocked": "소매 Ⓠ 차단 중(위 사유 확인) · 입력을 고쳐 다시 적용하거나 원형 소매로 돌아가기", "sleeve-q-redraft-failed": "소매 Ⓠ 를 다시 제도할 수 없음", "sleeve-q-geometry-mismatch": "소매 형상이 Ⓠ 제도 결과와 다름 · 소매 라인 다시 적용", "sleeve-i-redraft-failed": "소매 Ⓘ 를 다시 제도할 수 없음", "sleeve-i-geometry-mismatch": "소매 형상이 Ⓘ 제도 결과와 다름 · 소매 라인 다시 적용", "invalid-elbow-length": "팔꿈치 길이 EL 값 확인" };
+    const m = { "no-bodice": t("err.ui.no-bodice-2"), "bodice-stale": t("err.ui.bodice-stale-2"), "no-sleeve": t("err.ui.no-sleeve-2"),
+      "source-mismatch": t("err.ui.source-mismatch-2"), "cap-invalid": t("err.ui.cap-invalid-2"), "manual-line-missing": t("err.ui.manual-line-missing"),
+      "cap-unmeasured": t("err.ui.cap-unmeasured-2"),
+      "manual-edit-base-stale": t("err.ui.manual-edit-base-stale"), "manual-edit-base-invalid": t("err.ui.manual-edit-base-invalid"),
+      "manual-edit-replay-mismatch": t("err.ui.manual-edit-replay-mismatch"), "edit-base-hash": t("err.ui.edit-base-hash"), "manual-edit-split-moved": t("err.ui.manual-edit-split-moved"), "self-intersection": t("err.ui.self-intersection-3"), "ease-unmeasured": t("err.ui.ease-unmeasured"), "no-project": t("err.ui.no-project"),
+      "sleeve-a-blocked": t("err.ui.sleeve-a-blocked"),
+      "sleeve-x-blocked": t("err.ui.sleeve-x-blocked"), "sleeve-z-blocked": t("err.ui.sleeve-z-blocked"), "sleeve-z-redraft-failed": t("err.ui.sleeve-z-redraft-failed"), "sleeve-z-geometry-mismatch": t("err.ui.sleeve-z-geometry-mismatch"), "sleeve-y-blocked": t("err.ui.sleeve-y-blocked"), "sleeve-y-redraft-failed": t("err.ui.sleeve-y-redraft-failed"), "sleeve-y-geometry-mismatch": t("err.ui.sleeve-y-geometry-mismatch"), "sleeve-piece-unexpected": t("err.ui.sleeve-piece-unexpected"), "sleeve-x-redraft-failed": t("err.ui.sleeve-x-redraft-failed"), "sleeve-x-geometry-mismatch": t("err.ui.sleeve-x-geometry-mismatch"), "gusset-missing": t("err.ui.gusset-missing"), "derived-bodice-missing": t("err.ui.derived-bodice-missing"),
+      "sleeve-w-blocked": t("err.ui.sleeve-w-blocked"), "sleeve-w-redraft-failed": t("err.ui.sleeve-w-redraft-failed"), "sleeve-w-geometry-mismatch": t("err.ui.sleeve-w-geometry-mismatch"), "sleeve-preset-unsupported": t("err.ui.sleeve-preset-unsupported"),
+      "invalid-sleeve-length": t("err.ui.invalid-length"), "sleeve-a-redraft-failed": t("err.ui.sleeve-a-redraft-failed"), "sleeve-a-geometry-mismatch": t("err.ui.sleeve-a-geometry-mismatch"),
+      "no-module": t("err.ui.no-module"),
+      "sleeve-b-blocked": t("err.ui.sleeve-b-blocked"), "sleeve-b-redraft-failed": t("err.ui.sleeve-b-redraft-failed"),
+      "sleeve-b-geometry-mismatch": t("err.ui.sleeve-b-geometry-mismatch"), "invalid-palm-circumference": t("err.ui.invalid-palm-circumference"),
+      "sleeve-line-conflict": t("err.ui.sleeve-line-conflict"),
+      "sleeve-c-blocked": t("err.ui.sleeve-c-blocked"), "sleeve-c-redraft-failed": t("err.ui.sleeve-c-redraft-failed"),
+      "sleeve-c-geometry-mismatch": t("err.ui.sleeve-c-geometry-mismatch"), "sleeve-d-blocked": t("err.ui.sleeve-d-blocked"), "sleeve-d-redraft-failed": t("err.ui.sleeve-d-redraft-failed"), "sleeve-d-geometry-mismatch": t("err.ui.sleeve-d-geometry-mismatch"), "sleeve-e-blocked": t("err.ui.sleeve-e-blocked"), "sleeve-e-redraft-failed": t("err.ui.sleeve-e-redraft-failed"), "sleeve-e-geometry-mismatch": t("err.ui.sleeve-e-geometry-mismatch"), "sleeve-f-blocked": t("err.ui.sleeve-f-blocked"), "sleeve-f-redraft-failed": t("err.ui.sleeve-f-redraft-failed"), "sleeve-f-geometry-mismatch": t("err.ui.sleeve-f-geometry-mismatch"), "invalid-tuck": t("err.ui.invalid-tuck"), "sleeve-g-blocked": t("err.ui.sleeve-g-blocked"), "sleeve-g-redraft-failed": t("err.ui.sleeve-g-redraft-failed"), "sleeve-g-geometry-mismatch": t("err.ui.sleeve-g-geometry-mismatch"), "invalid-star": t("err.ui.invalid-star"), "sleeve-h-blocked": t("err.ui.sleeve-h-blocked"), "sleeve-h-redraft-failed": t("err.ui.sleeve-h-redraft-failed"), "sleeve-h-geometry-mismatch": t("err.ui.sleeve-h-geometry-mismatch"), "sleeve-i-blocked": t("err.ui.sleeve-i-blocked"), "sleeve-j-blocked": t("err.ui.sleeve-j-blocked"), "sleeve-j-redraft-failed": t("err.ui.sleeve-j-redraft-failed"), "sleeve-j-geometry-mismatch": t("err.ui.sleeve-j-geometry-mismatch"), "sleeve-k-blocked": t("err.ui.sleeve-k-blocked"), "sleeve-k-redraft-failed": t("err.ui.sleeve-k-redraft-failed"), "sleeve-k-geometry-mismatch": t("err.ui.sleeve-k-geometry-mismatch"), "sleeve-l-blocked": t("err.ui.sleeve-l-blocked"), "sleeve-l-redraft-failed": t("err.ui.sleeve-l-redraft-failed"), "sleeve-l-geometry-mismatch": t("err.ui.sleeve-l-geometry-mismatch"), "sleeve-m-blocked": t("err.ui.sleeve-m-blocked"), "sleeve-m-redraft-failed": t("err.ui.sleeve-m-redraft-failed"), "sleeve-m-geometry-mismatch": t("err.ui.sleeve-m-geometry-mismatch"), "sleeve-n-blocked": t("err.ui.sleeve-n-blocked"), "sleeve-n-redraft-failed": t("err.ui.sleeve-n-redraft-failed"), "sleeve-n-geometry-mismatch": t("err.ui.sleeve-n-geometry-mismatch"), "hem-unmeasured": t("err.ui.hem-unmeasured"), "hem-length-mismatch": t("err.ui.hem-length-mismatch"), "sleeve-o-blocked": t("err.ui.sleeve-o-blocked"), "sleeve-o-redraft-failed": t("err.ui.sleeve-o-redraft-failed"), "sleeve-o-geometry-mismatch": t("err.ui.sleeve-o-geometry-mismatch"), "length-mismatch": t("err.ui.length-mismatch"), "sleeve-p-blocked": t("err.ui.sleeve-p-blocked"), "sleeve-p-redraft-failed": t("err.ui.sleeve-p-redraft-failed"), "sleeve-p-geometry-mismatch": t("err.ui.sleeve-p-geometry-mismatch"), "sleeve-q-blocked": t("err.ui.sleeve-q-blocked"), "sleeve-q-redraft-failed": t("err.ui.sleeve-q-redraft-failed"), "sleeve-q-geometry-mismatch": t("err.ui.sleeve-q-geometry-mismatch"), "sleeve-i-redraft-failed": t("err.ui.sleeve-i-redraft-failed"), "sleeve-i-geometry-mismatch": t("err.ui.sleeve-i-geometry-mismatch"), "invalid-elbow-length": t("err.ui.invalid-elbow-length") };
     return m[reason] || reason;
   }
   window.sleeveFailText = sleeveCPFailStr;   // 소매 분리·외곽 판정 보류 이유를 같은 문구로(sleeveSplit.sleeveRef)
@@ -2788,8 +2788,8 @@
     if (statusNote) {
       // 흐름(2026-11-06 김님): 라인 적용 → 수정(필요한 만큼) → «소매 모양 완료» 한 번. 수정 전에 완료할 필요 없음.
       if (!latest) i18n.show(statusNote, !c.ok ? "완료 전 검사: " + sleeveCPFailStr(c.fails[0])
-        : ed ? "수정 중(수동 외곽 수정 " + ed.ops.length + "회) · 다 고치면 «소매 모양 완료» · 세션 전용"
-        : "완료 가능 · 라인 적용 → 패턴선으로 수정(선택) → «소매 모양 완료» · 세션 전용");
+        : ed ? t("err.ui.update-sleeve-checkpoint-ui-1", { n: ed.ops.length })
+        : t("err.ui.update-sleeve-checkpoint-ui-2"));
       else if (window.sleeveCheckpoint.invalidatedByBodice(project)) i18n.show(statusNote, "몸판 변경으로 소매 무효 · 다시 완료 필요");
       else if (window.sleeveCheckpoint.isCurrentSleeveChanged(project)) i18n.show(statusNote, ed ? "소매 변경됨(수동 외곽 수정 " + ed.ops.length + "회) · 이전 완료본은 그대로 · 다 고치면 «소매 모양 완료» · 세션 전용"
         : "소매 변경됨 · 다시 완료 필요 · 세션 전용");
@@ -3010,42 +3010,42 @@
   }
   function setCollarNote(t) { i18n.show(document.getElementById("designCollarNote"), t); }
   function collarFailStr(reason) {
-    const m = { "no-bodice": "몸판 완료 필요", "no-neckline": "목둘레 측정 불가", "invalid-overlap": "여밈 값 확인", "front-extension-missing": "몸판에 앞여밈을 먼저 적용하세요",
-      "invalid-band-width": "밴드 폭 값 확인(1–8)", "invalid-collar-width": "칼라 폭 값 확인", "invalid-top-setback": "앞 윗끝 물림 값 확인", "invalid-front-end": "앞 끝선 값 확인", "invalid-front-rise": "앞 중심 올림 값 확인(0 이상·과대 금지)", "invalid-guide-direction": "안내선 방향 오류", "stand-f-neckline-required": "몸판에서 스탠드 F 목선을 적용·완료하세요",
-      "invalid-stand-offset": "앞끝 올림 대비 스탠드 높이 과대(윗선 붕괴)", "invalid-construction-guide": "기초선 감산·안내점 올림 값 확인",
-      "invalid-back-collar-width": "뒤 칼라 폭 값 확인", "invalid-collar-stand": "칼라 허리 값 확인",
-      "invalid-tip-base": "칼라 끝 밑변 값 확인", "invalid-tip-setback": "칼라 끝 수평 후퇴 값 확인", "invalid-tip-edge": "칼라 끝 앞변이 수평 후퇴보다 커야 합니다", "tip-base-too-long": "칼라 끝 밑변이 꺾임선보다 깁니다", "invalid-stand": "밴드를 먼저 적용하세요",
-      "invalid-front-end-rise": "앞 끝 올림이 칼라 높이(허리+뒤 폭) 이상입니다", "invalid-front-straight": "앞 직선 구간 값 확인",
-      "invalid-cb-rise": "뒤 중심 올림 값 확인", "invalid-shoulder-overlap": "어깨 겹침 값 확인",
-      "invalid-v-drop": "V 목둘레 내림 값 확인", "invalid-v-hollow": "V선 휨 값 확인", "v-neck-failed": "V 목선을 만들 수 없습니다",
-      "invalid-ribbon-length": "리본 길이 값 확인(0 보다 커야 합니다)", "invalid-attach-end": "칼라 달림 끝 값 확인(0 이상)",
-      "attach-end-unreachable": "칼라 달림 끝이 앞 목둘레보다 커서 달림선이 없습니다",
-      "invalid-hood-style": "이 후드 도해는 아직 제도 자료가 확정되지 않았습니다", "invalid-head-circumference": "머리 둘레 값 확인",
-      "invalid-hood-measure": "후드 치수 값 확인", "invalid-hood-width": "후드 폭이 0 이하입니다 · 머리 둘레·보정 값 확인",
-      "invalid-hood-length": "후드 길이가 0 이하입니다 · 후드 치수·보정 값 확인", "invalid-top-straight": "윗변 직선이 후드 폭보다 깁니다",
-      "invalid-corner-curve": "뒤 위 모서리 곡선이 후드 폭·길이보다 큽니다", "invalid-snp-radius": "SNP 반원 반지름 값 확인",
-      "attach-angle-unreachable": "이 목둘레·후드 치수로는 앞 달림선 길이를 맞출 수 없습니다",
-      "back-attach-unreachable": "뒤 달림선 길이를 맞출 수 없습니다",
-      "invalid-collar-stand": "칼라 허리 값 확인(어깨선 연장 0.7 보다 커야 합니다)", "invalid-lapel-width": "라펠 폭 값 확인",
-      "invalid-lay-down": "누임 치수 값 확인", "invalid-neck-shift": "목둘레 이동량 값 확인",
-      "invalid-tip-radius": "칼라 끝 반원 반지름 값 확인", "invalid-lapel-bow": "라펠 외형 휨 값 확인",
-      "invalid-front-neck": "앞 목둘레선 값 확인", "no-body-armhole": "몸판 진동선을 찾을 수 없습니다",
-      "no-body-waist": "몸판 허리선을 찾을 수 없습니다", "ambiguous-bust-line": "몸판 가슴선(진동밑점)을 하나로 특정할 수 없습니다",
-      "ambiguous-waist-line": "몸판 허리선을 하나로 특정할 수 없습니다",
-      "lapel-guide-unreachable": "라펠 폭이 안내선에 닿지 않습니다", "lapel-tip-unreachable": "라펠 끝이 꺾임선 위쪽에 잡히지 않습니다",
-      "lay-down-unreachable": "누임 치수가 뒤 목둘레로 회전할 수 없는 값입니다", "collar-tip-unreachable": "칼라 끝을 작도할 수 없습니다",
-      "invalid-back-outer": "뒤 칼라 외곽 값 확인", "invalid-shoulder-width": "어깨 칼라 폭 값 확인", "invalid-front-bow": "앞 외곽 휨 값 확인",
-      "shoulder-overlap-unreachable": "어깨 겹침 값이 어깨 길이로 만들 수 없는 값입니다", "attach-offset-failed": "달림선 재작도 실패",
-      "invalid-collar-width": "칼라 폭 값 확인(0 보다 커야 합니다)", "invalid-front-end": "앞 끝선 값 확인", "invalid-front-end-offset": "칼라 끝 안내선 값 확인",
-      "front-end-unreachable": "칼라 끝 안내선이 앞 끝선보다 멀어 닿지 않습니다", "shoulder-butt-overlap": "어깨선에서 맞대면 앞·뒤가 겹칩니다",
-      "no-body-shoulder": "몸판 어깨선을 찾을 수 없습니다", "ambiguous-neck-point": "몸판 목점을 하나로 특정할 수 없습니다",
-      "invalid-upper-width": "위 칼라 폭 값 확인", "invalid-front-width": "앞 칼라 폭 값 확인", "invalid-outer-bow": "외곽 처짐 값 확인(0 이상)", "invalid-outer-back": "외곽 뒤 구간(뒤 목둘레)이 앞 위 끝을 지납니다 · 폭 값을 조정하세요",
-      "invalid-break-point": "앞목점→꺾임 끝 값이 여밈분보다 커야 합니다",
-      "no-body-neckline": "몸판 앞 목둘레선을 찾을 수 없습니다", "no-body-center": "몸판 앞 중심선을 찾을 수 없습니다",
-      "ambiguous-front-neck-point": "몸판 앞 중심 목점을 하나로 특정할 수 없습니다",
-      "break-start-out-of-neckline": "앞 직선 구간이 몸판 앞 목둘레선보다 깁니다",
-      "attach-length-unreachable": "달림선을 목둘레 길이에 맞출 수 없습니다", "self-intersection": "스탠드 형상이 교차합니다 · 값을 조정하세요", "unknown-collar-preset": "알 수 없는 카라 프리셋", "unknown-collar-family": "알 수 없는 카라 종류",
-      "unknown-collar-variant": "세부 제도형을 선택하세요", "collar-preset-unavailable": null, "no-module": "" };
+    const m = { "no-bodice": t("err.ui.no-bodice-2"), "no-neckline": t("err.ui.neckline-unmeasured"), "invalid-overlap": t("err.ui.invalid-overlap"), "front-extension-missing": t("err.ui.front-extension-missing"),
+      "invalid-band-width": t("err.ui.invalid-band-width"), "invalid-collar-width": t("err.ui.invalid-collar-width"), "invalid-top-setback": t("err.ui.invalid-top-setback"), "invalid-front-end": t("err.ui.invalid-front-end"), "invalid-front-rise": t("err.ui.invalid-front-rise"), "invalid-guide-direction": t("err.ui.invalid-guide-direction"), "stand-f-neckline-required": t("err.ui.stand-f-neckline-required"),
+      "invalid-stand-offset": t("err.ui.invalid-stand-offset"), "invalid-construction-guide": t("err.ui.invalid-construction-guide"),
+      "invalid-back-collar-width": t("err.ui.invalid-back-collar-width"), "invalid-collar-stand": t("err.ui.invalid-collar-stand"),
+      "invalid-tip-base": t("err.ui.invalid-tip-base"), "invalid-tip-setback": t("err.ui.invalid-tip-setback"), "invalid-tip-edge": t("err.ui.invalid-tip-edge"), "tip-base-too-long": t("err.ui.tip-base-too-long"), "invalid-stand": t("err.ui.invalid-stand"),
+      "invalid-front-end-rise": t("err.ui.invalid-front-end-rise"), "invalid-front-straight": t("err.ui.invalid-front-straight"),
+      "invalid-cb-rise": t("err.ui.invalid-cb-rise"), "invalid-shoulder-overlap": t("err.ui.invalid-shoulder-overlap"),
+      "invalid-v-drop": t("err.ui.invalid-v-drop"), "invalid-v-hollow": t("err.ui.invalid-v-hollow"), "v-neck-failed": t("err.ui.v-neck-failed"),
+      "invalid-ribbon-length": t("err.ui.invalid-ribbon-length"), "invalid-attach-end": t("err.ui.invalid-attach-end"),
+      "attach-end-unreachable": t("err.ui.attach-end-unreachable"),
+      "invalid-hood-style": t("err.ui.invalid-hood-style"), "invalid-head-circumference": t("err.ui.invalid-head-circumference"),
+      "invalid-hood-measure": t("err.ui.invalid-hood-measure"), "invalid-hood-width": t("err.ui.invalid-hood-width"),
+      "invalid-hood-length": t("err.ui.invalid-hood-length"), "invalid-top-straight": t("err.ui.invalid-top-straight"),
+      "invalid-corner-curve": t("err.ui.invalid-corner-curve"), "invalid-snp-radius": t("err.ui.invalid-snp-radius"),
+      "attach-angle-unreachable": t("err.ui.attach-angle-unreachable"),
+      "back-attach-unreachable": t("err.ui.back-attach-unreachable"),
+      "invalid-collar-stand": t("err.ui.invalid-collar-stand-2"), "invalid-lapel-width": t("err.ui.invalid-lapel-width"),
+      "invalid-lay-down": t("err.ui.invalid-lay-down"), "invalid-neck-shift": t("err.ui.invalid-neck-shift"),
+      "invalid-tip-radius": t("err.ui.invalid-tip-radius"), "invalid-lapel-bow": t("err.ui.invalid-lapel-bow"),
+      "invalid-front-neck": t("err.ui.invalid-front-neck"), "no-body-armhole": t("err.ui.no-body-armhole"),
+      "no-body-waist": t("err.ui.no-body-waist"), "ambiguous-bust-line": t("err.ui.ambiguous-bust-line"),
+      "ambiguous-waist-line": t("err.ui.ambiguous-waist-line"),
+      "lapel-guide-unreachable": t("err.ui.lapel-guide-unreachable"), "lapel-tip-unreachable": t("err.ui.lapel-tip-unreachable"),
+      "lay-down-unreachable": t("err.ui.lay-down-unreachable"), "collar-tip-unreachable": t("err.ui.collar-tip-unreachable"),
+      "invalid-back-outer": t("err.ui.invalid-back-outer"), "invalid-shoulder-width": t("err.ui.invalid-shoulder-width"), "invalid-front-bow": t("err.ui.invalid-front-bow"),
+      "shoulder-overlap-unreachable": t("err.ui.shoulder-overlap-unreachable"), "attach-offset-failed": t("err.ui.attach-offset-failed"),
+      "invalid-collar-width": t("err.ui.invalid-collar-width-2"), "invalid-front-end": t("err.ui.invalid-front-end"), "invalid-front-end-offset": t("err.ui.invalid-front-end-offset"),
+      "front-end-unreachable": t("err.ui.front-end-unreachable"), "shoulder-butt-overlap": t("err.ui.shoulder-butt-overlap"),
+      "no-body-shoulder": t("err.ui.no-body-shoulder"), "ambiguous-neck-point": t("err.ui.ambiguous-neck-point"),
+      "invalid-upper-width": t("err.ui.invalid-upper-width"), "invalid-front-width": t("err.ui.invalid-front-width"), "invalid-outer-bow": t("err.ui.invalid-outer-bow"), "invalid-outer-back": t("err.ui.invalid-outer-back"),
+      "invalid-break-point": t("err.ui.invalid-break-point"),
+      "no-body-neckline": t("err.ui.no-body-neckline"), "no-body-center": t("err.ui.no-body-center"),
+      "ambiguous-front-neck-point": t("err.ui.ambiguous-front-neck-point"),
+      "break-start-out-of-neckline": t("err.ui.break-start-out-of-neckline"),
+      "attach-length-unreachable": t("err.ui.attach-length-unreachable"), "self-intersection": t("err.ui.self-intersection-4"), "unknown-collar-preset": t("err.ui.unknown-collar-preset"), "unknown-collar-family": t("err.ui.unknown-collar-family"),
+      "unknown-collar-variant": t("err.ui.unknown-collar-variant"), "collar-preset-unavailable": null, "no-module": "" };
     if (reason === "collar-preset-unavailable") return pendingSlotNote() || (window.collarPresets ? window.collarPresets.PENDING_NOTE : t("note.collar-presets.pending-note-1"));   // 호출부가 "적용 불가: " 를 붙인다
     return m[reason] || "카라를 적용할 수 없습니다";
   }
@@ -3485,8 +3485,8 @@
   //   독립 카라 전체를 한 번에 만드는 종류 = «카라 적용», «카라 없음» = «카라 없음 적용». ID·핸들러는 그대로.
   function syncCollarApplyLabel(project) {
     const b = document.getElementById("btnApplyCollar"); if (!b) return;
-    const t = collarNoneSelected() ? "카라 없음 적용" : isTwoPieceCollar(project) ? "밴드 적용" : "카라 적용";
-    if (b.textContent !== t) b.textContent = t;
+    const label = collarNoneSelected() ? t("note.ui.btn-collar-none") : isTwoPieceCollar(project) ? t("note.ui.btn-collar-band") : t("inspector.insp.btn-apply-collar");
+    if (b.textContent !== label) b.textContent = label;
   }
   function updateNoneCollarPanel(project, gate) {
     const applyBtn = document.getElementById("btnApplyCollar"), resetBtn = document.getElementById("btnResetCollar");
@@ -3600,7 +3600,7 @@
   const COLLAR_STAND_OUTDATED_NOTE = t("note.ui.collar-stand-outdated-note-1");
   function setCollarBodyNote(t) { i18n.show(document.getElementById("designCollarBodyNote"), t); }
   function collarBodyFailStr(reason) {
-    const m = { "invalid-stand": "«밴드 적용»을 먼저", "invalid-cb-width": "CB 칼라 폭 값 확인(1–15)", "invalid-point-diagonal": "칼라 끝 사선 길이는 앞끝 돌출보다 커야 합니다", "invalid-gap": "CB 제도 간격 확인", "cb-correction-failed": "위칼라 이음선 길이를 밴드와 맞출 수 없습니다", "invalid-front-projection": "칼라 앞끝 돌출 값 확인(0–15)", "invalid-outer-bow": "외곽 휨 값 확인(−2–2)", "self-intersection": "칼라 형상이 교차합니다 · 값을 조정하세요", "no-module": "" };
+    const m = { "invalid-stand": t("err.ui.invalid-stand-2"), "invalid-cb-width": t("err.ui.invalid-cb-width"), "invalid-point-diagonal": t("err.ui.invalid-point-diagonal"), "invalid-gap": t("err.ui.invalid-gap"), "cb-correction-failed": t("err.ui.cb-correction-failed"), "invalid-front-projection": t("err.ui.invalid-front-projection"), "invalid-outer-bow": t("err.ui.invalid-outer-bow-2"), "self-intersection": t("err.ui.self-intersection-5"), "no-module": "" };
     return m[reason] || "칼라 본체를 적용할 수 없습니다";
   }
   function onApplyCollarBody() {
@@ -3697,7 +3697,7 @@
   function collarBodyManual(project) { const cd = project && project.working && project.working.collarDraft; return !!(cd && cd.body && cd.body.mode === "manual"); }
   function collarBodyInvalid(project) { const cd = project && project.working && project.working.collarDraft; return !!(cd && cd.body && cd.body.invalid); }
   function collarBodyReasonStr(reason) {
-    const m = { "endpoint-cbouter": "CB 외곽점이 고정 위치를 벗어남", "endpoint-attachfront": "앞 부착점이 고정 위치를 벗어남", "not-closed": "외곽선 연결이 끊김", "self-intersection": "형상이 교차/부착선 침범", "degenerate-area": "형상이 퇴화됨", "no-line": "관리선 없음", "no-attach": "부착선 없음" };
+    const m = { "endpoint-cbouter": t("err.ui.endpoint-cbouter"), "endpoint-attachfront": t("err.ui.endpoint-attachfront"), "not-closed": t("err.ui.not-closed"), "self-intersection": t("err.ui.self-intersection-6"), "degenerate-area": t("err.ui.degenerate-area"), "no-line": t("err.ui.no-line"), "no-attach": t("err.ui.no-attach") };
     return m[reason] || reason;
   }
   // 파라미터 본체 → 관리형 선(collar-body) 변환. 스탠드+본체 파라미터 입력 잠금(부착선 고정).
@@ -3759,7 +3759,7 @@
     const manual = twoPiece && collarBodyManual(project), ready = collarStandReady(project), hasBody = committedCollarBody(project).has;
     const manualBtn = document.getElementById("btnCollarBodyManual"), revertBtn = document.getElementById("btnCollarBodyRevert");
     // manual 중에도 버튼을 남긴다(«본체 선 편집 켜기» — 선 도구가 꺼졌을 때 다시 들어가는 길 · reenterCollarBodyEdit).
-    if (manualBtn) { manualBtn.hidden = !twoPiece; manualBtn.disabled = !(twoPiece && ready && hasBody); manualBtn.textContent = manual ? "본체 선 편집 켜기" : "본체 직접 수정"; }
+    if (manualBtn) { manualBtn.hidden = !twoPiece; manualBtn.disabled = !(twoPiece && ready && hasBody); manualBtn.textContent = manual ? t("note.ui.btn-collar-body-edit") : t("inspector.insp.btn-collar-body-manual"); }
     if (revertBtn) revertBtn.hidden = !twoPiece || !manual;
     // 입력은 manual 이면 잠금·아니면 해제(다른 disable 조건 없음). 부착선이 스탠드에 고정되므로 스탠드 입력도 잠금.
     ["inpCollarStandHeight", "inpCollarFrontRise", "inpCollarBodyWidth", "inpCollarBodyFrontWidth", "inpCollarBodyProjection", "inpCollarBodyBow"]
@@ -3772,39 +3772,39 @@
 
   // ── 카라 모양 완료 체크포인트(collarCheckpoint) ──
   function collarCPFailStr(reason) {
-    const m = { "no-bodice": "몸판 완료 필요", "bodice-stale": "몸판 변경됨 · 다시 완료 필요", "no-collar": "카라 적용 필요",
-      "source-mismatch": "카라 출처가 몸판 완료본과 다름", "no-sleeve": "소매 완료 필요(작업 순서)", "sleeve-stale": "소매 변경됨 · 작업 순서 확인",
-      "no-stand": "밴드 적용 필요", "no-standalone": "스탠드 칼라 적용 필요", "no-body": "카라 본체 적용 필요", "body-invalid": "본체 편집 무효 · 복구 필요", "manual-line-missing": "관리형 본체 선 없음",
-      "attach-length-mismatch": "달림선 실측이 목둘레와 다름(길이 책임)", "break-line-missing": "몸판 앞 꺾임선 출처 없음",
-      "no-tip": "칼라 끝 적용 필요", "tip-unmeasured": "칼라 끝 측정 불가", "tip-length-mismatch": "칼라 끝 수치가 형상과 다름", "tip-recompute": "칼라 끝 재계산 실패",
-      "no-flat-collar": "플랫 칼라 적용 필요", "flat-recompute": "플랫 칼라 재계산 실패",
-      "attach-not-shorter": "달림선이 몸판 목둘레보다 짧지 않음", "shoulder-overlap-mismatch": "어깨 겹침이 형상과 다름",
-      "no-sailor-collar": "세일러 칼라 적용 필요", "sailor-recompute": "세일러 칼라 재계산 실패",
-      "no-bow-collar": "보 칼라 적용 필요", "bow-recompute": "보 칼라 재계산 실패",
-      "no-frill-collar": "프릴 칼라 적용 필요", "frill-recompute": "프릴 칼라 재계산 실패",
-      "no-hood": "후드 적용 필요", "hood-recompute": "후드 재계산 실패",
-      "no-tailored-collar": "테일러드 칼라 적용 필요", "tailored-recompute": "테일러드 칼라 재계산 실패",
-      "no-shawl-collar": "숄 칼라 적용 필요", "shawl-recompute": "숄 칼라 재계산 실패",
-      "outer-not-continuous": "외곽선이 한 줄기가 아님(칼라+라펠 합이 전체와 다름)",
-      "shawl-has-notch": "숄 칼라에 깃아귀 수치가 섞였습니다",
-      "outer-curve-failed": "칼라 외곽 곡선을 만들 수 없습니다", "attach-curve-failed": "칼라 달림선 곡선을 만들 수 없습니다",
-      "collar-stand-mismatch": "칼라 허리가 형상과 다름", "lapel-width-mismatch": "라펠 폭이 형상과 다름",
-      "collar-tip-mismatch": "칼라 끝 정삼각형이 형상과 다름", "stand-remainder-mismatch": "1-❸ 표기가 칼라 허리 파생값과 다름",
-      "lapel-link-missing": "라펠·꺾임선 파생 기록 없음",
-      "front-attach-mismatch": "앞 달림선이 몸판 앞 목둘레와 다름", "back-attach-mismatch": "뒤 달림선이 몸판 뒤 목둘레와 다름",
-      "hood-width-mismatch": "후드 폭이 머리 둘레 파생값과 다름", "hood-length-mismatch": "후드 길이가 후드 치수 파생값과 다름",
-      "top-straight-mismatch": "윗변 직선이 형상과 다름", "snp-radius-mismatch": "SNP 반원 반지름이 형상과 다름",
-      "hood-guide-missing": "후드 안내선 없음",
-      "gather-length-mismatch": "개더용 재단 길이가 목둘레 배율과 다름", "spread-mismatch": "플레어 전개량이 설정과 다름", "slash-lines-missing": "절개·전개 보조선 없음",
-      "attach-end-mismatch": "칼라 달림 끝 위치가 형상과 다름", "ribbon-length-mismatch": "리본 길이가 형상과 다름",
-      "total-length-mismatch": "칼라 전체 길이가 달림선+리본과 다름", "attach-end-mark-missing": "칼라 달림 끝 표시 없음",
-      "back-outer-mismatch": "뒤 칼라 외곽이 형상과 다름", "shoulder-width-mismatch": "어깨 칼라 폭이 형상과 다름",
-      "back-corner-not-square": "뒤 칼라 외곽이 뒤 중심선에 직각이 아님",
-      "shoulder-mark-missing": "어깨선 표시 없음", "collar-width-mismatch": "칼라 폭이 형상과 다름",
-      "front-end-mismatch": "앞 끝선 길이가 형상과 다름", "front-end-offset-mismatch": "칼라 끝 안내선 거리가 형상과 다름",
-      "shoulder-butt-missing": "어깨 맞댐선 없음",
-      "no-joined": "밴드+위 칼라 적용 필요", "joined-recompute": "밴드+위 칼라 재계산 실패", "outer-back-mismatch": "외곽 뒤 구간이 뒤 목둘레와 다름", "front-width-mismatch": "앞 칼라 폭이 형상과 다름", "cb-height-mismatch": "CB 전체 높이가 밴드+위 칼라 폭과 다름",
-      "seam-length-mismatch": "위칼라 이음선·밴드 길이 불일치", "gap-missing": "CB 제도 간격 없음", "extension-included": "앞 끝선 연장이 이음선에 포함됨", "unmeasured": "측정 불가", "no-project": "프로젝트 없음", "no-module": "" };
+    const m = { "no-bodice": t("err.ui.no-bodice-2"), "bodice-stale": t("err.ui.bodice-stale-2"), "no-collar": t("err.ui.no-collar"),
+      "source-mismatch": t("err.ui.source-mismatch-3"), "no-sleeve": t("err.ui.no-sleeve-3"), "sleeve-stale": t("err.ui.sleeve-stale"),
+      "no-stand": t("err.ui.no-stand"), "no-standalone": t("err.ui.no-standalone"), "no-body": t("err.ui.no-body"), "body-invalid": t("err.ui.body-invalid"), "manual-line-missing": t("err.ui.manual-line-missing-2"),
+      "attach-length-mismatch": t("err.ui.attach-length-mismatch"), "break-line-missing": t("err.ui.break-line-missing"),
+      "no-tip": t("err.ui.no-tip"), "tip-unmeasured": t("err.ui.tip-unmeasured"), "tip-length-mismatch": t("err.ui.tip-length-mismatch"), "tip-recompute": t("err.ui.tip-recompute"),
+      "no-flat-collar": t("err.ui.no-flat-collar"), "flat-recompute": t("err.ui.flat-recompute"),
+      "attach-not-shorter": t("err.ui.attach-not-shorter"), "shoulder-overlap-mismatch": t("err.ui.shoulder-overlap-mismatch"),
+      "no-sailor-collar": t("err.ui.no-sailor-collar"), "sailor-recompute": t("err.ui.sailor-recompute"),
+      "no-bow-collar": t("err.ui.no-bow-collar"), "bow-recompute": t("err.ui.bow-recompute"),
+      "no-frill-collar": t("err.ui.no-frill-collar"), "frill-recompute": t("err.ui.frill-recompute"),
+      "no-hood": t("err.ui.no-hood"), "hood-recompute": t("err.ui.hood-recompute"),
+      "no-tailored-collar": t("err.ui.no-tailored-collar"), "tailored-recompute": t("err.ui.tailored-recompute"),
+      "no-shawl-collar": t("err.ui.no-shawl-collar"), "shawl-recompute": t("err.ui.shawl-recompute"),
+      "outer-not-continuous": t("err.ui.outer-not-continuous"),
+      "shawl-has-notch": t("err.ui.shawl-has-notch"),
+      "outer-curve-failed": t("err.ui.outer-curve-failed"), "attach-curve-failed": t("err.ui.attach-curve-failed"),
+      "collar-stand-mismatch": t("err.ui.collar-stand-mismatch"), "lapel-width-mismatch": t("err.ui.lapel-width-mismatch"),
+      "collar-tip-mismatch": t("err.ui.collar-tip-mismatch"), "stand-remainder-mismatch": t("err.ui.stand-remainder-mismatch"),
+      "lapel-link-missing": t("err.ui.lapel-link-missing"),
+      "front-attach-mismatch": t("err.ui.front-attach-mismatch"), "back-attach-mismatch": t("err.ui.back-attach-mismatch"),
+      "hood-width-mismatch": t("err.ui.hood-width-mismatch"), "hood-length-mismatch": t("err.ui.hood-length-mismatch"),
+      "top-straight-mismatch": t("err.ui.top-straight-mismatch"), "snp-radius-mismatch": t("err.ui.snp-radius-mismatch"),
+      "hood-guide-missing": t("err.ui.hood-guide-missing"),
+      "gather-length-mismatch": t("err.ui.gather-length-mismatch"), "spread-mismatch": t("err.ui.spread-mismatch"), "slash-lines-missing": t("err.ui.slash-lines-missing"),
+      "attach-end-mismatch": t("err.ui.attach-end-mismatch"), "ribbon-length-mismatch": t("err.ui.ribbon-length-mismatch"),
+      "total-length-mismatch": t("err.ui.total-length-mismatch"), "attach-end-mark-missing": t("err.ui.attach-end-mark-missing"),
+      "back-outer-mismatch": t("err.ui.back-outer-mismatch"), "shoulder-width-mismatch": t("err.ui.shoulder-width-mismatch"),
+      "back-corner-not-square": t("err.ui.back-corner-not-square"),
+      "shoulder-mark-missing": t("err.ui.shoulder-mark-missing"), "collar-width-mismatch": t("err.ui.collar-width-mismatch"),
+      "front-end-mismatch": t("err.ui.front-end-mismatch"), "front-end-offset-mismatch": t("err.ui.front-end-offset-mismatch"),
+      "shoulder-butt-missing": t("err.ui.shoulder-butt-missing"),
+      "no-joined": t("err.ui.no-joined"), "joined-recompute": t("err.ui.joined-recompute"), "outer-back-mismatch": t("err.ui.outer-back-mismatch"), "front-width-mismatch": t("err.ui.front-width-mismatch"), "cb-height-mismatch": t("err.ui.cb-height-mismatch"),
+      "seam-length-mismatch": t("err.ui.seam-length-mismatch"), "gap-missing": t("err.ui.gap-missing"), "extension-included": t("err.ui.extension-included"), "unmeasured": t("err.ui.unmeasured"), "no-project": t("err.ui.no-project"), "no-module": "" };
     if (m[reason] != null) return m[reason];
     if (reason && reason.indexOf("sailor-") === 0) return "세일러 칼라 형상 오류(" + reason.slice(7) + ")";
     if (reason && reason.indexOf("bow-") === 0) return "보 칼라 형상 오류(" + reason.slice(4) + ")";
@@ -3918,19 +3918,19 @@
 
   // ── Design 형상 통합 완료(designResult) — 몸판+소매+카라 형상 패키지. 재단 패턴 아님. ──
   function designResultFailStr(reason) {
-    const m = { "no-bodice": "몸판 완료 필요", "bodice-changed": "몸판 변경됨 · 다시 완료 필요", "no-sleeve": "소매 완료 필요",
-      "sleeve-changed": "소매 변경됨 · 다시 완료 필요", "sleeve-bodice-mismatch": "소매 출처가 몸판과 다름", "no-collar": "카라 완료 필요(카라를 달지 않으면 «카라 없음 적용»)",
-      "collar-changed": "카라 변경됨 · 다시 완료 필요", "collar-bodice-mismatch": "카라 출처가 몸판과 다름", "collar-sleeve-order": "카라 소매 순서 확인 필요",
-      "sleeve-source-mismatch": "소매 출처가 몸판과 다름", "collar-source-mismatch": "카라 출처가 몸판과 다름", "no-project": "프로젝트 없음", "no-module": "",
-      "cut-invalid-on-final-bodice": "절개선이 소매까지 반영한 최종 몸판에 맞지 않음", "pocket-invalid": "디테일 탭의 앞 주머니가 최종 몸판 위에서 유효하지 않음",
-      "buttons-invalid": "몸판 탭의 단춧구멍이 완료된 몸판 여밈 안에서 유효하지 않음(끝이 완성 앞단·목·밑단 가장자리에 닿거나 넘음, 지름보다 짧음)" };
+    const m = { "no-bodice": t("err.ui.no-bodice-2"), "bodice-changed": t("err.ui.bodice-stale-2"), "no-sleeve": t("err.ui.no-sleeve-4"),
+      "sleeve-changed": t("err.ui.sleeve-changed"), "sleeve-bodice-mismatch": t("err.ui.sleeve-bodice-mismatch"), "no-collar": t("err.ui.no-collar-2"),
+      "collar-changed": t("err.ui.collar-changed"), "collar-bodice-mismatch": t("err.ui.collar-bodice-mismatch"), "collar-sleeve-order": t("err.ui.collar-sleeve-order"),
+      "sleeve-source-mismatch": t("err.ui.sleeve-bodice-mismatch"), "collar-source-mismatch": t("err.ui.collar-bodice-mismatch"), "no-project": t("err.ui.no-project"), "no-module": "",
+      "cut-invalid-on-final-bodice": t("err.ui.cut-invalid-on-final-bodice"), "pocket-invalid": t("err.ui.pocket-invalid"),
+      "buttons-invalid": t("err.ui.buttons-invalid") };
     return m[reason] != null ? m[reason] : reason;
   }
   // 거부 사유 + 구체 안내(절개선 거부일 때만 · 표시 전용): 어느 조각의 어느 선이 최종 몸판(어느 소매의 파생 몸판)에서 왜 무효인지, 어떻게 고치는지.
   function designResultFailText(c, reason) {
     const base = designResultFailStr(reason);
-    if (reason === "buttons-invalid") return base + (c && c.buttonholeReject ? " — " + c.buttonholeReject : "") + " · 몸판 탭에서 단추를 다시 적용하세요";
-    if (reason === "pocket-invalid") return base + (c && c.pocketReject ? " — " + c.pocketReject : "") + " · 디테일 탭에서 주머니 위치·크기를 고치거나 «주머니 해제» 후 다시 완료하세요";
+    if (reason === "buttons-invalid") return t("err.ui.design-result-fail-text-1", { base: base, v: c && c.buttonholeReject ? " — " + c.buttonholeReject : "" });
+    if (reason === "pocket-invalid") return t("err.ui.design-result-fail-text-2", { base: base, v: c && c.pocketReject ? " — " + c.pocketReject : "" });
     const rj = c && c.cutRejects; if (reason !== "cut-invalid-on-final-bodice" || !rj || !rj.length) return base;
     const who = c._sleeve ? "소매 " + presetSymbolOfResult(c._sleeve) + " 파생 몸판" : "최종 몸판";
     const one = rj.map(x => (x.piece === "front" ? "앞판" : x.piece === "back" ? "뒤판" : x.piece) + " 절개선 " + (x.lineId != null ? x.lineId : "?") + ": " + x.reason).join(" / ");
@@ -3951,7 +3951,7 @@
     const sel = document.getElementById("selPocketSide"); raw.side = sel ? sel.value : "left";
     POCKET_INPUTS.forEach(([id, key]) => {
       const el = document.getElementById(id), s = el ? String(el.value).trim() : "", v = Number(s);
-      if (s === "" || !isFinite(v)) { raw[key] = NaN; if (!bad) bad = DP.LABEL[key] + " 칸에 숫자를 적어 주세요"; } else raw[key] = v;
+      if (s === "" || !isFinite(v)) { raw[key] = NaN; if (!bad) bad = t("err.ui.read-pocket-inputs-1", { key: DP.LABEL[key] }); } else raw[key] = v;
     });
     return { raw, bad };
   }
@@ -3978,7 +3978,7 @@
     const pv = DP.previewFor(project);
     i18n.show(st, pv && pv.ok
       ? "주머니 적용 중 · 착용자 " + (applied.side === "left" ? "왼쪽" : "오른쪽") + " 앞판 · 폭 " + applied.widthCm + " × 높이 " + applied.heightCm + " · 밑각 " + applied.tipDepthCm + " · 입구 접어박기 " + applied.mouthFoldCm + "cm(앱 초깃값 기준) · 디자인 화면 점선이 부착 위치 · 세션 전용"
-      : "⚠ 주머니 설정은 있으나 지금 몸판 위에서 유효하지 않습니다 — " + (pv ? pv.reason : "확인할 수 없음") + " (Design 완료 불가)");
+      : (pv ? t("err.ui.update-pocket-panel-1", { reason: pv.reason }) : t("err.ui.update-pocket-panel-2")));
   }
   function onApplyPocket() {
     const project = designProjectNow(), DP = window.designPocket; if (!project || !DP) return;
@@ -4251,7 +4251,7 @@
   function syncDartLabel() {
     const b = document.getElementById("btnDartMove");
     if (!b) return;
-    const label = dartBtnBusy() ? "다트 이동 종료" : "다트 이동 시작";
+    const label = dartBtnBusy() ? t("note.ui.dart-end") : t("canvas.main.btn-dart-move.title");
     b.setAttribute("aria-label", label);
     b.setAttribute("title", label);
   }

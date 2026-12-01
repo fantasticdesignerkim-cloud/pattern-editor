@@ -53,11 +53,11 @@
   function shoulderOf(p, piece) {
     var BC = window.bodiceCheckpoint, g = p.working.geometry;
     var r = derivedReason(p, piece) || multiPieceReason(g); if (r) return { reason: r };
-    var o = BC.effectiveOutline(p, piece); if (!o) return { reason: "몸판 외곽 없음" };
+    var o = BC.effectiveOutline(p, piece); if (!o) return { reason: t("err.seam-match.shoulder-of-1") };
     if (o.some(function (s) { return s && s.edgeStatus === "unresolved" && Array.isArray(s.replacedEdges) && s.replacedEdges.indexOf("shoulder") >= 0; }))
-      return { reason: "어깨선 일부가 의미를 정하지 못한 대체선으로 덮임" };
+      return { reason: t("err.seam-match.shoulder-of-2") };
     var segs = o.filter(function (s) { return s && s.edge === "shoulder"; });
-    if (!segs.length) return { reason: "명시된 어깨선 구간 없음" };
+    if (!segs.length) return { reason: t("err.seam-match.shoulder-of-3") };
     // 다트 근거 = 어깨 구간 끝점에 실제로 닿은 «다트 기록(dart.id)» 구간뿐. 구간 수·틈만으로는 다트라 하지 않고, 다른 곳의 다트도 세지 않는다.
     var ends = []; segs.forEach(function (x) { ends.push(segEnd(x, true), segEnd(x, false)); });
     var dart = o.some(function (x) {
@@ -121,7 +121,7 @@
 
   function sleeveRows(p, rows) {
     var SC = window.sleeveCheckpoint, w = p.working, names = [["ah-front", "앞 진동 ↔ 앞 소매산", "front"], ["ah-back", "뒤 진동 ↔ 뒤 소매산", "back"], ["ah-total", "진동 합계 ↔ 소매산 합계", "total"]];
-    var basis = [t("note.seam-match.basis-2"), t("note.seam-match.basis-3"), t("note.seam-match.basis-4"), "이세·셔링분은 오류가 아니다 — 판정 기준 없이 차이와 방향만 보여 준다"];
+    var basis = [t("note.seam-match.basis-2"), t("note.seam-match.basis-3"), t("note.seam-match.basis-4"), t("note.seam-match.basis-ease")];
     var all = function (mk, reason) { names.forEach(function (n) { rows.push(mk(n[0], "소매", n[1], reason, basis)); }); };
     var hasSleeve = !!(w.geometry && w.geometry.sleeve) || !!w.sleeveDraft || Object.keys(w).some(function (k) { return /^sleeve[A-Z]$/.test(k) && w[k]; });
     var stale = bodiceStaleReason(p);

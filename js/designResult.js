@@ -88,7 +88,7 @@
         var outlineFlat = DLT.flattenLine(DLT.outlinePrimsToSegs(fin[piece].outline));
         var others = mine.filter(function (l) { return l !== line; }).map(function (l) { return DLT.flattenLine(l.segments); });
         var v = DLT.validateCut(line, outlineFlat, others);
-        rejects.push({ piece: piece, lineId: line.id != null ? line.id : null, reason: v && !v.ok ? v.reason : "최종 몸판에서 무효" });
+        rejects.push({ piece: piece, lineId: line.id != null ? line.id : null, reason: v && !v.ok ? v.reason : t("err.design-result.classify-cuts-1") });
       });
     });
     return { cuts: cuts, rejects: rejects };

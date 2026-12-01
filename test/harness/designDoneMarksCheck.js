@@ -85,7 +85,7 @@ ok(/\[data-design-outline="' \+ pc \+ '"\] path\.design-outline-composed/.test(C
   && !/data-design-root="(parts|boundary|placket)"/.test(CODE), "5f: 조각별 지금 외곽 = 합성 외곽(있으면) 또는 working 재단 외곽 · 분리 조각·외곽 미리보기·여밈 제외");
 ok(/if \(s\.bodice !== "done"\) el\.classList\.add\("stage-undone"\)/.test(CODE) && /#cv \.design-outline-composed\.stage-undone\{stroke:#1D4ED8\}/.test(CSS)
   && /querySelectorAll\("\.stage-undone"\)\.forEach\(el => el\.classList\.remove\("stage-undone"\)\)/.test(CODE), "5g: 합성 외곽은 완료가 아니면 녹색이 아니다(남색) · 매 apply 초기화");
-ok(/"몸판 완료" : "몸판 변경됨 · 다시 완료"/.test(CODE), "5h: 글자 «몸판 완료» / «몸판 변경됨 · 다시 완료»");
+ok(/t\("err\.design-done-marks\.apply-1"\) : t\("err\.design-done-marks\.apply-2"\)/.test(CODE) && require("./i18nT").t("err.design-done-marks.apply-1") === "몸판 완료" && require("./i18nT").t("err.design-done-marks.apply-2") === "몸판 변경됨 · 다시 완료", "5h: 글자 «몸판 완료» / «몸판 변경됨 · 다시 완료»");
 ok(/TAB_OF = \{ front: "body", back: "body", sleeve: "sleeve", collar: "collar" \}/.test(UI) && /TAB_OF\[l\.piece\] !== tab\) T\.setMode\("select"\)/.test(UI), "4a: 다른 탭 조각의 선택은 탭 이동 때 해제(선·역할·형상 무변경)");
 
 console.log("══════════════════════════════════════════════");

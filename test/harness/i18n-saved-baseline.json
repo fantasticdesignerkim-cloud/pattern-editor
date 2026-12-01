@@ -112,5 +112,72 @@
    "complete": "1a617f54",
    "state": "6f2f42969c067ba955cc7af3"
   }
+ },
+ "collars": {
+  "sailor": {
+   "preset": "bunka-sailor-collar-U",
+   "hash": "de286d5b",
+   "design": "4c718007",
+   "graph": "6739f003d340e64df52d18a0"
+  },
+  "tailored": {
+   "preset": "bunka-tailored-collar-h",
+   "hash": "8cd4b6a0",
+   "design": "df4f0303",
+   "graph": "10cae0b8272d6782930e76bb"
+  },
+  "hood": {
+   "preset": "bunka-hood-d",
+   "hash": "5b90fbde",
+   "design": "124e1b26",
+   "graph": "63b8ce9ce9121d1a21e3a64c"
+  },
+  "bow": {
+   "preset": "bunka-bow-collar-X",
+   "hash": "e3ba5038",
+   "design": "c7fd1b32",
+   "graph": "f6a588c6b329d8c91859ffbf"
+  },
+  "frill": {
+   "preset": "bunka-frill-collar-a",
+   "hash": "79128663",
+   "design": "48af2a03",
+   "graph": "1aa832b8d5c7a71337e70366"
+  }
+ },
+ "cut": {
+  "steps": {
+   "pocket": true,
+   "design": true,
+   "seam": true,
+   "fold": true,
+   "notch": true,
+   "notch2": true,
+   "pair": true,
+   "ease": true,
+   "qty": true,
+   "grain": true,
+   "dart": true
+  },
+  "hash": "13904d01",
+  "state": "ready",
+  "rejected": [
+   false,
+   false,
+   false,
+   false
+  ],
+  "pocketBad": false,
+  "working": [
+   "cutDart",
+   "cutGrain",
+   "cutNotches",
+   "cutQty",
+   "cutSpec",
+   "pocket"
+  ],
+  "printWarn": 1,
+  "print": "d9da0fa899cf47824a93a471",
+  "graph": "890cf4f4e955b7455c2782ce"
  }
 }

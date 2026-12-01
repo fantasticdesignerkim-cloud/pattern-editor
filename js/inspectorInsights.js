@@ -118,7 +118,7 @@
       // 입력칸은 ui.js fmtL 로 0.1cm 반올림해 채워지므로 같은 자릿수로 비교(반올림 차이를 «다름»으로 보이지 않게)
       const diff = d != null && isFinite(d) && b != null && Math.abs(d - Math.round(b * 10) / 10) > 1e-9;
       h += '<div class="ax-cell ax-tri"><span>' + l + "</span><span>" + (b != null ? b.toFixed(2) : "—") + "</span><span>" +
-        (d != null && isFinite(d) ? d.toFixed(2) : "—") + (diff ? " " + badge("warn", "다름") : "") + "</span></div>";
+        (d != null && isFinite(d) ? d.toFixed(2) : "—") + (diff ? " " + badge("warn", t("err.inspector-insights.render-sleeve-compare-1")) : "") + "</span></div>";
     });
     h += '</div><div class="ax-foot">원형 = 완료 원형 소매에서 파생한 기준값(«원형 소매로» 버튼과 같은 값) · 디자인 = 위 입력칸 값(적용 전 입력 포함) · 입력칸이 0.1cm 단위라 0.1cm 반올림으로 비교</div>';
     if (box.innerHTML !== h) box.innerHTML = h;

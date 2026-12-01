@@ -390,7 +390,7 @@
         flare: { totalCm: spread, perCutCm: gap, cuts: CUTS, openedCm: { back: openBack, center: openCenter, front: openFront },
           measure: "각 틈의 두 밑단 끝점 사이 직선 거리(현)", order: "가운데 평행 이동(좌우 ∅/6) → 바깥 조각만 이동한 기준점에서 회전" },
         rise: { cm: rise, top: cp(top), spBefore: cp(SP), note: i18n.ko("note.design-sleeve-k.note-2") },
-        reference: { fixed: "틈 이등분선(원래 중심선 x) · 각 반쪽의 중심 쪽 조각(평행 이동 뒤 고정)", notFixed: "O·SP — 중심선 절개로 두 조각으로 갈라짐" },
+        reference: { fixed: i18n.ko("note.design-sleeve-m.note-3"), notFixed: "O·SP — 중심선 절개로 두 조각으로 갈라짐" },
         pivots: { back: cp(PbM), front: cp(PfM), backBefore: cp(Pb), frontBefore: cp(Pf), spBack: cp(SPl), spFront: cp(SPr) },
         rotationDeg: { backOuter: betaB * 180 / Math.PI, frontOuter: betaF * 180 / Math.PI, center: 0 },
         axes: { back: { x: xb, cap: cp(PbM), hem: cp(CbM) }, front: { x: xf, cap: cp(PfM), hem: cp(CfM) } },

@@ -29,16 +29,16 @@
 
   // ── 실패 사유(designResult.check fails) → 글 · 돌아갈 곳(디자인 서브탭) ──
   var FAIL_TEXT = {
-    "no-project": "디자인 프로젝트가 없습니다", "no-module": "디자인 모듈이 준비되지 않았습니다",
-    "no-bodice": "몸판 모양 완료 전입니다", "bodice-changed": "몸판이 완료 뒤 바뀌었습니다",
-    "no-sleeve": "소매 모양 완료 전입니다", "sleeve-changed": "소매가 완료 뒤 바뀌었습니다",
-    "sleeve-bodice-mismatch": "소매가 지금 몸판이 아니라 예전 몸판 기준입니다", "sleeve-source-mismatch": "소매가 지금 몸판이 아니라 예전 몸판 기준입니다",
-    "no-collar": "카라 모양 완료 전입니다(카라를 달지 않으면 카라 종류 «카라 없음» 적용)", "collar-changed": "카라가 완료 뒤 바뀌었습니다",
-    "collar-bodice-mismatch": "카라가 지금 몸판이 아니라 예전 몸판 기준입니다", "collar-source-mismatch": "카라가 지금 몸판이 아니라 예전 몸판 기준입니다",
-    "collar-sleeve-order": "소매를 다시 완료한 뒤 카라도 다시 완료해야 합니다",
-    "cut-invalid-on-final-bodice": "절개선 일부가 최종 몸판에서 유효하지 않습니다",
-    "pocket-invalid": "앞 주머니가 최종 몸판 위에서 유효하지 않습니다",
-    "buttons-invalid": "단춧구멍이 동결된 몸판 여밈(완성 앞단·가장자리) 안에서 유효하지 않습니다"
+    get "no-project"() { return t("err.cut-prep.no-project"); }, get "no-module"() { return t("err.cut-prep.no-module"); },
+    get "no-bodice"() { return t("err.cut-prep.no-bodice"); }, get "bodice-changed"() { return t("err.cut-prep.bodice-changed"); },
+    get "no-sleeve"() { return t("err.cut-prep.no-sleeve"); }, get "sleeve-changed"() { return t("err.cut-prep.sleeve-changed"); },
+    get "sleeve-bodice-mismatch"() { return t("err.cut-prep.sleeve-bodice-mismatch"); }, get "sleeve-source-mismatch"() { return t("err.cut-prep.sleeve-bodice-mismatch"); },
+    get "no-collar"() { return t("err.cut-prep.no-collar"); }, get "collar-changed"() { return t("err.cut-prep.collar-changed"); },
+    get "collar-bodice-mismatch"() { return t("err.cut-prep.collar-bodice-mismatch"); }, get "collar-source-mismatch"() { return t("err.cut-prep.collar-bodice-mismatch"); },
+    get "collar-sleeve-order"() { return t("err.cut-prep.collar-sleeve-order"); },
+    get "cut-invalid-on-final-bodice"() { return t("err.cut-prep.cut-invalid-on-final-bodice"); },
+    get "pocket-invalid"() { return t("err.cut-prep.pocket-invalid"); },
+    get "buttons-invalid"() { return t("err.cut-prep.buttons-invalid"); }
   };
   var TAB_LABEL = { body: "몸판", sleeve: "소매", collar: "카라", detail: "디테일" };
   function returnTabOf(fail) {
@@ -72,9 +72,9 @@
     return null;
   }
   function normOutline(outline) {
-    if (!Array.isArray(outline) || !outline.length) return { ok: false, reason: "외곽이 비어 있습니다" };
+    if (!Array.isArray(outline) || !outline.length) return { ok: false, reason: t("err.cut-prep.norm-outline-1") };
     var segs = [];
-    for (var i = 0; i < outline.length; i++) { var n = normSeg(outline[i]); if (!n) return { ok: false, reason: "읽을 수 없는 선 종류(" + (outline[i] && outline[i].kind) + ")" }; segs = segs.concat(n); }
+    for (var i = 0; i < outline.length; i++) { var n = normSeg(outline[i]); if (!n) return { ok: false, reason: t("err.cut-prep.norm-outline-2", { key: outline[i] && outline[i].kind }) }; segs = segs.concat(n); }
     return { ok: true, segs: segs };
   }
   function segPts(s) { return s.kind === "cubic" ? [s.from, s.c1, s.c2, s.to] : [s.from, s.to]; }
@@ -94,11 +94,11 @@
   // 종이 위 검사: 유한 좌표 → 기존 폐곡선 검증(designCollar.validateClosedOutline: 연속·닫힘·자기교차·면적).
   var CHECK_TEXT = { "empty": "외곽이 비어 있습니다", "not-closed": "외곽이 끊겨 있습니다(폐곡선 아님)", "self-intersection": "외곽이 스스로 교차합니다", "degenerate-area": "면적이 없습니다" };
   function paperCheck(segs) {
-    if (!allFinite(segs)) return { ok: false, reason: "좌표에 유한하지 않은 값이 있습니다" };
+    if (!allFinite(segs)) return { ok: false, reason: t("err.cut-prep.paper-check-1") };
     var DC = W().designCollar;
-    if (!DC || typeof DC.validateClosedOutline !== "function") return { ok: false, reason: "폐곡선 검증 모듈이 없습니다" };
+    if (!DC || typeof DC.validateClosedOutline !== "function") return { ok: false, reason: t("err.cut-prep.paper-check-2") };
     var v = DC.validateClosedOutline(segs);
-    if (!v.ok) { var key = String(v.reason || "").split(":")[0]; return { ok: false, reason: CHECK_TEXT[key] || ("검증 실패(" + v.reason + ")") }; }
+    if (!v.ok) { var key = String(v.reason || "").split(":")[0]; return { ok: false, reason: CHECK_TEXT[key] || (t("err.cut-prep.paper-check-3", { reason: v.reason })) }; }
     return { ok: true };
   }
 
@@ -119,7 +119,7 @@
     return near(cur, out[0].from) ? out : null;
   }
   function ringOf(segs, construction) {
-    if (!segs.length) return { ok: false, reason: "외곽이 비어 있습니다" };
+    if (!segs.length) return { ok: false, reason: t("err.cut-prep.norm-outline-1") };
     var closed = chainClosed(segs);
     if (closed) return { ok: true, segs: closed, legs: 0 };
     var DLT = W().designLineTool, cons = (construction || []).filter(function (c) { return c && c.kind === "line" && c.from && c.to; });
@@ -204,23 +204,23 @@
   var PL_EPS = 1e-6, FOLD_TOL = 0.05;
   function composePlacket(ring, placket) {
     var pm = placket && placket.parameters, po = placket && placket.outline;
-    if (!pm || !Array.isArray(po) || po.length !== 4 || !po.every(function (s) { return s && s.kind === "line" && s.from && s.to; })) return { ok: false, reason: "여밈 영역 형식을 읽을 수 없습니다" };
+    if (!pm || !Array.isArray(po) || po.length !== 4 || !po.every(function (s) { return s && s.kind === "line" && s.from && s.to; })) return { ok: false, reason: t("err.cut-prep.compose-placket-1") };
     var ov = pm.overlapCm, fc = pm.facingWidthCm;
-    if (!(typeof ov === "number" && isFinite(ov) && ov >= 0 && typeof fc === "number" && isFinite(fc) && fc >= 0) || (ov === 0 && fc === 0)) return { ok: false, reason: "여밈·안단 값이 올바르지 않습니다" };
-    if (pm.lengthMode && pm.lengthMode !== "full") return { ok: false, reason: "목~밑단 전체 여밈만 합칩니다" };
+    if (!(typeof ov === "number" && isFinite(ov) && ov >= 0 && typeof fc === "number" && isFinite(fc) && fc >= 0) || (ov === 0 && fc === 0)) return { ok: false, reason: t("err.cut-prep.compose-placket-2") };
+    if (pm.lengthMode && pm.lengthMode !== "full") return { ok: false, reason: t("err.cut-prep.compose-placket-3") };
     var cfX = po[0].from.x, topY = po[0].from.y, cutX = po[0].to.x, botY = po[1].to.y, foldX = cfX + ov;
     if (!allFinite(po) || Math.abs(cutX - (cfX + ov + fc)) > PL_EPS || Math.abs(po[1].from.x - cutX) > PL_EPS || Math.abs(po[2].to.x - cfX) > PL_EPS || Math.abs(po[2].to.y - botY) > PL_EPS || !(botY - topY > PL_EPS))
-      return { ok: false, reason: "여밈 영역이 여밈·안단 값과 맞지 않습니다" };
+      return { ok: false, reason: t("err.cut-prep.compose-placket-4") };
     var isCF = function (s) { return s.kind === "line" && Math.abs(s.from.x - cfX) <= PL_EPS && Math.abs(s.to.x - cfX) <= PL_EPS; };
     var n = ring.length, flags = ring.map(isCF), cnt = flags.filter(Boolean).length;
-    if (!cnt || cnt === n) return { ok: false, reason: "이 앞판에는 여밈을 잡았던 앞중심 변이 없습니다(앞중심이 바뀐 앞판)" };
-    var st = -1; for (var i = 0; i < n; i++) if (flags[i] && !flags[(i + n - 1) % n]) { if (st >= 0) return { ok: false, reason: "앞중심 변이 한 줄로 이어져 있지 않습니다" }; st = i; }
+    if (!cnt || cnt === n) return { ok: false, reason: t("err.cut-prep.compose-placket-5") };
+    var st = -1; for (var i = 0; i < n; i++) if (flags[i] && !flags[(i + n - 1) % n]) { if (st >= 0) return { ok: false, reason: t("err.cut-prep.compose-placket-6") }; st = i; }
     var run = [], rest = []; for (var k = 0; k < n; k++) { var sg = ring[(st + k) % n]; (k < cnt ? run : rest).push(sg); }
     var a = run[0].from, z = run[cnt - 1].to, len = 0; run.forEach(function (s) { len += Math.abs(s.to.y - s.from.y); });
     var down = a.y < z.y, top = down ? a : z, bot = down ? z : a;
-    if (Math.abs(top.y - topY) > PL_EPS || Math.abs(bot.y - botY) > PL_EPS || Math.abs(len - (botY - topY)) > PL_EPS) return { ok: false, reason: "앞중심 변이 여밈을 잡았던 목~밑단 구간과 다릅니다(여밈 적용 뒤 앞판이 바뀜)" };
+    if (Math.abs(top.y - topY) > PL_EPS || Math.abs(bot.y - botY) > PL_EPS || Math.abs(len - (botY - topY)) > PL_EPS) return { ok: false, reason: t("err.cut-prep.compose-placket-7") };
     var over = 0; sample(rest, 24).forEach(function (p) { if (p.x - cfX > over) over = p.x - cfX; });
-    if (over > PL_EPS) return { ok: false, reason: "앞중심보다 바깥으로 나간 외곽이 있어 여밈을 붙일 수 없습니다(" + r4(over) + "cm)" };
+    if (over > PL_EPS) return { ok: false, reason: t("err.cut-prep.compose-placket-8", { over: r4(over) }) };
     var d = fc - ov, mirX = cfX + 2 * ov, trimmed = fc > 0 && d > PL_EPS, wa = null, wz = null, segs, facingZone;
     if (!trimmed) {
       var c1 = { x: cutX, y: a.y }, c2 = { x: cutX, y: z.y };
@@ -231,17 +231,17 @@
       //   접힌 안단 중 앞중심 안쪽으로 넘어간 폭 d 만큼, 앞중심 점에서 몸판 외곽을 따라가(정확한 line/cubic 분할) 그 구간을 접는선에 대해 뒤집는다.
       //   따라가는 구간이 x 로 한 방향이 아니거나(복수 교차) 폭 d 에 닿기 전에 끝나면 정의할 수 없다 → 거부(선을 늘이지 않는다).
       wa = walkIn(rest.slice().reverse().map(rev), cfX, d); wz = walkIn(rest, cfX, d);
-      if (!wa.ok || !wz.ok) return { ok: false, reason: "안단(" + fc + ")이 여밈분(" + ov + ")보다 넓어 접은 안단을 " + (!wa.ok ? (down ? "목선" : "밑단") : (down ? "밑단" : "목선")) + "에 맞춰 자를 수 없습니다 — " + (!wa.ok ? wa.reason : wz.reason) };
+      if (!wa.ok || !wz.ok) return { ok: false, reason: !wa.ok ? down ? t("err.cut-prep.compose-placket-9", { fc: fc, ov: ov, v: !wa.ok ? wa.reason : wz.reason }) : t("err.cut-prep.compose-placket-10", { fc: fc, ov: ov, v: !wa.ok ? wa.reason : wz.reason }) : down ? t("err.cut-prep.compose-placket-10", { fc: fc, ov: ov, v: !wa.ok ? wa.reason : wz.reason }) : t("err.cut-prep.compose-placket-9", { fc: fc, ov: ov, v: !wa.ok ? wa.reason : wz.reason }) };
       var mir = function (q) { return { x: 2 * foldX - q.x, y: q.y }; }, mseg = function (g) { return g.kind === "cubic" ? { kind: "cubic", from: mir(g.from), c1: mir(g.c1), c2: mir(g.c2), to: mir(g.to) } : { kind: "line", from: mir(g.from), to: mir(g.to) }; };
       var ma = wa.parts.map(mseg), mz = wz.parts.map(mseg), ea = ma[ma.length - 1].to, ez = mz[mz.length - 1].to;
-      if (!((down ? ez.y - ea.y : ea.y - ez.y) > PL_EPS)) return { ok: false, reason: "안단이 너무 넓어 목 쪽과 밑단 쪽 자른 선이 서로 만납니다" };
+      if (!((down ? ez.y - ea.y : ea.y - ez.y) > PL_EPS)) return { ok: false, reason: t("err.cut-prep.compose-placket-11") };
       var edge = ma.concat([{ kind: "line", from: pt(ea), to: pt(ez) }], mz.slice().reverse().map(rev));   // (mirX,a.y) → … → (mirX,z.y)
       var pre = ov > 0 ? [{ kind: "line", from: pt(a), to: { x: mirX, y: a.y } }] : [], post = ov > 0 ? [{ kind: "line", from: { x: mirX, y: z.y }, to: pt(z) }] : [];
       segs = rest.concat(pre, edge, post);
       facingZone = [{ kind: "line", from: { x: foldX, y: a.y }, to: { x: mirX, y: a.y } }].concat(edge, [{ kind: "line", from: { x: mirX, y: z.y }, to: { x: foldX, y: z.y } }, { kind: "line", from: { x: foldX, y: z.y }, to: { x: foldX, y: a.y } }]).filter(function (g) { return Math.hypot(g.to.x - g.from.x, g.to.y - g.from.y) > PL_EPS; });
     }
     var topW = trimmed ? (down ? wa : wz) : null, botW = trimmed ? (down ? wz : wa) : null;
-    var fm = fc > 0 ? foldMeasure(segs, foldX) : { ok: false, reason: "안단 0", maxDevCm: null, checked: 0 };
+    var fm = fc > 0 ? foldMeasure(segs, foldX) : { ok: false, reason: t("err.cut-prep.compose-placket-12"), maxDevCm: null, checked: 0 };
     return { ok: true, segs: segs, info: { overlapCm: ov, facingWidthCm: fc, cfX: cfX, foldX: foldX, cutX: cutX, topY: topY, botY: botY, facingZone: facingZone,
       fold: { applies: fc > 0, ok: fc > 0 && fm.ok, maxDevCm: fm.maxDevCm, checked: fm.checked, reason: fm.ok ? null : fm.reason, trimmed: trimmed, insideCm: trimmed ? r4(d) : 0, neckEndY: topW ? r4(topW.end.y) : null, hemEndY: botW ? r4(botW.end.y) : null } } };
   }
@@ -251,9 +251,9 @@
   function foldMeasure(segs, foldX) {
     var N = 48, dense = segs.map(function (g) { var o = []; for (var k = 0; k <= N; k++) { var t = k / N; o.push(g.kind === "cubic" ? cubicAt(g, t) : { x: g.from.x + (g.to.x - g.from.x) * t, y: g.from.y + (g.to.y - g.from.y) * t }); } return o; });
     var xmax = -Infinity; dense.forEach(function (o) { o.forEach(function (q) { if (q.x > xmax) xmax = q.x; }); });
-    if (!(xmax > foldX + PL_EPS)) return { ok: false, reason: "접는선 바깥에 안단이 없습니다", maxDevCm: null, checked: 0 };
+    if (!(xmax > foldX + PL_EPS)) return { ok: false, reason: t("err.cut-prep.fold-measure-1"), maxDevCm: null, checked: 0 };
     var ref = [], poly = []; dense.forEach(function (o) { for (var k = 0; k < N; k++) { poly.push(o[k]); if (o[k].x <= foldX + PL_EPS && o[k + 1].x <= foldX + PL_EPS) ref.push([o[k], o[k + 1]]); } });
-    if (!ref.length) return { ok: false, reason: "접는선 안쪽 기준 외곽이 없습니다", maxDevCm: null, checked: 0 };
+    if (!ref.length) return { ok: false, reason: t("err.cut-prep.fold-measure-2"), maxDevCm: null, checked: 0 };
     var dseg = function (q, a, b) { var vx = b.x - a.x, vy = b.y - a.y, l2 = vx * vx + vy * vy, t = l2 ? Math.max(0, Math.min(1, ((q.x - a.x) * vx + (q.y - a.y) * vy) / l2)) : 0; return Math.hypot(q.x - a.x - vx * t, q.y - a.y - vy * t); };
     var dref = function (q) { var m = Infinity; for (var i = 0; i < ref.length; i++) { var dd = dseg(q, ref[i][0], ref[i][1]); if (dd < m) m = dd; } return m; };
     var inside = function (q) { var c = false; for (var i = 0, j = poly.length - 1; i < poly.length; j = i++) { var a = poly[i], b = poly[j]; if ((a.y > q.y) !== (b.y > q.y) && q.x < (b.x - a.x) * (q.y - a.y) / (b.y - a.y) + a.x) c = !c; } return c; };
@@ -267,9 +267,9 @@
         var dd = dref(m); n++; if (dd > worst) worst = dd;
       });
     });
-    if (!n) return { ok: false, reason: "잴 수 있는 안단 윗끝·아랫끝 점이 없습니다", maxDevCm: null, checked: 0 };
-    if (freeBad) return { ok: false, reason: "접은 안단 끝이 조각 밖으로 나갑니다(" + freeBad + "점)", maxDevCm: r4(worst), checked: n };
-    if (worst > FOLD_TOL) return { ok: false, reason: "접은 안단 윗끝·아랫끝이 외곽에서 최대 " + r4(worst) + "cm 벗어납니다(허용 " + FOLD_TOL + ")", maxDevCm: r4(worst), checked: n };
+    if (!n) return { ok: false, reason: t("err.cut-prep.fold-measure-3"), maxDevCm: null, checked: 0 };
+    if (freeBad) return { ok: false, reason: t("err.cut-prep.fold-measure-4", { freeBad: freeBad }), maxDevCm: r4(worst), checked: n };
+    if (worst > FOLD_TOL) return { ok: false, reason: t("err.cut-prep.fold-measure-5", { worst: r4(worst), FOLD_TOL: FOLD_TOL }), maxDevCm: r4(worst), checked: n };
     return { ok: true, maxDevCm: r4(worst), checked: n };
   }
   // 앞중심 점에서 외곽을 따라 안쪽으로 폭 d 까지: 걸친 선은 정확히 나눈다(line = 비례 · cubic = de Casteljau, t 는 x 이분법).
@@ -292,12 +292,12 @@
           var lo = (k - 1) / N, hi = k / N; for (var n = 0; n < 60; n++) { var m = (lo + hi) / 2; if (xAt(g, m) > target) lo = m; else hi = m; }
           var part = splitAt(g, (lo + hi) / 2); parts.push(part); return { ok: true, parts: parts, end: part.to };
         }
-        if (x > prev + 1e-9) return { ok: false, reason: "그 구간의 외곽이 한 방향으로 이어지지 않습니다(접힌 안단과 여러 번 만남)" };
+        if (x > prev + 1e-9) return { ok: false, reason: t("err.cut-prep.walk-in-1") };
         prev = x;
       }
       if (Math.hypot(g.to.x - g.from.x, g.to.y - g.from.y) > PL_EPS) parts.push(g);
     }
-    return { ok: false, reason: "외곽이 그 폭에 닿기 전에 끝납니다" };
+    return { ok: false, reason: t("err.cut-prep.walk-in-2") };
   }
   function vline(x, y0, y1) { return { kind: "line", from: { x: x, y: y0 }, to: { x: x, y: y1 } }; }
   function rectSegs(x0, x1, y0, y1) { return [{ kind: "line", from: { x: x0, y: y0 }, to: { x: x1, y: y0 } }, vline(x1, y0, y1), { kind: "line", from: { x: x1, y: y1 }, to: { x: x0, y: y1 } }, vline(x0, y1, y0)]; }
@@ -312,15 +312,15 @@
   function ventPieces(v) {
     var no = function (r) { return { ok: false, reason: r }; };
     var pl = v && v.placket, n = pl && normOutline(pl);
-    if (!n || !n.ok || n.segs.length !== 4 || !allFinite(n.segs) || n.segs.some(function (g) { return g.kind !== "line"; })) return no("덧단 완성 윤곽을 읽을 수 없습니다");
+    if (!n || !n.ok || n.segs.length !== 4 || !allFinite(n.segs) || n.segs.some(function (g) { return g.kind !== "line"; })) return no(t("err.cut-prep.vent-pieces-1"));
     var p0 = n.segs[0].from, p1 = n.segs[0].to, p2 = n.segs[1].to, p3 = n.segs[2].to, p4 = n.segs[3].to, E = 1e-6;
-    for (var i = 1; i < 4; i++) if (Math.hypot(n.segs[i].from.x - n.segs[i - 1].to.x, n.segs[i].from.y - n.segs[i - 1].to.y) > E) return no("덧단 완성 윤곽이 이어져 있지 않습니다");
+    for (var i = 1; i < 4; i++) if (Math.hypot(n.segs[i].from.x - n.segs[i - 1].to.x, n.segs[i].from.y - n.segs[i - 1].to.y) > E) return no(t("err.cut-prep.vent-pieces-2"));
     var w = Math.abs(p4.x - p0.x), len = p0.y - p2.y, tip = p1.y - p2.y;
     if (Math.abs(p1.x - p0.x) > E || Math.abs(p3.x - p4.x) > E || Math.abs(p0.y - p4.y) > E || Math.abs(p1.y - p3.y) > E || Math.abs(p2.x - (p0.x + p4.x) / 2) > E || !(w > E) || !(len > E) || tip < -E)
-      return no("덧단 완성 윤곽이 «세로 두 변 + 가운데 뾰족 끝» 모양이 아닙니다");
-    if (Math.abs(w - v.placketWidthCm) > E || Math.abs(len - v.lengthCm) > E || Math.abs(tip - v.tipCm) > E) return no("덧단 완성 윤곽이 입력 치수(폭·길이·끝)와 다릅니다");
+      return no(t("err.cut-prep.vent-pieces-3"));
+    if (Math.abs(w - v.placketWidthCm) > E || Math.abs(len - v.lengthCm) > E || Math.abs(tip - v.tipCm) > E) return no(t("err.cut-prep.vent-pieces-4"));
     var slitCm = len - tip - VENT_BOX_CM;
-    if (!(slitCm > E)) return no("가위집 길이를 정할 수 없습니다 — 덧단 길이 " + c2s(len) + " − 끝 " + c2s(tip) + " − 박음 칸 " + c2s(VENT_BOX_CM) + " 이 0 이하");
+    if (!(slitCm > E)) return no(t("err.cut-prep.vent-pieces-5", { len: c2s(len), tip: c2s(tip), VENT_BOX_CM: c2s(VENT_BOX_CM) }));
     var fx = p4.x, mx = function (p) { return { x: 2 * fx - p.x, y: p.y }; }, ln = function (a, b) { return { kind: "line", from: { x: a.x, y: a.y }, to: { x: b.x, y: b.y } }; };
     var q2 = mx(p2), q1 = mx(p1), q0 = mx(p0);
     var bw = VENT_BIAS_CM * 2;
@@ -379,14 +379,14 @@
       });
       info.push("최종 몸판 = 소매 파생 몸판 — 원래 몸판(bodiceResult) 앞·뒤는 중복이라 조각에 넣지 않았습니다");
       // 소매 Ⓡ~Ⓩ 엔진은 여밈 붙은 몸판을 받지 않는다(bodice-not-a) — 이 조합은 실제 엔진이 만들지 않는 경로라 합성 근거가 없다.
-      if (b && b.placket) missing.push({ id: "placket", label: "앞 여밈·컷온 안단", reason: "소매와 함께 제도한 파생 몸판에는 여밈·안단을 합치지 않습니다 — 디자인 엔진이 만들지 않는 조합이라 확인된 근거가 없음" });
+      if (b && b.placket) missing.push({ id: "placket", label: "앞 여밈·컷온 안단", reason: t("err.cut-prep.candidates-1") });
       if (R.buttonholes) holeWhy.push("소매 파생 몸판에는 앞단을 합치지 않아 오른앞판 앞단을 찾을 수 없어 단춧구멍을 출력하지 않습니다");
     } else if (b) {
       var yoke = !!(b.frontYoke && b.frontBody && b.backYoke && b.backBody), sYoke = !!(b.shoulderYoke && b.frontBody && b.backBody),
         princess = !!(b.frontCenter && b.frontSide && b.backCenter && b.backSide), peplum = !!(b.frontPeplum || b.backPeplum);
       var modes = [yoke, sYoke, princess, peplum].filter(Boolean).length;
       var bp = function (key, label, suffix) { add("bodice", key, label, "designResult.bodice." + key, b[key] && b[key].outline, suffix == null ? { construction: b[key] && b[key].construction } : { construction: b[key] && b[key].construction, labelSuffix: suffix }); };   // suffix = 조각 이름(앞판) 뒤에 붙는 말 — 좌우 쌍 이름(오른앞판…)을 글자 분석 없이 만든다
-      if (modes > 1) missing.push({ id: "bodice-mixed", label: "몸판", reason: "분리 조각 종류가 둘 이상 겹친 몸판은 아직 읽지 않습니다(요크·프린세스·페플럼 조합)" });
+      if (modes > 1) missing.push({ id: "bodice-mixed", label: "몸판", reason: t("err.cut-prep.candidates-2") });
       else if (yoke) { bp("frontYoke", "앞 요크"); bp("frontBody", "앞판(요크 아래)"); bp("backYoke", "뒤 요크"); bp("backBody", "뒤판(요크 아래)"); info.push("요크로 나뉜 몸판 — 나뉘기 전 앞·뒤 전체는 중복이라 조각에 넣지 않았습니다"); }
       else if (sYoke) { bp("shoulderYoke", "어깨 요크"); bp("frontBody", "앞판(요크 아래)"); bp("backBody", "뒤판(요크 아래)"); info.push("어깨 요크로 나뉜 몸판 — 나뉘기 전 앞·뒤 전체는 중복이라 조각에 넣지 않았습니다"); }
       else if (princess) { bp("frontCenter", "앞 중심판"); bp("frontSide", "앞 옆판"); bp("backCenter", "뒤 중심판"); bp("backSide", "뒤 옆판"); info.push("프린세스로 나뉜 몸판 — 나뉘기 전 앞·뒤 전체는 중복이라 조각에 넣지 않았습니다"); }
@@ -396,22 +396,22 @@
         if (!modes) out.forEach(function (c) { if (c.id === "front") { c.placket = b.placket; if (R.buttonholes) c.buttons = R.buttonholes; } });   // 나뉘지 않은 앞판 한 장 = 합성 대상(buildPieces) · 단춧구멍은 동결된 designResult.buttonholes 에서만, 합친 앞단 위에만
         else {
           if (R.buttonholes) holeWhy.push("나뉜 앞판(요크·프린세스·페플럼)은 오른앞판 앞단 한 장으로 합치지 않아 단춧구멍을 출력하지 않습니다");
-          missing.push({ id: "placket", label: "앞 여밈·컷온 안단", reason: "여밈 " + b.placket.parameters.overlapCm + " · 안단 " + b.placket.parameters.facingWidthCm + "cm — 나뉜 앞판(요크·프린세스·페플럼)은 앞중심이 여러 조각에 걸쳐 있어 아직 한 장으로 합치지 않습니다" + (peplum ? " — 앞판 위에 점선으로만 표시" : "") });
+          missing.push({ id: "placket", label: "앞 여밈·컷온 안단", reason: peplum ? t("err.cut-prep.candidates-3", { overlapCm: b.placket.parameters.overlapCm, facingWidthCm: b.placket.parameters.facingWidthCm }) : t("err.cut-prep.candidates-4", { overlapCm: b.placket.parameters.overlapCm, facingWidthCm: b.placket.parameters.facingWidthCm }) });
           if (peplum) out.forEach(function (c) { if (c.id === "front") c.marks = [{ kind: "placket", outline: b.placket.outline }]; });
         }
       }
-    } else missing.push({ id: "bodice", label: "몸판", reason: "완료본에 몸판이 없습니다" });
+    } else missing.push({ id: "bodice", label: "몸판", reason: t("err.cut-prep.candidates-5") });
 
     // 소매
     var s = R.sleeve, g = s && s.geometry, sym = sleeveSym(s);
-    if (!g) missing.push({ id: "sleeve", label: "소매", reason: "완료본에 소매 형상이 없습니다" });
+    if (!g) missing.push({ id: "sleeve", label: "소매", reason: t("err.cut-prep.candidates-6") });
     else if (Array.isArray(g.pieces) && g.pieces.length > 1) {
       g.pieces.forEach(function (name) {
         var segs = (g.outline || []).filter(function (x) { return x && x.piece === name; });
         add("sleeve", "sleeve-" + name, SLEEVE_PIECE_LABEL[name] || ("소매 " + name), "designResult.sleeve.geometry(piece=" + name + ")", segs);
       });
       var stray = (g.outline || []).filter(function (x) { return !x || g.pieces.indexOf(x.piece) < 0; }).length;
-      if (stray) missing.push({ id: "sleeve-stray", label: "소매", reason: "어느 소매 조각에도 속하지 않은 선 " + stray + "개 — 추측해 붙이지 않았습니다" });
+      if (stray) missing.push({ id: "sleeve-stray", label: "소매", reason: t("err.cut-prep.candidates-7", { stray: stray }) });
     } else if (Array.isArray(g.outline) && g.outline.length) {
       var nm = (Array.isArray(g.pieces) && g.pieces.length === 1) ? g.pieces[0] : "sleeve";
       var sRef = sleeveRefMarks(g.construction, g.outline), sPid = s.origin && s.origin.presetId;
@@ -423,7 +423,7 @@
         edgeNames: (s.origin && s.origin.presetId === "bunka-sleeve-A" && g.outline.length === 4) ? SLEEVE_A_EDGES : null,
         marks: sRef });   // 소매 Ⓐ 외곽 순서 계약 [소매산, 뒤 옆선, 앞 옆선, 소맷부리]
     } else if (g.sleevePiece === false) info.push("소매 조각 없음 — 몸판 일체형 소매" + (sym ? "(" + sym + ")" : "") + "라 소매는 몸판 조각 안에 있습니다");
-    else missing.push({ id: "sleeve", label: "소매", reason: "소매 외곽이 비어 있습니다" });
+    else missing.push({ id: "sleeve", label: "소매", reason: t("err.cut-prep.candidates-8") });
     if (s && s.cuff && s.cuff.piece) {
       add("sleeve", "cuff", "커프스", "designResult.sleeve.cuff.piece", s.cuff.piece.outline,
         { marks: (s.cuff.piece.construction || []).filter(function (c) { return c && c.kind === "line" && c.role === "fold-line" && c.from && c.to; }).slice(0, 1).map(function (c) { return { kind: "cuff-fold", outline: [{ kind: "line", from: { x: c.from.x, y: c.from.y }, to: { x: c.to.x, y: c.to.y } }], label: "커프스 접는선" }; }) });
@@ -435,17 +435,17 @@
           add("sleeve", "vent-bias", "소매 트임 바이어스(뒤쪽)", "designResult.sleeve.cuff.vent(가위집 길이)", vp.bias.outline,
             { vent: vp.bias.info, marks: [{ kind: "fold", outline: [vp.bias.fold], label: "접는선" }] });
           (sl[0].marks = sl[0].marks || []).push({ kind: "vent-placket", outline: vp.finished }, { kind: "vent-slit", outline: [vp.slit], label: "가위집 " + c2s(vp.slitCm) });
-        } else missing.push({ id: "sleeve-vent", label: "소매 트임 덧단", reason: "재단 조각을 만들지 못했습니다 — " + (vp.ok ? "소매가 한 장이 아니라 트임 자리를 정할 수 없습니다" : vp.reason) });
+        } else missing.push({ id: "sleeve-vent", label: "소매 트임 덧단", reason: vp.ok ? t("err.cut-prep.candidates-9") : t("err.cut-prep.candidates-10", { reason: vp.reason }) });
       }
     }
 
     // 카라
     var c = R.collar, map = c && COLLAR_PIECES[c.type];
-    if (!c) { if (R.collarChoice !== "none") missing.push({ id: "collar", label: "카라", reason: "완료본에 카라가 없습니다" }); }   // 명시 «카라 없음» = 누락 아님
-    else if (!map) missing.push({ id: "collar", label: "카라", reason: "이 카라 종류(" + c.type + ")는 재단 준비에서 아직 읽지 않습니다" });
+    if (!c) { if (R.collarChoice !== "none") missing.push({ id: "collar", label: "카라", reason: t("err.cut-prep.candidates-11") }); }   // 명시 «카라 없음» = 누락 아님
+    else if (!map) missing.push({ id: "collar", label: "카라", reason: t("err.cut-prep.candidates-12", { type: c.type }) });
     else map.forEach(function (m) {
       var part = c[m[0]];
-      if (!part || !part.geometry) { if (!(c.type === "shirt-two-piece" && m[0] === "body")) missing.push({ id: "collar-" + m[0], label: m[1], reason: "완료본에 이 조각 형상이 없습니다" }); return; }
+      if (!part || !part.geometry) { if (!(c.type === "shirt-two-piece" && m[0] === "body")) missing.push({ id: "collar-" + m[0], label: m[1], reason: t("err.cut-prep.candidates-13") }); return; }
       add("collar", "collar-" + m[0], m[1], "designResult.collar." + m[0] + ".geometry", part.geometry.outline,
         { note: c.symmetry === "half-cb-fold" ? t("note.cut-prep.note-3") : null });
     });
@@ -453,10 +453,10 @@
     // 디테일 — 셔츠 앞 주머니(오각 패치 1장 · designResult.pocket 이 있을 때만). 독립 조각 + 해당 앞판 위 달림선(비재단 표시).
     //   입구 접어박기 분량 = 앱 초깃값(교재 수치 아님 · 설정에서 조정). 다른 변은 기존 시접 규칙.
     if (R.pocket) {
-      var DPk = W().designPocket, pm = DPk && DPk.cutModel ? DPk.cutModel(R.pocket, R) : { ok: false, reason: "주머니 모듈이 준비되지 않았습니다" };
+      var DPk = W().designPocket, pm = DPk && DPk.cutModel ? DPk.cutModel(R.pocket, R) : { ok: false, reason: t("err.cut-prep.candidates-14") };
       var frontC = out.filter(function (p) { return p.group === "bodice" && p.id === "front"; })[0];
-      if (!pm.ok) missing.push({ id: "pocket", label: "앞 주머니", reason: "재단 조각을 만들지 못했습니다 — " + pm.reason });
-      else if (!frontC) missing.push({ id: "pocket", label: "앞 주머니", reason: "나뉘지 않은 앞판 한 장이 없어 주머니를 달 앞판을 정할 수 없습니다" });
+      if (!pm.ok) missing.push({ id: "pocket", label: "앞 주머니", reason: t("err.cut-prep.candidates-10", { reason: pm.reason }) });
+      else if (!frontC) missing.push({ id: "pocket", label: "앞 주머니", reason: t("err.cut-prep.candidates-15") });
       else {
         add("detail", "pocket", "앞 주머니(오각 패치)", "designResult.pocket → [패턴학교] P.100 ③ 오각 패치(폭·높이·밑각) + 앱 입구 접어박기", pm.outline,
           { note: pm.side === "left" ? t("note.cut-prep.piece-note-3", { cm: c2s(pm.mouthFoldCm) }) : t("note.cut-prep.piece-note-4", { cm: c2s(pm.mouthFoldCm) }),
@@ -473,7 +473,7 @@
         var host = out.filter(function (p) { return p.id === ct.piece || (ct.piece === "sleeve" && p.group === "sleeve" && p.id !== "cuff"); })[0];
         if (host) (host.marks = host.marks || []).push({ kind: "cut", outline: ct.segments });
       });
-      missing.push({ id: "cuts", label: "절개선 " + cuts.length + "개", reason: "절개선으로 조각을 나누지 않았습니다 — 조각 위에 점선으로만 표시(파트 확정 = 재단 다음 단계)" });
+      missing.push({ id: "cuts", label: "절개선 " + cuts.length + "개", reason: t("err.cut-prep.candidates-16") });
     }
     return { pieces: out, missing: missing, info: info, holeWhy: holeWhy };
   }
@@ -498,7 +498,7 @@
   function buildPieces(R, withEdges) {
     var cand = candidates(R), pieces = [], seenRef = [], seenHash = {}, sameShape = [], excluded = [], missing = cand.missing.slice(), holeWhy = cand.holeWhy.slice();
     cand.pieces.forEach(function (c) {
-      if (c.outline && seenRef.indexOf(c.outline) >= 0) { excluded.push({ id: c.id, label: c.label, reason: "같은 외곽을 가리키는 중복 — 한 번만 표시" }); return; }
+      if (c.outline && seenRef.indexOf(c.outline) >= 0) { excluded.push({ id: c.id, label: c.label, reason: t("err.cut-prep.build-pieces-1") }); return; }
       if (c.outline) seenRef.push(c.outline);
       var n = normOutline(c.outline);
       var rec = { id: c.id, label: c.label, group: c.group, source: c.source, note: c.note || null };
@@ -523,7 +523,7 @@
         } else {
           if (c.buttons) holeWhy.push("앞판과 앞단을 한 장으로 합치지 못해 오른앞판 앞단을 정할 수 없어 단춧구멍을 출력하지 않습니다");
           var why = pc.ok ? pchk.reason : pc.reason, pn = normOutline(c.placket.outline);
-          missing.push({ id: "placket", label: "앞 여밈·컷온 안단", reason: "앞판과 한 장으로 합치지 못했습니다 — " + why + " · 앞판은 여밈 없는 완성선 그대로" + (pn.ok ? " · 여밈 자리는 점선" : "") });
+          missing.push({ id: "placket", label: "앞 여밈·컷온 안단", reason: pn.ok ? t("err.cut-prep.build-pieces-2", { why: why }) : t("err.cut-prep.build-pieces-3", { why: why }) });
           if (pn.ok) marks.push({ kind: "placket", segs: pn.segs });
         }
       }
@@ -639,20 +639,20 @@
     var s = proj && proj.working ? proj.working.cutSpec : null, none = { state: "none", defaultCm: SEAM_DEFAULT_CM, edges: {} };
     if (s == null) return none;
     var bad = function (r) { return { state: "invalid", reason: r, defaultCm: SEAM_DEFAULT_CM, edges: {} }; };
-    if (typeof s !== "object" || Array.isArray(s)) return bad("형식이 객체가 아닙니다");
-    if (Object.keys(s).sort().join(",") !== "defaultCm,edges,schema") return bad("모르는 항목이 있습니다");
-    if (s.schema !== 1) return bad("모르는 판(schema " + s.schema + ")입니다");
-    if (s.defaultCm !== SEAM_DEFAULT_CM) return bad("기본 폭 " + s.defaultCm + " 은 지원하지 않습니다");
-    if (!s.edges || typeof s.edges !== "object" || Array.isArray(s.edges)) return bad("변 목록 형식 오류");
+    if (typeof s !== "object" || Array.isArray(s)) return bad(t("err.cut-prep.read-spec-1"));
+    if (Object.keys(s).sort().join(",") !== "defaultCm,edges,schema") return bad(t("err.cut-prep.read-spec-2"));
+    if (s.schema !== 1) return bad(t("err.cut-prep.read-spec-3", { schema: s.schema }));
+    if (s.defaultCm !== SEAM_DEFAULT_CM) return bad(t("err.cut-prep.read-spec-4", { defaultCm: s.defaultCm }));
+    if (!s.edges || typeof s.edges !== "object" || Array.isArray(s.edges)) return bad(t("err.cut-prep.read-spec-5"));
     var ks = Object.keys(s.edges);
     for (var i = 0; i < ks.length; i++) {
       var e = s.edges[ks[i]];
-      if (!/^[^|]+\|[^|]+$/.test(ks[i]) || !e || typeof e !== "object" || Array.isArray(e)) return bad("변 항목 형식 오류(" + ks[i] + ")");
-      if (!Object.keys(e).every(function (k) { return k === "kind" || k === "widthCm" || k === "sig" || k === "label"; })) return bad("변 항목에 모르는 키(" + ks[i] + ")");
-      if (typeof e.sig !== "string" || typeof e.label !== "string") return bad("변 항목 서명·이름 누락(" + ks[i] + ")");
-      if (e.kind !== undefined && e.kind !== "fold" && e.kind !== "seam") return bad("모르는 변 종류(" + ks[i] + ")");
-      if (e.widthCm !== undefined && !(typeof e.widthCm === "number" && isFinite(e.widthCm) && e.widthCm >= 0 && e.widthCm <= SEAM_MAX_CM)) return bad("폭이 0~" + SEAM_MAX_CM + "cm 숫자가 아닙니다(" + ks[i] + ")");
-      if (e.kind === undefined && e.widthCm === undefined) return bad("값이 없는 변 항목(" + ks[i] + ")");
+      if (!/^[^|]+\|[^|]+$/.test(ks[i]) || !e || typeof e !== "object" || Array.isArray(e)) return bad(t("err.cut-prep.read-spec-6", { key: ks[i] }));
+      if (!Object.keys(e).every(function (k) { return k === "kind" || k === "widthCm" || k === "sig" || k === "label"; })) return bad(t("err.cut-prep.read-spec-7", { key: ks[i] }));
+      if (typeof e.sig !== "string" || typeof e.label !== "string") return bad(t("err.cut-prep.read-spec-8", { key: ks[i] }));
+      if (e.kind !== undefined && e.kind !== "fold" && e.kind !== "seam") return bad(t("err.cut-prep.read-spec-9", { key: ks[i] }));
+      if (e.widthCm !== undefined && !(typeof e.widthCm === "number" && isFinite(e.widthCm) && e.widthCm >= 0 && e.widthCm <= SEAM_MAX_CM)) return bad(t("err.cut-prep.read-spec-10", { max: SEAM_MAX_CM, key: ks[i] }));
+      if (e.kind === undefined && e.widthCm === undefined) return bad(t("err.cut-prep.read-spec-11", { key: ks[i] }));
     }
     return { state: "ok", defaultCm: SEAM_DEFAULT_CM, edges: s.edges };
   }
@@ -681,12 +681,12 @@
     var s = proj && proj.working ? proj.working.cutDart : null;
     if (s == null) return { state: "none", darts: {} };
     var bad = function (r) { return { state: "invalid", reason: r, darts: {} }; };
-    if (typeof s !== "object" || Array.isArray(s) || Object.keys(s).sort().join(",") !== "darts,schema") return bad("형식 오류(schema·darts 만 허용)");
-    if (s.schema !== 1) return bad("모르는 판(schema " + s.schema + ")");
-    if (!s.darts || typeof s.darts !== "object" || Array.isArray(s.darts)) return bad("다트 목록 형식 오류");
+    if (typeof s !== "object" || Array.isArray(s) || Object.keys(s).sort().join(",") !== "darts,schema") return bad(t("err.cut-prep.read-dart-1"));
+    if (s.schema !== 1) return bad(t("err.cut-prep.read-dart-2", { schema: s.schema }));
+    if (!s.darts || typeof s.darts !== "object" || Array.isArray(s.darts)) return bad(t("err.cut-prep.read-dart-3"));
     var ks = Object.keys(s.darts);
-    for (var i = 0; i < ks.length; i++) { var k = ks[i], v = s.darts[k]; if (!DART_KEY.test(k)) return bad("다트 키 형식 오류(" + k + ")");
-      if (!v || typeof v !== "object" || Array.isArray(v) || Object.keys(v).join(",") !== "mode" || !DART_MODE_LABEL[v.mode]) return bad("다트 항목은 mode 하나만 허용(" + k + ")"); }
+    for (var i = 0; i < ks.length; i++) { var k = ks[i], v = s.darts[k]; if (!DART_KEY.test(k)) return bad(t("err.cut-prep.read-dart-4", { k: k }));
+      if (!v || typeof v !== "object" || Array.isArray(v) || Object.keys(v).join(",") !== "mode" || !DART_MODE_LABEL[v.mode]) return bad(t("err.cut-prep.read-dart-5", { k: k })); }
     return { state: "ok", darts: s.darts };
   }
   // 다트 한 개의 계획: 접는 방향(topFirst) + 정리 방식(method · 없으면 예전 그대로 본뜸). ds = readDart 결과.
@@ -695,12 +695,12 @@
     if (!kind) return base;
     if (ds.state !== "ok") { base.mode = DART_MODES[kind][1]; return base; }
     var ent = ds.darts[key], mode = ent ? ent.mode : DART_MODES[kind][0];
-    if (DART_MODES[kind].indexOf(mode) < 0) { base.mode = DART_MODES[kind][1]; base.why = "저장된 방식(" + mode + ")이 이 다트에 맞지 않아 예전 방식으로 둡니다"; return base; }
+    if (DART_MODES[kind].indexOf(mode) < 0) { base.mode = DART_MODES[kind][1]; base.why = t("err.cut-prep.dart-plan-1", { mode: mode }); return base; }
     base.mode = mode; base.explicit = !!ent;
-    if (mode === "up-extend") { if (d.topFirst !== true && d.topFirst !== false) { base.why = "접는 방향을 정할 수 없습니다"; return base; } base.topFirst = !d.topFirst; base.method = "extend-lower"; }
+    if (mode === "up-extend") { if (d.topFirst !== true && d.topFirst !== false) { base.why = t("err.cut-prep.dart-plan-2"); return base; } base.topFirst = !d.topFirst; base.method = "extend-lower"; }
     else if (mode === "center-chord") {
       var n = p.segs.length, a = p.segs[(d.legs[0] + n - 1) % n], b = p.segs[(d.legs[1] + 1) % n];
-      if (!a || !b || a.kind !== "line" || b.kind !== "line") { base.mode = "center-legacy"; base.why = "어깨선이 직선이 아니어서 «직선으로 정리»를 쓰지 않습니다(예전 방식 · 곡선 어깨는 아직 지원하지 않음)"; return base; }
+      if (!a || !b || a.kind !== "line" || b.kind !== "line") { base.mode = "center-legacy"; base.why = t("err.cut-prep.dart-plan-3"); return base; }
       base.method = "chord";
     }
     return base;
@@ -712,13 +712,13 @@
     return out;
   }
   function setDartMode(pid, dartId, mode, proj) {
-    proj = proj || project(); var ds = readDart(proj); if (ds.state === "invalid") return { ok: false, reason: "저장된 다트 정리 설정을 읽을 수 없어 고치지 않습니다 — " + ds.reason };
+    proj = proj || project(); var ds = readDart(proj); if (ds.state === "invalid") return { ok: false, reason: t("err.cut-prep.set-dart-mode-1", { reason: ds.reason }) };
     var d = derive(proj, true); if (d.state !== "ready") return { ok: false, reason: d.reason };
     var all = dartsOf(d, proj).list, me = all.filter(function (x) { return x.pieceId === pid && x.id === dartId; })[0];
-    if (!me) return { ok: false, reason: "이 다트가 없습니다" };
-    if (!me.kind) return { ok: false, reason: "이 다트는 입구 정리 방식을 고를 수 없습니다(지원: 앞판 진동 다트 · 뒤판 어깨 다트)" };
-    if (DART_MODES[me.kind].indexOf(mode) < 0) return { ok: false, reason: "이 다트에 쓸 수 없는 방식입니다" };
-    if (!DART_KEY.test(me.key)) return { ok: false, reason: "다트 이름을 저장할 수 없습니다" };
+    if (!me) return { ok: false, reason: t("err.cut-prep.set-dart-mode-2") };
+    if (!me.kind) return { ok: false, reason: t("err.cut-prep.set-dart-mode-3") };
+    if (DART_MODES[me.kind].indexOf(mode) < 0) return { ok: false, reason: t("err.cut-prep.set-dart-mode-4") };
+    if (!DART_KEY.test(me.key)) return { ok: false, reason: t("err.cut-prep.set-dart-mode-5") };
     var pinned = 0;
     if (ds.state === "none") {   // 예전 프로젝트: 다른 지원 다트가 새 기본으로 조용히 바뀌지 않게 예전 방식으로 고정
       proj.working.cutDart = { schema: 1, darts: {} };
@@ -753,7 +753,7 @@
     Object.keys(sp.edges).forEach(function (k) {
       if (hit[k]) return;
       var ent = sp.edges[k], pid = k.split("|")[0], eid = k.split("|")[1], pc = d.pieces.filter(function (p) { return p.id === pid; })[0], ed = pc && pc.edges && pc.edges.filter(function (e) { return e.id === eid; })[0];
-      var why = !pc ? "이 조각이 지금 재단 조각에 없습니다" : !ed ? "이 변이 지금 조각에 없습니다" : (ed.positional && ent.sig !== ed.sig) ? "변 모양이 바뀌어 같은 변인지 알 수 없습니다" : "이 변은 지금 골선이 될 수 없습니다";
+      var why = !pc ? t("err.cut-prep.seam-of-1") : !ed ? t("err.cut-prep.seam-of-2") : (ed.positional && ent.sig !== ed.sig) ? t("err.cut-prep.seam-of-3") : t("err.cut-prep.seam-of-4");
       out.orphans.push({ key: k, label: ent.label, kind: ent.kind || null, widthCm: typeof ent.widthCm === "number" ? ent.widthCm : null, why: why });
     });
     return out;
@@ -762,14 +762,14 @@
   function setEdge(pieceId, edgeId, val, proj) {
     proj = proj || project();
     var d = derive(proj, true); if (d.state !== "ready") return { ok: false, reason: d.reason };
-    var sp = readSpec(proj); if (sp.state === "invalid") return { ok: false, reason: "저장된 시접 설정을 읽을 수 없어 고치지 않습니다 — " + sp.reason };
+    var sp = readSpec(proj); if (sp.state === "invalid") return { ok: false, reason: t("err.cut-prep.set-edge-1", { reason: sp.reason }) };
     var pc = d.pieces.filter(function (p) { return p.id === pieceId; })[0], ed = pc && pc.edges && pc.edges.filter(function (e) { return e.id === edgeId; })[0];
-    if (!ed) return { ok: false, reason: "이 변을 찾을 수 없습니다" };
+    if (!ed) return { ok: false, reason: t("err.cut-prep.set-edge-2") };
     var kind = val && val.kind ? val.kind : (ed.foldCapable ? null : "seam");
-    if (kind !== "fold" && kind !== "seam") return { ok: false, reason: "골선인지 봉제선인지 정해 주세요" };
-    if (kind === "fold" && !ed.foldCapable) return { ok: false, reason: "이 변은 골선으로 둘 수 없습니다" };
+    if (kind !== "fold" && kind !== "seam") return { ok: false, reason: t("err.cut-prep.set-edge-3") };
+    if (kind === "fold" && !ed.foldCapable) return { ok: false, reason: t("err.cut-prep.set-edge-4") };
     var w = val ? val.widthCm : undefined;
-    if (kind === "seam" && !(typeof w === "number" && isFinite(w) && w >= 0 && w <= SEAM_MAX_CM)) return { ok: false, reason: "폭은 0~" + SEAM_MAX_CM + "cm 숫자로 적어 주세요" };
+    if (kind === "seam" && !(typeof w === "number" && isFinite(w) && w >= 0 && w <= SEAM_MAX_CM)) return { ok: false, reason: t("err.cut-prep.set-edge-5", { max: SEAM_MAX_CM }) };
     if (!proj.working.cutSpec) proj.working.cutSpec = { schema: 1, defaultCm: SEAM_DEFAULT_CM, edges: {} };
     var key = edgeKey(pieceId, edgeId), prev = proj.working.cutSpec.edges[key], ent = {};
     if (ed.foldCapable) ent.kind = kind;
@@ -855,31 +855,31 @@
         }
       });
     });
-    if (P("front") && P("back")) { if (!(wl.front && wl.back)) todo.push({ what: "옆선 WL", why: "앞·뒤 옆선 둘 다에 허리선 나뉨점이 있어야 짝을 지을 수 있습니다(몸판 길이를 늘이지 않으면 옆선 끝 = 허리선 모서리라 표시가 필요 없습니다)" }); }
-    else todo.push({ what: "몸판 WL", why: "나뉘지 않은 앞판·뒤판일 때만 1차 지원(요크·프린세스·페플럼·소매 파생 몸판은 변 이름을 아직 못 읽음)" });
+    if (P("front") && P("back")) { if (!(wl.front && wl.back)) todo.push({ what: "옆선 WL", why: t("err.cut-prep.notches-of-1") }); }
+    else todo.push({ what: "몸판 WL", why: t("err.cut-prep.notches-of-2") });
     if (wl.front && wl.back) { var dd = wl.back.fromTopCm - wl.front.fromTopCm; wl.front.pair = wl.back.pair = { a: "앞 옆선 겨드랑이~WL " + c2s(wl.front.fromTopCm), b: "뒤 옆선 겨드랑이~WL " + c2s(wl.back.fromTopCm), diffCm: r4(dd) }; }
-    var fc = E(P("front"), "center"); if (P("front") && !fc) todo.push({ what: "앞 중심 WL", why: "여밈·안단을 합친 앞판은 앞중심이 외곽이 아니라 앞단(접는선·안단 끝)이 외곽 — 앞단의 WL 위치는 아직 정하지 않음" });
+    var fc = E(P("front"), "center"); if (P("front") && !fc) todo.push({ what: "앞 중심 WL", why: t("err.cut-prep.notches-of-3") });
     // ② 소매산점
     var sl = P("sleeve-sleeve"), cap = E(sl, "cap"), DS = W().designSleeve;
     if (sl && cap && DS && typeof DS.capPrimitives === "function") {
       var pr = null; try { pr = DS.capPrimitives(R.sleeve.geometry); } catch (x) { pr = null; }
       var s0 = pr ? arcAtVertex(edgeChain(sl, cap), pr.splitPoint) : null, AH = R.bodice && R.bodice.armholeLengths;
-      if (s0 == null) todo.push({ what: "소매산점", why: "소매 형상의 앞/뒤 분할점을 소매산 선 위 꼭짓점에서 찾지 못함" });
+      if (s0 == null) todo.push({ what: "소매산점", why: t("err.cut-prep.notches-of-4") });
       else add(sl, cap, s0, { id: "sleeve-cap-top", kind: "cap-top", name: "소매산점", pairId: "cap-sp", side: "소매",
         basis: t("note.cut-prep.basis-1"),
         pair: AH && pr ? { a: "몸판 어깨선 끝(SP · 모서리라 몸판에는 표시 안 함)", b: "소매산 뒤 " + c2s(r4(pr.lengths.back)) + " / 앞 " + c2s(r4(pr.lengths.front)) + " · 몸판 진동 뒤 " + c2s(AH.back) + " / 앞 " + c2s(AH.front), diffCm: r4(pr.lengths.total - AH.front - AH.back), diffText: "이세 합계" } : null });
-    } else if (R.sleeve && R.sleeve.geometry) todo.push({ what: "소매산점", why: "소매 Ⓐ(변 이름이 있는 소매)만 1차 지원" });
+    } else if (R.sleeve && R.sleeve.geometry) todo.push({ what: "소매산점", why: t("err.cut-prep.notches-of-5") });
     // ③ 밴드 SNP
     var st = P("collar-stand"), ns = E(st, "neck-seam"), cb = E(st, "cb-fold"), back = R.bodice && R.bodice.necklineLengths && R.bodice.necklineLengths.back;
     if (st && ns && cb && typeof back === "number") {
       var ch = edgeChain(st, ns), L = chainLen(ch), cbPts = edgeChain(st, cb), cbEnds = [cbPts[0].from, cbPts[cbPts.length - 1].to];
       var startAtCB = cbEnds.some(function (q) { return Math.hypot(q.x - ch[0].from.x, q.y - ch[0].from.y) <= NOTCH_JOIN; }), endAtCB = cbEnds.some(function (q) { return Math.hypot(q.x - ch[ch.length - 1].to.x, q.y - ch[ch.length - 1].to.y) <= NOTCH_JOIN; });
-      if (!(startAtCB || endAtCB) || !(back > 0 && back < L)) todo.push({ what: "밴드 SNP", why: "밴드 달림선이 뒤중심에서 시작하지 않거나 뒤 목둘레가 달림선보다 김" });
+      if (!(startAtCB || endAtCB) || !(back > 0 && back < L)) todo.push({ what: "밴드 SNP", why: t("err.cut-prep.notches-of-6") });
       else add(st, ns, startAtCB ? back : L - back, { id: "collar-stand-snp", kind: "snp", name: "SNP", pairId: "neck-snp", side: "밴드",
         basis: t("note.cut-prep.basis-5", { cm: c2s(back) }),
         pair: { a: "몸판 SNP(어깨선과 목둘레 모서리 — 몸판에는 표시 안 함)", b: "밴드 달림선 " + c2s(r4(L)) + " · 몸판 목둘레 반 " + c2s(R.bodice.necklineLengths.half), diffCm: r4(L - R.bodice.necklineLengths.half), diffText: "달림선 − 목둘레" } });
-    } else if (R.collar) todo.push({ what: "밴드 SNP", why: "밴드 + 위 칼라 셔츠 칼라의 달림선·뒤중심 골선이 있을 때만 1차 지원" });
-    if (P("collar-body")) todo.push({ what: "위 칼라 SNP", why: "밴드 윗선 위 SNP 위치의 권위가 없음(목둘레와 길이가 다름) — 추정해 만들지 않음" });
+    } else if (R.collar) todo.push({ what: "밴드 SNP", why: t("err.cut-prep.notches-of-7") });
+    if (P("collar-body")) todo.push({ what: "위 칼라 SNP", why: t("err.cut-prep.notches-of-8") });
     // ④ 진동 둘레 · 소매산 너치([패턴학교] P.165 · 김님 확정 2026-11-15 «몸판이 먼저고 그걸 가지고 소매에 적용»)
     //   몸판(현재 완료 몸판 · 다트를 닫은 봉제 진동 = 다트 다리는 길이에 넣지 않음): 위 = 어깨점(SP)에서 6 · 아래 = 진동 아랫점(옆선 끝)에서 뒤 6.5 / 앞 5.
     //   소매(위 몸판 위치에서 파생): 위 = 소매산점에서 6 + 그 구간 이즈 · 아래 = 소매 아랫점에서 6.5 + 그 구간 이즈(뒤) / 5 + 그 구간 이즈(앞).
@@ -887,23 +887,23 @@
     //   각 구간 이즈는 책대로 소수 둘째 자리에서 반올림(0.1 단위). 가운데 구간은 너치를 두지 않으므로 나머지(실제 앞/뒤 이즈 − 위 − 아래)를 그대로 흡수한다.
     var sp = split || EASE_BOOK, sl2 = P("sleeve-sleeve"), cap2 = E(sl2, "cap"), AH2 = R.bodice && R.bodice.armholeLengths, DS2 = W().designSleeve;
     var ahWhy = !(P("front") && P("back")) ? "나뉘지 않은 앞판·뒤판일 때만 1차 지원" : !(sl2 && cap2) ? "소매 Ⓐ(변 이름이 있는 소매)만 1차 지원" : !(AH2 && AH2.front > 0 && AH2.back > 0) ? "완료 몸판의 봉제 진동 길이 기록이 없음" : null;
-    var pr2 = null; if (!ahWhy) { try { pr2 = DS2.capPrimitives(R.sleeve.geometry); } catch (x) { pr2 = null; } if (!pr2) ahWhy = "소매산 앞/뒤 분할을 잴 수 없음"; }
+    var pr2 = null; if (!ahWhy) { try { pr2 = DS2.capPrimitives(R.sleeve.geometry); } catch (x) { pr2 = null; } if (!pr2) ahWhy = t("err.cut-prep.notches-of-9"); }
     var ah = { ok: false, split: sp, book: sp === EASE_BOOK };
     if (!ahWhy) {
       var sides = {}, bad = null;
       ["front", "back"].forEach(function (pid) {
-        var p = P(pid), e = E(p, "armhole"); if (!e) { bad = "몸판 진동 변을 찾지 못함"; return; }
+        var p = P(pid), e = E(p, "armhole"); if (!e) { bad = t("err.cut-prep.notches-of-10"); return; }
         var ch = sewnChain(p, e), L = chainLen(ch), sh = E(p, "shoulder"), sd = E(p, "side-seam");
-        if (!sh || !sd) { bad = "진동 양 끝(어깨·옆선) 변을 찾지 못함"; return; }
+        if (!sh || !sd) { bad = t("err.cut-prep.notches-of-11"); return; }
         var endPt = ch[ch.length - 1].to, startPt = ch[0].from, touch = function (q, ed) { return edgeChain(p, ed).some(function (g) { return Math.hypot(g.from.x - q.x, g.from.y - q.y) <= NOTCH_JOIN || Math.hypot(g.to.x - q.x, g.to.y - q.y) <= NOTCH_JOIN; }); };
         var spAtEnd = touch(endPt, sh) && touch(startPt, sd), spAtStart = touch(startPt, sh) && touch(endPt, sd);
-        if (!(spAtEnd || spAtStart)) { bad = "진동의 어깨점·진동 아랫점을 정하지 못함"; return; }
-        if (Math.abs(L - AH2[pid]) > 0.02) { bad = (pid === "front" ? "앞" : "뒤") + " 진동 봉제 길이(" + c2s(r4(L)) + ")가 완료 몸판 기록(" + c2s(AH2[pid]) + ")과 다름"; return; }
+        if (!(spAtEnd || spAtStart)) { bad = t("err.cut-prep.notches-of-12"); return; }
+        if (Math.abs(L - AH2[pid]) > 0.02) { bad = (pid === "front" ? t("err.cut-prep.notches-of-13", { L: c2s(r4(L)), recorded: c2s(AH2[pid]) }) : t("err.cut-prep.notches-of-14", { L: c2s(r4(L)), recorded: c2s(AH2[pid]) })); return; }
         sides[pid] = { p: p, e: e, L: L, spAtEnd: spAtEnd };
       });
       if (bad) ahWhy = bad;
       var capCh = !ahWhy ? edgeChain(sl2, cap2) : null, capL = capCh ? chainLen(capCh) : 0, s0c = capCh ? arcAtVertex(capCh, pr2.splitPoint) : null;
-      if (!ahWhy && s0c == null) ahWhy = "소매산점을 소매산 선 위에서 찾지 못함";
+      if (!ahWhy && s0c == null) ahWhy = t("err.cut-prep.notches-of-15");
       if (!ahWhy) {
         var backFirst = Math.abs(s0c - pr2.lengths.back) < Math.abs(s0c - pr2.lengths.front);   // 소매산 선이 뒤쪽 아랫점에서 시작하는가
         var BOD = { back: { up: 6, low: 6.5 }, front: { up: 6, low: 5 } };
@@ -919,7 +919,7 @@
           var sUp = (k === "back") === backFirst ? s0c - sUpFromTop : s0c + sUpFromTop, sLow = (k === "back") === backFirst ? sLowFromU : capL - sLowFromU;
           var midBody = AH2[k] - BOD[k].up - BOD[k].low, midSleeve = capLenSide[k] - sUpFromTop - sLowFromU;
           ah.sides[k] = { bodyCm: r4(AH2[k]), capCm: r4(capLenSide[k]), sideEaseCm: r4(sideEase), ease: ez, midEaseCm: r4(midRest), midBodyCm: r4(midBody), midSleeveCm: r4(midSleeve) };
-          if (!(midBody > 0) || !(midSleeve > 0)) { todo.push({ what: kn + " 진동·소매산 너치", why: "너치 사이 가운데 구간이 0 이하(몸판 " + c2s(r4(midBody)) + " · 소매 " + c2s(r4(midSleeve)) + "cm) — 진동이 너무 짧거나 이즈 배분이 맞지 않음" }); return; }
+          if (!(midBody > 0) || !(midSleeve > 0)) { todo.push({ what: kn + " 진동·소매산 너치", why: t("err.cut-prep.notches-of-16", { midBody: c2s(r4(midBody)), midSleeve: c2s(r4(midSleeve)) }) }); return; }
           var pct = k === "back" ? { up: sp.back[2], low: sp.back[0] } : { up: sp.front[0], low: sp.front[2] };
           var note = " · " + (midRest < -0.005 ? t("note.cut-prep.mid-ease-2", { cm: c2s(r4(midRest)) }) : t("note.cut-prep.mid-ease-1", { cm: c2s(r4(midRest)) }));
           var src = "[패턴학교] P.165 «진동 둘레·소매산» — 몸판 = 현재 완료 몸판 봉제 진동(다트 닫음) · 소매 = 그 몸판 위치 + 구간 이즈(전체 이즈 " + c2s(r4(tot)) + " × 비율, 0.1 반올림)";
@@ -935,7 +935,7 @@
       }
     }
     if (ahWhy) todo.push({ what: "진동 둘레·소매산 너치", why: ahWhy });
-    todo.push({ what: "다트 위치 · 개더 끝 · EL · 트임 끝 · 칼라 달림 끝", why: "다트 산 시접 위 표시 방향·개더 구간·EL 권위가 1차에 없음(트임 끝은 소매 위 «가위집» 표시로 대신)" });
+    todo.push({ what: t("err.cut-prep.notches-of-17"), why: t("err.cut-prep.notches-of-18") });
     return { list: list, todo: todo, armhole: ah };
   }
   // ── 다트 입구 정리 뒤 너치 확인(2026-11-17 Codex 검토) ──
@@ -947,7 +947,7 @@
   //   3mm 초과 = 기존 규칙. 기본(자동) 맞춤점(WL·진동 등)은 이 규칙의 범위 밖(그대로).
   var NOTCH_MIN_SEAM_CM = 0.3;   // 이 값 이하(같음 포함)면 좁은 시접 — NOTCH_MAX_CM 과 값만 같고 뜻이 다름(길이 vs 시접 폭)
   function seamNarrow(w) { return typeof w === "number" && isFinite(w) && w <= NOTCH_MIN_SEAM_CM + 1e-9; }
-  function narrowWhy(w, kind) { return (kind === "fold" ? "골선(시접 0)" : "시접 " + c2s(r4(w * 10)) + "mm") + " — 3mm 이하라 너치를 넣지 않습니다(3mm 초과로 바꾸면 그대로 돌아옴)"; }
+  function narrowWhy(w, kind) { return kind === "fold" ? t("err.cut-prep.narrow-why-1") : t("err.cut-prep.narrow-why-2", { w: c2s(r4(w * 10)) }); }
   function edgeSeamOf(d, proj, pid, eid) { var p = d.pieces.filter(function (x) { return x.id === pid && x.check.ok && x.edges; })[0], e = p && p.edges.filter(function (x) { return x.id === eid; })[0]; return e ? resolveEdge(p, e, readSpec(proj)) : null; }
   function nearestOnRing(ring, q) {
     var best = [];
@@ -970,23 +970,23 @@
     cand.forEach(function (c) { if (c.d > dmin + 1e-7) return; var cl = Math.hypot(c.tan.x, c.tan.y); if (!cl || !tl) return; var a = Math.asin(Math.min(1, Math.abs(at.tan.x * c.tan.y - at.tan.y * c.tan.x) / (tl * cl))) * 180 / Math.PI; if (a < ang) ang = a; });
     if (dmin <= HOLD_POS_CM && ang <= HOLD_DEG) return null;
     return { devCm: r4(dmin), devDeg: Math.round(ang * 100) / 100, pt: at.pt,
-      why: "다트 입구를 접어 정리하면서 이 자리의 완성선이 바뀌었습니다(어긋남 " + c2s(r4(dmin)) + "cm · 기울기 " + (Math.round(ang * 100) / 100) + "°) — 너치는 정리 전 선 기준이라 보류: 재단선·인쇄·DXF 에 내지 않고 위치도 옮기지 않습니다(저장값 그대로). 위치를 다시 정하거나 다트 정리 방식을 바꾸세요" };
+      why: t("err.cut-prep.trued-hold-1", { dmin: c2s(r4(dmin)), v: Math.round(ang * 100) / 100 }) };
   }
   // 표시 선: 완성선 점에서 바깥 법선으로 그 변의 시접선(재단선)까지. 시접 폭 0·시접 미완이면 선 없음 + 사유.
   function notchLine(p, n, sm) {
     var e = p.edges.filter(function (x) { return x.id === n.edgeId; })[0], at = e && pointAtArc(sewnChain(p, e), n.atCm);
-    if (!at) return { why: "변을 찾지 못함" };
+    if (!at) return { why: globalThis.t("err.cut-prep.notch-line-1") };
     var se = sm.edges.filter(function (x) { return x.id === n.edgeId; })[0], tl = Math.hypot(at.tan.x, at.tan.y);
-    if (!se) return { why: "변 시접 정보 없음" };
-    if (se.widthCm === 0) return { from: at.pt, sewnAt: at.pt, to: null, why: se.kind === "fold" ? "골선(시접 0) — 재단선 표시 없음" : "시접 0 — 재단선 표시 없음" };
-    var path = sm.edgePaths && sm.edgePaths[n.edgeId]; if (!sm.ok || !path) return { from: at.pt, sewnAt: at.pt, to: null, why: "이 조각 시접 미완 — 재단선 표시 없음" };
+    if (!se) return { why: globalThis.t("err.cut-prep.notch-line-2") };
+    if (se.widthCm === 0) return { from: at.pt, sewnAt: at.pt, to: null, why: se.kind === "fold" ? globalThis.t("err.cut-prep.notch-line-3") : globalThis.t("err.cut-prep.notch-line-4") };
+    var path = sm.edgePaths && sm.edgePaths[n.edgeId]; if (!sm.ok || !path) return { from: at.pt, sewnAt: at.pt, to: null, why: globalThis.t("err.cut-prep.notch-line-5") };
     var nx = at.tan.y / tl, ny = -at.tan.x / tl, best = null;
     for (var sgn = -1; sgn <= 1; sgn += 2) for (var i = 0; i + 1 < path.length; i++) {
       var a = path[i], b = path[i + 1], rx = b.x - a.x, ry = b.y - a.y, dx = nx * sgn, dy = ny * sgn, den = dx * ry - dy * rx; if (Math.abs(den) < 1e-12) continue;
       var wx = a.x - at.pt.x, wy = a.y - at.pt.y, t = (wx * ry - wy * rx) / den, u = (wx * dy - wy * dx) / den;
       if (t > 1e-9 && u >= -1e-9 && u <= 1 + 1e-9 && (!best || t < best.t)) best = { t: t, x: at.pt.x + dx * t, y: at.pt.y + dy * t };
     }
-    if (!best) return { from: at.pt, sewnAt: at.pt, to: null, why: "직각선이 시접선과 만나지 않음" };
+    if (!best) return { from: at.pt, sewnAt: at.pt, to: null, why: globalThis.t("err.cut-prep.notch-line-6") };
     // ⑧ 표시 규격(2026-11-19): 위치(완성선 위 호 길이 · 직각 방향)는 그대로. 선은 재단선(to)에서 안쪽으로 최대 NOTCH_MAX_CM(3mm) 곧은 I자 한 줄.
     //   시접이 7mm 보다 좁으면 완성선(봉제선)에서 멈춘다(from = 완성선 위 점) — 봉제선을 넘지 않는다. 시접 0·골선·보류·미완은 위 분기 그대로(점/없음).
     var len = Math.min(NOTCH_MAX_CM, best.t), ux = (best.x - at.pt.x) / best.t, uy = (best.y - at.pt.y) / best.t;
@@ -1004,72 +1004,72 @@
     var s = proj && proj.working ? proj.working.cutNotches : null, none = { state: "none", split: null, notches: {} };
     if (s == null) return none;
     var bad = function (r) { return { state: "invalid", reason: r, split: null, notches: {} }; };
-    if (typeof s !== "object" || Array.isArray(s)) return bad("형식이 객체가 아닙니다");
+    if (typeof s !== "object" || Array.isArray(s)) return bad(t("err.cut-prep.read-spec-1"));
     var ks = Object.keys(s);
-    if (!ks.every(function (k) { return k === "schema" || k === "easeSplit" || k === "notches"; }) || ks.indexOf("schema") < 0 || ks.indexOf("notches") < 0) return bad("모르는 항목이 있거나 필수 항목이 없습니다");
-    if (s.schema !== 1) return bad("모르는 판(schema " + s.schema + ")입니다");
+    if (!ks.every(function (k) { return k === "schema" || k === "easeSplit" || k === "notches"; }) || ks.indexOf("schema") < 0 || ks.indexOf("notches") < 0) return bad(t("err.cut-prep.read-notch-spec-1"));
+    if (s.schema !== 1) return bad(t("err.cut-prep.read-spec-3", { schema: s.schema }));
     var split = null;
-    if (s.easeSplit !== undefined) { var v = validSplit(s.easeSplit); if (!v.ok) return bad("이즈 배분 — " + v.reason); split = s.easeSplit; }
-    if (!s.notches || typeof s.notches !== "object" || Array.isArray(s.notches)) return bad("맞춤 표시 목록 형식 오류");
+    if (s.easeSplit !== undefined) { var v = validSplit(s.easeSplit); if (!v.ok) return bad(t("err.cut-prep.read-notch-spec-2", { reason: v.reason })); split = s.easeSplit; }
+    if (!s.notches || typeof s.notches !== "object" || Array.isArray(s.notches)) return bad(t("err.cut-prep.read-notch-spec-3"));
     var ids = Object.keys(s.notches), pairs = {};
     for (var i = 0; i < ids.length; i++) {
       var n = s.notches[ids[i]];
-      if (!NOTCH_ID.test(ids[i]) || !n || typeof n !== "object" || Array.isArray(n)) return bad("맞춤 표시 항목 형식 오류(" + ids[i] + ")");
-      if (!Object.keys(n).every(function (k) { return ["piece", "edge", "atCm", "sig", "label", "pair"].indexOf(k) >= 0; })) return bad("맞춤 표시 항목에 모르는 키(" + ids[i] + ")");
-      if (typeof n.piece !== "string" || typeof n.edge !== "string" || typeof n.sig !== "string" || typeof n.label !== "string" || /\|/.test(n.piece + n.edge)) return bad("맞춤 표시 항목의 조각·변·서명 누락(" + ids[i] + ")");
-      if (!(typeof n.atCm === "number" && isFinite(n.atCm) && n.atCm >= 0 && n.atCm <= 500)) return bad("맞춤 표시 위치가 0~500cm 숫자가 아닙니다(" + ids[i] + ")");
-      if (n.pair !== undefined) { if (typeof n.pair !== "string" || !NOTCH_ID.test(n.pair) || n.pair === ids[i]) return bad("짝 지정 오류(" + ids[i] + ")"); pairs[ids[i]] = n.pair; }
+      if (!NOTCH_ID.test(ids[i]) || !n || typeof n !== "object" || Array.isArray(n)) return bad(t("err.cut-prep.read-notch-spec-4", { key: ids[i] }));
+      if (!Object.keys(n).every(function (k) { return ["piece", "edge", "atCm", "sig", "label", "pair"].indexOf(k) >= 0; })) return bad(t("err.cut-prep.read-notch-spec-5", { key: ids[i] }));
+      if (typeof n.piece !== "string" || typeof n.edge !== "string" || typeof n.sig !== "string" || typeof n.label !== "string" || /\|/.test(n.piece + n.edge)) return bad(t("err.cut-prep.read-notch-spec-6", { key: ids[i] }));
+      if (!(typeof n.atCm === "number" && isFinite(n.atCm) && n.atCm >= 0 && n.atCm <= 500)) return bad(t("err.cut-prep.read-notch-spec-7", { key: ids[i] }));
+      if (n.pair !== undefined) { if (typeof n.pair !== "string" || !NOTCH_ID.test(n.pair) || n.pair === ids[i]) return bad(t("err.cut-prep.read-notch-spec-8", { key: ids[i] })); pairs[ids[i]] = n.pair; }
     }
     var pk = Object.keys(pairs);
-    for (var j = 0; j < pk.length; j++) { var o = pairs[pk[j]]; if (pairs[o] !== pk[j]) return bad("짝이 서로 가리키지 않습니다(" + pk[j] + " → " + o + ")"); if (s.notches[o].piece === s.notches[pk[j]].piece && s.notches[o].edge === s.notches[pk[j]].edge) return bad("같은 변끼리 짝(" + pk[j] + ")"); }
+    for (var j = 0; j < pk.length; j++) { var o = pairs[pk[j]]; if (pairs[o] !== pk[j]) return bad(t("err.cut-prep.read-notch-spec-9", { j: pk[j], o: o })); if (s.notches[o].piece === s.notches[pk[j]].piece && s.notches[o].edge === s.notches[pk[j]].edge) return bad(t("err.cut-prep.read-notch-spec-10", { j: pk[j] })); }
     return { state: "ok", split: split, notches: s.notches };
   }
   function validSplit(sp) {
-    if (!sp || typeof sp !== "object" || Array.isArray(sp) || Object.keys(sp).sort().join(",") !== "back,front") return { ok: false, reason: "back·front 두 항목이어야 합니다" };
+    if (!sp || typeof sp !== "object" || Array.isArray(sp) || Object.keys(sp).sort().join(",") !== "back,front") return { ok: false, reason: t("err.cut-prep.valid-split-1") };
     var all = [];
-    for (var k in { back: 1, front: 1 }) { var a = sp[k]; if (!Array.isArray(a) || a.length !== 3 || !a.every(function (v) { return typeof v === "number" && isFinite(v) && v >= 0 && v <= 100; })) return { ok: false, reason: (k === "back" ? "뒤" : "앞") + " 구간 비율 3개가 0~100 숫자여야 합니다" }; all = all.concat(a); }
+    for (var k in { back: 1, front: 1 }) { var a = sp[k]; if (!Array.isArray(a) || a.length !== 3 || !a.every(function (v) { return typeof v === "number" && isFinite(v) && v >= 0 && v <= 100; })) return { ok: false, reason: k === "back" ? t("err.cut-prep.valid-split-2") : t("err.cut-prep.valid-split-3") }; all = all.concat(a); }
     var sum = all.reduce(function (t, v) { return t + v; }, 0);
-    if (Math.abs(sum - 100) > 1e-9) return { ok: false, reason: "여섯 구간 비율의 합이 100 이어야 합니다(지금 " + (Math.round(sum * 1000) / 1000) + ")" };
+    if (Math.abs(sum - 100) > 1e-9) return { ok: false, reason: t("err.cut-prep.valid-split-4", { v: Math.round(sum * 1000) / 1000 }) };
     return { ok: true };
   }
   function notchStore(proj) {
-    var sp = readNotchSpec(proj); if (sp.state === "invalid") return { err: "저장된 맞춤 표시 설정을 읽을 수 없어 고치지 않습니다 — " + sp.reason };
+    var sp = readNotchSpec(proj); if (sp.state === "invalid") return { err: t("err.cut-prep.notch-store-1", { reason: sp.reason }) };
     if (!proj.working.cutNotches) proj.working.cutNotches = { schema: 1, notches: {} };
     return { s: proj.working.cutNotches };
   }
   function findEdge(d, pid, eid) { var p = d.pieces.filter(function (x) { return x.id === pid && x.check.ok && x.edges; })[0], e = p && p.edges.filter(function (x) { return x.id === eid; })[0]; return e ? { p: p, e: e, L: chainLen(sewnChain(p, e)) } : null; }
   function addNotch(pid, eid, atCm, proj) {
     proj = proj || project(); var d = derive(proj, true); if (d.state !== "ready") return { ok: false, reason: d.reason };
-    var f = findEdge(d, pid, eid); if (!f) return { ok: false, reason: "이 변을 찾을 수 없습니다" };
+    var f = findEdge(d, pid, eid); if (!f) return { ok: false, reason: t("err.cut-prep.set-edge-2") };
     var sw = edgeSeamOf(d, proj, pid, eid); if (sw && seamNarrow(sw.widthCm)) return { ok: false, code: "seam-narrow", reason: narrowWhy(sw.widthCm, sw.kind) };
-    if (!(typeof atCm === "number" && isFinite(atCm) && atCm >= 0 && atCm <= f.L)) return { ok: false, reason: "위치는 0~" + c2s(r4(f.L)) + "cm 사이 숫자여야 합니다" };
+    if (!(typeof atCm === "number" && isFinite(atCm) && atCm >= 0 && atCm <= f.L)) return { ok: false, reason: t("err.cut-prep.add-notch-1", { L: c2s(r4(f.L)) }) };
     var st = notchStore(proj); if (st.err) return { ok: false, reason: st.err };
     var n = 1; Object.keys(st.s.notches).forEach(function (k) { n = Math.max(n, Number(k.slice(1)) + 1); });
     var id = "u" + n; st.s.notches[id] = { piece: pid, edge: eid, atCm: r4(atCm), sig: f.e.sig, label: f.p.label + " · " + f.e.name };
     return { ok: true, id: id };
   }
   function moveNotch(id, atCm, proj) {
-    proj = proj || project(); var sp = readNotchSpec(proj); if (sp.state === "invalid") return { ok: false, reason: "저장된 맞춤 표시 설정을 읽을 수 없어 고치지 않습니다 — " + sp.reason };
-    var n = sp.notches[id]; if (!n) return { ok: false, reason: "이 맞춤 표시가 없습니다" };
+    proj = proj || project(); var sp = readNotchSpec(proj); if (sp.state === "invalid") return { ok: false, reason: t("err.cut-prep.notch-store-1", { reason: sp.reason }) };
+    var n = sp.notches[id]; if (!n) return { ok: false, reason: t("err.cut-prep.move-notch-1") };
     var d = derive(proj, true); if (d.state !== "ready") return { ok: false, reason: d.reason };
-    var f = findEdge(d, n.piece, n.edge); if (!f) return { ok: false, reason: "이 변이 지금 조각에 없습니다(연결 끊김)" };
-    var sw = edgeSeamOf(d, proj, n.piece, n.edge); if (sw && seamNarrow(sw.widthCm)) return { ok: false, code: "seam-narrow", reason: narrowWhy(sw.widthCm, sw.kind) + " — 위치도 바꾸지 않습니다(저장값 그대로)" };
-    if (!(typeof atCm === "number" && isFinite(atCm) && atCm >= 0 && atCm <= f.L)) return { ok: false, reason: "위치는 0~" + c2s(r4(f.L)) + "cm 사이 숫자여야 합니다" };
+    var f = findEdge(d, n.piece, n.edge); if (!f) return { ok: false, reason: t("err.cut-prep.move-notch-2") };
+    var sw = edgeSeamOf(d, proj, n.piece, n.edge); if (sw && seamNarrow(sw.widthCm)) return { ok: false, code: "seam-narrow", reason: t("err.cut-prep.move-notch-3", { why: narrowWhy(sw.widthCm, sw.kind) }) };
+    if (!(typeof atCm === "number" && isFinite(atCm) && atCm >= 0 && atCm <= f.L)) return { ok: false, reason: t("err.cut-prep.add-notch-1", { L: c2s(r4(f.L)) }) };
     n.atCm = r4(atCm); n.sig = f.e.sig;   // 사용자가 지금 변 위에서 정했다 = 지금 모양에 다시 연결
     return { ok: true };
   }
   function removeNotch(id, proj) {
-    proj = proj || project(); var sp = readNotchSpec(proj); if (sp.state === "invalid") return { ok: false, reason: "저장된 맞춤 표시 설정을 읽을 수 없어 고치지 않습니다 — " + sp.reason };
-    var n = sp.notches[id]; if (!n) return { ok: false, reason: "이 맞춤 표시가 없습니다" };
+    proj = proj || project(); var sp = readNotchSpec(proj); if (sp.state === "invalid") return { ok: false, reason: t("err.cut-prep.notch-store-1", { reason: sp.reason }) };
+    var n = sp.notches[id]; if (!n) return { ok: false, reason: t("err.cut-prep.move-notch-1") };
     if (n.pair && sp.notches[n.pair]) delete sp.notches[n.pair].pair;
     delete sp.notches[id]; return { ok: true };
   }
   function pairNotches(a, b, proj) {
-    proj = proj || project(); var sp = readNotchSpec(proj); if (sp.state === "invalid") return { ok: false, reason: "저장된 맞춤 표시 설정을 읽을 수 없어 고치지 않습니다 — " + sp.reason };
-    var A = sp.notches[a]; if (!A) return { ok: false, reason: "이 맞춤 표시가 없습니다" };
+    proj = proj || project(); var sp = readNotchSpec(proj); if (sp.state === "invalid") return { ok: false, reason: t("err.cut-prep.notch-store-1", { reason: sp.reason }) };
+    var A = sp.notches[a]; if (!A) return { ok: false, reason: t("err.cut-prep.move-notch-1") };
     if (b == null) { if (A.pair && sp.notches[A.pair]) delete sp.notches[A.pair].pair; delete A.pair; return { ok: true }; }
-    var B = sp.notches[b]; if (!B || a === b) return { ok: false, reason: "짝으로 고를 맞춤 표시가 없습니다" };
-    if (A.piece === B.piece && A.edge === B.edge) return { ok: false, reason: "같은 변끼리는 짝이 될 수 없습니다(봉제로 붙는 다른 변을 고르세요)" };
+    var B = sp.notches[b]; if (!B || a === b) return { ok: false, reason: t("err.cut-prep.pair-notches-1") };
+    if (A.piece === B.piece && A.edge === B.edge) return { ok: false, reason: t("err.cut-prep.pair-notches-2") };
     [A, B].forEach(function (x) { if (x.pair && sp.notches[x.pair]) delete sp.notches[x.pair].pair; });
     A.pair = b; B.pair = a; return { ok: true };
   }
@@ -1097,11 +1097,11 @@
     return { list: list, orphans: orphans };
   }
   function reconnectNotch(id, proj) {
-    proj = proj || project(); var sp = readNotchSpec(proj); if (sp.state === "invalid") return { ok: false, reason: "저장된 맞춤 표시 설정을 읽을 수 없어 고치지 않습니다 — " + sp.reason };
-    var n = sp.notches[id]; if (!n) return { ok: false, reason: "이 맞춤 표시가 없습니다" };
+    proj = proj || project(); var sp = readNotchSpec(proj); if (sp.state === "invalid") return { ok: false, reason: t("err.cut-prep.notch-store-1", { reason: sp.reason }) };
+    var n = sp.notches[id]; if (!n) return { ok: false, reason: t("err.cut-prep.move-notch-1") };
     var d = derive(proj, true); if (d.state !== "ready") return { ok: false, reason: d.reason };
-    var f = findEdge(d, n.piece, n.edge); if (!f) return { ok: false, reason: "이 변이 지금 조각에 없어 다시 연결할 수 없습니다 — 지우거나 다른 변에 새로 추가하세요" };
-    if (n.atCm > f.L + 1e-9) return { ok: false, reason: "위치가 지금 변 길이를 넘어 다시 연결할 수 없습니다" };
+    var f = findEdge(d, n.piece, n.edge); if (!f) return { ok: false, reason: t("err.cut-prep.reconnect-notch-1") };
+    if (n.atCm > f.L + 1e-9) return { ok: false, reason: t("err.cut-prep.reconnect-notch-2") };
     n.sig = f.e.sig; return { ok: true };
   }
 
@@ -1126,14 +1126,14 @@
       var pts = sm.points, m = pts.length, dx = B.x - A.x, dy = B.y - A.y, L = Math.hypot(dx, dy);
       var on = pts.map(function (q) { return Math.abs((q.x - A.x) * dy - (q.y - A.y) * dx) / L < 1e-6; }), s = -1;
       for (var i = 0; i < m; i++) if (on[i] && !on[(i + 1) % m]) { if (s >= 0) { s = -2; break; } s = i; }
-      if (s < 0) out.seamWhy = "시접선이 골선 위에서 한 번에 끊기지 않음";
+      if (s < 0) out.seamWhy = t("err.cut-prep.unfold-of-1");
       else {
         var path = [pts[s]], j = (s + 1) % m; while (!on[j]) { path.push(pts[j]); j = (j + 1) % m; } path.push(pts[j]);
         var cnt = 0; for (var c = 0; c < m; c++) if (on[c]) cnt++;
-        if (cnt + path.length - 2 !== m) out.seamWhy = "시접선의 골선 위 점이 한 덩어리가 아님";
+        if (cnt + path.length - 2 !== m) out.seamWhy = t("err.cut-prep.unfold-of-2");
         else out.seam = path.concat(path.slice(1, -1).reverse().map(M));
       }
-    } else out.seamWhy = sm && !sm.ok ? "시접 미완" : null;
+    } else out.seamWhy = sm && !sm.ok ? t("err.cut-prep.unfold-of-3") : null;
     return out;
   }
   function blYOf(p) {
@@ -1196,7 +1196,7 @@
   function pairingOf(d, proj) {
     var q = readQty(proj), all = {}, head = null, reasons = [];
     (d.pieces || []).filter(isPairable).forEach(function (p) {
-      if (q.state === "invalid") { all[p.id] = { active: false, base: p.id, mirrorId: p.id + "~m", reason: "저장된 재단 수량을 읽을 수 없어 좌우 한 쌍으로 펼치지 않습니다 — " + q.reason }; return; }
+      if (q.state === "invalid") { all[p.id] = { active: false, base: p.id, mirrorId: p.id + "~m", reason: t("err.cut-prep.pairing-of-1", { reason: q.reason }) }; return; }
       all[p.id] = pairOne(d, proj, p.id, q);
     });
     head = all[PAIR_BASE] || { active: false, base: PAIR_BASE, mirrorId: PAIR_MIRROR, reason: null };
@@ -1274,12 +1274,12 @@
     var legs = [], notches = [], why = [];
     [["A", q.newMouthA], ["B", q.newMouthB]].forEach(function (lg) {
       var m = lg[1], vx = m.x - q.apex.x, vy = m.y - q.apex.y, L = Math.hypot(vx, vy);
-      if (!(L > 1e-6)) { why.push("다리 " + lg[0] + " 길이 0"); return; }
+      if (!(L > 1e-6)) { why.push(t("err.cut-prep.chord-dart-final-1", { lg: lg[0] })); return; }
       var dir = { x: vx / L, y: vy / L }, id = "dart:" + q.edgeId + ":" + (q.legs || []).join("-") + ":" + lg[0];
       legs.push({ id: id, a: pt(q.apex), b: pt(m) });
       if (skipNotch) return;
-      if (!seamPts || seamPts.length < 3) { why.push("시접 미완 — 다트 너치 없음"); return; }
-      var hit = rayHitPoly(m, dir, seamPts); if (!hit) { why.push("다리 " + lg[0] + " 연장선이 재단선과 만나지 않음 — 너치 없음"); return; }
+      if (!seamPts || seamPts.length < 3) { why.push(t("err.cut-prep.chord-dart-final-2")); return; }
+      var hit = rayHitPoly(m, dir, seamPts); if (!hit) { why.push(t("err.cut-prep.chord-dart-final-3", { lg: lg[0] })); return; }
       var len = Math.min(NOTCH_MAX_CM, hit.t), inner = hit.t <= NOTCH_MAX_CM ? pt(m) : { x: hit.pt.x - dir.x * len, y: hit.pt.y - dir.y * len };
       notches.push({ id: id, from: inner, to: hit.pt, dart: true, lenCm: r4(len), seamCm: r4(hit.t) });
     });
@@ -1311,7 +1311,7 @@
       if (fin) {
         r.finalTrued = true; r.draftOutline = r.outline; r.outline = r.trued; r.trued = null;
         fq.forEach(function (q) { var qe = (sm.edges || []).filter(function (x) { return x.id === q.edgeId; })[0], nar = qe && seamNarrow(qe.widthCm), f = chordDartFinal(q, sm.ok && !nar ? sm.points : null, nar);
-          if (nar) { f.notches = []; f.why = f.why.concat(["다트 너치 — " + narrowWhy(qe.widthCm, qe.kind)]); }   // 시접 미완 사유는 애초에 안 만든다(글자로 걸러내지 않음 · i18n 0단계)
+          if (nar) { f.notches = []; f.why = f.why.concat([t("err.cut-prep.display-of-1", { why: narrowWhy(qe.widthCm, qe.kind) })]); }   // 시접 미완 사유는 애초에 안 만든다(글자로 걸러내지 않음 · i18n 0단계)
           f.legs.forEach(function (l) { r.dartLegs.push(l); if (unf) r.dartLegs.push({ id: l.id, a: u.M(l.a), b: u.M(l.b), mirrored: true }); });
           f.notches.forEach(function (n) { dartNotches.push(n); if (unf) dartNotches.push(Object.assign({}, n, { from: u.M(n.from), to: u.M(n.to), mirrored: true })); });
           f.why.forEach(function (w) { r.dartWhy.push(w); }); });
@@ -1429,11 +1429,11 @@
     var s = proj && proj.working ? proj.working.cutQty : null;
     if (s == null) return { state: "none", pieces: {} };
     var bad = function (r) { return { state: "invalid", reason: r, pieces: {} }; };
-    if (typeof s !== "object" || Array.isArray(s) || Object.keys(s).sort().join(",") !== "pieces,schema") return bad("형식 오류(schema·pieces 만 허용)");
-    if (s.schema !== 1) return bad("모르는 판(schema " + s.schema + ")");
-    if (!s.pieces || typeof s.pieces !== "object" || Array.isArray(s.pieces)) return bad("조각 목록 형식 오류");
+    if (typeof s !== "object" || Array.isArray(s) || Object.keys(s).sort().join(",") !== "pieces,schema") return bad(t("err.cut-prep.read-qty-1"));
+    if (s.schema !== 1) return bad(t("err.cut-prep.read-dart-2", { schema: s.schema }));
+    if (!s.pieces || typeof s.pieces !== "object" || Array.isArray(s.pieces)) return bad(t("err.cut-prep.read-qty-2"));
     var ks = Object.keys(s.pieces);
-    for (var i = 0; i < ks.length; i++) { var v = s.pieces[ks[i]]; if (!QTY_ID.test(ks[i])) return bad("조각 id 형식 오류(" + ks[i] + ")"); if (!(typeof v === "number" && Number.isInteger(v) && v >= 1 && v <= 99)) return bad("수량은 1~99 정수(" + ks[i] + ")"); }
+    for (var i = 0; i < ks.length; i++) { var v = s.pieces[ks[i]]; if (!QTY_ID.test(ks[i])) return bad(t("err.cut-prep.read-qty-3", { key: ks[i] })); if (!(typeof v === "number" && Number.isInteger(v) && v >= 1 && v <= 99)) return bad(t("err.cut-prep.read-qty-4", { key: ks[i] })); }
     return { state: "ok", pieces: s.pieces };
   }
   //   2026-11-20 김님 확정: 모든 재단 수량 기본 1. 좌우가 있는 조각(앞판·소매·커프스)은 «왼 1 + 오른 1» 거울 쌍으로 보이고(수량 1 = 한 쌍), 골로 쓰는 조각(뒤판·칼라·밴드)은 골 1장.
@@ -1468,10 +1468,10 @@
     return out;
   }
   function setQty(pid, n, proj) {
-    proj = proj || project(); var q = readQty(proj); if (q.state === "invalid") return { ok: false, reason: "저장된 재단 수량을 읽을 수 없어 고치지 않습니다 — " + q.reason };
+    proj = proj || project(); var q = readQty(proj); if (q.state === "invalid") return { ok: false, reason: t("err.cut-prep.set-qty-1", { reason: q.reason }) };
     var d = derive(proj, true); if (d.state !== "ready") return { ok: false, reason: d.reason };
-    if (!d.pieces.some(function (p) { return p.id === pid && p.check.ok; })) return { ok: false, reason: "이 조각이 없습니다" };
-    if (n !== null && !(typeof n === "number" && Number.isInteger(n) && n >= 1 && n <= 99)) return { ok: false, reason: "수량은 1~99 정수로 적어 주세요" };
+    if (!d.pieces.some(function (p) { return p.id === pid && p.check.ok; })) return { ok: false, reason: t("err.cut-prep.set-qty-2") };
+    if (n !== null && !(typeof n === "number" && Number.isInteger(n) && n >= 1 && n <= 99)) return { ok: false, reason: t("err.cut-prep.set-qty-3") };
     if (!proj.working.cutQty) proj.working.cutQty = { schema: 1, pieces: {} };
     if (n === null) delete proj.working.cutQty.pieces[pid]; else proj.working.cutQty.pieces[pid] = n;
     return { ok: true };
@@ -1500,49 +1500,49 @@
     var s = proj && proj.working ? proj.working.cutGrain : null;
     if (s == null) return { state: "none", pieces: {} };
     var bad = function (r) { return { state: "invalid", reason: r, pieces: {} }; }, num = function (v) { return typeof v === "number" && Number.isFinite(v); };
-    if (typeof s !== "object" || Array.isArray(s) || Object.keys(s).sort().join(",") !== "pieces,schema") return bad("형식 오류(schema·pieces 만 허용)");
-    if (s.schema !== 1) return bad("모르는 판(schema " + s.schema + ")");
-    if (!s.pieces || typeof s.pieces !== "object" || Array.isArray(s.pieces)) return bad("조각 목록 형식 오류");
+    if (typeof s !== "object" || Array.isArray(s) || Object.keys(s).sort().join(",") !== "pieces,schema") return bad(t("err.cut-prep.read-qty-1"));
+    if (s.schema !== 1) return bad(t("err.cut-prep.read-dart-2", { schema: s.schema }));
+    if (!s.pieces || typeof s.pieces !== "object" || Array.isArray(s.pieces)) return bad(t("err.cut-prep.read-qty-2"));
     var ks = Object.keys(s.pieces);
     for (var i = 0; i < ks.length; i++) {
-      var k = ks[i], v = s.pieces[k]; if (!QTY_ID.test(k)) return bad("조각 id 형식 오류(" + k + ")");
-      if (!v || typeof v !== "object" || Array.isArray(v)) return bad("식서 항목 형식 오류(" + k + ")");
-      var vk = Object.keys(v); if (vk.length < 2 || vk.some(function (x) { return x !== "angleDeg" && x !== "at" && x !== "sig"; })) return bad("식서 항목은 sig 와 angleDeg·at 만 허용(" + k + ")");
-      if (!(typeof v.sig === "string" && GRAIN_SIG.test(v.sig))) return bad("조각 서명(sig) 없음·형식 오류(" + k + ")");
-      if ("angleDeg" in v && !(num(v.angleDeg) && v.angleDeg >= 0 && v.angleDeg < 180)) return bad("각도는 0 이상 180 미만(" + k + ")");
-      if ("at" in v && !(v.at && typeof v.at === "object" && !Array.isArray(v.at) && Object.keys(v.at).sort().join(",") === "x,y" && num(v.at.x) && num(v.at.y) && Math.abs(v.at.x) <= 10000 && Math.abs(v.at.y) <= 10000)) return bad("위치는 x·y 숫자(" + k + ")");
+      var k = ks[i], v = s.pieces[k]; if (!QTY_ID.test(k)) return bad(t("err.cut-prep.read-grain-1", { k: k }));
+      if (!v || typeof v !== "object" || Array.isArray(v)) return bad(t("err.cut-prep.read-grain-2", { k: k }));
+      var vk = Object.keys(v); if (vk.length < 2 || vk.some(function (x) { return x !== "angleDeg" && x !== "at" && x !== "sig"; })) return bad(t("err.cut-prep.read-grain-3", { k: k }));
+      if (!(typeof v.sig === "string" && GRAIN_SIG.test(v.sig))) return bad(t("err.cut-prep.read-grain-4", { k: k }));
+      if ("angleDeg" in v && !(num(v.angleDeg) && v.angleDeg >= 0 && v.angleDeg < 180)) return bad(t("err.cut-prep.read-grain-5", { k: k }));
+      if ("at" in v && !(v.at && typeof v.at === "object" && !Array.isArray(v.at) && Object.keys(v.at).sort().join(",") === "x,y" && num(v.at.x) && num(v.at.y) && Math.abs(v.at.x) <= 10000 && Math.abs(v.at.y) <= 10000)) return bad(t("err.cut-prep.read-grain-6", { k: k }));
     }
     return { state: "ok", pieces: s.pieces };
   }
   function edgeDir(p, e) { var a = p.segs[e.segs[0]].from, b = p.segs[e.segs[e.segs.length - 1]].to; return { dx: b.x - a.x, dy: b.y - a.y }; }
   function defaultGrain(p) {
     var id = p.id, E = function (re) { return (p.edges || []).filter(function (e) { return re.test(e.id); })[0]; }, no = function (w) { return { angleDeg: null, why: w }; };
-    if (id === "front" || id === "back") return { angleDeg: 90, basis: "앞·뒤 중심선과 평행 — " + GRAIN_P169 };
+    if (id === "front" || id === "back") return { angleDeg: 90, basis: t("err.cut-prep.default-grain-1", { ref: GRAIN_P169 }) };
     if (id === "sleeve-sleeve") return { angleDeg: 90, basis: t("note.cut-prep.grain-basis-1", { ref: GRAIN_P169 }) };
     if (id === "pocket") return { angleDeg: 90, basis: t("note.cut-prep.basis-2"), basisKind: "app" };
-    if (id === "cuff") { var ce = E(/^attach-edge$/); if (!ce) return no("커프스 달림선을 찾지 못함"); var cd = edgeDir(p, ce); return { angleDeg: angleOfDir(cd.dx, cd.dy), basis: t("note.cut-prep.grain-basis-2", { ref: GRAIN_P169 }) }; }
-    if (id === "collar-stand" || id === "collar-body") { var cb = E(/^cb(-|$)/); if (!cb) return no("뒤중심선을 찾지 못함"); var d = edgeDir(p, cb); if (Math.hypot(d.dx, d.dy) < 1e-6) return no("뒤중심선 길이 0");
+    if (id === "cuff") { var ce = E(/^attach-edge$/); if (!ce) return no(t("err.cut-prep.default-grain-2")); var cd = edgeDir(p, ce); return { angleDeg: angleOfDir(cd.dx, cd.dy), basis: t("note.cut-prep.grain-basis-2", { ref: GRAIN_P169 }) }; }
+    if (id === "collar-stand" || id === "collar-body") { var cb = E(/^cb(-|$)/); if (!cb) return no(t("err.cut-prep.default-grain-3")); var d = edgeDir(p, cb); if (Math.hypot(d.dx, d.dy) < 1e-6) return no(t("err.cut-prep.default-grain-4"));
       return { angleDeg: angleOfDir(-d.dy, d.dx), basis: t("note.cut-prep.grain-basis-3", { ref: GRAIN_P169 }) }; }
-    if (id === "vent-placket" || id === "vent-bias") { var fm = (p.marks || []).filter(function (m) { return m.kind === "fold"; })[0], g = fm && fm.segs && fm.segs[0]; if (!g) return no("접는선을 찾지 못함");
+    if (id === "vent-placket" || id === "vent-bias") { var fm = (p.marks || []).filter(function (m) { return m.kind === "fold"; })[0], g = fm && fm.segs && fm.segs[0]; if (!g) return no(t("err.cut-prep.default-grain-5"));
       var fa = angleOfDir(g.to.x - g.from.x, g.to.y - g.from.y);
       return id === "vent-placket" ? { angleDeg: fa, basis: t("note.cut-prep.grain-basis-4", { ref: GRAIN_P169 }) } : { angleDeg: normAngle(fa - 45), basis: t("note.cut-prep.basis-3") }; }
-    return no("교재 근거를 아직 확인하지 못한 조각 — 각도를 직접 지정");
+    return no(t("err.cut-prep.default-grain-6"));
   }
   function polyOf(segs) { var o = sample(segs, 24); return o; }
   function inPolyPt(q, poly) { var c = false; for (var i = 0, j = poly.length - 1; i < poly.length; j = i++) { var a = poly[i], b = poly[j]; if ((a.y > q.y) !== (b.y > q.y) && q.x < (b.x - a.x) * (q.y - a.y) / (b.y - a.y) + a.x) c = !c; } return c; }
   // 가운데 c 에서 각도 방향 양쪽으로 «처음 만나는 외곽»까지의 구간 안에서만 그린다 → 조각 밖을 지나지 않는다.
   function grainLine(poly, c, angleDeg) {
-    if (!poly || poly.length < 3 || !inPolyPt(c, poly)) return { ok: false, why: "가운데가 조각 밖" };
+    if (!poly || poly.length < 3 || !inPolyPt(c, poly)) return { ok: false, why: globalThis.t("err.cut-prep.grain-line-1") };
     var th = angleDeg * Math.PI / 180, ux = Math.cos(th), uy = Math.sin(th), tn = -Infinity, tp = Infinity;
     for (var i = 0; i < poly.length; i++) {
       var a = poly[i], b = poly[(i + 1) % poly.length], ex = b.x - a.x, ey = b.y - a.y, den = ux * ey - uy * ex; if (Math.abs(den) < 1e-12) continue;
       var t = ((a.x - c.x) * ey - (a.y - c.y) * ex) / den, w = ((a.x - c.x) * uy - (a.y - c.y) * ux) / den; if (w < -1e-9 || w > 1 + 1e-9) continue;
       if (t < 0 && t > tn) tn = t; if (t >= 0 && t < tp) tp = t;
     }
-    if (!Number.isFinite(tn) || !Number.isFinite(tp)) return { ok: false, why: "외곽을 만나지 못함" };
+    if (!Number.isFinite(tn) || !Number.isFinite(tp)) return { ok: false, why: globalThis.t("err.cut-prep.grain-line-2") };
     var half = Math.min(-tn - GRAIN_MARGIN_CM, tp - GRAIN_MARGIN_CM, GRAIN_CAP_CM / 2);
-    if (half * 2 < GRAIN_MIN_CM) return { ok: false, why: "이 자리·각도에서는 화살표가 조각 안에 들어가지 않음" };
-    for (var k = -2; k <= 2; k++) if (clearOf({ x: c.x + ux * half * k / 2, y: c.y + uy * half * k / 2 }, poly) < GRAIN_SIDE_CM) return { ok: false, why: "외곽에 너무 붙음(화살촉이 밖으로 나감)" };
+    if (half * 2 < GRAIN_MIN_CM) return { ok: false, why: globalThis.t("err.cut-prep.grain-line-3") };
+    for (var k = -2; k <= 2; k++) if (clearOf({ x: c.x + ux * half * k / 2, y: c.y + uy * half * k / 2 }, poly) < GRAIN_SIDE_CM) return { ok: false, why: globalThis.t("err.cut-prep.grain-line-4") };
     return { ok: true, from: { x: c.x - ux * half, y: c.y - uy * half }, to: { x: c.x + ux * half, y: c.y + uy * half }, lenCm: half * 2, roomCm: tp - tn };
   }
   function clearOf(q, poly) { var m = Infinity; for (var i = 0; i < poly.length; i++) { var a = poly[i], b = poly[(i + 1) % poly.length], vx = b.x - a.x, vy = b.y - a.y, l2 = vx * vx + vy * vy, t = l2 ? Math.max(0, Math.min(1, ((q.x - a.x) * vx + (q.y - a.y) * vy) / l2)) : 0, dd = Math.hypot(q.x - a.x - vx * t, q.y - a.y - vy * t); if (dd < m) m = dd; } return m; }
@@ -1568,7 +1568,7 @@
       if (!p.check.ok || !disp[p.id]) return;
       var r = disp[p.id], saved = q.pieces[p.id] || null, sig = grainSig(p), held = !!saved && saved.sig !== sig, mine = saved && !held ? saved : {}, def = defaultGrain(p), ang = "angleDeg" in mine ? mine.angleDeg : def.angleDeg;
       var o = { held: held, heldAngleDeg: held && "angleDeg" in saved ? saved.angleDeg : null, heldAt: held && saved.at ? { x: saved.at.x, y: saved.at.y } : null, tempDefault: held && ang != null,
-        heldWhy: held ? "조각 외곽이 이 식서를 정할 때와 달라짐" : null, ok: false, angleDeg: ang, defAngleDeg: def.angleDeg, basis: def.basis || null, basisKind: def.basis ? (def.basisKind || "book") : null, why: def.why || null, explicitAngle: "angleDeg" in mine, explicitAt: "at" in mine, atStale: false, unfolded: !!r.unfolded };
+        heldWhy: held ? t("err.cut-prep.held-why") : null, ok: false, angleDeg: ang, defAngleDeg: def.angleDeg, basis: def.basis || null, basisKind: def.basis ? (def.basisKind || "book") : null, why: def.why || null, explicitAngle: "angleDeg" in mine, explicitAt: "at" in mine, atStale: false, unfolded: !!r.unfolded };
       out.pieces[p.id] = o; if (held) out.held.push(p.id);
       if (ang == null) { o.why = def.why; return; }
       var dispPoly = polyOf(r.outline), halfPoly = r.unfolded ? polyOf(p.segs) : dispPoly, g = null;
@@ -1580,7 +1580,7 @@
         var ck = [d.resultHash, sig, p.id, r.unfolded ? r.foldEdge : "-", ang, r4(bb.minX), r4(bb.maxX), r4(bb.minY), r4(bb.maxY)].join("|"), at;   // 기본 자리 찾기는 무겁다 → 같은 모양·각도면 다시 찾지 않는다
         if (ck in GRAIN_AT_CACHE) at = GRAIN_AT_CACHE[ck];
         else { at = defaultGrainAt(halfPoly, dispPoly, ang, { x0: cx - hw, x1: cx + hw, y0: cy - fs * 0.9, y1: cy + fs * 1.3 }, mk); if (Object.keys(GRAIN_AT_CACHE).length > 300) GRAIN_AT_CACHE = {}; GRAIN_AT_CACHE[ck] = at; }
-        if (!at) { o.why = "이 각도로는 화살표가 조각 안에 들어갈 자리가 없음"; return; }
+        if (!at) { o.why = t("err.cut-prep.grain-of-1"); return; }
         g = grainLine(dispPoly, at, ang); o.at = at;
       }
       o.ok = true; o.from = g.from; o.to = g.to; o.lenCm = g.lenCm; o.why = null;
@@ -1596,20 +1596,20 @@
   }
   // patch ={ angleDeg: 숫자 | null(기본으로) , at: {x,y} | null(기본 자리로) } — 적은 것만 바꾼다. 조각 밖·들어가지 않는 자리는 거부(저장 안 함).
   function setGrain(pid, patch, proj) {
-    proj = proj || project(); var q = readGrain(proj); if (q.state === "invalid") return { ok: false, reason: "저장된 식서 설정을 읽을 수 없어 고치지 않습니다 — " + q.reason };
+    proj = proj || project(); var q = readGrain(proj); if (q.state === "invalid") return { ok: false, reason: t("err.cut-prep.set-grain-1", { reason: q.reason }) };
     var d = derive(proj, true); if (d.state !== "ready") return { ok: false, reason: d.reason };
-    var p = d.pieces.filter(function (x) { return x.id === pid && x.check.ok; })[0]; if (!p) return { ok: false, reason: "이 조각이 없습니다" };
-    if (!patch || typeof patch !== "object") return { ok: false, reason: "바꿀 값이 없습니다" };
+    var p = d.pieces.filter(function (x) { return x.id === pid && x.check.ok; })[0]; if (!p) return { ok: false, reason: t("err.cut-prep.set-qty-2") };
+    if (!patch || typeof patch !== "object") return { ok: false, reason: t("err.cut-prep.set-grain-2") };
     var sig = grainSig(p), saved = q.pieces[pid] || null, wasHeld = !!saved && saved.sig !== sig, cur = saved && !wasHeld ? saved : {}, next = {}, num = function (v) { return typeof v === "number" && Number.isFinite(v); };
     if ("angleDeg" in cur) next.angleDeg = cur.angleDeg; if ("at" in cur) next.at = { x: cur.at.x, y: cur.at.y };
-    if ("angleDeg" in patch) { if (patch.angleDeg === null) delete next.angleDeg; else if (!num(patch.angleDeg) || patch.angleDeg < 0 || patch.angleDeg > 180) return { ok: false, reason: "각도는 0~180 사이 숫자로 적어 주세요(가로 0 · 세로 90)" }; else next.angleDeg = normAngle(patch.angleDeg); }
-    if ("at" in patch) { if (patch.at === null) delete next.at; else if (!patch.at || !num(patch.at.x) || !num(patch.at.y)) return { ok: false, reason: "위치 값이 숫자가 아닙니다" }; else next.at = { x: r4(patch.at.x), y: r4(patch.at.y) }; }
+    if ("angleDeg" in patch) { if (patch.angleDeg === null) delete next.angleDeg; else if (!num(patch.angleDeg) || patch.angleDeg < 0 || patch.angleDeg > 180) return { ok: false, reason: t("err.cut-prep.set-grain-3") }; else next.angleDeg = normAngle(patch.angleDeg); }
+    if ("at" in patch) { if (patch.at === null) delete next.at; else if (!patch.at || !num(patch.at.x) || !num(patch.at.y)) return { ok: false, reason: t("err.cut-prep.set-grain-4") }; else next.at = { x: r4(patch.at.x), y: r4(patch.at.y) }; }
     var disp = displayOf(d, seamOf(d, proj))[pid], ang = "angleDeg" in next ? next.angleDeg : defaultGrain(p).angleDeg;
-    if (ang == null && next.at) return { ok: false, reason: "먼저 각도를 정해 주세요(이 조각은 기본 방향이 없습니다)" };
+    if (ang == null && next.at) return { ok: false, reason: t("err.cut-prep.set-grain-5") };
     if (ang != null && disp) {
       var poly = polyOf(disp.outline);
-      if (next.at) { var g = grainLine(poly, next.at, ang); if (!g.ok) return { ok: false, reason: "그 자리에는 둘 수 없습니다 — " + g.why }; }
-      else if (!defaultGrainAt(disp.unfolded ? polyOf(p.segs) : poly, poly, ang, null)) return { ok: false, reason: "이 각도로는 화살표가 조각 안에 들어갈 자리가 없습니다" };
+      if (next.at) { var g = grainLine(poly, next.at, ang); if (!g.ok) return { ok: false, reason: t("err.cut-prep.set-grain-6", { why: g.why }) }; }
+      else if (!defaultGrainAt(disp.unfolded ? polyOf(p.segs) : poly, poly, ang, null)) return { ok: false, reason: t("err.cut-prep.set-grain-7") };
     }
     if (!proj.working.cutGrain) proj.working.cutGrain = { schema: 1, pieces: {} };
     if (Object.keys(next).length) { var ent = { sig: sig }; if ("angleDeg" in next) ent.angleDeg = next.angleDeg; if ("at" in next) ent.at = next.at; proj.working.cutGrain.pieces[pid] = ent; } else delete proj.working.cutGrain.pieces[pid];
@@ -1617,16 +1617,16 @@
   }
   // 보류된 설정을 지금 외곽에 다시 연결(사용자가 누를 때만). 지금 외곽에 들어가지 않으면 거부 — 저장값은 그대로 둔다.
   function relinkGrain(pid, proj) {
-    proj = proj || project(); var q = readGrain(proj); if (q.state === "invalid") return { ok: false, reason: "저장된 식서 설정을 읽을 수 없어 고치지 않습니다 — " + q.reason };
+    proj = proj || project(); var q = readGrain(proj); if (q.state === "invalid") return { ok: false, reason: t("err.cut-prep.set-grain-1", { reason: q.reason }) };
     var d = derive(proj, true); if (d.state !== "ready") return { ok: false, reason: d.reason };
-    var p = d.pieces.filter(function (x) { return x.id === pid && x.check.ok; })[0]; if (!p) return { ok: false, reason: "이 조각이 없습니다" };
-    var saved = q.pieces[pid], sig = grainSig(p); if (!saved || saved.sig === sig) return { ok: false, reason: "보류된 식서 설정이 없습니다" };
+    var p = d.pieces.filter(function (x) { return x.id === pid && x.check.ok; })[0]; if (!p) return { ok: false, reason: t("err.cut-prep.set-qty-2") };
+    var saved = q.pieces[pid], sig = grainSig(p); if (!saved || saved.sig === sig) return { ok: false, reason: t("err.cut-prep.relink-grain-1") };
     var ang = "angleDeg" in saved ? saved.angleDeg : defaultGrain(p).angleDeg, disp = displayOf(d, seamOf(d, proj))[pid];
-    if (ang == null) return { ok: false, reason: "이 조각은 기본 방향이 없어 자리만으로는 다시 쓸 수 없습니다 — 각도를 적어 주세요" };
-    if (!disp) return { ok: false, reason: "이 조각을 표시할 수 없습니다" };
+    if (ang == null) return { ok: false, reason: t("err.cut-prep.relink-grain-2") };
+    if (!disp) return { ok: false, reason: t("err.cut-prep.relink-grain-3") };
     var poly = polyOf(disp.outline);
-    if (saved.at) { var g = grainLine(poly, saved.at, ang); if (!g.ok) return { ok: false, reason: "예전 자리가 지금 조각 모양에는 들어가지 않습니다(" + g.why + ") — 각도를 다시 적거나 «기본값»을 눌러 주세요" }; }
-    else if (!defaultGrainAt(disp.unfolded ? polyOf(p.segs) : poly, poly, ang, null)) return { ok: false, reason: "예전 각도로는 지금 조각 안에 화살표가 들어갈 자리가 없습니다" };
+    if (saved.at) { var g = grainLine(poly, saved.at, ang); if (!g.ok) return { ok: false, reason: t("err.cut-prep.relink-grain-4", { why: g.why }) }; }
+    else if (!defaultGrainAt(disp.unfolded ? polyOf(p.segs) : poly, poly, ang, null)) return { ok: false, reason: t("err.cut-prep.relink-grain-5") };
     saved.sig = sig; return { ok: true };
   }
 
@@ -1653,18 +1653,18 @@
   }
   function gate(proj) {
     var DR = W().designResult;
-    if (!proj) return deepFreeze({ state: "no-project", reason: FAIL_TEXT["no-project"] + " — 원형 완료 → «디자인 시작»", returnTab: null });
+    if (!proj) return deepFreeze({ state: "no-project", reason: t("err.cut-prep.gate-1", { reason: FAIL_TEXT["no-project"] }), returnTab: null });
     if (!DR) return deepFreeze({ state: "no-project", reason: FAIL_TEXT["no-module"], returnTab: null });
     var latest = DR.latest(proj);
     if (!latest) {
       var c0 = DR.check(proj), f0 = c0.ok ? null : c0.fails[0];
       return deepFreeze({ state: "incomplete", fail: f0, returnTab: returnTabOf(f0),
-        reason: c0.ok ? "Design 형상 완료 전입니다 — 디자인 제목 옆 «Design 형상 완료»를 누르세요" : (FAIL_TEXT[f0] || f0) + " — Design 형상 완료 전" });
+        reason: c0.ok ? t("err.cut-prep.gate-2") : t("err.cut-prep.gate-3", { f0: FAIL_TEXT[f0] || f0 }) });
     }
     if (DR.isCurrentDesignChanged(proj)) {
       var c1 = DR.check(proj), f1 = c1.ok ? null : c1.fails[0];
       return deepFreeze({ state: "changed", fail: f1, returnTab: returnTabOf(f1), resultHash: latest.hash,
-        reason: "Design 이 완료 뒤 바뀌었습니다 · " + (c1.ok ? "디자인 제목 옆 «Design 형상 완료»를 다시 누르세요" : (FAIL_TEXT[f1] || f1) + " → 다시 완료 필요") });
+        reason: c1.ok ? t("err.cut-prep.gate-4") : t("err.cut-prep.gate-5", { f1: FAIL_TEXT[f1] || f1 }) });
     }
     return { latest: latest };
   }
@@ -1686,10 +1686,10 @@
   //   최대 확대 = 캔버스 폭이 minWcm 보다 좁아지지 않음(작은 부속도 선·식서를 잡을 만큼만). 보이는 곳이 너무 좁으면 이유를 돌려준다.
   function pieceCam(box, rect, vis, opt) {
     opt = opt || {}; var pad = opt.padPx == null ? 16 : opt.padPx, minW = opt.minWcm == null ? 8 : opt.minWcm;
-    if (!box || !(box.maxX > box.minX) || !(box.maxY > box.minY)) return { why: "조각 테두리를 알 수 없습니다" };
-    if (!rect || !(rect.width > 0 && rect.height > 0)) return { why: "작업 영역 크기를 알 수 없습니다" };
+    if (!box || !(box.maxX > box.minX) || !(box.maxY > box.minY)) return { why: t("err.cut-prep.piece-cam-1") };
+    if (!rect || !(rect.width > 0 && rect.height > 0)) return { why: t("err.cut-prep.piece-cam-2") };
     var vw = vis.right - vis.left - 2 * pad, vh = vis.bottom - vis.top - 2 * pad;
-    if (!(vw > 40 && vh > 40)) return { why: "보이는 작업 영역이 너무 좁습니다(아래 카드를 닫거나 화면을 키우세요)" };
+    if (!(vw > 40 && vh > 40)) return { why: t("err.cut-prep.piece-cam-3") };
     var bw = box.maxX - box.minX, bh = box.maxY - box.minY, s = Math.max(bw / vw, bh / vh), limited = false;
     if (s * rect.width < minW) { s = minW / rect.width; limited = true; }
     var cx = (box.minX + box.maxX) / 2, cy = (box.minY + box.maxY) / 2, vcx = (vis.left + vis.right) / 2 - rect.left, vcy = (vis.top + vis.bottom) / 2 - rect.top;
@@ -1999,7 +1999,7 @@
       notes.push(on ? t(pa.origSide === "R" ? "note.cut-prep.info-3" : "note.cut-prep.info-4", { n: p.buttonholes.count, mm: c2s(p.buttonholes.lengthCm * 10) })
         : pa && pa.reason ? t("note.cut-prep.info-6", { reason: pa.reason }) : t("note.cut-prep.info-5"));
     });
-    (d.holeWhy || []).forEach(function (t) { notes.push("단춧구멍 출력 안 함 — " + t); });
+    (d.holeWhy || []).forEach(function (t) { notes.push(globalThis.t("note.cut-prep.hole-skipped", { reason: t })); });
     if (d.previewPartsIgnored) notes.push(t("note.cut-prep.note-4"));
     if (notes.length) { box.appendChild(li("cut-list-h", "참고")); notes.forEach(function (t) { box.appendChild(li("cut-info", esc(t))); }); }
     var src = $("cutSource");
@@ -2115,15 +2115,15 @@
   }
   function syncFitSel() {
     var b = $("btnCutFitSel"); if (!b) return;
-    var d = view.data, p = view.sel && d && d.pieces ? d.pieces.filter(function (x) { return x.id === view.sel; })[0] : null, why = !view.sel ? "목록이나 화면에서 조각을 먼저 고르세요" : !p ? "고른 조각이 지금 없습니다" : !p.check.ok ? "«" + p.label + "» 외곽 검사 실패 — 화면에 그릴 수 없어 확대할 수 없습니다" : null;
+    var d = view.data, p = view.sel && d && d.pieces ? d.pieces.filter(function (x) { return x.id === view.sel; })[0] : null, why = !view.sel ? t("err.cut-prep.sync-fit-sel-1") : !p ? t("err.cut-prep.sync-fit-sel-2") : !p.check.ok ? "«" + p.label + "» 외곽 검사 실패 — 화면에 그릴 수 없어 확대할 수 없습니다" : null;
     b.disabled = !!why; if (why) b.setAttribute("aria-disabled", "true"); else b.removeAttribute("aria-disabled");
-    b.title = why || "«" + p.label + "»을(를) 작업 영역에 맞춰 크게 봅니다 — 돌아가려면 «전체 보기»";
-    b.setAttribute("aria-label", why ? "조각 보기(" + why + ")" : "«" + p.label + "» 조각 보기");
+    b.title = why || t("note.cut-prep.fit-sel-title", { label: p.label });
+    b.setAttribute("aria-label", why ? t("note.cut-prep.fit-sel-aria-1", { why: why }) : t("note.cut-prep.fit-sel-aria-2", { label: p.label }));
   }
   function fitSel() {
     var d = view.data, p = view.sel && d && d.pieces ? d.pieces.filter(function (x) { return x.id === view.sel; })[0] : null;
     if (!p) { view.fitMsg = "조각을 먼저 고르세요"; return { ok: false, reason: view.fitMsg }; }
-    if (!p.check.ok) { view.fitMsg = "«" + p.label + "» 외곽 검사 실패 — 확대할 수 없습니다"; return { ok: false, reason: view.fitMsg }; }
+    if (!p.check.ok) { view.fitMsg = t("err.cut-prep.fit-sel-1", { label: p.label }); return { ok: false, reason: view.fitMsg }; }
     var a = visArea(), box = selBox(p.id); if (!a || !box) { view.fitMsg = "작업 영역을 아직 그리지 않았습니다"; return { ok: false, reason: view.fitMsg }; }
     var r = pieceCam(box, a.rect, a.vis, { padPx: 16, minWcm: 8 }); if (r.why) { view.fitMsg = r.why; return { ok: false, reason: r.why }; }
     view.cam = r.cam; view.manual = true; applyCam(); view.fitMsg = "«" + p.label + "» 보기" + (r.limited ? "(최대 확대)" : "") + " — 돌아가려면 «전체 보기»";
@@ -2213,9 +2213,9 @@
     var ready = !!(d && d.state === "ready");
     if (t) {
       t.disabled = !ready; if (ready) t.removeAttribute("aria-disabled"); else t.setAttribute("aria-disabled", "true");
-      t.title = ready ? "재단 준비 — Design 완료본 조각 · 시접" : (d ? d.reason : "원형 완료 → 디자인 → Design 형상 완료 뒤 사용");
+      t.title = ready ? globalThis.t("note.cut-prep.stage-cut-title") : (d ? d.reason : globalThis.t("err.cut-prep.tick-1"));
     }
-    if (p) setNote(ready ? "재단 준비 가능 — 상단 «재단» · 완성선과 시접" + (view.notice ? " · " + view.notice : "")
+    if (p) setNote(ready ? globalThis.t("err.cut-prep.tick-2", { v: view.notice ? " · " + view.notice : "" })
       : "재단 준비 불가: " + d.reason + (d.returnTab ? " (디자인 ▸ " + TAB_LABEL[d.returnTab] + ")" : ""));
     if (view.open) {
       var cur = view.data;
@@ -2258,9 +2258,9 @@
         reseam(dr.ok ? (dr.wasLegacyProject && dr.pinned ? globalThis.t("note.cut-prep.card-msg-2", { n: dr.pinned }) : globalThis.t("note.cut-prep.card-msg-1")) : globalThis.t("note.cut-prep.card-msg-3", { reason: dr.reason })); if (!dr.ok) setNote(i18n.msg("note.cut-prep.set-note-5", { reason: dr.reason })); return; }
       if (t.matches && t.matches("input[data-grain-angle]")) {   // 빈칸·숫자 아님 = 기본 복귀가 아니다(예전엔 빈칸이 저장 설정·보류 설정을 지웠다 — 야간 리뷰 재현 2026-11-17)
         var gpid = t.getAttribute("data-grain-angle"), graw = String(t.value).trim(), gv = Number(graw);
-        if (t.validity && t.validity.badInput) { grainInputError(t, gpid, "숫자로 읽을 수 없습니다"); return; }
-        if (graw === "") { grainInputError(t, gpid, "각도 칸이 비어 있습니다"); return; }
-        if (!Number.isFinite(gv)) { grainInputError(t, gpid, "숫자로 읽을 수 없습니다"); return; }
+        if (t.validity && t.validity.badInput) { grainInputError(t, gpid, globalThis.t("err.cut-prep.bind-view-1")); return; }
+        if (graw === "") { grainInputError(t, gpid, globalThis.t("err.cut-prep.bind-view-2")); return; }
+        if (!Number.isFinite(gv)) { grainInputError(t, gpid, globalThis.t("err.cut-prep.bind-view-1")); return; }
         grainAngle(gpid, gv, t); return; }
       if (!t.matches || !t.matches("input[data-qty]")) return;
       var v = t.value.trim() === "" ? NaN : Number(t.value), r = setQty(t.getAttribute("data-qty"), v, view.proj); reseam(r.ok ? "재단 수량 바뀜 — 프로젝트를 저장해야 파일에 남습니다" : "수량 안 바뀜: " + r.reason);

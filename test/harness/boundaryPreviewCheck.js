@@ -277,7 +277,7 @@ let FRONT_SEG = null;
   }
   // 카라 선: 미지원 이유
   const vc = DLT.boundaryStatusOf(P, { id: "x", piece: "collar", role: "boundary", segments: [{ kind: "line", from: { x: 0, y: 0 }, to: { x: 1, y: 1 } }] });
-  ok(vc && !vc.ok && vc.kind === "piece" && /카라 미지원/.test(vc.reason), "1: 카라 선 = «카라 미지원» (" + vc.reason + ")");
+  ok(vc && !vc.ok && vc.kind === "piece" && /칼라 미지원/.test(vc.reason), "1: 카라 선 = «칼라 미지원» (" + vc.reason + ")");
 }
 
 // §2 파생 몸판 맥락(Ⓡ~Ⓩ): 원래 몸판 외곽을 대체해 현재 결과처럼 보이지 않게 거부

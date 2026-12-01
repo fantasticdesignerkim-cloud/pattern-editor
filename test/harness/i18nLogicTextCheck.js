@@ -30,7 +30,7 @@ const UI = SRC("ui.js"), DM = SRC("dartMove.js"), RD = SRC("render.js"), DX = SR
 ok(!/text\("btnDartMove"\)\s*===\s*"취소"/.test(UI) && /if \(dartBtnBusy\(\)\) return true;/.test(UI), "1#1: ui.js 다트 이동 중 판정 = data-state(«취소» 글자 아님)");
 ok(!/textContent\.trim\(\)\s*===\s*"취소"/.test(UI) && /const label = dartBtnBusy\(\) \?/.test(UI), "1#2: ui.js 다트 버튼 aria 라벨 = data-state");
 ok(!/===\s*"편집 종료"/.test(UI) && /state\.armEditMode \|\| state\.neckEditMode \|\| state\.sleeveEditMode/.test(UI), "1#3: ui.js 곡선 편집 중 = state 편집 모드 값(«편집 종료» 글자 아님)");
-ok((DM.match(/setBtn\("취소", "#cc3333", true\)/g) || []).length === 2 && !/setBtn\("다트이동 시작", "", true\)/.test(DM), "1#1: dartMove.js setBtn — «취소» 2곳만 busy=true");
+ok((DM.match(/setBtn\(t\("note\.dart-move\.btn-cancel"\), "#cc3333", true\)/g) || []).length === 2 && (DM.match(/setBtn\(t\("canvas\.main\.btn-dart-move"\), ""\)/g) || []).length === 2, "1#1: dartMove.js setBtn — «취소» 2곳만 busy=true");
 ok(!/const isGuideText/.test(RD) && /if\(!isDimText\) el\.remove\(\);/.test(RD) &&!/다트시작\|다트끝\|안내점/.test(RD), "1#5: render.js 안내 글자 이름 정규식 제거");
 ok(!/앱 기본값/.test(DX) && (DX.match(/row\.grain\.basisKind === "app"/g) || []).length === 2, "1#14·15: cutDxf.js 식서 APP/BOOK = basisKind");
 ok(!/앱 기본값/.test(PR) && (PR.match(/grain\.basisKind === "app"/g) || []).length === 3 && /basisKind: g\.basisKind \|\| null/.test(PR), "1#16~18: cutPrint.js 식서 «앱 기본» = basisKind");
@@ -38,7 +38,7 @@ ok(/basisKind: "app" \}/.test(CP) && /basisKind: def\.basis \? \(def\.basisKind 
 ok(!/\/\^앞판\//.test(CP) && /typeof p\.labelSuffix === "string" \? nm \+ p\.labelSuffix/.test(CP), "1#19: cutPrep.js 앞판 쌍 이름 = labelSuffix(«앞판»으로 시작하는지 보지 않음)");
 ok(!/\/\^시접 미완\//.test(CP) && /chordDartFinal\(q, sm\.ok && !nar \? sm\.points : null, nar\)/.test(CP), "1#20: cutPrep.js 다트 너치 좁은 시접 = 처음부터 시접 미완 사유를 만들지 않음(글자 거르기 없음)");
 ok(!/\/다트 다리 위\//.test(SS) && !/\/다트를 포함\//.test(SS) && /c === "end-on-dartleg"/.test(SS) && /c === "arc-has-dart"/.test(SS), "1#21·22: sleeveSplit.js 사유 = designLineTool 거부 code");
-ok(/code: "end-on-dartleg", reason: "대체선 끝점이 다트 다리 위 — 후속 지원"/.test(DL) && /code: "arc-has-dart", reason: "대체 arc 가 다트를 포함 — 후속 지원"/.test(DL), "1#21·22: designLineTool 거부에 code 추가(사유 글자 그대로)");
+ok(/code: "end-on-dartleg", reason: t\("err\.design-line-tool\.boundary-plan-4"\)/.test(DL) && /code: "arc-has-dart", reason: t\("err\.design-line-tool\.boundary-plan-7"\)/.test(DL) && require("./i18nT").t("err.design-line-tool.boundary-plan-4") === "대체선 끝점이 다트 다리 위 — 후속 지원" && require("./i18nT").t("err.design-line-tool.boundary-plan-7") === "대체 arc 가 다트를 포함 — 후속 지원", "1#21·22: designLineTool 거부에 code 추가(사유 ko 글자 그대로)");
 
 // ══ §2 함수 단위 동작 ══
 { // setBtn → data-state · 글자 그대로

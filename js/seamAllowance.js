@@ -88,12 +88,12 @@
     if (dist(a, b) <= 1e-7) { B[0] = V(a.x, a.y); return null; }
     var c = cross(tA, tB) * sg, d = dot(tA, tB), wm = Math.max(wA, wB), ang = Math.acos(Math.max(-1, Math.min(1, -d))) * 180 / Math.PI;
     if (Math.abs(c) < STRAIGHT) {
-      if (d < 0) return { code: "cusp", reason: "선이 제자리에서 되돌아 꺾여 시접 모서리를 만들 수 없습니다" };
-      if (Math.abs(wA - wB) > 1e-9) return { code: "step", reason: "거의 일직선으로 이어진 두 변의 폭이 달라(" + wA + " · " + wB + "cm) 계단이 생깁니다 — 같은 폭으로 맞추세요" };
+      if (d < 0) return { code: "cusp", reason: t("err.seam-allowance.join-1") };
+      if (Math.abs(wA - wB) > 1e-9) return { code: "step", reason: t("err.seam-allowance.join-2", { wA: wA, wB: wB }) };
       if (keepStep) return null;
       var m = mul(add(a, b), 0.5); A[A.length - 1] = m; B[0] = V(m.x, m.y); return null;
     }
-    if (c < 0 && (wA === 0) !== (wB === 0)) return { code: "concave-zero", reason: "오목 모서리에서 한쪽 변만 시접 0 입니다 — 다른 변의 시접이 이 변을 덮습니다" };
+    if (c < 0 && (wA === 0) !== (wB === 0)) return { code: "concave-zero", reason: t("err.seam-allowance.join-3") };
     var K = MITER_LIMIT * wm + 1e-6, Ax = A.concat([add(a, mul(tA, K))]), Bx = [sub(b, mul(tB, K))].concat(B), na = Ax.length - 1, nb = Bx.length - 1;
     for (var k = 0; k <= na + nb - 2; k++) for (var ka = 0; ka <= k; ka++) {
       var i = na - 1 - ka, j = k - ka; if (i < 0 || j > nb - 1) continue;
@@ -106,8 +106,8 @@
       return c > 0 ? { miterCm: ml, angleDeg: ang } : { concave: true };
     }
     if (c > 0) { var x = lineX(a, tA, b, tB), far = x ? dist(x.pt, Vx) : Infinity;
-      return { code: "sharp", reason: "모서리가 너무 뾰족합니다(내각 " + r3(ang) + "°) — 연장 교점이 완성선 모서리에서 " + (isFinite(far) ? r3(far) + "cm" : "무한히 먼 곳으") + "로, 허용 한도(폭의 " + MITER_LIMIT + "배) 초과" }; }
-    return { code: "concave-nomeet", reason: "오목 모서리에서 두 시접선이 만나지 않습니다(변이 시접 폭보다 짧음)" };
+      return { code: "sharp", reason: isFinite(far) ? t("err.seam-allowance.join-4", { ang: r3(ang), far: r3(far), limit: MITER_LIMIT }) : t("err.seam-allowance.join-5", { ang: r3(ang), limit: MITER_LIMIT }) }; }
+    return { code: "concave-nomeet", reason: t("err.seam-allowance.join-6") };
   }
 
   // 점열(끝이 다트 입구 쪽)과 반직선(origin + s·dir, s>0)의 교점을 끝에서부터 찾는다
@@ -125,22 +125,22 @@
   //      위 겹 쪽 반 = 그 구간을 다리선에 대해 반사 · 아래 겹 쪽 반 = 다트 각만큼 되돌려 회전. 두 반은 다트 중심선에서 만난다.
   function dartCap(OT, OU, apex, mouthT, mouthU, tEndT, tStartU, w, sg) {
     var dT = unit(sub(mouthT, apex)), dU = unit(sub(mouthU, apex));
-    if (!dT || !dU) return { code: "dart-shape", reason: "다트 다리 길이가 0 입니다" };
+    if (!dT || !dU) return { code: "dart-shape", reason: t("err.seam-allowance.dart-cap-1") };
     var th = Math.atan2(cross(dU, dT), dot(dU, dT));   // 아래 겹 다리 → 위 겹 다리로 가는 회전(접기)
-    if (Math.abs(th) < 1e-6 || Math.abs(th) > Math.PI / 2) return { code: "dart-shape", reason: "다트 각이 0 이거나 90°를 넘어 접을 수 없습니다" };
+    if (Math.abs(th) < 1e-6 || Math.abs(th) > Math.PI / 2) return { code: "dart-shape", reason: t("err.seam-allowance.dart-cap-2") };
     var fwd = function (p) { return add(apex, rot(sub(p, apex), th)); }, back = function (p) { return add(apex, rot(sub(p, apex), -th)); };
     var refl = function (p) { var v = sub(p, apex), k = dot(v, dT); return add(apex, sub(mul(dT, 2 * k), v)); };
     var dC = rot(dT, th / 2), T = OT.slice(), Uf = OU.map(fwd), tUf = rot(tStartU, th);
     var jr = join(T, Uf, tEndT, tUf, w, w, mouthT, sg, true);
-    if (jr && jr.code) return { code: jr.code, reason: "다트를 접은 봉제선의 모서리: " + jr.reason };
+    if (jr && jr.code) return { code: jr.code, reason: t("err.seam-allowance.dart-cap-3", { reason: jr.reason }) };
     var F = T.slice(); Uf.forEach(function (p) { if (dist(F[F.length - 1], p) > 1e-9) F.push(p); });
     var best = null;   // F 와 위 겹 다리선(연장)의 교점 — 입구에 가장 가까운 것
     for (var i = 0; i + 1 < F.length; i++) { var x = lineX(F[i], sub(F[i + 1], F[i]), apex, dT); if (x && x.s >= -1e-9 && x.s <= 1 + 1e-9 && x.u > 1e-9) { var dd = dist(x.pt, mouthT); if (!best || dd < best.d) best = { i: i, pt: x.pt, d: dd }; } }
-    if (!best) return { code: "dart-shape", reason: "접힌 봉제선의 시접선이 다트 다리 연장선과 만나지 않습니다" };
+    if (!best) return { code: "dart-shape", reason: t("err.seam-allowance.dart-cap-4") };
     var top = F.slice(0, best.i + 1); if (dist(top[top.length - 1], best.pt) > 1e-9) top.push(best.pt);
     var rest = [best.pt].concat(F.slice(best.i + 1).filter(function (p) { return dist(p, best.pt) > 1e-9; }));
     var q = hitBack(top, apex, dC);
-    if (!q) return { code: "dart-shape", reason: "접힌 다트 분량이 이 변의 시접선을 벗어납니다(변이 다트 반 폭보다 짧음)" };
+    if (!q) return { code: "dart-shape", reason: t("err.seam-allowance.dart-cap-5") };
     var L = [best.pt]; for (var k = top.length - 2; k > q.i; k--) L.push(top[k]); if (dist(L[L.length - 1], q.pt) > 1e-9) L.push(q.pt);   // 다리선 → … → 접힌 선(시접선을 거슬러)
     var cap = L.slice(1).map(refl), peak = cap.length ? cap[cap.length - 1] : best.pt;
     for (var j = L.length - 2; j >= 0; j--) cap.push(back(L[j]));
@@ -155,27 +155,27 @@
   //   펼침: 위 겹 쪽 반 = 다리선에 대해 반사 · 아래 겹 쪽 반 = 되돌려 회전 → 산 꼭짓점은 다트 중심선 위, 두 변 길이가 같다.
   function trueDart(segP, segQ, mA, apex, mB, topFirst, method) {
     var mT = topFirst ? mA : mB, mU = topFirst ? mB : mA, dT = unit(sub(mT, apex)), dU = unit(sub(mU, apex));
-    if (!dT || !dU) return { code: "dart-shape", reason: "다트 다리 길이가 0 입니다" };
+    if (!dT || !dU) return { code: "dart-shape", reason: t("err.seam-allowance.dart-cap-1") };
     var th = Math.atan2(cross(dU, dT), dot(dU, dT));
-    if (Math.abs(th) < 1e-6 || Math.abs(th) > Math.PI / 2) return { code: "dart-shape", reason: "다트 각이 0 이거나 90°를 넘어 접을 수 없습니다" };
+    if (Math.abs(th) < 1e-6 || Math.abs(th) > Math.PI / 2) return { code: "dart-shape", reason: t("err.seam-allowance.dart-cap-2") };
     var fwd = function (p) { return add(apex, rot(sub(p, apex), th)); }, back = function (p) { return add(apex, rot(sub(p, apex), -th)); };
     var refl = function (p) { var v = sub(p, apex), k = dot(v, dT); return add(apex, sub(mul(dT, 2 * k), v)); };
     var dC = rot(dT, th / 2), nT = mT, peak, kink;
     if (method === "extend-lower") {
       var tU = topFirst ? tangentAt(segQ, 0) : (tangentAt(segP, 1) ? mul(tangentAt(segP, 1), -1) : null), tT = topFirst ? (tangentAt(segP, 1) ? mul(tangentAt(segP, 1), -1) : null) : tangentAt(segQ, 0);
-      if (!tU || !tT) return { code: "dart-true", reason: "다트 입구에서 변의 방향을 정할 수 없습니다" };
+      if (!tU || !tT) return { code: "dart-true", reason: t("err.seam-allowance.true-dart-1") };
       var dir = mul(rot(tU, th), -1), x = lineX(mT, dir, apex, dC);   // 아래 겹 변(접힌 위치)의 선을 입구 너머로 연장
-      if (!x || x.s <= 1e-9 || x.u <= 1e-9) return { code: "dart-true", reason: "아래 겹 변의 연장선이 접힌 다트 분량 위를 지나지 않습니다" };
+      if (!x || x.s <= 1e-9 || x.u <= 1e-9) return { code: "dart-true", reason: t("err.seam-allowance.true-dart-2") };
       peak = refl(x.pt); kink = Math.acos(Math.max(-1, Math.min(1, dot(tT, dir)))) * 180 / Math.PI;
     } else if (method === "chord") {
-      if (segP.kind !== "line" || segQ.kind !== "line") return { code: "dart-true", reason: "양옆 변이 직선이 아니어서 «끝점을 직선으로 잇기»를 쓸 수 없습니다" };
+      if (segP.kind !== "line" || segQ.kind !== "line") return { code: "dart-true", reason: t("err.seam-allowance.true-dart-3") };
       var eT = topFirst ? segP.from : segQ.to, eU = topFirst ? segQ.to : segP.from, eUf = fwd(eU), dv = unit(sub(eUf, eT));
-      if (!dv) return { code: "dart-true", reason: "양옆 변의 끝점이 겹칩니다" };
+      if (!dv) return { code: "dart-true", reason: t("err.seam-allowance.true-dart-4") };
       var span = dist(eT, eUf), xT = lineX(eT, dv, apex, dT), xC = lineX(eT, dv, apex, dC);
-      if (!xT || !xC || xT.u <= 1e-9 || xC.u <= 1e-9 || xT.s <= 1e-9 || xT.s >= span - 1e-9 || xC.s <= 1e-9 || xC.s >= span - 1e-9) return { code: "dart-true", reason: "끝점을 이은 직선이 다트 다리선·접힌 다트 분량을 지나지 않습니다" };
+      if (!xT || !xC || xT.u <= 1e-9 || xC.u <= 1e-9 || xT.s <= 1e-9 || xT.s >= span - 1e-9 || xC.s <= 1e-9 || xC.s >= span - 1e-9) return { code: "dart-true", reason: t("err.seam-allowance.true-dart-5") };
       nT = xT.pt; peak = refl(xC.pt);
       kink = Math.acos(Math.max(-1, Math.min(1, dot(unit(sub(mT, eT)), unit(sub(eUf, mT)))))) * 180 / Math.PI;
-    } else return { code: "dart-true", reason: "알 수 없는 다트 정리 방식입니다" };
+    } else return { code: "dart-true", reason: t("err.seam-allowance.true-dart-6") };
     // 연장 방식은 입구 두 점을 그대로 둔다(두 다리 길이가 조금 달라도 닫힌 선 유지)
     var nU = method === "chord" ? back(nT) : mU, nA = topFirst ? nT : nU, nB = topFirst ? nU : nT, mid = mul(add(mA, mB), 0.5), ax = unit(sub(mid, apex));
     var P2 = method === "chord" ? { kind: "line", from: V(segP.from.x, segP.from.y), to: V(nA.x, nA.y) } : segP, Q2 = method === "chord" ? { kind: "line", from: V(nB.x, nB.y), to: V(segQ.to.x, segQ.to.y) } : segQ;
@@ -190,30 +190,30 @@
   //   method 가 있는 다트 → out.trued = { ring:[seg…](다리 두 개 자리에 산 두 변 · 같은 길이·같은 순서), darts:[정보…] } 를 만들고 그 선에 시접을 붙인다.
   function build(input) {
     var ring = input && input.ring, edges = input && input.edges, out = { ok: false, points: null, edgePaths: {}, refusals: [], darts: [], stats: {} };
-    if (!Array.isArray(ring) || ring.length < 2 || !ring.every(validSeg)) { refuse(out.refusals, [], { code: "input", reason: "완성선을 읽을 수 없습니다" }); return out; }
+    if (!Array.isArray(ring) || ring.length < 2 || !ring.every(validSeg)) { refuse(out.refusals, [], { code: "input", reason: t("err.seam-allowance.build-1") }); return out; }
     var n = ring.length, i, owner = new Array(n), role = new Array(n), dartOf = new Array(n);
-    for (i = 0; i < n; i++) if (dist(ring[i].to, ring[(i + 1) % n].from) > 1e-6) { refuse(out.refusals, [], { code: "input", reason: "완성선이 닫혀 있지 않습니다" }); return out; }
-    if (!Array.isArray(edges) || !edges.length) { refuse(out.refusals, [], { code: "input", reason: "변 정보가 없습니다" }); return out; }
+    for (i = 0; i < n; i++) if (dist(ring[i].to, ring[(i + 1) % n].from) > 1e-6) { refuse(out.refusals, [], { code: "input", reason: t("err.seam-allowance.build-2") }); return out; }
+    if (!Array.isArray(edges) || !edges.length) { refuse(out.refusals, [], { code: "input", reason: t("err.seam-allowance.build-3") }); return out; }
     var bad = null;
     edges.forEach(function (e) {
-      if (!e || typeof e.id !== "string" || !Array.isArray(e.segs) || !e.segs.length) { bad = "변 형식 오류"; return; }
-      if (!(typeof e.widthCm === "number" && isFinite(e.widthCm) && e.widthCm >= 0 && e.widthCm <= MAX_WIDTH_CM)) { bad = "시접 폭은 0~" + MAX_WIDTH_CM + "cm 의 숫자여야 합니다(" + e.id + ")"; return; }
-      e.segs.forEach(function (k) { if (!(k >= 0 && k < n) || owner[k]) bad = "변 구간이 겹치거나 범위를 벗어납니다"; else { owner[k] = e; role[k] = "run"; } });
+      if (!e || typeof e.id !== "string" || !Array.isArray(e.segs) || !e.segs.length) { bad = t("err.seam-allowance.build-4"); return; }
+      if (!(typeof e.widthCm === "number" && isFinite(e.widthCm) && e.widthCm >= 0 && e.widthCm <= MAX_WIDTH_CM)) { bad = t("err.seam-allowance.build-5", { max: MAX_WIDTH_CM, id: e.id }); return; }
+      e.segs.forEach(function (k) { if (!(k >= 0 && k < n) || owner[k]) bad = t("err.seam-allowance.build-6"); else { owner[k] = e; role[k] = "run"; } });
       (e.darts || []).forEach(function (d) {
         var a = d.legs && d.legs[0], b = d.legs && d.legs[1];
-        if (!(owner[a] === e && owner[b] === e && b === (a + 1) % n && ring[a].kind === "line" && ring[b].kind === "line")) { bad = "다트 다리 지정 오류(" + e.id + ")"; return; }
+        if (!(owner[a] === e && owner[b] === e && b === (a + 1) % n && ring[a].kind === "line" && ring[b].kind === "line")) { bad = t("err.seam-allowance.build-7", { id: e.id }); return; }
         role[a] = "legA"; role[b] = "legB"; dartOf[a] = d;
       });
     });
-    for (i = 0; i < n && !bad; i++) if (!owner[i]) bad = "변에 속하지 않은 선이 있습니다";
+    for (i = 0; i < n && !bad; i++) if (!owner[i]) bad = t("err.seam-allowance.build-8");
     if (bad) { refuse(out.refusals, [], { code: "input", reason: bad }); return out; }
     // 접어 정리(method 있는 다트): 다리 두 선 → 산 두 변(보통 선). 입력 ring 은 바꾸지 않는다(복사본에 쓴다).
     var pre = [], truedList = [], src = ring; ring = ring.slice();
     for (i = 0; i < n; i++) {
       if (role[i] !== "legA" || !dartOf[i] || !dartOf[i].method) continue;
       var td = dartOf[i], tj = (i + 1) % n, tp = (i + n - 1) % n, tq = (i + 2) % n, te = owner[i];
-      if (role[tp] !== "run" || role[tq] !== "run" || owner[tp] !== te || owner[tq] !== te) { pre.push([[te.id], { code: "dart-shape", reason: "다트 양옆이 같은 변이 아닙니다" }]); continue; }
-      if (td.topFirst !== true && td.topFirst !== false) { pre.push([[te.id], { code: "dart-direction", reason: "이 다트는 어느 쪽 겹이 위로 오는지(접는 방향)가 정해지지 않았습니다" }]); continue; }
+      if (role[tp] !== "run" || role[tq] !== "run" || owner[tp] !== te || owner[tq] !== te) { pre.push([[te.id], { code: "dart-shape", reason: t("err.seam-allowance.build-9") }]); continue; }
+      if (td.topFirst !== true && td.topFirst !== false) { pre.push([[te.id], { code: "dart-direction", reason: t("err.seam-allowance.build-10") }]); continue; }
       var tr = trueDart(ring[tp], ring[tq], src[i].from, src[i].to, src[tj].to, td.topFirst, td.method);
       if (tr.code) { pre.push([[te.id], tr]); continue; }
       ring[tp] = tr.segP; ring[i] = tr.capA; ring[tj] = tr.capB; ring[tq] = tr.segQ; role[i] = role[tj] = "run"; dartOf[i] = null;
@@ -229,9 +229,9 @@
     for (i = 0; i < n; i++) {
       if (role[i] !== "run") continue;
       var e = owner[i], o = offsetSeg(ring[i], e.widthCm, sg);
-      if (!o) { fail([e.id], { code: "degenerate", reason: "방향을 정할 수 없는 선(길이 0)이 있습니다" }); continue; }
+      if (!o) { fail([e.id], { code: "degenerate", reason: t("err.seam-allowance.build-11") }); continue; }
       if (e.widthCm > 0 && o.minRatio < 1) { var rho = e.widthCm / (1 - o.minRatio); if (rho < minRadius) minRadius = rho; }
-      if (e.widthCm > 0 && o.minRatio <= 1e-3) { fail([e.id], { code: "radius", reason: "오목 곡선의 가장 급한 반경(" + r3(e.widthCm / (1 - o.minRatio)) + "cm)이 시접 폭(" + e.widthCm + "cm)보다 작아 시접선이 꼬입니다 — 폭을 줄이세요" }); continue; }
+      if (e.widthCm > 0 && o.minRatio <= 1e-3) { fail([e.id], { code: "radius", reason: t("err.seam-allowance.build-12", { widthCm: r3(e.widthCm / (1 - o.minRatio)), widthCm2: e.widthCm }) }); continue; }
       off[i] = o.pts;
     }
     // 모서리(선-선) · 다트
@@ -244,10 +244,10 @@
         else if (r && r.miterCm != null) { if (r.miterCm > maxMiter) maxMiter = r.miterCm; if (r.angleDeg < minAngle) minAngle = r.angleDeg; }
       } else if (role[i] === "legA") {
         var ed = owner[i], d = dartOf[i], p = (i + n - 1) % n, q = (i + 2) % n;
-        if (role[p] !== "run" || role[q] !== "run" || owner[p] !== ed || owner[q] !== ed) { fail([ed.id], { code: "dart-shape", reason: "다트 양옆이 같은 변이 아닙니다" }); continue; }
+        if (role[p] !== "run" || role[q] !== "run" || owner[p] !== ed || owner[q] !== ed) { fail([ed.id], { code: "dart-shape", reason: t("err.seam-allowance.build-9") }); continue; }
         if (!off[p] || !off[q]) continue;
         if (ed.widthCm === 0) { off[i] = [V(ring[i].from.x, ring[i].from.y), V(ring[i].to.x, ring[i].to.y), V(ring[j].to.x, ring[j].to.y)]; continue; }   // 폭 0 = 완성선(V 그대로)
-        if (d.topFirst !== true && d.topFirst !== false) { fail([ed.id], { code: "dart-direction", reason: "이 다트는 어느 쪽 겹이 위로 오는지(접는 방향)가 정해지지 않았습니다" }); continue; }
+        if (d.topFirst !== true && d.topFirst !== false) { fail([ed.id], { code: "dart-direction", reason: t("err.seam-allowance.build-10") }); continue; }
         var apex = ring[i].to, mA = ring[i].from, mB = ring[j].to, c;
         if (d.topFirst) c = dartCap(off[p], off[q], apex, mA, mB, tangentAt(ring[p], 1), tangentAt(ring[q], 0), ed.widthCm, sg);
         else {
@@ -275,17 +275,17 @@
       var pa = pts[(ci + pts.length - 1) % pts.length], pb = pts[ci], pc = pts[(ci + 1) % pts.length], ab = sub(pb, pa), bc = sub(pc, pb);
       if (Math.abs(cross(ab, bc)) <= 1e-10 * Math.max(1, len(ab) * len(bc)) && dot(ab, bc) > 0) pts.splice(ci, 1); else ci++;
     }
-    if (pts.length < 3) { refuse(out.refusals, [], { code: "input", reason: "시접 외곽을 만들 수 없습니다" }); return out; }
+    if (pts.length < 3) { refuse(out.refusals, [], { code: "input", reason: t("err.seam-allowance.build-13") }); return out; }
 
     // ── 독립 검사(결과 점열만 본다) ──
     var m = pts.length, a, b;
     for (a = 0; a < m && !out.refusals.length; a++) {   // 변이 시접에 먹혀 뒤집힘
-      if (dist(pts[a], pts[(a + 1) % m]) < 1e-9) refuse(out.refusals, [], { code: "touch", reason: "시접선이 한 점으로 줄어든 곳이 있습니다" });
+      if (dist(pts[a], pts[(a + 1) % m]) < 1e-9) refuse(out.refusals, [], { code: "touch", reason: t("err.seam-allowance.build-14") });
     }
     for (a = 0; a < m && !out.refusals.length; a++) for (b = a + 2; b < m; b++) {
       if (a === 0 && b === m - 1) continue;
       var hit = segX(pts[a], pts[(a + 1) % m], pts[b], pts[(b + 1) % m]);
-      if (hit) { refuse(out.refusals, [], { code: "self-cross", reason: "시접선이 서로 닿거나 엇갈립니다(" + r3(hit.pt.x) + ", " + r3(hit.pt.y) + " 부근) — 폭이 이 형상에 비해 큽니다" }); break; }
+      if (hit) { refuse(out.refusals, [], { code: "self-cross", reason: t("err.seam-allowance.build-15", { pt: r3(hit.pt.x), pt2: r3(hit.pt.y) }) }); break; }
     }
     if (!out.refusals.length) {   // 다른 변 침범: 각 변 시접선의 점은 모든 완성선에서 (두 변 중 좁은 폭) 이상 떨어져야 한다
       var finE = {}; for (i = 0; i < n; i++) if (role[i] === "run") { (finE[owner[i].id] || (finE[owner[i].id] = [])).push(fin[i]); }
@@ -297,15 +297,15 @@
           var polys = fe === oe ? (fe.darts && fe.darts.length ? [fin[i]] : finE[fe.id]) : finE[fe.id];
           for (var pi = 0; pi < probes.length; pi++) {
             var dm = Infinity; polys.forEach(function (f) { var dd = distToPoly(probes[pi], f); if (dd < dm) dm = dd; });
-            if (dm < need - TOL_CM) { refuse(out.refusals, fe === oe ? [oe.id] : [oe.id, fe.id], { code: "interference", reason: "시접선이 완성선에 " + r3(dm) + "cm 까지 가까워집니다(폭 " + need + "cm 보다 좁음) — 오목한 곳에서 시접이 겹칩니다" }); break; }
+            if (dm < need - TOL_CM) { refuse(out.refusals, fe === oe ? [oe.id] : [oe.id, fe.id], { code: "interference", reason: t("err.seam-allowance.build-16", { dm: r3(dm), need: need }) }); break; }
           }
         }
       }
     }
     if (!out.refusals.length) {   // 안/밖: 완성선 전체가 시접 외곽 안(또는 그 위)에 있어야 한다
       var closed = pts.concat([pts[0]]);
-      for (a = 0; a < all.length; a += 3) if (!inPolygon(all[a], pts) && distToPoly(all[a], closed) > 1e-6) { refuse(out.refusals, [], { code: "outside", reason: "완성선 일부가 시접 외곽 밖으로 나갑니다" }); break; }
-      if (!out.refusals.length && Math.abs(signedArea(pts)) < Math.abs(signedArea(all)) - 1e-6) refuse(out.refusals, [], { code: "outside", reason: "시접 외곽이 완성선보다 작습니다" });
+      for (a = 0; a < all.length; a += 3) if (!inPolygon(all[a], pts) && distToPoly(all[a], closed) > 1e-6) { refuse(out.refusals, [], { code: "outside", reason: t("err.seam-allowance.build-17") }); break; }
+      if (!out.refusals.length && Math.abs(signedArea(pts)) < Math.abs(signedArea(all)) - 1e-6) refuse(out.refusals, [], { code: "outside", reason: t("err.seam-allowance.build-18") });
     }
     if (out.refusals.length) return out;
     out.ok = true; out.points = pts;

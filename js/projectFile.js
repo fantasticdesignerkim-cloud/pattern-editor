@@ -334,25 +334,25 @@
     if (w.collarChoice !== undefined && (w.collarChoice !== "none" || w.collarDraft != null || w.collarResult != null)) fail("working-collar-choice");   // «카라 없음»은 카라 형상과 공존하지 않는다
     // 디테일 «앞 주머니»: 키가 없으면 주머니 없음(이전 저장본 그대로) · 있으면 엄격 형식(고쳐 쓰지 않음)
     if (Object.prototype.hasOwnProperty.call(w, "pocket")) {
-      var DPk = window.designPocket, pv = DPk && DPk.validateStored ? DPk.validateStored(w.pocket) : { ok: false, reason: "주머니 모듈이 없습니다" };
+      var DPk = window.designPocket, pv = DPk && DPk.validateStored ? DPk.validateStored(w.pocket) : { ok: false, reason: t("err.project-file.verify-text-or-throw-1") };
       if (!pv.ok) fail("working-pocket", pv.reason);
       if (w.designResult != null && w.designResult.pocket != null && !isDeepFrozen(w.designResult.pocket)) fail("frozen-invariant", "designResult.pocket");
     }
     // 앞여밈 «단추 위치»: 키가 없으면 단추 없음 · 있으면 엄격 형식(고쳐 쓰지 않음)
     if (Object.prototype.hasOwnProperty.call(w, "frontButtons")) {
-      var DBt = window.designButtons, bv = DBt && DBt.validateStored ? DBt.validateStored(w.frontButtons) : { ok: false, reason: "단추 모듈이 없습니다" };
+      var DBt = window.designButtons, bv = DBt && DBt.validateStored ? DBt.validateStored(w.frontButtons) : { ok: false, reason: t("err.project-file.verify-text-or-throw-2") };
       if (!bv.ok) fail("working-buttons", bv.reason);
       // 단춧구멍이 있는 단추는 저장된 여밈에서 같은 파라미터로 다시 계산한 값과 일치해야 한다(구멍 없는 옛 단추는 검사하지 않는다 — 소급 변경 금지)
       else if (w.frontButtons && w.frontButtons.parameters && w.frontButtons.parameters.holeLengthCm != null) {
         var bvp = DBt.verifyAgainstPlacket(w.frontButtons, w.frontPlacket);
-        if (!bvp.ok) fail("working-buttons", "단춧구멍 검증 실패(" + bvp.reason + ")");
+        if (!bvp.ok) fail("working-buttons", t("err.project-file.verify-text-or-throw-3", { reason: bvp.reason }));
       }
     }
     // Design 완료본의 단춧구멍 기하: 키가 없으면 구멍 없음(이전 저장본 그대로) · 있으면 동결 + 동결된 몸판 완료본의 여밈에 맞는 엄격 형식
     if (w.designResult != null && Object.prototype.hasOwnProperty.call(w.designResult, "buttonholes")) {
       var DBh = window.designButtons, hb = w.designResult.buttonholes;
       if (!isDeepFrozen(hb)) fail("frozen-invariant", "designResult.buttonholes");
-      var hvv = DBh && DBh.validateSpec ? DBh.validateSpec(hb, w.designResult.bodice && w.designResult.bodice.placket) : { ok: false, reason: "단추 모듈이 없습니다" };
+      var hvv = DBh && DBh.validateSpec ? DBh.validateSpec(hb, w.designResult.bodice && w.designResult.bodice.placket) : { ok: false, reason: t("err.project-file.verify-text-or-throw-2") };
       if (!hvv.ok) fail("designresult-buttonholes", hvv.reason);
     }
     // 화면 단계
@@ -433,29 +433,29 @@
 
   // ── 제품 UI(파일 메뉴) ──
   var REASON_TEXT = {
-    "no-project": "디자인 프로젝트가 없습니다 · 원형 완료 → «디자인 시작» 뒤 저장할 수 있습니다",
-    "unfinished": "마무리하지 않은 작업이 있습니다",
-    "source-block-missing": "출발 원형 완료본을 찾을 수 없습니다",
-    "non-finite-number": "형상에 유한하지 않은 수가 있어 저장할 수 없습니다",
-    "self-verify-failed": "저장 파일 자체 검증 실패 · 저장하지 않았습니다",
-    "empty-file": "빈 파일입니다",
-    "too-large": "파일이 너무 큽니다",
-    "broken-json": "깨진 파일입니다(JSON 아님 또는 잘림)",
-    "curve-data-file": "원형 곡선 데이터 파일입니다 · 파일 메뉴 «데이터 가져오기»로 여세요",
-    "not-project-file": "프로젝트 파일이 아닙니다",
-    "unsupported-version": "지원하지 않는 프로젝트 파일 버전입니다",
-    "integrity-missing": "무결성 정보가 없습니다",
-    "integrity-mismatch": "파일 내용이 저장 뒤 바뀌었습니다(무결성 불일치)",
-    "forbidden-key": "허용되지 않는 키가 있습니다",
-    "block-invalid": "원형 완료본 서명이 맞지 않습니다",
-    "block-schema-unsupported": "지원하지 않는 원형 완료본 형식입니다",
-    "status-mismatch": "완료/변경됨 상태를 재계산한 결과가 파일과 다릅니다",
-    "working-buttons": "저장된 앞여밈 단추 설정을 읽을 수 없습니다(형식·범위 오류)",
-    "working-pocket": "저장된 앞 주머니 설정을 읽을 수 없습니다(형식·범위 오류)",
-    "graph-roundtrip": "복원 검증 실패(재인코딩 불일치)"
+    get "no-project"() { return t("err.project-file.no-project"); },
+    get "unfinished"() { return t("err.project-file.unfinished"); },
+    get "source-block-missing"() { return t("err.project-file.source-block-missing"); },
+    get "non-finite-number"() { return t("err.project-file.non-finite-number"); },
+    get "self-verify-failed"() { return t("err.project-file.self-verify-failed"); },
+    get "empty-file"() { return t("err.project-file.empty-file"); },
+    get "too-large"() { return t("err.project-file.too-large"); },
+    get "broken-json"() { return t("err.project-file.broken-json"); },
+    get "curve-data-file"() { return t("err.project-file.curve-data-file"); },
+    get "not-project-file"() { return t("err.project-file.not-project-file"); },
+    get "unsupported-version"() { return t("err.project-file.unsupported-version"); },
+    get "integrity-missing"() { return t("err.project-file.integrity-missing"); },
+    get "integrity-mismatch"() { return t("err.project-file.integrity-mismatch"); },
+    get "forbidden-key"() { return t("err.project-file.forbidden-key"); },
+    get "block-invalid"() { return t("err.project-file.block-invalid"); },
+    get "block-schema-unsupported"() { return t("err.project-file.block-schema-unsupported"); },
+    get "status-mismatch"() { return t("err.project-file.status-mismatch"); },
+    get "working-buttons"() { return t("err.project-file.working-buttons"); },
+    get "working-pocket"() { return t("err.project-file.working-pocket"); },
+    get "graph-roundtrip"() { return t("err.project-file.graph-roundtrip"); }
   };
   function reasonText(r, detail) {
-    var t = REASON_TEXT[r] || ("열 수 없습니다(" + r + ")");
+    var t = REASON_TEXT[r] || (globalThis.t("err.project-file.reason-text-1", { r: r }));
     if (r === "unfinished" && detail) t += ": " + detail;
     if (r === "block-schema-unsupported" && detail) t = "지원하지 않는 원형 버전입니다(파일의 원형 v" + detail + " · 이 앱이 여는 원형 v8) — 파일과 현재 작업은 그대로 두었습니다";
     return t;
@@ -549,8 +549,8 @@
     if (!btn) return;
     var dw = window.designWorkflow, has = !!(dw && dw.hasProject());
     btn.disabled = !has;
-    if (has) { btn.removeAttribute("aria-disabled"); btn.setAttribute("title", "디자인 프로젝트(원형 완료본 + 몸판·소매·카라 작업·완료 상태)를 JSON 파일로 저장"); }
-    else { btn.setAttribute("aria-disabled", "true"); btn.setAttribute("title", "원형 완료 → «디자인 시작» 뒤 저장할 수 있습니다(원형 곡선만은 «데이터 내보내기»)"); }
+    if (has) { btn.removeAttribute("aria-disabled"); btn.setAttribute("title", t("note.project-file.save-title")); }
+    else { btn.setAttribute("aria-disabled", "true"); btn.setAttribute("title", t("note.project-file.save-title-off")); }
   }
   function bindMenu() {
     var menu = (typeof document.querySelector === "function") ? document.querySelector('details[data-menu="file"]') : null;

@@ -2216,7 +2216,7 @@ function startDartMove() {
   dartMoveState.evaluation    = null;   // (C6) 평가 스냅샷도 함께 폐기 (stale 재사용 방지)
   dartMoveState.rotatePts     = null;
   dartMoveState.fixedPts      = null;
-  setBtn("취소", "#cc3333", true);
+  setBtn(t("note.dart-move.btn-cancel"), "#cc3333", true);
   setApplyEnabled(false);
   setHint(i18n.msg("note.dart-move.set-hint-1"));
   setSideRowVisible(true);
@@ -2264,7 +2264,7 @@ function cancelDartMove() {
   dartMoveState.pieceB        = null;
   dartMoveState.rotatePts     = null;
   dartMoveState.fixedPts      = null;
-  setBtn("다트이동 시작", "");  // idle=회색(inline 제거 → 곡선편집과 동일)
+  setBtn(t("canvas.main.btn-dart-move"), "");  // idle=회색(inline 제거 → 곡선편집과 동일)
   setApplyEnabled(false);
   setHint("");
   setSideRowVisible(false);
@@ -2295,7 +2295,7 @@ function resetDartMove() {
   dartMoveState._splitIsBaked = null;
   dartMoveState.appliedFront  = null;
   dartMoveState.appliedBack   = null;
-  setBtn("다트이동 시작", "");  // idle=회색(inline 제거 → 곡선편집과 동일)
+  setBtn(t("canvas.main.btn-dart-move"), "");  // idle=회색(inline 제거 → 곡선편집과 동일)
   setApplyEnabled(false);
   setHint(i18n.msg("note.dart-move.set-hint-2"));
   setSideRowVisible(false);
@@ -2465,7 +2465,7 @@ function applyDartMove() {
   // P0.3b: gen-0 허리다트 payload carry — 이 side 의 최신 carried payload(없으면 gen-0 원천)를 이번 split 의
   //   조각 소유권과 커밋 각도로 변환한다. 과거 cutPoint/angle 로 복원하지 않고 payload 자체가 누적된다.
   const _prevApplied = side === "front" ? dartMoveState.appliedFront : dartMoveState.appliedBack;
-  if (_prevApplied && dartAppliedStatus(side).state !== "live") { setHint(dartStaleReason(side) || "이전 결과가 지금 몸판과 맞지 않습니다"); return; }
+  if (_prevApplied && dartAppliedStatus(side).state !== "live") { setHint(dartStaleReason(side) || t("err.dart-move.apply-dart-move-1")); return; }
   const _src = _prevApplied ? _prevApplied.src : (() => { const nw = dartSourceNow(); return nw ? { B: nw.B, W: nw.W, BL: nw.BL, Dart: nw.Dart, sig: nw[side] } : null; })();
   let _waistSrc = _prevApplied && _prevApplied.waistDarts;
   if (!_waistSrc) { const _dd = createDraft(n("inpB"), n("inpW"), n("inpBL")); _waistSrc = gen0WaistDartPayload(side, _dd.formula, _dd.pts, _dd.darts); }
@@ -2522,7 +2522,7 @@ function applyDartMove() {
   dartMoveState.fixedSegs     = null;
   dartMoveState.fixedHit      = null;
   dartMoveState.rotateHit     = null;
-  setBtn("취소", "#cc3333", true);
+  setBtn(t("note.dart-move.btn-cancel"), "#cc3333", true);
   setApplyEnabled(false);
   setSideRowVisible(true);
   setSideActive(null);

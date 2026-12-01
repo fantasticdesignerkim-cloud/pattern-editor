@@ -1,4 +1,5 @@
 // designButtonsCheck.js — js/designButtons.js 순수 계산 회귀.   node test/harness/designButtonsCheck.js
+require("./i18nT").patchVm();   // 앱 파일의 전역 t()(2b-4b)
 const vm = require("vm"), fs = require("fs"), path = require("path");
 let PASS = 0, FAIL = 0; const fails = [];
 function ok(c, n) { if (c) PASS++; else { FAIL++; fails.push(n); } }

@@ -42,20 +42,20 @@
   // 엄격 정규화: 새 객체(소수 4자리). 고쳐 쓰지 않는다 — 어긋나면 사유.
   function normalizeSpec(raw) {
     var no = function (r) { return { ok: false, reason: r }; };
-    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return no("주머니 설정 형식이 객체가 아닙니다");
-    if (Object.keys(raw).sort().join(",") !== KEYS) return no("주머니 설정에 모르는 항목이 있거나 빠진 항목이 있습니다");
-    if (raw.schema !== 1) return no("모르는 판(schema " + raw.schema + ")입니다");
-    if (raw.kind !== KIND) return no("모르는 주머니 종류(" + raw.kind + ")입니다");
-    if (raw.side !== "left" && raw.side !== "right") return no("주머니 좌우는 left 또는 right 입니다");
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return no(t("err.design-pocket.normalize-spec-1"));
+    if (Object.keys(raw).sort().join(",") !== KEYS) return no(t("err.design-pocket.normalize-spec-2"));
+    if (raw.schema !== 1) return no(t("err.design-pocket.normalize-spec-3", { schema: raw.schema }));
+    if (raw.kind !== KIND) return no(t("err.design-pocket.normalize-spec-4", { kind: raw.kind }));
+    if (raw.side !== "left" && raw.side !== "right") return no(t("err.design-pocket.normalize-spec-5"));
     var out = { schema: 1, kind: KIND, side: raw.side };
     var ks = Object.keys(LIMITS);
     for (var i = 0; i < ks.length; i++) {
       var k = ks[i], v = raw[k], lim = LIMITS[k];
-      if (!isNum(v)) return no(LABEL[k] + " 값이 숫자가 아닙니다");
-      if (v < lim[0] || v > lim[1]) return no(LABEL[k] + " " + v + "cm 는 " + lim[0] + "~" + lim[1] + "cm 범위 밖입니다");
+      if (!isNum(v)) return no(t("err.design-pocket.normalize-spec-6", { k: LABEL[k] }));
+      if (v < lim[0] || v > lim[1]) return no(t("err.design-pocket.normalize-spec-7", { k: LABEL[k], v: v, lim: lim[0], lim2: lim[1] }));
       out[k] = r4(v);
     }
-    if (out.tipDepthCm > out.heightCm - 1) return no("밑각 " + out.tipDepthCm + "cm 는 높이 " + out.heightCm + "cm 보다 1cm 이상 작아야 합니다(옆 수직선이 남아야 오각형)");
+    if (out.tipDepthCm > out.heightCm - 1) return no(t("err.design-pocket.normalize-spec-8", { tipDepthCm: out.tipDepthCm, heightCm: out.heightCm }));
     return { ok: true, spec: out };
   }
 
@@ -137,12 +137,12 @@
     var no = function (r) { return { ok: false, reason: r }; };
     var DR = Wn().designResult, b = src && src.bodice;
     var fin = DR && DR.finalBodiceOf ? DR.finalBodiceOf(src) : null;
-    if (!b || !fin) return no("몸판 모양 완료 전입니다 — 몸판을 완료한 뒤 주머니 위치를 확인합니다");
-    if (fin.source !== "bodice") return no("소매와 함께 제도한 파생 몸판에는 주머니를 달지 않습니다(출발 범위: 한 장 앞판 박시 셔츠)");
-    for (var i = 0; i < SPLIT_KEYS.length; i++) if (b[SPLIT_KEYS[i]]) return no("요크·프린세스·페플럼 등으로 나뉜 앞판에는 아직 주머니를 달지 않습니다(출발 범위: 한 장 앞판 박시 셔츠)");
-    var fr = fin.front; if (!fr || !Array.isArray(fr.outline) || !fr.outline.length) return no("앞판 외곽을 읽을 수 없습니다");
-    var segs = normSegs(fr.outline); if (!segs || !segs.length) return no("앞판 외곽의 선 종류를 읽을 수 없습니다");
-    var ring = ringOf(segs, fr.construction); if (!ring) return no("앞판 외곽이 폐곡선이 아니라 주머니 자리를 검사할 수 없습니다");
+    if (!b || !fin) return no(t("err.design-pocket.front-frame-1"));
+    if (fin.source !== "bodice") return no(t("err.design-pocket.front-frame-2"));
+    for (var i = 0; i < SPLIT_KEYS.length; i++) if (b[SPLIT_KEYS[i]]) return no(t("err.design-pocket.front-frame-3"));
+    var fr = fin.front; if (!fr || !Array.isArray(fr.outline) || !fr.outline.length) return no(t("err.design-pocket.front-frame-4"));
+    var segs = normSegs(fr.outline); if (!segs || !segs.length) return no(t("err.design-pocket.front-frame-5"));
+    var ring = ringOf(segs, fr.construction); if (!ring) return no(t("err.design-pocket.front-frame-6"));
     var poly = polyOfRing(ring);
     // 앞중심 x
     var cfs = [];
@@ -150,11 +150,11 @@
     var cfX = null;
     if (cfs.length && Math.max.apply(null, cfs) - Math.min.apply(null, cfs) < 1e-6) cfX = cfs[0];
     else if (!cfs.length && b.placket && Array.isArray(b.placket.outline) && b.placket.outline[0] && b.placket.outline[0].from) cfX = b.placket.outline[0].from.x;
-    if (cfX == null || !isNum(cfX)) return no("앞중심선(세로 직선)을 찾지 못해 부착 기준을 정할 수 없습니다");
+    if (cfX == null || !isNum(cfX)) return no(t("err.design-pocket.front-frame-7"));
     // 가슴선(BL) = 옆선 변 끝점 중 가장 위(작은 y) — 몸판 체크포인트와 같은 규칙
     var blY = Infinity;
     (fr.outline || []).concat(fr.construction || []).forEach(function (s) { if (s && s.edge === "side-seam") endpointsOfPrim(s).forEach(function (p) { if (p && isNum(p.y) && p.y < blY) blY = p.y; }); });
-    if (!isFinite(blY)) return no("옆선에서 가슴선 높이를 찾지 못해 부착 기준을 정할 수 없습니다");
+    if (!isFinite(blY)) return no(t("err.design-pocket.front-frame-8"));
     var minX = Infinity, maxX = -Infinity; poly.forEach(function (p) { if (p.x < minX) minX = p.x; if (p.x > maxX) maxX = p.x; });
     var sign = cfX >= (minX + maxX) / 2 ? -1 : 1;   // 앞중심에서 몸 쪽으로 가는 x 방향
     return { ok: true, cfX: cfX, blY: blY, sign: sign, ring: ring, poly: poly };
@@ -168,21 +168,21 @@
     var local = localOutline(s);
     var verts = local.map(function (p) { return { x: r4(x0 + p.from.x), y: r4(y0 + p.from.y) }; });
     var attach = verts.map(function (v, i) { var w = verts[(i + 1) % verts.length]; return { kind: "line", from: pt(v), to: pt(w) }; });
-    if (!verts.every(function (v) { return isNum(v.x) && isNum(v.y); })) return { ok: false, reason: "부착점 좌표가 유효하지 않습니다" };
+    if (!verts.every(function (v) { return isNum(v.x) && isNum(v.y); })) return { ok: false, reason: t("err.design-pocket.evaluate-1") };
     // 걸림 검사 ① 변 위 표본 모두 몸판 안 · 외곽에서 떨어져 있음 ② 변이 외곽과 교차하지 않음 ③ 외곽 꼭짓점(다트 끝 포함)이 주머니 안에 없음
     var bad = null;
     for (var e = 0; e < verts.length && !bad; e++) {
       var a = verts[e], b = verts[(e + 1) % verts.length], len = Math.hypot(b.x - a.x, b.y - a.y), steps = Math.max(2, Math.ceil(len / 0.5));
       for (var k = 0; k <= steps; k++) {
         var q = { x: a.x + (b.x - a.x) * k / steps, y: a.y + (b.y - a.y) * k / steps };
-        if (!inPoly(q, fr.poly)) { bad = "주머니 " + edgeKo(local[e].edge) + " 쪽이 앞판 밖(또는 열린 다트·진동·옆선·밑단 바깥)에 걸립니다"; break; }
-        if (distPoly(q, fr.poly) < MIN_CLEAR_CM) { bad = "주머니 " + edgeKo(local[e].edge) + " 쪽이 앞판 외곽선에 닿습니다"; break; }
+        if (!inPoly(q, fr.poly)) { bad = t("err.design-pocket.evaluate-2", { edge: edgeKo(local[e].edge) }); break; }
+        if (distPoly(q, fr.poly) < MIN_CLEAR_CM) { bad = t("err.design-pocket.evaluate-3", { edge: edgeKo(local[e].edge) }); break; }
       }
       if (bad) break;
-      for (var j = 0; j < fr.poly.length; j++) if (segsCross(a, b, fr.poly[j], fr.poly[(j + 1) % fr.poly.length])) { bad = "주머니 " + edgeKo(local[e].edge) + " 변이 앞판 외곽선·다트 다리와 교차합니다"; break; }
+      for (var j = 0; j < fr.poly.length; j++) if (segsCross(a, b, fr.poly[j], fr.poly[(j + 1) % fr.poly.length])) { bad = t("err.design-pocket.evaluate-4", { edge: edgeKo(local[e].edge) }); break; }
     }
-    if (!bad) for (var m = 0; m < fr.poly.length; m++) if (inPoly(fr.poly[m], verts)) { bad = "앞판 외곽의 꼭짓점(다트 끝 등)이 주머니 안에 들어옵니다 — 열린 다트와 겹칩니다"; break; }
-    if (bad) return { ok: false, reason: bad + " — 위치·크기를 직접 바꿔 주세요(자동으로 옮기지 않습니다)", spec: s };
+    if (!bad) for (var m = 0; m < fr.poly.length; m++) if (inPoly(fr.poly[m], verts)) { bad = t("err.design-pocket.evaluate-5"); break; }
+    if (bad) return { ok: false, reason: t("err.design-pocket.evaluate-6", { bad: bad }), spec: s };
     return { ok: true, spec: s, origin: { x: x0, y: y0 }, cfX: fr.cfX, blY: fr.blY, sign: fr.sign, side: s.side,
       local: local, attach: attach, fold: { kind: "line", from: pt(local[0].from), to: pt(local[0].to) }, mouthFoldCm: s.mouthFoldCm,
       info: { widthCm: s.widthCm, heightCm: s.heightCm, tipDepthCm: s.tipDepthCm, sideLengthCm: r4(s.heightCm - s.tipDepthCm) } };
@@ -200,7 +200,7 @@
   function validateStored(raw) { if (raw === undefined) return { ok: true, none: true }; var n = normalizeSpec(raw); return n.ok ? { ok: true, spec: n.spec } : n; }
   // 적용: 평가가 통과해야만 쓴다(걸리면 사유만 돌려주고 아무것도 바꾸지 않음).
   function apply(proj, raw) {
-    proj = proj || project(); if (!proj || !proj.working) return { ok: false, reason: "디자인 프로젝트가 없습니다" };
+    proj = proj || project(); if (!proj || !proj.working) return { ok: false, reason: t("err.design-pocket.apply-1") };
     var ev = evaluate(raw, contextOf(proj)); if (!ev.ok) return { ok: false, reason: ev.reason };
     proj.working.pocket = clone(ev.spec);
     return { ok: true, spec: ev.spec, eval: ev };

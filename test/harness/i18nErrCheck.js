@@ -44,8 +44,8 @@ fs.readdirSync(path.join(ROOT, "js")).filter(f => /\.js$/.test(f)).forEach(f => 
   for (const m of s.matchAll(/(?:(?<![\w.$])t|globalThis\.t|i18n\.t|i18n\.msg)\(\s*"([a-z0-9.\-]+)"/g)) screen.add(m[1]);
 });
 const list = [...stored].sort(), hash = crypto.createHash("sha256").update(JSON.stringify(list.map(k => [k, KO[k]]))).digest("hex").slice(0, 16);
-ok(list.length === 460 && list.every(k => typeof KO[k] === "string"), "2: i18n.ko 키 " + list.length + "개가 모두 ko 에 있다");
-ok(hash === "011fae2604517866", "2: 저장되는 사유·안내 값이 얼려져 있다(" + hash + ") — 값을 바꾸면 저장 파일·지문이 바뀐다. 2b-4b 처럼 키를 더할 때만 이 수와 hash 를 갱신한다");
+ok(list.length === 490 && list.every(k => typeof KO[k] === "string"), "2: i18n.ko 키 " + list.length + "개가 모두 ko 에 있다");
+ok(hash === "7aeba0854cb62683", "2: 저장되는 사유·안내 값이 얼려져 있다(" + hash + ") — 값을 바꾸면 저장 파일·지문이 바뀐다. 2b-4b 처럼 키를 더할 때만 이 수와 hash 를 갱신한다");
 // §3
 fs.readdirSync(path.join(ROOT, "js")).filter(f => /^sleeve[A-Z]Apply\.js$/.test(f)).forEach(f => {
   const s = read("js/" + f), m = /var REASONS = \{([\s\S]*?)\n  \};/.exec(s);

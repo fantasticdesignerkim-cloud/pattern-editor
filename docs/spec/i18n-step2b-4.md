@@ -81,4 +81,89 @@
 
 ### 남은 것
 
-- 2b-4b: 나머지 20파일 1,028행 + 2b-3 에서 넘어온 12행. 2c: Apply 사유의 화면 번역 · 위 꼬리말.
+- 2b-4b: 아래 «4b» 절에서 처리(2026-12-01). 2c: Apply 사유의 화면 번역 · 위 꼬리말.
+
+## 4b. 나머지 파일 + 덧붙임 (2026-12-01)
+
+- 기준 `a096f6a`. HEAD 에서 다시 뽑은 js-error **1,053행**(지시서 1,028 + 4a 에서 보류한 소매 개발자용 24 포함). 목록·추출기는 커밋하지 않음.
+- 새 ko 키 **852**(js-error 786 · `storage` 36 · 버튼 24 · 2b-3 에서 넘어온 문구 6 · 전체 2,448 · `allowMissing` en/ja 각 2,447). 파일 안 같은 문장 재사용 90.
+- 앱 v2026.12.01.1 · `?v=` · `LOCALE_VER` 2026120101. 보호 파일·css 무변경.
+
+| 규칙 | 행 | 처리 |
+|---|---|---|
+| 1 화면 | 915 | `t()` / `i18n.msg` — `storage` 33 포함(코드 = `i18n.msg` 키) |
+| 2 저장·지문 | 66 | `i18n.ko` — `ui.js` 소매 `reject?` 사유와 그 안의 «비어 있음» 류 58 · `designCuff` 8 |
+| 3 개발자용(보류) | 26 | `blockMaster` 1 · `testSeed` 1 · `designSleeveR~Z` 24 |
+| 4 출력(보류) | 39 | 인쇄 «확인할 것» 34(김님 결정 «그 34행만 보류») · `cutDxf` 5(i18nKeysCheck §6) |
+| 5 `cutMarker`(보류) | 7 | index.html 이 불러오지 않음 |
+
+- **보류 34행**: `cutPrint` `preflight` 의 `warnings` 12(8줄) + `cutPrep` 22(18줄 = `holeWhy` · `buttonholeMarks` 사유 · `noFoldWhy`/`halfWhy` · `foldWhy` · `pairOne` 사유 · `buttonholeWhy`).
+  `guideHtml` 이 `pre.attention.concat(pre.warnings)` 를 인쇄 HTML 에 넣는다. 한국어 리터럴 그대로 · 화면 번역은 이후 결정.
+- 2b-3 에서 넘어온 문구: HEAD 에 남은 9곳을 옮김(`designSleeveI/L/N/K` 4 = 기존 저장 키 재사용 · `X` 2 = `i18n.ko` · `seamMatch` · `cutPrep` · `designLineTool` 각 1 + `designLineTool` 같은 갈래 1).
+- 모듈을 읽을 때 만들어지는 코드표(`cutPrep` `FAIL_TEXT` · `projectFile` `REASON_TEXT` · `designLineQuickBar`)는 getter — 언어 전환을 따라간다.
+- `i18n.ko` 키 460 → **490**(기존 460개 값 무변경).
+
+### 덧붙임
+
+1. **storage 사유**: `localStorage` 에 저장되는 사유 글자는 없다(저장 = `arr`/`kv` JSON). `reason` 은 `i18n.msg`(코드 + 인자), 오류는 `_curveError(msg)` — `e.reason` = msg · `e.message` = 읽는 순간 번역.
+   `curveAutoSaveWarned` 는 코드 + 인자 비교(`_curveReasonId`)라 같은 사유 한 번만 알림이 그대로이고 언어를 바꿔도 다시 뜨지 않는다. 목록 밖 `_curveScan` 사유 3곳도 함께.
+2. **버튼**: 기존 키로 되돌림 — `btnDartMove`(«다트이동 시작» 2) · `btnSleeveReset`. 새로 찾아 함께 고침 — `btnDartMove` «취소» 2 · aria/title · `btnNeckEdit`/`btnSleeveEdit`/`btnArmEdit` · `dirtyState` 2 ·
+   `btnDesignLine` · `btnDesignSelect` · `btnCutFitSel` title/aria · `stageCut` title · `btnSaveProject` title 2 · `btnCompleteDraft` 글자/title · `btnStartDesign` 글자/title · `btnApplyCollar` · `btnCollarBodyManual`.
+   남긴 것(js-ui · 2c): `*StatusNote` 안내 줄(`blockStatusNote` · `designBodice/Sleeve/Collar/ResultStatusNote` · `pocketStatusNote`) · `saveCount`. JS 가 쓴 버튼 글자는 언어를 바꾼 순간이 아니라 다음 갱신 때 바뀐다.
+3. **`i18nSavedBytesCheck` 15 → 24**: 칼라 5종(세일러 · 테일러드 · 후드 · 보 · 프릴)의 저장 그래프·칼라/Design hash, 앞 주머니, 재단 설정(시접·골→봉제·너치·짝·이즈 배분·수량·식서·다트)과 거부, 그 상태의 인쇄 HTML(«확인할 것» 1줄)을 ko/en 전체 표지로 비교.
+   기준은 `a096f6a` 코드에서 뽑아 더함(기존 항목 값 무변경).
+4. **바이트(`a096f6a`)**: 모든 수정 뒤 DXF 3종(일반·AAMA·곡선 밑단) × none/ko/en/ja · 인쇄 HTML 2 + expect.json(ko · en 전체 표지) = 동일. `note.*`·`err.*` 1,957개 표지 사본도 동일.
+
+### 원문과 값이 다른 새 ko 키(36)
+
+| 키 | 원문 | 새 값 |
+|---|---|---|
+| `err.cut-prep.no-collar` | 카라 모양 완료 전입니다(카라를 달지 않으면 카라 종류 «카라 없음» 적용) | 칼라 모양 완료 전입니다(칼라를 달지 않으면 칼라 종류 «칼라 없음» 적용) |
+| `err.cut-prep.collar-changed` | 카라가 완료 뒤 바뀌었습니다 | 칼라가 완료 뒤 바뀌었습니다 |
+| `err.cut-prep.collar-bodice-mismatch` | 카라가 지금 몸판이 아니라 예전 몸판 기준입니다 | 칼라가 지금 몸판이 아니라 예전 몸판 기준입니다 |
+| `err.cut-prep.collar-sleeve-order` | 소매를 다시 완료한 뒤 카라도 다시 완료해야 합니다 | 소매를 다시 완료한 뒤 칼라도 다시 완료해야 합니다 |
+| `err.cut-prep.candidates-11` | 완료본에 카라가 없습니다 | 완료본에 칼라가 없습니다 |
+| `err.cut-prep.candidates-12` | 이 카라 종류({type})는 재단 준비에서 아직 읽지 않습니다 | 이 칼라 종류({type})는 재단 준비에서 아직 읽지 않습니다 |
+| `err.cut-prep.set-dart-mode-3` | 이 다트는 입구 정리 방식을 고를 수 없습니다(지원: 앞판 진동 다트 · 뒤판 어깨 다트) | 이 다트는 입구 정리 방식을 고를 수 없습니다(지원: 앞판 암홀 다트 · 뒤판 어깨 다트) |
+| `err.cut-prep.notches-of-10` | 몸판 진동 변을 찾지 못함 | 몸판 암홀 변을 찾지 못함 |
+| `err.cut-prep.notches-of-11` | 진동 양 끝(어깨·옆선) 변을 찾지 못함 | 암홀 양 끝(어깨·옆선) 변을 찾지 못함 |
+| `err.cut-prep.notches-of-12` | 진동의 어깨점·진동 아랫점을 정하지 못함 | 암홀의 어깨점·암홀 아랫점을 정하지 못함 |
+| `err.cut-prep.notches-of-13` | 앞 진동 봉제 길이({L})가 완료 몸판 기록({recorded})과 다름 | 앞 암홀 봉제 길이({L})가 완료 몸판 기록({recorded})과 다름 |
+| `err.cut-prep.notches-of-14` | 뒤 진동 봉제 길이({L})가 완료 몸판 기록({recorded})과 다름 | 뒤 암홀 봉제 길이({L})가 완료 몸판 기록({recorded})과 다름 |
+| `err.cut-prep.notches-of-16` | 너치 사이 가운데 구간이 0 이하(몸판 {midBody} · 소매 {midSleeve}cm) — 진동이 너무 짧거나 이즈 배분이 맞지 않음 | 너치 사이 가운데 구간이 0 이하(몸판 {midBody} · 소매 {midSleeve}cm) — 암홀이 너무 짧거나 이즈 배분이 맞지 않음 |
+| `err.design-done-marks.apply-5` | 카라 완료 | 칼라 완료 |
+| `err.design-done-marks.apply-6` | 카라 변경됨 · 다시 완료 | 칼라 변경됨 · 다시 완료 |
+| `err.design-line-tool.boundary-status-of-3` | 앞판·뒤판·소매 외곽만 대체합니다(카라 미지원) | 앞판·뒤판·소매 외곽만 대체합니다(칼라 미지원) |
+| `err.design-line-tool.seam-fit-plan-9` | 끝점(진동점·허리점·밑단)은 자동으로 옮기지 않습니다 — «여유»로 목표를 바꾸거나, {ot} 옆선을 맞추세요 | 끝점(암홀점·허리점·밑단)은 자동으로 옮기지 않습니다 — «여유»로 목표를 바꾸거나, {ot} 옆선을 맞추세요 |
+| `err.design-pocket.evaluate-2` | 주머니 {edge} 쪽이 앞판 밖(또는 열린 다트·진동·옆선·밑단 바깥)에 걸립니다 | 주머니 {edge} 쪽이 앞판 밖(또는 열린 다트·암홀·옆선·밑단 바깥)에 걸립니다 |
+| `err.ui.front-armhole-unmeasured` | 앞 진동둘레 측정 불가 | 앞 암홀둘레 측정 불가 |
+| `err.ui.back-armhole-unmeasured` | 뒤 진동둘레 측정 불가 | 뒤 암홀둘레 측정 불가 |
+| `err.ui.armhole-unmeasured` | 몸판 봉제 진동 길이 측정 불가(복원 기록 불일치) | 몸판 봉제 암홀 길이 측정 불가(복원 기록 불일치) |
+| `err.ui.no-cap-line` | 진동밑 연결이 끊김 | 암홀 밑 연결이 끊김 |
+| `err.ui.no-body-armhole` | 몸판 진동선을 찾을 수 없습니다 | 몸판 암홀선을 찾을 수 없습니다 |
+| `err.ui.ambiguous-bust-line` | 몸판 가슴선(진동밑점)을 하나로 특정할 수 없습니다 | 몸판 가슴선(암홀 밑점)을 하나로 특정할 수 없습니다 |
+| `err.ui.unknown-collar-preset` | 알 수 없는 카라 프리셋 | 알 수 없는 칼라 프리셋 |
+| `err.ui.unknown-collar-family` | 알 수 없는 카라 종류 | 알 수 없는 칼라 종류 |
+| `err.ui.no-collar` | 카라 적용 필요 | 칼라 적용 필요 |
+| `err.ui.source-mismatch-3` | 카라 출처가 몸판 완료본과 다름 | 칼라 출처가 몸판 완료본과 다름 |
+| `err.ui.no-body` | 카라 본체 적용 필요 | 칼라 본체 적용 필요 |
+| `err.ui.no-collar-2` | 카라 완료 필요(카라를 달지 않으면 «카라 없음 적용») | 칼라 완료 필요(칼라를 달지 않으면 «칼라 없음 적용») |
+| `err.ui.collar-changed` | 카라 변경됨 · 다시 완료 필요 | 칼라 변경됨 · 다시 완료 필요 |
+| `err.ui.collar-bodice-mismatch` | 카라 출처가 몸판과 다름 | 칼라 출처가 몸판과 다름 |
+| `err.ui.collar-sleeve-order` | 카라 소매 순서 확인 필요 | 칼라 소매 순서 확인 필요 |
+| `note.project-file.save-title` | … 몸판·소매·카라 작업·완료 상태 … | … 몸판·소매·칼라 … |
+| `note.ui.btn-collar-none` | 카라 없음 적용 | 칼라 없음 적용 |
+| `inspector.insp.btn-apply-collar`(기존 키 재사용) | 카라 적용 | 칼라 적용 |
+
+### 글자로 동작을 가르는 곳
+
+- `designLineTool` `_firstClause` 가 사유를 « — » 에서 잘라 짧게 보인다(화면 표시만 · 판정 아님) — 번역문에서는 자리가 달라질 수 있다(2c).
+- 그 밖에 옮긴 글자를 `===`·`indexOf`·`includes`·정규식·`.replace` 로 읽는 앱 코드 없음(`ui.js` `indexOf` · `cutPrep` `split(":")` 는 코드 비교).
+
+### 테스트
+
+- 소스 글자·옛 표기 기대값: `i18nLogicTextCheck` 2 · `lineAutoSelectCheck` · `designDoneMarksCheck` · `boundaryPreviewCheck`(칼라) · `cutLayoutCheck` 1항목 · `cutGrainCheck` · `cutPairCheck`(뜻 유지 — 키 + ko 값). 전역 `t`: `seamAllowanceCheck` · `designButtonsCheck`. 키 수·hash: `i18nErrCheck`.
+- runAll 전체 단일 실행 **168/168**(첫 전체 실행은 위 검사 7개 실패 → 고친 뒤 처음부터 다시). 골든 변경 없음.
+- `i18nSavedBytesCheck` 가 작업 중 한 번 «덤프 파일 없음» 으로 멈춤 — 이후 단독 4회·덤프 14회·전체 실행에서 재현 안 됨. 원인 미확인 · 다시 나면 자식 출력이 보이게 함.
+- 브라우저(`127.0.0.1:8420` · 0키 → 0키 · 콘솔 오류 0): 다트·소매산 리셋 버튼 ko/en 표지 왕복 · 가져오기 사유 3종 ko 원문/표지 · 주머니·재단 사유 표지 · en 표지에서 프로젝트 그래프 같음 · 저장 → 열기 → 같은 몸판 hash · 저장 안 된 변경 없음.
+  미검증: 실제 저장소 손상·용량 초과 alert 화면(하네스만) · 인쇄 창 · 소매 거부가 실제로 저장되는 화면 경로(하네스만) · 칼라 안내 화면 개별.

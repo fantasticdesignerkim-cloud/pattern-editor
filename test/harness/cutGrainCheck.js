@@ -267,7 +267,7 @@ const lineOK = (g, poly, minClear) => { let okk = true, mc = Infinity; for (let 
 // ══ §6 각도 칸 빈칸·잘못된 값 = 설정 그대로(2026-11-17 야간 리뷰 · 재현: 빈칸 Tab/Enter 가 직접 지정 30° 와 보류 설정을 지웠다) ══
 {
   const src = fs.readFileSync(path.join(ROOT, "js", "cutPrep.js"), "utf8"), h = (src.match(/if \(t\.matches && t\.matches\("input\[data-grain-angle\]"\)\) \{[\s\S]*?grainAngle\(gpid, gv, t\); return; \}/) || [""])[0];
-  ok(h && /t\.validity && t\.validity\.badInput\) \{ grainInputError\(t, gpid, "숫자로 읽을 수 없습니다"\); return; \}/.test(h) && /graw === ""\) \{ grainInputError\(t, gpid, "각도 칸이 비어 있습니다"\); return; \}/.test(h) && /!Number\.isFinite\(gv\)\) \{ grainInputError/.test(h) && !/null/.test(h),
+  ok(h && /t\.validity && t\.validity\.badInput\) \{ grainInputError\(t, gpid, globalThis\.t\("err\.cut-prep\.bind-view-1"\)\); return; \}/.test(h) && /graw === ""\) \{ grainInputError\(t, gpid, globalThis\.t\("err\.cut-prep\.bind-view-2"\)\); return; \}/.test(h) && /!Number\.isFinite\(gv\)\) \{ grainInputError/.test(h) && !/null/.test(h) && require("./i18nT").t("err.cut-prep.bind-view-1") === "숫자로 읽을 수 없습니다" && require("./i18nT").t("err.cut-prep.bind-view-2") === "각도 칸이 비어 있습니다",
     "6: 각도 칸 처리 = 빈칸·숫자 아님은 setGrain 을 부르지 않고 이유만(빈칸을 null(기본 복귀)로 넘기지 않음)");
   const ge = (src.match(/function grainInputError\([\s\S]*?\n  \}\n/) || [""])[0];
   ok(ge && !/setGrain|reseam|cutGrain|delete /.test(ge) && /aria-invalid/.test(ge) && /«기본값»을 누르세요/.test(ge) && /보류해 둔 저장 설정은 그대로 남습니다/.test(ge) && /일반 DXF 는 GRAIN_HELD 레이어/.test(ge) && /AAMA DXF 는 식서선을 넣지 않습니다/.test(ge), "6: 이유 표시 함수 = 저장값·다시 그리기를 건드리지 않음(칸 글자 그대로 · 고쳐 쓸 수 있음) · 지금 쓰는 값 안내(보류 = 일반 DXF 임시 점선 GRAIN_HELD / AAMA 식서선 없음 구별) · 기본 복귀는 «기본값» 단추만");

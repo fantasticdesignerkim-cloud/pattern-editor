@@ -293,7 +293,7 @@ let M = model(S, P);
   const src = SRC["cutPrep.js"], html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
   ok(/id="btnCutFitSel" disabled aria-disabled="true"[^>]*>조각 보기</.test(html) && html.indexOf('id="btnCutFitSel"') > html.indexOf('id="btnCutFit"') && /on\("btnCutFitSel", function \(\) \{ var r = fitSel\(\);/.test(src) && (src.match(/fitSel\(\)/g) || []).length === 2,
     "6: «조각 보기» 단추(처음엔 꺼짐) · 누를 때만 확대(fitSel 은 단추에서만 부름 — 목록·화면 선택은 화면을 움직이지 않음)");
-  ok(/«전체 보기»/.test(src) && /외곽 검사 실패 — 화면에 그릴 수 없어 확대할 수 없습니다/.test(src) && /목록이나 화면에서 조각을 먼저 고르세요/.test(src) && /function syncFitSel/.test(src) && /syncFitSel\(\);\n  \}/.test(src), "6: 선택 없음 · 검사 실패 = 단추 꺼짐 + 이유(제목·이름) · 선택이 바뀌면 단추 상태 갱신");
+  ok(/«전체 보기»/.test(require("./i18nT").t("note.cut-prep.fit-sel-title")) && /note\.cut-prep\.fit-sel-title/.test(src) && /외곽 검사 실패 — 화면에 그릴 수 없어 확대할 수 없습니다/.test(src) && /why = !view\.sel \? t\("err\.cut-prep\.sync-fit-sel-1"\)/.test(src) && require("./i18nT").t("err.cut-prep.sync-fit-sel-1") === "목록이나 화면에서 조각을 먼저 고르세요" && /function syncFitSel/.test(src) && /syncFitSel\(\);\n  \}/.test(src), "6: 선택 없음 · 검사 실패 = 단추 꺼짐 + 이유(제목·이름) · 선택이 바뀌면 단추 상태 갱신");
   ok(/초록 = 다트 접어 정리한 완성 외곽/.test(html) && /주황 점선 원 = 보류 너치/.test(html) && /검은 선 = 완성선\(다트 긴 V 포함\)/.test(html), "6: 범례(머리 글) = 완성선·긴 V / 정리 외곽 / 시접(재단선) / 너치 / 보류 너치 구별");
 }
 

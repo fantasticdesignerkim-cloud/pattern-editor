@@ -3,7 +3,7 @@ function markDirty(ev){
   isMeasureDirty = true;
   const el = document.getElementById("dirtyState");
   if(el){
-    el.textContent = "치수 변경됨 · 패턴 생성 버튼을 누르세요";
+    el.textContent = t("note.handles.dirty");
     el.style.color = "#e07800";
     el.style.fontWeight = "700";
   }
@@ -105,7 +105,7 @@ function generatePattern(){
   isMeasureDirty = false;
   const el = document.getElementById("dirtyState");
   if(el){
-    el.textContent = "패턴 생성 완료";
+    el.textContent = t("note.handles.generated");
     el.style.color = "#0F6E56";
     el.style.fontWeight = "700";
   }
@@ -123,7 +123,7 @@ function toggleNeckEdit(){
   if(!state.neckEditMode) setWorkMode("body");
   state.neckEditMode = !state.neckEditMode;
   const btn = document.getElementById("btnNeckEdit");
-  btn.textContent  = state.neckEditMode ? "편집 종료" : "편집 시작";
+  btn.textContent  = state.neckEditMode ? t("note.handles.edit-end") : t("canvas.insp.btn-arm-edit");
   btn.style.background = state.neckEditMode ? "#cc3333" : "#aa44cc";
   render();
 }
@@ -132,7 +132,7 @@ function toggleSleeveEdit(){
   if(!state.sleeveEditMode) setWorkMode("sleeve");
   state.sleeveEditMode = !state.sleeveEditMode;
   const btn = document.getElementById("btnSleeveEdit");
-  btn.textContent  = state.sleeveEditMode ? "편집 종료" : "편집 시작";
+  btn.textContent  = state.sleeveEditMode ? t("note.handles.edit-end") : t("canvas.insp.btn-arm-edit");
   btn.style.background = state.sleeveEditMode ? "#cc3333" : "#ff8800";
   render();
 }
@@ -142,7 +142,7 @@ function toggleArmEdit(){
   if(!state.armEditMode) setWorkMode("body");
   state.armEditMode = !state.armEditMode;
   const btn = document.getElementById("btnArmEdit");
-  btn.textContent  = state.armEditMode ? "편집 종료" : "편집 시작";
+  btn.textContent  = state.armEditMode ? t("note.handles.edit-end") : t("canvas.insp.btn-arm-edit");
   btn.style.background = state.armEditMode ? "#cc3333" : "#3399ff";
   render();
 }
@@ -153,5 +153,5 @@ function resetSleeveAnchors(){
   resetSleeveCurveHandles();
   render();
   const btn = document.getElementById("btnSleeveReset");
-  if(btn){ btn.textContent = "리셋됨 ✓"; setTimeout(()=>{ btn.textContent = "소매산 리셋"; }, 1200); }
+  if(btn){ btn.textContent = t("note.handles.reset-done"); setTimeout(()=>{ btn.textContent = t("canvas.insp.label-4"); }, 1200); }
 }

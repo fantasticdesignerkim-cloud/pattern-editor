@@ -11,6 +11,7 @@
 //   node test/harness/seamAllowanceCheck.js
 // ══════════════════════════════════════════════
 "use strict";
+global.t = require("./i18nT").t;   // js/seamAllowance.js 의 사유 = 전역 t()(2b-4b)
 const path = require("path");
 const SA = require(path.join(__dirname, "..", "..", "js", "seamAllowance.js"));
 let PASS = 0, FAIL = 0; const fails = [];

@@ -19,15 +19,15 @@ function _curveNum(v, min, max){ return typeof v === 'number' && Number.isFinite
 function _curvePt(p){ return _curveIsObj(p) && _curveNum(p.x, -CURVE_COORD_MAX, CURVE_COORD_MAX) && _curveNum(p.y, -CURVE_COORD_MAX, CURVE_COORD_MAX); }
 // 전체 순회: 위험 키·비유한 수·과도한 깊이. 문제 경로를 돌려주고, 없으면 ''.
 function _curveScan(v, path, depth){
-  if(typeof v === 'number') return Number.isFinite(v) ? '' : (path || '값') + ': 유한한 수가 아님';
+  if(typeof v === 'number') return Number.isFinite(v) ? '' : path ? i18n.msg("err.storage.not-finite", { path: path }) : i18n.msg("err.storage.not-finite-value");
   if(v === null || typeof v !== 'object') return '';
-  if(depth > 12) return (path || '값') + ': 구조가 너무 깊음';
+  if(depth > 12) return path ? i18n.msg("err.storage.too-deep", { path: path }) : i18n.msg("err.storage.too-deep-value");
   if(Array.isArray(v)){
     for(let i=0;i<v.length;i++){ const r = _curveScan(v[i], path + '[' + i + ']', depth+1); if(r) return r; }
     return '';
   }
   for(const k of Object.keys(v)){
-    if(k === '__proto__' || k === 'constructor' || k === 'prototype') return (path ? path + '.' : '') + k + ': 허용되지 않는 키';
+    if(k === '__proto__' || k === 'constructor' || k === 'prototype') return i18n.msg("err.storage.forbidden-key", { path: (path ? path + '.' : '') + k });
     const r = _curveScan(v[k], (path ? path + '.' : '') + k, depth+1); if(r) return r;
   }
   return '';
@@ -43,51 +43,51 @@ const CURVE_POINT_GROUPS = {
 // 구버전 항목(SL·Hem·capFormula·sleevePattern·anchorOffsets 없음)은 정상으로 받는다.
 function validateCurveEntry(e){
   const bad = reason => ({ ok:false, reason });
-  if(!_curveIsObj(e)) return bad('항목이 객체가 아님');
+  if(!_curveIsObj(e)) return bad(i18n.msg("err.storage.entry-not-object"));
   const scan = _curveScan(e, '', 0);
   if(scan) return bad(scan);
   const m = e.measurements;
-  if(!_curveIsObj(m)) return bad('measurements 없음');
+  if(!_curveIsObj(m)) return bad(i18n.msg("err.storage.no-measurements"));
   for(const k of ['B','W','BL']){
-    if(!(_curveNum(m[k], 0, CURVE_MEASURE_MAX) && m[k] > 0)) return bad('measurements.' + k + ': 올바른 치수가 아님');
+    if(!(_curveNum(m[k], 0, CURVE_MEASURE_MAX) && m[k] > 0)) return bad(i18n.msg("err.storage.invalid-measure", { path: 'measurements.' + k }));
   }
   for(const k of ['SL','Hem']){
-    if(m[k] != null && !_curveNum(m[k], 0, CURVE_MEASURE_MAX)) return bad('measurements.' + k + ': 올바른 치수가 아님');
+    if(m[k] != null && !_curveNum(m[k], 0, CURVE_MEASURE_MAX)) return bad(i18n.msg("err.storage.invalid-measure", { path: 'measurements.' + k }));
   }
-  if(e.capFormula != null && !(typeof e.capFormula === 'string' && /^[A-Za-z0-9_-]{1,32}$/.test(e.capFormula))) return bad('capFormula: 올바른 값이 아님');
-  if(e.timestamp != null && typeof e.timestamp !== 'string') return bad('timestamp: 문자열이 아님');
-  if(e.auto != null && typeof e.auto !== 'boolean') return bad('auto: 참/거짓이 아님');
+  if(e.capFormula != null && !(typeof e.capFormula === 'string' && /^[A-Za-z0-9_-]{1,32}$/.test(e.capFormula))) return bad(i18n.msg("err.storage.invalid-value", { path: 'capFormula' }));
+  if(e.timestamp != null && typeof e.timestamp !== 'string') return bad(i18n.msg("err.storage.not-string", { path: 'timestamp' }));
+  if(e.auto != null && typeof e.auto !== 'boolean') return bad(i18n.msg("err.storage.not-boolean", { path: 'auto' }));
   let curves = 0;
   for(const g of Object.keys(CURVE_POINT_GROUPS)){
     const v = e[g];
     if(v == null) continue;
-    if(!_curveIsObj(v)) return bad(g + ': 객체가 아님');
+    if(!_curveIsObj(v)) return bad(i18n.msg("err.storage.not-object", { path: g }));
     for(const k of CURVE_POINT_GROUPS[g]){
-      if(!_curvePt(v[k])) return bad(g + '.' + k + ': 좌표가 없거나 올바르지 않음');
+      if(!_curvePt(v[k])) return bad(i18n.msg("err.storage.invalid-point", { path: g + '.' + k }));
     }
     curves++;
   }
-  if((e.anchors == null) !== (e.handles == null)) return bad('anchors 와 handles 는 함께 있어야 함');
+  if((e.anchors == null) !== (e.handles == null)) return bad(i18n.msg("err.storage.anchors-handles-pair"));
   const sp = e.sleevePattern;
   if(sp != null){
-    if(!_curveIsObj(sp)) return bad('sleevePattern: 객체가 아님');
+    if(!_curveIsObj(sp)) return bad(i18n.msg("err.storage.not-object", { path: 'sleevePattern' }));
     const cnt = sp.anchorCount;
-    if(!(Number.isInteger(cnt) && cnt >= 2 && cnt <= 64)) return bad('sleevePattern.anchorCount: 올바른 개수가 아님');
-    if(!Array.isArray(sp.segments) || sp.segments.length !== cnt-1) return bad('sleevePattern.segments: 개수가 anchorCount 와 맞지 않음');
+    if(!(Number.isInteger(cnt) && cnt >= 2 && cnt <= 64)) return bad(i18n.msg("err.storage.invalid-count", { path: 'sleevePattern.anchorCount' }));
+    if(!Array.isArray(sp.segments) || sp.segments.length !== cnt-1) return bad(i18n.msg("err.storage.count-mismatch", { path: 'sleevePattern.segments' }));
     for(let i=0;i<sp.segments.length;i++){
       const seg = sp.segments[i];
-      if(!_curveIsObj(seg) || !_curvePt(seg.c1) || !_curvePt(seg.c2)) return bad('sleevePattern.segments[' + i + ']: 좌표가 없거나 올바르지 않음');
+      if(!_curveIsObj(seg) || !_curvePt(seg.c1) || !_curvePt(seg.c2)) return bad(i18n.msg("err.storage.invalid-point", { path: 'sleevePattern.segments[' + i + ']' }));
     }
     if(sp.anchorOffsets != null){
-      if(!Array.isArray(sp.anchorOffsets) || (sp.anchorOffsets.length !== cnt && sp.anchorOffsets.length !== 0)) return bad('sleevePattern.anchorOffsets: 개수가 anchorCount 와 맞지 않음');
+      if(!Array.isArray(sp.anchorOffsets) || (sp.anchorOffsets.length !== cnt && sp.anchorOffsets.length !== 0)) return bad(i18n.msg("err.storage.count-mismatch", { path: 'sleevePattern.anchorOffsets' }));
       for(let i=0;i<sp.anchorOffsets.length;i++){
         const o = sp.anchorOffsets[i];
-        if(!_curveIsObj(o) || !_curveNum(o.dx, -CURVE_COORD_MAX, CURVE_COORD_MAX) || !_curveNum(o.dy, -CURVE_COORD_MAX, CURVE_COORD_MAX)) return bad('sleevePattern.anchorOffsets[' + i + ']: 올바르지 않음');
+        if(!_curveIsObj(o) || !_curveNum(o.dx, -CURVE_COORD_MAX, CURVE_COORD_MAX) || !_curveNum(o.dy, -CURVE_COORD_MAX, CURVE_COORD_MAX)) return bad(i18n.msg("err.storage.invalid-offset", { path: 'sleevePattern.anchorOffsets[' + i + ']' }));
       }
     }
     curves++;
   }
-  if(curves === 0) return bad('곡선 데이터가 없음');
+  if(curves === 0) return bad(i18n.msg("err.storage.no-curve"));
   return { ok:true };
 }
 
@@ -102,16 +102,16 @@ function readCurveStore(){
     out.kvRaw  = localStorage.getItem(CURVE_STORE_KV_KEY);
   } catch(e){
     out.blocked = true;
-    out.problems.push('브라우저 저장소에 접근할 수 없습니다 (' + ((e && e.name) || '오류') + ')');
+    out.problems.push(e && e.name ? i18n.msg("err.storage.blocked", { name: e.name }) : i18n.msg("err.storage.blocked-unknown"));
     return out;
   }
   if(out.arrRaw != null){
     try{ const v = JSON.parse(out.arrRaw); if(!Array.isArray(v)) throw new Error('not array'); out.arr = v; }
-    catch(e){ out.arrBad = true; out.problems.push('저장 이력(armhole_data)이 손상되어 읽을 수 없음 — 원문은 그대로 둠'); }
+    catch(e){ out.arrBad = true; out.problems.push(i18n.msg("err.storage.history-damaged")); }
   }
   if(out.kvRaw != null){
     try{ const v = JSON.parse(out.kvRaw); if(!_curveIsObj(v)) throw new Error('not object'); out.kv = v; }
-    catch(e){ out.kvBad = true; out.problems.push('치수별 저장(armhole_data_kv)이 손상되어 읽을 수 없음 — 원문은 그대로 둠'); }
+    catch(e){ out.kvBad = true; out.problems.push(i18n.msg("err.storage.kv-damaged")); }
   }
   const kvValid = [], have = new Set();
   if(out.kv){
@@ -134,23 +134,33 @@ function readCurveStore(){
   out.entries = Array.from(fromArr.values()).concat(kvValid);
   return out;
 }
+// 사유는 글자가 아니라 코드(i18n.msg = 키 + 인자)로 던지고 돌려준다 — 보여 줄 때(alert · 저장 건수 줄) 그때 언어로 번역한다(2b-4b).
+//   e.reason = msg · e.message = 읽는 순간 번역한 글자. 사유는 localStorage 에 저장되지 않는다.
+function _curveError(m){
+  const e = new Error(); e.reason = m;
+  Object.defineProperty(e, 'message', { configurable:true, get(){ return String(m); } });
+  return e;
+}
+// 같은 사유인지 = 코드 + 인자 비교(언어를 바꿔도 같은 사유는 같다).
+function _curveReasonId(r){ return i18n.isMsg(r) ? JSON.stringify(r) : String(r); }
 function _curveStoreError(e){
   const quota = e && (e.name === 'QuotaExceededError' || e.name === 'NS_ERROR_DOM_QUOTA_REACHED' || e.code === 22 || e.code === 1014);
-  return quota ? '브라우저 저장 공간이 가득 찼습니다(용량 초과).'
-               : '브라우저 저장소에 쓸 수 없습니다 (' + ((e && e.name) || '오류') + ').';
+  return quota ? i18n.msg("err.storage.quota")
+       : e && e.name ? i18n.msg("err.storage.write-failed", { name: e.name })
+       : i18n.msg("err.storage.write-failed-unknown");
 }
 // 쓰기 준비: 기존 원문을 읽을 수 없으면 **덮어쓰지 않고** 거부한다.
 function openCurveStoreForWrite(){
   const st = readCurveStore();
-  if(st.blocked) throw new Error(st.problems[0]);
-  if(st.arrBad) throw new Error('기존 저장 이력(armhole_data)이 손상되어 있습니다. 원문을 지키기 위해 덮어쓰지 않았습니다.');
-  if(st.kvBad)  throw new Error('기존 치수별 저장(armhole_data_kv)이 손상되어 있습니다. 원문을 지키기 위해 덮어쓰지 않았습니다.');
+  if(st.blocked) throw _curveError(st.problems[0]);
+  if(st.arrBad) throw _curveError(i18n.msg("err.storage.history-damaged-kept"));
+  if(st.kvBad)  throw _curveError(i18n.msg("err.storage.kv-damaged-kept"));
   return { arr: st.arr || [], kv: st.kv || {}, arrRaw: st.arrRaw, kvRaw: st.kvRaw };
 }
 function putCurveEntryInKv(w, entry){
   const key = getBodySaveKey(entry.measurements.B, entry.measurements.W, entry.measurements.BL);
   if(Object.prototype.hasOwnProperty.call(w.kv, key) && !validateCurveEntry(w.kv[key]).ok){
-    throw new Error('이 치수(' + key + ')의 기존 저장 항목을 읽을 수 없습니다. 원문을 지키기 위해 덮어쓰지 않았습니다.');
+    throw _curveError(i18n.msg("err.storage.key-damaged", { key: key }));
   }
   w.kv[key] = entry;
 }
@@ -158,18 +168,18 @@ function putCurveEntryInKv(w, entry){
 function commitCurveStore(w){
   const arrText = JSON.stringify(w.arr), kvText = JSON.stringify(w.kv);
   try{ localStorage.setItem(CURVE_STORE_KEY, arrText); }
-  catch(e){ throw new Error(_curveStoreError(e)); }
+  catch(e){ throw _curveError(_curveStoreError(e)); }
   try{ localStorage.setItem(CURVE_STORE_KV_KEY, kvText); }
   catch(e){
     try{ if(w.arrRaw == null) localStorage.removeItem(CURVE_STORE_KEY); else localStorage.setItem(CURVE_STORE_KEY, w.arrRaw); } catch(_){}
-    throw new Error(_curveStoreError(e));
+    throw _curveError(_curveStoreError(e));
   }
 }
 // 항목 1건 저장(수동·자동 공용). { ok:true } 또는 { ok:false, reason }.
 function storeCurveEntry(entry, replaceAuto){
   try{
     const v = validateCurveEntry(entry);
-    if(!v.ok) throw new Error('현재 곡선에 저장할 수 없는 값이 있습니다 (' + v.reason + ').');
+    if(!v.ok) throw _curveError(i18n.msg("err.storage.invalid-current", { reason: v.reason }));
     const w = openCurveStoreForWrite();
     putCurveEntryInKv(w, entry);
     let replaced = false;
@@ -185,9 +195,10 @@ function storeCurveEntry(entry, replaceAuto){
     updateSaveCount();
     return { ok:true };
   } catch(e){
-    curveStoreNotice = '저장 실패: ' + e.message;
+    const reason = e.reason || e.message;
+    curveStoreNotice = i18n.msg("err.storage.save-failed", { reason: reason });
     updateSaveCount();
-    return { ok:false, reason: e.message };
+    return { ok:false, reason };
   }
 }
 
@@ -275,8 +286,8 @@ function autoSaveCurveData(){
   const r = storeCurveEntry(entry, true);
   if(!r.ok){
     // 자동 저장은 마우스를 놓을 때마다 돈다 — 같은 사유는 한 번만 알리고, 저장 건수 줄에는 계속 표시한다.
-    if(curveAutoSaveWarned !== r.reason){
-      curveAutoSaveWarned = r.reason;
+    if(curveAutoSaveWarned !== _curveReasonId(r.reason)){
+      curveAutoSaveWarned = _curveReasonId(r.reason);
       alert(t('dialog.storage.autosave-failed', { reason: r.reason }));
     }
     return false;
@@ -323,18 +334,17 @@ function exportData(){
 // 아무것도 쓰지 않는다(예전엔 measurements 만 보고 통과시켜 깨진 좌표가 저장·적용됐다).
 function importCurveEntries(entries){
   if(_curveIsObj(entries) && typeof entries.format === 'string' && entries.format.indexOf('.project') >= 0){
-    throw new Error('이 파일은 프로젝트 파일입니다. 곡선 데이터가 아니므로 파일 메뉴의 «프로젝트 열기»로 여세요.');
+    throw _curveError(i18n.msg("err.storage.project-file"));
   }
-  if(!Array.isArray(entries)) throw new Error('곡선 데이터 형식이 아닙니다 (내보낸 JSON 이 맞는지 확인하세요).');
-  if(entries.length === 0) throw new Error('가져올 항목이 없습니다 (빈 파일).');
+  if(!Array.isArray(entries)) throw _curveError(i18n.msg("err.storage.not-curve-data"));
+  if(entries.length === 0) throw _curveError(i18n.msg("err.storage.empty-file"));
   const badList = [];
   for(let i=0;i<entries.length;i++){
     const v = validateCurveEntry(entries[i]);
-    if(!v.ok) badList.push((i+1) + '번째 항목 — ' + v.reason);
+    if(!v.ok) badList.push(i18n.msg("err.storage.bad-item", { n: i+1, reason: v.reason }));
   }
   if(badList.length){
-    throw new Error('올바르지 않은 항목이 ' + badList.length + '건 있어 아무것도 가져오지 않았습니다.\n'
-      + badList.slice(0,3).join('\n') + (badList.length > 3 ? '\n…' : ''));
+    throw _curveError(i18n.msg("err.storage.bad-items", { n: badList.length, list: i18n.cat('\n', badList.slice(0,3).concat(badList.length > 3 ? ['…'] : [])) }));
   }
 
   const w = openCurveStoreForWrite();     // 기존 원문이 손상돼 있으면 여기서 거부(덮어쓰지 않음)
@@ -385,7 +395,7 @@ function importDataFromFile(input){
     try{
       let parsed;
       try{ parsed = JSON.parse(reader.result); }
-      catch(e){ throw new Error('JSON 파일이 아니거나 내용이 깨져 있습니다.'); }
+      catch(e){ throw _curveError(i18n.msg("err.storage.broken-json")); }
       const before = countSavedCurveKeys();
       const r = importCurveEntries(parsed);
       let msg = t('dialog.storage.import-done', { imported: r.imported, before: before, after: countSavedCurveKeys() });

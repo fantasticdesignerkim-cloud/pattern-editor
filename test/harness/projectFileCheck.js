@@ -36,6 +36,7 @@ const FILES = ["blockWorkflow.js", "designProject.js", "sideSeamMagnet.js", "des
   "designBodice.js", "bodicePresets.js", "designLayout.js", "designRenderer.js", "bodiceCheckpoint.js", "peplumAnnotation.js", "designSleeve.js", "sleeveMeasure.js", "sleeveCheckpoint.js", "sleevePresets.js"];
 SYMS.forEach(k => { if (fs.existsSync(path.join(ROOT, "js", "designSleeve" + k + ".js"))) FILES.push("designSleeve" + k + ".js"); FILES.push("sleeve" + k + "Apply.js"); });
 FILES.push("sleeveAnnotation.js", "designCollar.js", "collarCheckpoint.js", "designResult.js", "projectFile.js");
+if (process.env.PROJECT_DUMP) FILES.push("collarPresets.js", "designPlacket.js", "designPocket.js", "designButtons.js", "seamAllowance.js", "cutPrep.js", "cutPrint.js");   // 2b-4b: 칼라 여러 종·주머니·재단 설정까지 덤프
 const SRC = {}; FILES.forEach(f => { SRC[f] = fs.readFileSync(path.join(ROOT, "js", f), "utf8"); });
 
 // ── 세션(독립 context) ──
@@ -177,6 +178,41 @@ let T1 = null, S2 = null;
       rec.g2 = norm(J(Z.PF.encodeGraph(p))); rec.lines = ap.infoLines(p); out.sleeves[L] = rec;
       ap.clear(p); const r2 = ap.apply(p, dp); rec.screen = r2.ok ? ap.infoLines(p) : [];
     });
+    // 2b-4b: 칼라 종류(제도 엔진 기본값 = collarPresets) · 앞 주머니 · 재단 설정(시접·너치·이즈 배분·수량·식서·다트)과 거부 사유 — 전부 저장 그래프·저장 파일로.
+    const done = Z => { const p = Z.start(); Z.BC.complete(p); Z.W.sleeveAApply.apply(p, Z.defaultsOf("A")); Z.SC.complete(p); return p; };
+    const KINDS = { sailor: ["sailor", "computeSailorCollarU"], tailored: ["tailored", "computeTailoredCollar"], hood: ["hood", "computeHood"], bow: ["bow", "computeBowCollar"], frill: ["frill", "computeFrillCollar"] };
+    out.collars = {}; out.collarWhy = {};
+    Object.keys(KINDS).forEach(k => {
+      const Z = makeSession(), p = done(Z), b = p.working.bodiceResult, key = KINDS[k][0], CPs = Z.W.collarPresets;
+      for (const rec of CPs.list ? CPs.list() : CPs.PRESETS) {
+        const pd = CPs.defaults(rec.id); if (!pd.ok || !pd[key]) continue;
+        const r = Z.DC[KINDS[k][1]](b, pd[key]); if (!r.ok) { out.collarWhy[k] = r.reason; continue; }
+        const part = { geometry: r.geometry, measure: r.measure, anchors: r.anchors }; if (r.bodyLink) part.bodyLink = r.bodyLink;
+        p.working.collarDraft = { sourceBodiceHash: b.hash, type: rec.type, baseMethod: rec.baseMethod, presetId: rec.id, parameters: { [key]: pd[key] }, [key]: part };
+        const c = Z.CC.complete(p); if (!c.ok) { out.collarWhy[k] = c.reason; continue; }
+        const d = Z.DR.complete(p);
+        out.collars[k] = { preset: rec.id, hash: c.result.hash, design: d.ok ? d.result.hash : null, graph: norm(J(Z.PF.encodeGraph(p))) }; break;
+      }
+    });
+    { const Z = makeSession(), p = done(Z), b = p.working.bodiceResult, W = Z.W, CUT = W.cutPrep, S0 = { bandWidthCm: 3, frontRiseCm: 1.5, frontEndCm: 0.5 }; void S0;
+      const st = Z.DC.computeStand(b, { bandWidthCm: 3, frontRiseCm: 1.5, frontEndCm: 0.5 }), bd = Z.DC.computeBody(st, { gapCm: 3, cbWidthCm: 4, frontProjectionCm: 1.5, pointDiagonalCm: 6, outerBowCm: 0 });
+      p.working.collarDraft = { sourceBodiceHash: b.hash, type: "shirt-two-piece", parameters: { stand: { bandWidthCm: 3, frontRiseCm: 1.5, frontEndCm: 0.5 } }, standGeometry: st.standGeometry, body: { parameters: { gapCm: 3, cbWidthCm: 4, frontProjectionCm: 1.5, pointDiagonalCm: 6, outerBowCm: 0 }, geometry: bd.bodyGeometry, attachLenCm: bd.attachLenCm, measure: bd.measure } };
+      Z.CC.complete(p);
+      const ck = { steps: {} }, DP = W.designPocket, put = (n, r) => { ck.steps[n] = !!(r && r.ok); return r; };
+      put("pocket", DP.apply(p, DP.defaults ? DP.defaults() : Object.assign({ schema: 1, kind: DP.KIND }, DP.APP)));
+      ck.pocketBad = DP.apply(p, { schema: 9 }).ok;
+      const d = put("design", Z.DR.complete(p)); ck.hash = d.ok ? d.result.hash : d.reason;
+      const dv = CUT.derive(p, true); ck.state = dv.state; const fr = dv.pieces.find(x => x.id === "front"), bk = dv.pieces.find(x => x.id === "back"), E = (q, l) => q.edges.find(e => e.label === l) || q.edges[0];
+      put("seam", CUT.setEdge("front", E(fr, "hem").id, { kind: "seam", widthCm: 3 }, p)); put("fold", CUT.setEdge("back", E(bk, "center").id, { kind: "seam", widthCm: 1.5 }, p));
+      const n1 = put("notch", CUT.addNotch("front", E(fr, "side-seam").id, 5, p)), n2 = put("notch2", CUT.addNotch("back", E(bk, "side-seam").id, 5, p));
+      put("pair", CUT.setNotchPair ? CUT.setNotchPair(n1.id, n2.id, p) : CUT.pairNotches(n1.id, n2.id, p)); put("ease", CUT.setEaseSplit({ back: [10, 20, 20], front: [20, 20, 10] }, p));
+      put("qty", CUT.setQty("front", 3, p)); put("grain", CUT.setGrain("back", { angleDeg: 45 }, p));
+      const dt = CUT.dartsOf(dv, p).list.find(x => x.kind); if (dt) put("dart", CUT.setDartMode(dt.pieceId, dt.id || dt.dartId || dt.dart, CUT.DART_MODES[dt.kind][1], p));
+      ck.rejected = [CUT.setEdge("front", "nope", { kind: "seam", widthCm: 1 }, p), CUT.addNotch("front", E(fr, "hem").id, 9999, p), CUT.setQty("front", 0, p), CUT.setGrain("back", { angleDeg: 999 }, p)].map(r => r.ok);
+      ck.graph = norm(J(Z.PF.encodeGraph(p))); ck.working = Object.keys(p.working).filter(k => /^cut|pocket/i.test(k)).sort();
+      const pr = W.cutPrint.buildHtml(p, null, { version: "T", createdAt: "T" }); ck.print = pr.ok ? pr.html.replace(/<html lang="[a-z]*"/, "<html") : null; ck.printWarn = pr.ok ? pr.pre.warnings.length : pr.blockers;   // 종이에 찍히는 «확인할 것»(뒤판 반쪽 등) 포함
+      const m = CUT.seam(CUT.derive(p, true), p); ck.screenWhy = JSON.stringify([m.todo, dv.missing, CUT.setQty("front", 0, p).reason, CUT.setEdge("front", "nope", {}, p).reason]);
+      out.cut = ck; }
     require("fs").writeFileSync(process.env.PROJECT_DUMP, JSON.stringify(out));
   }
   ok(fp(S) === before && S.snapCount() === snaps, "1: 저장이 세션을 바꾸지 않음(원형 재캡처 없음)");

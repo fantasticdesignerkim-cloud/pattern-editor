@@ -313,7 +313,7 @@
         frontShoulderAfterDeg: deg(Math.atan2(md.SPr.y - md.SNPr.y, md.SPr.x - md.SNPr.x)) },
       frontDart: { kind: "AH → 목둘레(옆 이동 불가 — P.144 1)", angleDeg: md.angleDeg, mouthResidualCm: md.residualCm, neckDartWidthCm: dist(md.N, md.Nr), legCm: seams.neckDart, positionRatio: p.neckDartRatio, neckArcFromSnpCm: md.neckArc, neckLenCm: md.neckLen,
         apex: cp(rf.BP), N: cp(md.N), Nr: cp(md.Nr), note: i18n.ko("note.design-sleeve-x.note-1") },
-      backDart: { kind: "뒤 어깨 다트 — 닫지 않고 열린 채(외곽)", apex: cp(bb.T), legCm: seams.shoulderDart },
+      backDart: { kind: i18n.ko("note.design-sleeve-x.back-dart"), apex: cp(bb.T), legCm: seams.shoulderDart },
       points: { back: { SP: cp(bb.SP), K8: cp(fb.K8), A: cp(fb.A), innermost: cp(inner), starFoot: cp(starFootB), B: cp(Bb), C: cp(Cb), D: cp(Db), E: cp(Eb), E2: cp(E2b), M: cp(Mb), Fstar: cp(dlB.guide.to), L1: cp(bb.L1), L2: cp(bb.L2), T: cp(bb.T), SNP: cp(bb.SNP) },
         front: { SP: cp(md.SPr), SNP: cp(md.SNPr), K8: cp(ff.K8), A: cp(ff.A), F: cp(Ff), J: cp(Cf), D: cp(Df), E: cp(Ef), E2: cp(E2f), M: cp(Mf), BP: cp(rf.BP), N: cp(md.N), Nr: cp(md.Nr), Fstar: cp(dlF.guide.to) } },
       notchWedgeDeg: { back: angleAt(Bb, Cb, Db), front: angleAt(Ff, Cf, Df) },
@@ -322,7 +322,7 @@
         note: i18n.ko("note.design-sleeve-x.note-3") },
       circumference: { cuffCm: 2 * (p.cuffRatio * hB + cuffF), elbowCm: 2 * (hB + hF), note: i18n.ko("note.design-sleeve-x.note-4") },
       fit: [
-        { id: "①", label: "뒤 몸판쪽 ▣", piece: "back", edge: "gusset-body-edge", from: cp(Bb), to: cp(Db), gusset: { from: cp(gB), to: cp(gD) } },
+        { id: "①", label: i18n.ko("note.design-sleeve-x.gusset-back-body"), piece: "back", edge: "gusset-body-edge", from: cp(Bb), to: cp(Db), gusset: { from: cp(gB), to: cp(gD) } },
         { id: "②", label: "뒤 소매쪽 ▲", piece: "back", edge: "gusset-sleeve-edge", from: cp(Bb), to: cp(Cb), gusset: { from: cp(gB), to: cp(gC) } },
         { id: "③", label: "앞 소매쪽 ※", piece: "front", edge: "gusset-sleeve-edge", from: cp(Ff), to: cp(Cf), gusset: { from: cp(gF), to: cp(gC) } },
         { id: "④", label: "앞 몸판쪽 ▣", piece: "front", edge: "gusset-body-edge", from: cp(Ff), to: cp(Df), gusset: { from: cp(gF), to: cp(gD) } }],

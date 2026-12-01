@@ -25,37 +25,37 @@
   // 여백·겹침(mm) 검증. 고칠 수 있는 값은 이 둘뿐(용지 = A4 세로 고정).
   function optsOf(o) {
     o = o || {}; var m = "marginMm" in o ? o.marginMm : DEF.marginMm, ov = "overlapMm" in o ? o.overlapMm : DEF.overlapMm;
-    if (!fin(m) || m < LIM.marginMin || m > LIM.marginMax) return { ok: false, reason: "프린터 여백은 " + LIM.marginMin + "~" + LIM.marginMax + "mm 사이 숫자로 적어 주세요" };
-    if (!fin(ov) || ov < LIM.overlapMin || ov > LIM.overlapMax) return { ok: false, reason: "겹침은 " + LIM.overlapMin + "~" + LIM.overlapMax + "mm 사이 숫자로 적어 주세요" };
+    if (!fin(m) || m < LIM.marginMin || m > LIM.marginMax) return { ok: false, reason: t("err.cut-print.opts-of-1", { marginMin: LIM.marginMin, marginMax: LIM.marginMax }) };
+    if (!fin(ov) || ov < LIM.overlapMin || ov > LIM.overlapMax) return { ok: false, reason: t("err.cut-print.opts-of-2", { overlapMin: LIM.overlapMin, overlapMax: LIM.overlapMax }) };
     m = Math.round(m * 10) / 10; ov = Math.round(ov * 10) / 10;
     var wMm = DEF.paperWmm - 2 * m, pgH = DEF.paperHmm - 2 * m - DEF.safetyMm, hMm = pgH - DEF.bandMm;   // win* = 패턴 영역(안내 띠 제외)
-    if (wMm - ov < LIM.stepMinMm || hMm - ov < LIM.stepMinMm) return { ok: false, reason: "여백·겹침이 너무 커서 한 장에 그릴 자리가 모자랍니다" };
+    if (wMm - ov < LIM.stepMinMm || hMm - ov < LIM.stepMinMm) return { ok: false, reason: t("err.cut-print.opts-of-3") };
     return { ok: true, marginMm: m, overlapMm: ov, pageWmm: wMm, pageHmm: pgH, bandMm: DEF.bandMm, pageW: wMm / 10, pageH: pgH / 10, band: DEF.bandMm / 10, winWmm: wMm, winHmm: hMm, winW: wMm / 10, winH: hMm / 10, stepX: (wMm - ov) / 10, stepY: (hMm - ov) / 10, ov: ov / 10 };
   }
 
   // ── 사전 점검: 막는 문제(blockers) / 알림(warnings) / 조각별 수량·식서 상태(rows) ──
   function preflight(proj) {
     var C = W().cutPrep, out = { ok: false, blockers: [], warnings: [], rows: [], attention: [] };
-    if (!C) { out.blockers.push("재단 모듈을 불러오지 못했습니다"); return out; }
+    if (!C) { out.blockers.push(t("err.cut-print.preflight-1")); return out; }
     proj = proj || (W().designWorkflow && W().designWorkflow.current && W().designWorkflow.current()) || null;
     var d = C.derive(proj, true);
-    if (d.state !== "ready") { out.blockers.push(d.reason || "재단 준비가 끝나지 않았습니다"); return out; }
+    if (d.state !== "ready") { out.blockers.push(d.reason || t("err.cut-print.preflight-2")); return out; }
     var m = C.seam(d, proj), D = C.displayOf(d, m), L = C.layoutOf(d.pieces, D), Q = C.qtyOf(d, D, proj), G = C.grainOf(d, D, proj);
     out.d = d; out.m = m; out.D = D; out.L = L; out.Q = Q; out.G = G; out.resultHash = d.resultHash;
-    if (m.state !== "ready") out.blockers.push("시접을 계산할 수 없습니다(" + m.state + ")");
-    if (m.spec && m.spec.state === "invalid") out.blockers.push("저장된 시접 설정을 읽을 수 없습니다 — " + m.spec.reason);
-    if (m.notchSpec && m.notchSpec.state === "invalid") out.blockers.push("저장된 맞춤 표시 설정을 읽을 수 없습니다 — " + m.notchSpec.reason);
-    if (Q.state === "invalid") out.blockers.push("저장된 재단 수량 설정을 읽을 수 없습니다 — " + Q.reason);
-    if (G.state === "invalid") out.blockers.push("저장된 식서 설정을 읽을 수 없습니다 — " + G.reason);
-    if (m.dartSpec && m.dartSpec.state === "invalid") out.blockers.push("저장된 다트 정리 설정을 읽을 수 없습니다 — " + m.dartSpec.reason);
-    (d.missing || []).forEach(function (x) { out.blockers.push("미완성 — " + x.label + ": " + x.reason); });
+    if (m.state !== "ready") out.blockers.push(t("err.cut-print.preflight-3", { state: m.state }));
+    if (m.spec && m.spec.state === "invalid") out.blockers.push(t("err.cut-print.preflight-4", { reason: m.spec.reason }));
+    if (m.notchSpec && m.notchSpec.state === "invalid") out.blockers.push(t("err.cut-print.preflight-5", { reason: m.notchSpec.reason }));
+    if (Q.state === "invalid") out.blockers.push(t("err.cut-print.preflight-6", { reason: Q.reason }));
+    if (G.state === "invalid") out.blockers.push(t("err.cut-print.preflight-7", { reason: G.reason }));
+    if (m.dartSpec && m.dartSpec.state === "invalid") out.blockers.push(t("err.cut-print.preflight-8", { reason: m.dartSpec.reason }));
+    (d.missing || []).forEach(function (x) { out.blockers.push(t("err.cut-print.preflight-9", { label: x.label, reason: x.reason })); });
     (d.holeWhy || []).forEach(function (t) { out.warnings.push("단춧구멍은 인쇄·DXF 에 넣지 않습니다(막는 문제 아님 · 어느 쪽에도 내보내지 않음) — " + t); });
     var shown = 0;
     d.pieces.forEach(function (p) {
-      if (!p.check.ok) { out.blockers.push("«" + p.label + "» 외곽 검사 실패 — " + (p.check.reason || "이유 없음")); return; }
+      if (!p.check.ok) { out.blockers.push(t("err.cut-print.preflight-11", { label: p.label, reason: p.check.reason || t("err.cut-print.preflight-10") })); return; }
       var sm = m.pieces ? m.pieces[p.id] : null, r = D[p.id];
-      if (!sm || !sm.ok || !r || !r.seam) { out.blockers.push("«" + p.label + "» 시접선 미완 — 재단선을 닫지 못했습니다"); return; }
-      if (r.seamWhy) { out.blockers.push("«" + p.label + "» 펼친 시접선 문제 — " + r.seamWhy); return; }
+      if (!sm || !sm.ok || !r || !r.seam) { out.blockers.push(t("err.cut-print.preflight-12", { label: p.label })); return; }
+      if (r.seamWhy) { out.blockers.push(t("err.cut-print.preflight-13", { label: p.label, seamWhy: r.seamWhy })); return; }
       shown++;
       (sm.notches || []).filter(function (n) { return n.held; }).forEach(function (n) { out.attention.push("«" + p.label + "» 맞춤 «" + n.name + "» 보류 — 다트 입구 정리로 그 자리 완성선이 바뀜(어긋남 " + n.heldDevCm + "cm · 기울기 " + n.heldDevDeg + "°) · 인쇄·DXF 에서 뺍니다(위치를 옮기지 않음 · 저장값 그대로)"); });
       if (r.halfWhy) out.warnings.push("«" + p.label + "» 뒤판을 골로 펼치지 않고 반쪽으로 인쇄합니다 — " + r.halfWhy);
@@ -76,7 +76,7 @@
       });
     });
     out.pairing = m.pairing || null;   // ⑦ 쌍으로 펼치지 않은 사유(reason)는 경고가 아니라 참고 — 기존 수량·표시 그대로이므로 화면 «참고»에서만 알린다
-    if (!shown && !out.blockers.length) out.blockers.push("인쇄할 조각이 없습니다");
+    if (!shown && !out.blockers.length) out.blockers.push(t("err.cut-print.preflight-14"));
     if (m.orphans && m.orphans.length) out.warnings.push("연결이 끊긴 시접 설정 " + m.orphans.length + "건 — 인쇄에 쓰이지 않습니다");
     if (m.notchOrphans && m.notchOrphans.length) out.warnings.push("연결이 끊긴 맞춤 표시 " + m.notchOrphans.length + "건 — 인쇄되지 않습니다");
     if (Q.stale && Q.stale.length) out.warnings.push("지금 없는 조각의 수량 설정 " + Q.stale.length + "건 — 쓰이지 않습니다");

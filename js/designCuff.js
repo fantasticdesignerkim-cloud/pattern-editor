@@ -40,14 +40,14 @@
     "invalid-placket-width": "덧단 폭은 0보다 커야 합니다",
     "invalid-tip": "뾰족 끝 높이는 0 이상이고 트임 길이보다 작아야 합니다",
     "unsupported-construction": "커프스 구성은 한 장 접기만 지원합니다(확정 사양)",
-    "unsupported-attach": "소매 달림은 여밈까지 붙이는 방식(P.91 방법 A)만 지원합니다(확정 사양)",
-    "unsupported-length-mode": "소매길이는 커프스 포함 길이만 지원합니다(확정 사양)",
-    "unsupported-vent": "트임은 ④ 덧단(소매 중심→뒤 옆선 1/2 위치)만 지원합니다(확정 사양)",
-    "body-length-nonpositive": "소매길이가 커프스 완성 폭보다 커야 합니다",
-    "hem-not-straight": "커프스는 소매 Ⓐ 의 직선 소맷부리에서만 제도합니다",
-    "no-shirring": "소맷부리 봉제 길이가 커프스 달림 길이보다 길지 않아 셔링 분량이 없습니다",
-    "vent-too-long": "트임 길이가 소맷부리에서 위팔선까지보다 깁니다",
-    "placket-crosses-center": "덧단이 소매 중심선을 넘습니다(트임 위치·덧단 폭 확인)"
+    "unsupported-attach": i18n.ko("err.design-cuff.unsupported-attach"),
+    "unsupported-length-mode": i18n.ko("err.design-cuff.unsupported-length-mode"),
+    "unsupported-vent": i18n.ko("err.design-cuff.unsupported-vent"),
+    "body-length-nonpositive": i18n.ko("err.design-cuff.body-length-nonpositive"),
+    "hem-not-straight": i18n.ko("err.design-cuff.hem-not-straight"),
+    "no-shirring": i18n.ko("err.design-cuff.no-shirring"),
+    "vent-too-long": i18n.ko("err.design-cuff.vent-too-long"),
+    "placket-crosses-center": i18n.ko("err.design-cuff.placket-crosses-center")
   };
   function fin(v) { return typeof v === "number" && isFinite(v); }
   function clone(o) { return JSON.parse(JSON.stringify(o)); }

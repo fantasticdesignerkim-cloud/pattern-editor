@@ -194,29 +194,29 @@
   // outlineFlat·otherCutsFlat = 미리 평탄화한 [a,b] 선분들. geometry 를 바꾸지 않는다.
   function validateCut(cutLine, outlineFlat, otherCutsFlat, opts) {
     opts = opts || {}; const ON = opts.onTol != null ? opts.onTol : 0.05, SEP = opts.minSep != null ? opts.minSep : 0.1;
-    if (!cutLine || cutLine.role !== "cut") return { ok: false, reason: "절개선이 아님" };
-    const segs = cutLine.segments; if (!segs || !segs.length) return { ok: false, reason: "선이 비었음" };
+    if (!cutLine || cutLine.role !== "cut") return { ok: false, reason: t("err.design-line-tool.validate-cut-1") };
+    const segs = cutLine.segments; if (!segs || !segs.length) return { ok: false, reason: t("err.design-line-tool.validate-cut-2") };
     const start = segs[0].from, end = segs[segs.length - 1].to;
-    if (!outlineFlat || !outlineFlat.length) return { ok: false, reason: "피스 외곽선을 찾을 수 없음" };
-    if (distPtToSegs(start, outlineFlat) > ON) return { ok: false, reason: "시작점이 외곽선에 연결되지 않음" };
-    if (distPtToSegs(end, outlineFlat) > ON) return { ok: false, reason: "끝점이 외곽선에 연결되지 않음" };
-    if (Math.hypot(start.x - end.x, start.y - end.y) < SEP) return { ok: false, reason: "시작점과 끝점이 같음" };
+    if (!outlineFlat || !outlineFlat.length) return { ok: false, reason: t("err.design-line-tool.validate-cut-3") };
+    if (distPtToSegs(start, outlineFlat) > ON) return { ok: false, reason: t("err.design-line-tool.validate-cut-4") };
+    if (distPtToSegs(end, outlineFlat) > ON) return { ok: false, reason: t("err.design-line-tool.validate-cut-5") };
+    if (Math.hypot(start.x - end.x, start.y - end.y) < SEP) return { ok: false, reason: t("err.design-line-tool.validate-cut-6") };
     const cf = flattenLine(segs);
     for (let i = 0; i < cf.length; i++) for (let j = i + 2; j < cf.length; j++) {
-      if (segCross(cf[i][0], cf[i][1], cf[j][0], cf[j][1])) return { ok: false, reason: "절개선이 자기 자신과 교차" };
+      if (segCross(cf[i][0], cf[i][1], cf[j][0], cf[j][1])) return { ok: false, reason: t("err.design-line-tool.validate-cut-7") };
     }
     for (const cs of cf) for (const os of outlineFlat) {
       const p = segCross(cs[0], cs[1], os[0], os[1]);
-      if (p && !nearAny(p, [start, end], ON)) return { ok: false, reason: "절개선 중간이 외곽선에 닿음" };
+      if (p && !nearAny(p, [start, end], ON)) return { ok: false, reason: t("err.design-line-tool.validate-cut-8") };
     }
     // outline 따라가는 중복: 끝점 근처를 뺀 내부 샘플이 전부 outline 위면 중복.
     const samples = []; cf.forEach(ab => { samples.push(ab[0]); samples.push({ x: (ab[0].x + ab[1].x) / 2, y: (ab[0].y + ab[1].y) / 2 }); }); if (cf.length) samples.push(cf[cf.length - 1][1]);
     const interior = samples.filter(pt => !nearAny(pt, [start, end], ON));
-    if (interior.length && interior.every(pt => distPtToSegs(pt, outlineFlat) <= ON)) return { ok: false, reason: "외곽선을 따라가는 중복 선" };
+    if (interior.length && interior.every(pt => distPtToSegs(pt, outlineFlat) <= ON)) return { ok: false, reason: t("err.design-line-tool.validate-cut-9") };
     for (const oc of (otherCutsFlat || [])) for (const cs of cf) for (const os of oc) {
-      if (segCross(cs[0], cs[1], os[0], os[1])) return { ok: false, reason: "다른 절개선과 교차" };
+      if (segCross(cs[0], cs[1], os[0], os[1])) return { ok: false, reason: t("err.design-line-tool.validate-cut-10") };
     }
-    return { ok: true, reason: "분리 가능" };
+    return { ok: true, reason: t("err.design-line-tool.validate-cut-11") };
   }
 
   // ── 파트 분리(파트 분할) — 순수(harness) ──
@@ -378,21 +378,21 @@
         if (_near2(l.from, cur)) { found = j; oriented = { kind: "line", from: _pt(cur), to: _pt(l.to) }; break; }
         if (_near2(l.to, cur)) { found = j; oriented = { kind: "line", from: _pt(cur), to: _pt(l.from) }; break; }
       }
-      if (found < 0) return { ok: false, reason: "다트 다리 경로를 찾을 수 없음" };
+      if (found < 0) return { ok: false, reason: t("err.design-line-tool.walk-construction-1") };
       used[found] = true; out.push(oriented); cur = oriented.to;
     }
-    return _near2(cur, toPt) ? { ok: true, segs: out } : { ok: false, reason: "다트 다리 경로가 닫히지 않음" };
+    return _near2(cur, toPt) ? { ok: true, segs: out } : { ok: false, reason: t("err.design-line-tool.walk-construction-2") };
   }
   // outline 세그먼트(무순서) + construction line → 다트로 닫힌 폐곡선 ring.
   // 반환 { ok, ring:[{seg, source:"outline"|"dartleg"}], reason }. 내부 junction 은 정확 공유로 강제.
   function buildPieceRing(outlineSegs, constrLines) {
     const segs = outlineSegs.map(cloneSeg), n = segs.length;
-    if (!n) return { ok: false, reason: "외곽선 없음" };
+    if (!n) return { ok: false, reason: t("err.design-line-tool.build-piece-ring-1") };
     const E = []; for (let i = 0; i < n; i++) { E.push({ i: i, p: segs[i].from }); E.push({ i: i, p: segs[i].to }); }
     const shared = (pt, exclI) => E.some(x => x.i !== exclI && _near2(x.p, pt));
     const free = [];
     for (let i = 0; i < n; i++) { if (!shared(segs[i].from, i)) free.push({ i: i, w: "from", p: segs[i].from }); if (!shared(segs[i].to, i)) free.push({ i: i, w: "to", p: segs[i].to }); }
-    if (free.length !== 2) return { ok: false, reason: "열린 다트 입구가 정확히 1개가 아님(토폴로지 예외)" };
+    if (free.length !== 2) return { ok: false, reason: t("err.design-line-tool.build-piece-ring-2") };
     const start = free[0], goal = free[1].p, chain = [], used = new Array(n).fill(false);
     let first = start.w === "from" ? cloneSeg(segs[start.i]) : reverseSeg(segs[start.i]);
     chain.push({ seg: first, source: "outline" }); used[start.i] = true; let cur = first.to;
@@ -403,17 +403,17 @@
         if (_near2(segs[j].from, cur)) { found = j; oriented = cloneSeg(segs[j]); break; }
         if (_near2(segs[j].to, cur)) { found = j; oriented = reverseSeg(segs[j]); break; }
       }
-      if (found < 0) return { ok: false, reason: "외곽선이 단일 체인이 아님(토폴로지 예외)" };
+      if (found < 0) return { ok: false, reason: t("err.design-line-tool.build-piece-ring-3") };
       oriented.from = _pt(cur);                       // 내부 junction 정확 공유(drift 제거)
       used[found] = true; chain.push({ seg: oriented, source: "outline" }); cur = oriented.to;
     }
-    if (!_near2(cur, goal)) return { ok: false, reason: "외곽선 체인이 다트 입구에서 끝나지 않음" };
+    if (!_near2(cur, goal)) return { ok: false, reason: t("err.design-line-tool.build-piece-ring-4") };
     const legs = walkConstruction(constrLines, cur, start.p);   // 입구→apex→시작 입구
     if (!legs.ok) return { ok: false, reason: legs.reason };
     legs.segs.forEach((s, idx) => { if (idx === 0) s.from = _pt(cur); chain.push({ seg: s, source: "dartleg" }); });
     // 폐곡선 정확 닫기: 마지막 to = 첫 from
     const last = chain[chain.length - 1].seg;
-    if (Math.hypot(last.to.x - chain[0].seg.from.x, last.to.y - chain[0].seg.from.y) > RING_EPS) return { ok: false, reason: "폐곡선이 닫히지 않음" };
+    if (Math.hypot(last.to.x - chain[0].seg.from.x, last.to.y - chain[0].seg.from.y) > RING_EPS) return { ok: false, reason: t("err.design-line-tool.build-piece-ring-5") };
     last.to = _pt(chain[0].seg.from);
     return { ok: true, ring: chain };
   }
@@ -446,39 +446,39 @@
     return false;
   }
   function _checkPart(part) {
-    if (part.length < 2) return { ok: false, reason: "세그먼트 부족" };
-    for (let i = 0; i < part.length - 1; i++) if (Math.hypot(part[i].to.x - part[i + 1].from.x, part[i].to.y - part[i + 1].from.y) > CLOSE_EPS) return { ok: false, reason: "연속성 끊김" };
+    if (part.length < 2) return { ok: false, reason: t("err.design-line-tool.check-part-1") };
+    for (let i = 0; i < part.length - 1; i++) if (Math.hypot(part[i].to.x - part[i + 1].from.x, part[i].to.y - part[i + 1].from.y) > CLOSE_EPS) return { ok: false, reason: t("err.design-line-tool.check-part-2") };
     const closeErr = Math.hypot(part[part.length - 1].to.x - part[0].from.x, part[part.length - 1].to.y - part[0].from.y);
-    if (closeErr > CLOSE_EPS) return { ok: false, reason: "폐곡선 미연결" };
-    if (_partSelfIntersects(part)) return { ok: false, reason: "자기 교차" };
+    if (closeErr > CLOSE_EPS) return { ok: false, reason: t("err.design-line-tool.check-part-3") };
+    if (_partSelfIntersects(part)) return { ok: false, reason: t("err.design-line-tool.check-part-4") };
     const area = _signedArea(_flattenPart(part));
-    if (Math.abs(area) < SPLIT_MIN_AREA) return { ok: false, reason: "면적 0" };
+    if (Math.abs(area) < SPLIT_MIN_AREA) return { ok: false, reason: t("err.design-line-tool.check-part-5") };
     return { ok: true, area: area };
   }
   // 유효 절개선으로 ring 을 두 폐곡선으로 분할. 반환 {ok, parts:[segsA, segsB], reason}.
   // 1차 제한: 끝점이 outline(다트 다리 아님) 위, 절개선이 다트 다리를 가로지르지 않음.
   function splitRingByCut(ring, cutSegs, opts) {
     opts = opts || {}; const onTol = opts.onTol != null ? opts.onTol : 0.05;
-    if (!cutSegs || !cutSegs.length) return { ok: false, reason: "절개선 없음" };
+    if (!cutSegs || !cutSegs.length) return { ok: false, reason: t("err.design-line-tool.split-ring-by-cut-1") };
     const C0 = cutSegs[0].from, C1 = cutSegs[cutSegs.length - 1].to;
     const pj0 = projectOntoRing(C0, ring), pj1 = projectOntoRing(C1, ring);
-    if (pj0.dist > onTol) return { ok: false, reason: "절개선 시작점이 경계에서 벗어남" };
-    if (pj1.dist > onTol) return { ok: false, reason: "절개선 끝점이 경계에서 벗어남" };
-    if (ring[pj0.i].source !== "outline" || ring[pj1.i].source !== "outline") return { ok: false, reason: "절개선 끝점이 다트 다리 위 — 후속 지원" };
+    if (pj0.dist > onTol) return { ok: false, reason: t("err.design-line-tool.split-ring-by-cut-2") };
+    if (pj1.dist > onTol) return { ok: false, reason: t("err.design-line-tool.split-ring-by-cut-3") };
+    if (ring[pj0.i].source !== "outline" || ring[pj1.i].source !== "outline") return { ok: false, reason: t("err.design-line-tool.split-ring-by-cut-4") };
     const cutFlat = flattenLine(cutSegs);
     for (const r of ring) {
       if (r.source !== "dartleg") continue;
-      for (const cs of cutFlat) { const p = segCross(cs[0], cs[1], r.seg.from, r.seg.to); if (p && !nearAny(p, [C0, C1], onTol)) return { ok: false, reason: "절개선이 다트를 가로지름 — 후속 지원" }; }
+      for (const cs of cutFlat) { const p = segCross(cs[0], cs[1], r.seg.from, r.seg.to); if (p && !nearAny(p, [C0, C1], onTol)) return { ok: false, reason: t("err.design-line-tool.split-ring-by-cut-5") }; }
     }
-    if (pj0.i === pj1.i && Math.abs(pj0.t - pj1.t) < 1e-6) return { ok: false, reason: "절개선 양끝이 같은 지점" };
+    if (pj0.i === pj1.i && Math.abs(pj0.t - pj1.t) < 1e-6) return { ok: false, reason: t("err.design-line-tool.split-ring-by-cut-6") };
     const arcA = extractArc(ring, pj0, pj1), arcB = extractArc(ring, pj1, pj0);
     const cutFwd = forceCutEnds(cutSegs, pj0.point, pj1.point);      // pj0.point → pj1.point
     const cutRev = cutFwd.slice().reverse().map(reverseSeg);         // pj1.point → pj0.point
     const partA = arcA.concat(cutRev), partB = arcB.concat(cutFwd);
-    const cA = _checkPart(partA); if (!cA.ok) return { ok: false, reason: "파트 A: " + cA.reason };
-    const cB = _checkPart(partB); if (!cB.ok) return { ok: false, reason: "파트 B: " + cB.reason };
+    const cA = _checkPart(partA); if (!cA.ok) return { ok: false, reason: t("err.design-line-tool.split-ring-by-cut-7", { reason: cA.reason }) };
+    const cB = _checkPart(partB); if (!cB.ok) return { ok: false, reason: t("err.design-line-tool.split-ring-by-cut-8", { reason: cB.reason }) };
     const ringArea = _signedArea(_flattenPart(ring.map(r => r.seg)));
-    if (Math.sign(cA.area) !== Math.sign(ringArea) || Math.sign(cB.area) !== Math.sign(ringArea)) return { ok: false, reason: "파트 방향 오류" };
+    if (Math.sign(cA.area) !== Math.sign(ringArea) || Math.sign(cB.area) !== Math.sign(ringArea)) return { ok: false, reason: t("err.design-line-tool.split-ring-by-cut-9") };
     return { ok: true, parts: [partA, partB] };
   }
 
@@ -511,24 +511,24 @@
   }
   function _boundaryPlan(ring, boundarySegs, opts) {
     opts = opts || {}; const onTol = opts.onTol != null ? opts.onTol : 0.05, ambRatio = opts.ambRatio != null ? opts.ambRatio : 0.9;
-    if (!boundarySegs || !boundarySegs.length) return { ok: false, reason: "대체선 없음" };
+    if (!boundarySegs || !boundarySegs.length) return { ok: false, reason: t("err.design-line-tool.boundary-plan-1") };
     const B0 = boundarySegs[0].from, B1 = boundarySegs[boundarySegs.length - 1].to;
     const pj0 = _bindJunction(projectOntoRing(B0, ring), ring), pj1 = _bindJunction(projectOntoRing(B1, ring), ring);
-    if (pj0.dist > onTol) return { ok: false, reason: "대체선 시작점이 경계에서 벗어남" };
-    if (pj1.dist > onTol) return { ok: false, reason: "대체선 끝점이 경계에서 벗어남" };
-    if (ring[pj0.i].source !== "outline" || ring[pj1.i].source !== "outline") return { ok: false, code: "end-on-dartleg", reason: "대체선 끝점이 다트 다리 위 — 후속 지원" };
-    if (pj0.i === pj1.i && Math.abs(pj0.t - pj1.t) < 1e-6) return { ok: false, reason: "대체선 양끝이 같은 지점" };
+    if (pj0.dist > onTol) return { ok: false, reason: t("err.design-line-tool.boundary-plan-2") };
+    if (pj1.dist > onTol) return { ok: false, reason: t("err.design-line-tool.boundary-plan-3") };
+    if (ring[pj0.i].source !== "outline" || ring[pj1.i].source !== "outline") return { ok: false, code: "end-on-dartleg", reason: t("err.design-line-tool.boundary-plan-4") };
+    if (pj0.i === pj1.i && Math.abs(pj0.t - pj1.t) < 1e-6) return { ok: false, reason: t("err.design-line-tool.boundary-plan-5") };
     const arcA = extractArcTagged(ring, pj0, pj1), arcB = extractArcTagged(ring, pj1, pj0);
     const lenA = _arcLen(arcA), lenB = _arcLen(arcB), mn = Math.min(lenA, lenB), mx = Math.max(lenA, lenB);
-    if (mx > 0 && mn / mx > ambRatio) return { ok: false, reason: "대체할 arc 가 모호함(양쪽 길이 유사)" };
+    if (mx > 0 && mn / mx > ambRatio) return { ok: false, reason: t("err.design-line-tool.boundary-plan-6") };
     const aShort = lenA <= lenB;                                       // 짧은 arc = 대체
     const replaced = aShort ? arcA : arcB, kept = aShort ? arcB : arcA;
     const aPos = aShort ? { i: pj0.i, t: pj0.t } : { i: pj1.i, t: pj1.t };   // 대체 arc forward 시작
     const bPos = aShort ? { i: pj1.i, t: pj1.t } : { i: pj0.i, t: pj0.t };   //          forward 끝
-    if (replaced.some(o => o.source === "dartleg")) return { ok: false, code: "arc-has-dart", reason: "대체 arc 가 다트를 포함 — 후속 지원" };
+    if (replaced.some(o => o.source === "dartleg")) return { ok: false, code: "arc-has-dart", reason: t("err.design-line-tool.boundary-plan-7") };
     const bFlat = flattenLine(boundarySegs);
-    for (let i = 0; i < bFlat.length; i++) for (let j = i + 2; j < bFlat.length; j++) if (segCross(bFlat[i][0], bFlat[i][1], bFlat[j][0], bFlat[j][1])) return { ok: false, reason: "대체선이 자기 자신과 교차" };
-    for (const o of kept) for (const kb of flattenSegment(o.seg)) for (const bs of bFlat) { const p = segCross(bs[0], bs[1], kb[0], kb[1]); if (p && !nearAny(p, [B0, B1], onTol)) return { ok: false, reason: "대체선이 유지 경계와 교차" }; }
+    for (let i = 0; i < bFlat.length; i++) for (let j = i + 2; j < bFlat.length; j++) if (segCross(bFlat[i][0], bFlat[i][1], bFlat[j][0], bFlat[j][1])) return { ok: false, reason: t("err.design-line-tool.boundary-plan-8") };
+    for (const o of kept) for (const kb of flattenSegment(o.seg)) for (const bs of bFlat) { const p = segCross(bs[0], bs[1], kb[0], kb[1]); if (p && !nearAny(p, [B0, B1], onTol)) return { ok: false, reason: t("err.design-line-tool.boundary-plan-9") }; }
     const keptStart = kept[0].seg.from, keptEnd = kept[kept.length - 1].seg.to;
     let bnd = boundarySegs.map(cloneSeg);
     const dFwd = Math.hypot(bnd[0].from.x - keptEnd.x, bnd[0].from.y - keptEnd.y) + Math.hypot(bnd[bnd.length - 1].to.x - keptStart.x, bnd[bnd.length - 1].to.y - keptStart.y);
@@ -583,9 +583,9 @@
   function replaceArcOnRing(ring, boundarySegs, opts) {
     const pl = _boundaryPlan(ring, boundarySegs, opts); if (!pl.ok) return pl;
     const testLoop = pl.kept.map(o => o.seg).concat(pl.bnd);        // 다트 포함 닫은 테스트 루프
-    const chk = _checkPart(testLoop); if (!chk.ok) return { ok: false, reason: "결과 폐곡선 무효: " + chk.reason };
+    const chk = _checkPart(testLoop); if (!chk.ok) return { ok: false, reason: t("err.design-line-tool.replace-arc-on-ring-1", { reason: chk.reason }) };
     const ringArea = _signedArea(_flattenPart(ring.map(r => r.seg)));
-    if (Math.sign(chk.area) !== Math.sign(ringArea)) return { ok: false, reason: "결과 방향 오류" };
+    if (Math.sign(chk.area) !== Math.sign(ringArea)) return { ok: false, reason: t("err.design-line-tool.replace-arc-on-ring-2") };
     const keptOutline = (opts && opts.keepDartlegs) ? pl.kept.map(o => o.seg) : pl.kept.filter(o => o.source === "outline").map(o => o.seg);
     return { ok: true, outline: pl.bnd.concat(keptOutline) };       // 대체선 + 유지 outline(몸판 = 다트 입구 열림 · keepDartlegs = 닫힌 한 고리)
   }
@@ -608,14 +608,14 @@
   // 순서 무관(원본 ring 위 대체 구간 집합으로 결정 + 정준 정렬). 대체 구간이 겹치면 거부.
   // 반환 {ok, outline:[유지 outline 서브세그먼트 + 대체선들], reason}. 원본 geometry 불변.
   function composeDesignOutline(ring, boundaryList, opts) {
-    if (!Array.isArray(boundaryList) || !boundaryList.length) return { ok: false, reason: "대체선 없음" };
+    if (!Array.isArray(boundaryList) || !boundaryList.length) return { ok: false, reason: t("err.design-line-tool.boundary-plan-1") };
     const N = ring.length, specs = [];
     for (const segs of boundaryList) {
       const rr = replaceArcOnRing(ring, segs, opts); if (!rr.ok) return { ok: false, reason: rr.reason };   // 개별 유효성
       const pl = _boundaryPlan(ring, segs, opts);
       specs.push({ ranges: _intervalRanges(pl.aPos, pl.bPos, N), bnd: pl.bnd });
     }
-    for (let i = 0; i < specs.length; i++) for (let j = i + 1; j < specs.length; j++) if (_rangesOverlap(specs[i].ranges, specs[j].ranges)) return { ok: false, reason: "대체 구간이 겹침" };
+    for (let i = 0; i < specs.length; i++) for (let j = i + 1; j < specs.length; j++) if (_rangesOverlap(specs[i].ranges, specs[j].ranges)) return { ok: false, reason: t("err.design-line-tool.compose-design-outline-1") };
     // 세그먼트별 covered 범위
     const cov = {};
     specs.forEach(s => s.ranges.forEach(r => { (cov[r.seg] = cov[r.seg] || []).push([r.t0, r.t1]); }));
@@ -631,10 +631,10 @@
     // 합성 결과 폐곡선 검증(다트 다리로 닫아 단순·면적·재연결 확인)
     const dartLegs = ring.filter(r => r.source === "dartleg").map(r => ({ from: r.seg.from, to: r.seg.to }));
     const cr2 = buildPieceRing(out, dartLegs);
-    if (!cr2.ok) return { ok: false, reason: "합성 외곽선이 폐곡선을 이루지 못함: " + cr2.reason };
+    if (!cr2.ok) return { ok: false, reason: t("err.design-line-tool.compose-design-outline-2", { reason: cr2.reason }) };
     const area = _signedArea(_flattenPart(cr2.ring.map(r => r.seg)));
-    if (Math.abs(area) < SPLIT_MIN_AREA) return { ok: false, reason: "합성 결과 면적 0" };
-    if (_partSelfIntersects(cr2.ring.map(r => r.seg))) return { ok: false, reason: "합성 결과 자기교차" };
+    if (Math.abs(area) < SPLIT_MIN_AREA) return { ok: false, reason: t("err.design-line-tool.compose-design-outline-3") };
+    if (_partSelfIntersects(cr2.ring.map(r => r.seg))) return { ok: false, reason: t("err.design-line-tool.compose-design-outline-4") };
     out.sort((a, b) => _canonKey(a) < _canonKey(b) ? -1 : _canonKey(a) > _canonKey(b) ? 1 : 0);   // 순서 무관 정준화
     return { ok: true, outline: out };
   }
@@ -713,7 +713,7 @@
     const doneId = sleeve && sleeve.origin ? sleeve.origin.presetId : null, doneSym = doneId ? symOfPresetId(doneId) : null;
     const curSym = live ? live.sym : null;
     const pend = reason => ({ source: "pending", sym: curSym || doneSym, reason: reason });
-    if (!SCk || !BCk || !DR || !DR.finalBodiceOf) return pend("최종 몸판 조회 모듈 없음");
+    if (!SCk || !BCk || !DR || !DR.finalBodiceOf) return pend(t("err.design-line-tool.edit-bodice-ref-1"));
     if (live && live.state.blocked) return pend("소매 " + curSym + " 적용이 차단됨(" + (live.state.blocked.text || live.state.blocked.reason || "차단") + ") — 화면은 원래 몸판만 보입니다 · 소매 탭에서 고쳐 다시 적용·완료하세요");
     const bodice = BCk.latest(p);
     if (!bodice) return pend("몸판 모양 완료 전");
@@ -748,8 +748,8 @@
   function syncButtons() {
     const bd = document.getElementById("btnDesignLine"), bs = document.getElementById("btnDesignSelect");
     // 그리기 중 이 버튼은 작성 중 선을 버리고 나간다 → «그리기 완료»와 헷갈리지 않게 «그리기 취소»(2026-11-05).
-    if (bd) { bd.textContent = mode === "draw" ? "그리기 취소" : "선·곡선 그리기"; bd.setAttribute("aria-pressed", mode === "draw" ? "true" : "false"); }
-    if (bs) { bs.textContent = mode === "select" ? "편집 종료" : "선택·편집"; bs.setAttribute("aria-pressed", mode === "select" ? "true" : "false"); }
+    if (bd) { bd.textContent = mode === "draw" ? t("canvas.line-quick-bar.line-quick-cancel") : t("inspector.insp.btn-design-line"); bd.setAttribute("aria-pressed", mode === "draw" ? "true" : "false"); }
+    if (bs) { bs.textContent = mode === "select" ? t("note.handles.edit-end") : t("inspector.insp.btn-design-select"); bs.setAttribute("aria-pressed", mode === "select" ? "true" : "false"); }
     syncFinishButton();
   }
   // 완료 가능 = 그리기 모드 · 작성 중 선 · 앵커 2개 이상 · 만들어질 선(segmentsFromAnchors 결과 그대로)이 **실제로 길이 0 으로 퇴화하지 않음**.
@@ -867,11 +867,11 @@
     mc.chains.forEach(ch => { const a = chainPos(ch, A), b = chainPos(ch, B); if (a != null) onA.push({ ch: ch, pos: a }); if (b != null) onB.push({ ch: ch, pos: b }); });
     if (!onA.length || !onB.length) return null;   // 둘 중 하나라도 기존 선 위가 아니면 표시 없음(소음 금지)
     const both = onA.filter(x => onB.some(y => y.ch === x.ch)).map(x => ({ ch: x.ch, len: Math.abs(onB.filter(y => y.ch === x.ch)[0].pos - x.pos) }));
-    if (!both.length) return { reason: "다른 구간(" + onA[0].ch.name + " → " + onB[0].ch.name + ") — 한 구간 안의 두 점만 잽니다" };
+    if (!both.length) return { reason: t("err.design-line-tool.along-existing-1", { name: onA[0].ch.name, name2: onB[0].ch.name }) };
     const open = both.filter(x => !x.ch.closed);
-    if (!open.length) return { reason: "닫힌 선 — 어느 쪽으로 돌지 정할 수 없어 생략" };
+    if (!open.length) return { reason: t("err.design-line-tool.along-existing-2") };
     const L0 = open[0].len;
-    if (open.some(x => Math.abs(x.len - L0) > 1e-6)) return { reason: "여러 선이 만나는 점 — 어느 선을 따라 잴지 정할 수 없어 생략" };
+    if (open.some(x => Math.abs(x.len - L0) > 1e-6)) return { reason: t("err.design-line-tool.along-existing-3") };
     if (L0 < 1e-9) return null;
     return { len: L0, name: open[0].ch.name };
   }
@@ -897,7 +897,7 @@
     if (prior > 1e-9) second.push("시작점부터 그리는 선 따라 " + f1(total));
     if (second.length) out.push(second.join(" · ") + "cm");
     const ax = alongExisting(draft.piece, A, B);
-    if (ax) out.push(ax.reason ? "기존 선 따라: " + ax.reason : "기존 " + ax.name + " 따라 " + f1(ax.len) + "cm");
+    if (ax) out.push(ax.reason ? "기존 선 따라: " + ax.reason : t("err.design-line-tool.get-measure-guide-1", { name: ax.name, len: f1(ax.len) }));
     return { piece: draft.piece, kind: kind, base: _pt(A), cur: _pt(B), straight: straight, dx: dx, dy: dy, segArc: segArc, isCurve: isCurve, total: total, along: ax, lines: out };
   }
   // render.js preview 용(draw): anchors + 도출 segments.
@@ -1028,7 +1028,7 @@
       if (v.kind === "ok") return "분리 가능 — 소매 " + v.sym + " 현재 형상 기준";
       if (v.kind === "none") return "소매 조각 없음: " + v.reason;
       if (!v.ok) return v.kind === "pending" ? "판정 보류: " + v.reason : v.reason;
-      if (v.kind === "pending") return "유효 절개선 · 파트 분리 보류: " + v.reason;
+      if (v.kind === "pending") return t("err.design-line-tool.cut-status-text-1", { reason: v.reason });
       return "유효 절개선 · 분리 불가: " + v.reason;
     }
     if (v.basis === "pending") return "판정 보류(최종 몸판 미확정): " + v.reason;
@@ -1167,9 +1167,9 @@
     if (!v || !line || line.role !== "cut") return null;
     if (line.piece === "sleeve" && v.basis === "sleeve") {
       const allowed = !!(v.ok && v.ready);
-      const reason = allowed ? "분리 가능"
-        : v.kind === "pending" ? "판정 보류 — " + _firstClause(v.reason)
-        : v.kind === "physical" ? "분할 불가 — " + _firstClause(v.reason)
+      const reason = allowed ? t("err.design-line-tool.validate-cut-11")
+        : v.kind === "pending" ? t("err.design-line-tool.split-state-of-1", { reason: _firstClause(v.reason) })
+        : v.kind === "physical" ? t("err.design-line-tool.split-impossible", { reason: _firstClause(v.reason) })
         : v.kind === "none" ? _firstClause(v.reason)
         : v.reason;
       return { lineId: line.id, allowed: allowed, kind: allowed ? "ok" : v.kind, reason: reason };
@@ -1177,9 +1177,9 @@
     const fb = line.piece === "front" || line.piece === "back";
     const allowed = splitAllowed(v) && fb;
     const kind = allowed ? "ok" : !fb ? "piece" : v.basis === "pending" ? "pending" : v.basis ? "derived" : "invalid";
-    const reason = kind === "ok" ? "분리 가능"
-      : kind === "piece" ? "앞판·뒤판·소매 절개선만 분리합니다"
-      : kind === "pending" ? "최종 몸판 미확정 — " + _firstClause(v.reason)
+    const reason = kind === "ok" ? t("err.design-line-tool.validate-cut-11")
+      : kind === "piece" ? t("err.design-line-tool.split-state-of-2")
+      : kind === "pending" ? t("err.design-line-tool.split-state-of-3", { reason: _firstClause(v.reason) })
       : kind === "derived" ? "소매 " + v.sym + " 파생 몸판은 파트 분리 미지원(원래 몸판 전용)"
       : v.reason;
     return { lineId: line.id, allowed: allowed, kind: kind, reason: reason };
@@ -1250,7 +1250,7 @@
     const SS = window.sleeveSplit; if (!SS) { setSplitNote(i18n.msg("note.design-line-tool.set-split-note-4")); return; }
     const v = validateSelectedCut();                        // ★ 분할 직전 재판정
     if (!v || !v.ok) { setSplitNote(v ? i18n.msg("note.design-line-tool.set-split-note-6", { reason: v.reason }) : i18n.msg("note.design-line-tool.set-split-note-7")); syncSplitButton(v); return; }
-    if (!v.ready) { setSplitNote("분할 불가: " + v.reason); syncSplitButton(v); return; }
+    if (!v.ready) { setSplitNote(i18n.msg("note.design-line-tool.split-impossible", { reason: v.reason })); syncSplitButton(v); return; }
     const ref = v._ref || SS.sleeveRef(p);
     if (ref.source !== "current") { setSplitNote(i18n.msg("note.design-line-tool.set-split-note-6", { reason: ref.reason })); return; }
     const res = SS.splitSleeve(ref.geometry, line.segments);
@@ -1267,19 +1267,19 @@
   //   소매(2026-11-06) = sleeveSplit.boundaryStatus — 현재 소매 형상 기준(분리와 같은 sleeveRef · 첫 완료 불필요).
   function boundaryStatusOf(p, line) {
     if (line.piece === "sleeve") {
-      if (!window.sleeveSplit) return { ok: false, kind: "invalid", reason: "소매 외곽 대체 모듈 없음" };
+      if (!window.sleeveSplit) return { ok: false, kind: "invalid", reason: t("err.design-line-tool.boundary-status-of-1") };
       const E = window.sleeveOutlineEdit;
-      if (E && E.isApplied(p, line)) return { ok: false, kind: "applied", basis: "sleeve", reason: "이 선은 소매 외곽에 반영됨 — 지금 소매 외곽의 일부(다시 반영하지 않음)" };
+      if (E && E.isApplied(p, line)) return { ok: false, kind: "applied", basis: "sleeve", reason: t("err.design-line-tool.boundary-status-of-2") };
       const sv = window.sleeveSplit.boundaryStatus(p, line);
       // 반영 가능 판정(2026-11-06): 미리보기 판정과 따로 — 미리보기가 되어도 구간 의미가 모호하면 반영은 막힌다(같은 동기화에서 한 번).
       if (E) Object.defineProperty(sv, "apply", { value: E.applyStatus(p, line, sv), enumerable: false });
       return sv;
     }
-    if (line.piece !== "front" && line.piece !== "back") return { ok: false, kind: "piece", reason: "앞판·뒤판·소매 외곽만 대체합니다(카라 미지원)" };
+    if (line.piece !== "front" && line.piece !== "back") return { ok: false, kind: "piece", reason: t("err.design-line-tool.boundary-status-of-3") };
     if (!isOriginalBodiceContext(p)) {
       const live = liveDerivedSleeve(p), SCk = window.sleeveCheckpoint, s = SCk && SCk.latest ? SCk.latest(p) : null;
       const sym = live ? live.sym : (s && s.origin ? symOfPresetId(s.origin.presetId) : "?");
-      return { ok: false, kind: "derived", sym: sym, reason: "소매 " + sym + " 파생 몸판은 외곽 대체 미리보기 미지원 — 원래 몸판 외곽을 대체해 현재 결과처럼 보이지 않게 합니다" };
+      return { ok: false, kind: "derived", sym: sym, reason: t("err.design-line-tool.boundary-status-of-4", { sym: sym }) };
     }
     const rb = buildRingForPiece(p, line.piece);
     if (!rb.ok) return { ok: false, kind: "invalid", reason: rb.reason };
@@ -1295,8 +1295,8 @@
   // 판정 → 사람이 읽는 짧은 문구(오른쪽 상태줄·막대 이유 공용 — 같은 문구).
   function boundaryReasonOf(v) {
     if (!v) return "";
-    if (v.ok) return v.basis === "sleeve" ? v.reason : "대체 가능";
-    if (v.kind === "pending") return "판정 보류 — " + _firstClause(v.reason);
+    if (v.ok) return v.basis === "sleeve" ? v.reason : t("err.design-line-tool.boundary-reason-of-1");
+    if (v.kind === "pending") return t("err.design-line-tool.split-state-of-1", { reason: _firstClause(v.reason) });
     if (v.kind === "none") return "별도 소매 조각 없음 — 대체할 소매 외곽이 없습니다(소매가 몸판과 한 장)";
     if (v.kind === "applied") return "반영됨 — 이 선은 지금 소매 외곽의 일부입니다";
     return v.reason;
@@ -1322,7 +1322,7 @@
   function boundaryApplyOf(st, shown) {
     if (!st || !st.apply) return null;
     if (!st.apply.allowed) return { allowed: false, reason: st.apply.reason };
-    if (!shown) return { allowed: false, reason: "먼저 «외곽 대체 미리보기»로 확인하세요" };
+    if (!shown) return { allowed: false, reason: t("err.design-line-tool.boundary-apply-of-1") };
     return { allowed: true, reason: st.apply.reason };
   }
   // 오른쪽 «외곽 반영»·«수동 외곽 수정 되돌리기» 버튼(소매 전용). 판정은 boundaryState(마지막 동기화) — 재판정 없음.
@@ -1439,30 +1439,30 @@
     const BC = window.bodiceCheckpoint, M = window.sideSeamMagnet;
     if (!line || line.role !== "boundary" || (line.piece !== "front" && line.piece !== "back")) return { touches: false };
     if (!BC || !BC.measureSideSeam || !M) return { touches: false };
-    if (!isOriginalBodiceContext(p)) return { touches: true, ok: false, reason: "소매 파생 몸판 맥락 — 옆선 자석은 원래 몸판 전용(파생 몸판 옆선은 소매 완료본 소유)" };
-    if (seamMulti(p.working.geometry)) return { touches: true, ok: false, reason: "다조각 몸판(페플럼·요크·프린세스) — 옆선 자석 범위 밖" };
+    if (!isOriginalBodiceContext(p)) return { touches: true, ok: false, reason: t("err.design-line-tool.seam-info-for-1") };
+    if (seamMulti(p.working.geometry)) return { touches: true, ok: false, reason: t("err.design-line-tool.seam-info-for-2") };
     const comp = composeWith(p.working.geometry, p.working.patternLines);
-    if (!comp.ok) return { touches: true, ok: false, reason: "현재 외곽 합성 불가: " + comp.reason };
+    if (!comp.ok) return { touches: true, ok: false, reason: t("err.design-line-tool.seam-info-for-3", { reason: comp.reason }) };
     const dO = comp.designOutline || {}, piece = line.piece, other = SEAM_OTHER[piece];
     const outl = dO[piece] ? dO[piece].outline : null;
     const mine = outl ? outl.filter(sg => sg.edgeSourceLineId === line.id) : [];
     if (!mine.length) return { touches: false };
     const inh = mine.every(sg => sg.edge === "side-seam" && sg.edgeInherited === true);
     const partial = mine.some(sg => Array.isArray(sg.replacedEdges) && sg.replacedEdges.indexOf("side-seam") >= 0);
-    if (!inh) return partial ? { touches: true, ok: false, reason: "이 대체선이 옆선과 다른 외곽(" + mine[0].replacedEdges.filter(e => e !== "side-seam").join("·") + ")에 걸쳐 옆선 의미를 정할 수 없음 — 옆선 구간 안에서 시작·끝내세요(옆선 측정 불가)" } : { touches: false };
+    if (!inh) return partial ? { touches: true, ok: false, reason: t("err.design-line-tool.seam-info-for-4", { v: mine[0].replacedEdges.filter(e => e !== "side-seam").join("·") }) } : { touches: false };
     const msMe = BC.measureSideSeam(outl);
     const otherOutl = dO[other] ? dO[other].outline : BC.effectiveOutline({ working: Object.assign({}, p.working, { designOutline: null }) }, other);
     const msRef = BC.measureSideSeam(otherOutl);
-    if (msMe.status !== "measured") return { touches: true, ok: false, reason: "이 판 옆선 측정 불가" };
-    if (msRef.status !== "measured") return { touches: true, ok: false, reason: (other === "front" ? "앞판" : "뒤판") + " 옆선 측정 불가 — 기준 길이가 없음" };
-    const si = BC.sideSeamIntent(p); if (!si.ok) return { touches: true, ok: false, reason: "저장된 옆선 의도가 올바르지 않음 — 다시 지정하세요" };
+    if (msMe.status !== "measured") return { touches: true, ok: false, reason: t("err.design-line-tool.seam-info-for-5") };
+    if (msRef.status !== "measured") return { touches: true, ok: false, reason: other === "front" ? t("err.design-line-tool.seam-info-for-6") : t("err.design-line-tool.seam-info-for-7") };
+    const si = BC.sideSeamIntent(p); if (!si.ok) return { touches: true, ok: false, reason: t("err.design-line-tool.seam-info-for-8") };
     const myLen = mine.reduce((a, sg) => a + BC.sideSeamSegLen(sg), 0);
     const ends = _chainEnds(line, mine);
     const keptFlat = flattenLine(outl.filter(sg => sg.edgeSourceLineId !== line.id));
     const base = { touches: true, piece: piece, other: other, len: msMe.length, ref: msRef.length, K: msMe.length - myLen, intent: si.intent,
       T: M.targetFor(piece, msRef.length, si.intent), E0: ends.E0, E1: ends.E1, keptFlat: keptFlat, composed: !!(p.working.designOutline && p.working.designOutline[piece] && (p.working.designOutline[piece].lineIds || []).indexOf(line.id) >= 0) };
-    if (!seamMagnetOn) return Object.assign(base, { ok: false, reason: "옆선 자석 꺼짐" });
-    if (seamBasis === piece) return Object.assign(base, { ok: false, reason: "기준판(" + (piece === "front" ? "앞" : "뒤") + ")은 고정 — " + (piece === "front" ? "뒤판" : "앞판") + " 옆선을 편집하면 붙습니다" });
+    if (!seamMagnetOn) return Object.assign(base, { ok: false, reason: t("err.design-line-tool.seam-info-for-9") });
+    if (seamBasis === piece) return Object.assign(base, { ok: false, reason: piece === "front" ? t("err.design-line-tool.seam-info-for-10") : t("err.design-line-tool.seam-info-for-11") });
     return Object.assign(base, { ok: true });
   }
   function _forcedLen(c, segs) {
@@ -1548,8 +1548,8 @@
         else if (ms.reason === "side-seam-partially-unresolved") {   // 2026-11-09: 실제 replacedEdges 에 있는 의미만 나열(진동·밑단을 무조건 같이 쓰지 않음)
           const other = []; outl.forEach(sg => { if (sg && sg.edgeStatus === "unresolved" && Array.isArray(sg.replacedEdges) && sg.replacedEdges.indexOf("side-seam") >= 0) sg.replacedEdges.forEach(e => { if (e !== "side-seam") { const k = EDGE_KO[e] || e; if (other.indexOf(k) < 0) other.push(k); } }); });
           const lst = other.join("·"), lc = lst ? lst.charCodeAt(lst.length - 1) - 0xAC00 : -1, josa = (lc >= 0 && lc < 11172 && lc % 28 !== 0) ? "과" : "와";
-          reason = "옆선 일부가 " + (lst ? lst + josa + " 함께 한 선으로" : "다른 외곽과 함께") + " 대체됨 — 새 선의 의미를 정할 수 없음";
-        } else reason = "명시된 옆선 구간 없음";
+          reason = (lst ? globalThis.t("err.design-line-tool.side-seam-labels-1", { lst: lst, josa: josa }) : globalThis.t("err.design-line-tool.side-seam-labels-2"));
+        } else reason = globalThis.t("err.design-line-tool.side-seam-labels-3");
         if (len != null && seamLive && editDrag && seamLive.piece === pc && seamLive.composed) { len = seamLive.len; live = true; }
       }
       // 표시 위치: 옆선 꺾은선 길이의 가운데 점(위치 전용 근사) · 바깥 방향 = 피스 bbox 중심의 반대쪽
@@ -1563,7 +1563,7 @@
       const outDir = (at && bb) ? (at.x >= (bb.minX + bb.maxX) / 2 ? 1 : -1) : 1;
       if (!at && bb) at = { x: outDir > 0 ? bb.maxX : bb.minX, y: (bb.minY + bb.maxY) / 2 };
       out[pc] = { piece: pc, length: len, live: live, reason: len == null ? reason : null, at: at, out: outDir,
-        text: len != null ? name + " 옆선 " + fmt2(len) + "cm" : name + " 옆선 길이 확인 필요 · " + reason };
+        text: len != null ? globalThis.t("err.design-line-tool.side-seam-labels-4", { name: name, len: fmt2(len) }) : name + " 옆선 길이 확인 필요 · " + reason };
     });
     return out;
   }
@@ -1583,17 +1583,17 @@
     const me = line.piece === "front" ? "앞판" : "뒤판", ot = line.piece === "front" ? "뒤판" : "앞판";
     const dofCount = (line.segments.length - 1) + line.segments.filter(sg => sg.kind === "cubic").length * 2;
     const no = (reason, next, extra) => Object.assign({ ok: false, reason: reason, next: next || "", dof: dofCount }, extra || {});
-    if (info.T == null) return no(info.reason || "옆선 길이를 잴 수 없음", "옆선 구간 안에서 시작·끝나는 선인지 확인하세요");
-    if (seamBasis === line.piece) return no("기준판(" + me + ")은 고정으로 설정됨", ot + " 옆선 선을 선택해 맞추거나, 설정에서 기준판을 «자동»으로 바꾸세요");
-    if (!info.composed) return no("아직 몸판 외곽에 반영 전", "먼저 «몸판 외곽으로 반영»을 누르세요");
+    if (info.T == null) return no(info.reason || t("err.design-line-tool.seam-fit-plan-1"), t("err.design-line-tool.seam-fit-plan-2"));
+    if (seamBasis === line.piece) return no(t("err.design-line-tool.seam-fit-plan-3", { me: me }), t("err.design-line-tool.seam-fit-plan-4", { ot: ot }));
+    if (!info.composed) return no(t("err.design-line-tool.seam-fit-plan-5"), t("err.design-line-tool.seam-fit-plan-6"));
     const f = segs => info.K + _forcedLen(info, segs);
     const cur = f(line.segments), base = { len: cur, T: info.T, ref: info.ref, dof: dofCount };
-    if (Math.abs(cur - info.T) < 0.005) return Object.assign({ ok: false, done: true, reason: "이미 목표 길이와 같음", next: "" }, base);
+    if (Math.abs(cur - info.T) < 0.005) return Object.assign({ ok: false, done: true, reason: t("err.design-line-tool.seam-fit-plan-7"), next: "" }, base);
     const chordMin = info.K + Math.hypot(info.E1.x - info.E0.x, info.E1.y - info.E0.y);
-    if (info.T < chordMin - 1e-6) return no("불가능: 목표 " + fmt2(info.T) + "cm 가 두 끝점을 곧게 이은 길이 " + fmt2(chordMin) + "cm 보다 짧음",
-      "끝점(진동점·허리점·밑단)은 자동으로 옮기지 않습니다 — «여유»로 목표를 바꾸거나, " + ot + " 옆선을 맞추세요", base);
-    if (dofCount === 0) return no("이 선은 두 점 직선이라 움직일 중간 점·곡선 핸들이 없음",
-      "중간 점이 있는 선(3점 이상)이나 곡선(드래그)으로 다시 그리면 «길이 맞춤»을 쓸 수 있습니다", base);
+    if (info.T < chordMin - 1e-6) return no(t("err.design-line-tool.seam-fit-plan-8", { T: fmt2(info.T), chordMin: fmt2(chordMin) }),
+      t("err.design-line-tool.seam-fit-plan-9", { ot: ot }), base);
+    if (dofCount === 0) return no(t("err.design-line-tool.seam-fit-plan-10"),
+      t("err.design-line-tool.seam-fit-plan-11"), base);
     const M = window.sideSeamMagnet, cands = [];
     // 사영 시작점: 현재 위치(그 자유도에서 가장 가까운 해). 점이 양옆 점을 잇는 직선 위에 있으면 길이 기울기가 0(어느 쪽으로 밀어도 길어짐)
     //   → 그 직선의 양쪽(수직 ±0.5cm)에서도 시작해 두 쪽 해를 모두 후보로 둔다(어느 쪽으로 휠지는 사용자가 «다른 후보»로 고른다 — 임의 판단 없음).
@@ -1618,7 +1618,7 @@
       if (sg.kind !== "cubic") return;
       ["c1", "c2"].forEach(which => tryDof("곡선 핸들", sg[which], Q => line.segments.map((s, ix) => { if (ix !== si) return s; const o = cloneSeg(s); o[which] = { x: Q.x, y: Q.y }; return o; }), sg.from, sg.to));
     });
-    if (!cands.length) return no("이 선의 중간 점·핸들 하나로는 목표 길이에 닿는 모양을 찾지 못함(선이 꼬이거나 외곽과 교차)", "점을 직접 끌어 모양을 바꾼 뒤 다시 «길이 맞춤»을 누르세요", base);
+    if (!cands.length) return no(t("err.design-line-tool.seam-fit-plan-12"), t("err.design-line-tool.seam-fit-plan-13"), base);
     cands.sort((x, y) => (x.move - y.move) || (x.to.x - y.to.x) || (x.to.y - y.to.y));   // 가장 조금 움직이는 후보 먼저 · 동률은 결정적 순서
     return Object.assign({ ok: true, reason: "", next: "", best: cands[0], cands: cands, count: cands.length }, base);
   }
@@ -1644,11 +1644,11 @@
     const BC = window.bodiceCheckpoint, before = BC.check(p).fails || [];
     const pls = p.working.patternLines.map(l => l.id === line.id ? Object.assign({}, l, { segments: segs }) : l);
     const comp = composeWith(p.working.geometry, pls);
-    if (!comp.ok) return { ok: false, why: "외곽 합성 불가" };
+    if (!comp.ok) return { ok: false, why: t("err.design-line-tool.seam-fit-gate-1") };
     const c = BC.check(Object.assign({}, p, { working: Object.assign({}, p.working, { patternLines: pls, designOutline: comp.designOutline, parts: [], boundaryPreview: null }) }));
     const SEAM = ["side-seam-mismatch", "side-seam-unmeasured"];
     const added = (c.fails || []).filter(f => before.indexOf(f) < 0 && SEAM.indexOf(f) < 0);
-    if (c.sideSeam.status === "mismatch" || c.sideSeam.status === "unmeasured") return { ok: false, why: "옆선 판정 불일치" };
+    if (c.sideSeam.status === "mismatch" || c.sideSeam.status === "unmeasured") return { ok: false, why: t("err.design-line-tool.seam-fit-gate-2") };
     if (added.length) return { ok: false, why: added.map(f => window.bodiceFailText ? window.bodiceFailText(f) : f).join(" · ") };
     return { ok: true };
   }
@@ -1672,7 +1672,7 @@
   }
   function cancelSeamFit() { const had = !!seamFit; seamFit = null; if (had) rerender(); return had; }
   function applySeamFit() {
-    const pv = getSeamFitPreview(); if (!pv) return { ok: false, reason: "미리보기가 없거나 낡음 — 다시 «길이 맞춤»을 누르세요" };
+    const pv = getSeamFitPreview(); if (!pv) return { ok: false, reason: t("err.design-line-tool.apply-seam-fit-1") };
     const p = project(), w = p.working, line = findLine(pv.lineId);
     const prev = { segs: line.segments, parts: w.parts, bp: w.boundaryPreview, dO: w.designOutline };
     pv.failsBefore = window.bodiceCheckpoint.check(p).fails || [];
@@ -1741,11 +1741,11 @@
   function reflectInfoFor(p, line) {
     if (!line || (line.piece !== "front" && line.piece !== "back") || line.managedBy) return null;
     if (isNeckAutoLine(line.id)) return null;
-    if (!isOriginalBodiceContext(p)) return { allowed: false, reason: "소매 파생 몸판은 외곽 반영 미지원 — 파생 몸판 외곽은 소매 완료본 소유" };
-    if (seamMulti(p.working.geometry)) return { allowed: false, reason: "다조각 몸판(페플럼·요크·프린세스)은 이 반영 미지원 — 오른쪽 «디자인 외곽 합성» 사용" };
+    if (!isOriginalBodiceContext(p)) return { allowed: false, reason: t("err.design-line-tool.reflect-info-for-1") };
+    if (seamMulti(p.working.geometry)) return { allowed: false, reason: t("err.design-line-tool.reflect-info-for-2") };
     const dO = p.working.designOutline && p.working.designOutline[line.piece];
-    if (line.role === "boundary" && dO && (dO.lineIds || []).indexOf(line.id) >= 0) return { allowed: false, done: true, reason: "몸판 외곽에 반영됨 · 선을 고치면 자동으로 다시 합성" };
-    return { allowed: true, reason: "이 선을 몸판 외곽으로 반영합니다 · 누르기 전에는 몸판이 바뀌지 않습니다" };
+    if (line.role === "boundary" && dO && (dO.lineIds || []).indexOf(line.id) >= 0) return { allowed: false, done: true, reason: t("err.design-line-tool.reflect-info-for-3") };
+    return { allowed: true, reason: t("err.design-line-tool.reflect-info-for-4") };
   }
   function getReflectState() {
     const p = project(); if (!p || mode !== "select" || !selectedId) return null;
@@ -1764,7 +1764,7 @@
     const p = project(), line = findLine(selectedId); if (!p || !line) return false;
     const info = reflectInfoFor(p, line);
     if (!info) { setComposeNote(i18n.msg("note.design-line-tool.set-compose-note-3")); return false; }
-    if (!info.allowed) { setComposeNote(info.done ? info.reason : "반영 불가: " + info.reason); return info.done === true; }
+    if (!info.allowed) { setComposeNote(info.done ? info.reason : t("err.design-line-tool.do-reflect-to-bodice-1", { reason: info.reason })); return info.done === true; }
     const w = p.working, prev = { role: line.role, parts: w.parts, bp: w.boundaryPreview, dO: w.designOutline };
     const fail = reason => {   // 원자적: 아무것도 바뀌지 않은 상태로 복귀
       line.role = prev.role; w.parts = prev.parts; w.boundaryPreview = prev.bp; w.designOutline = prev.dO;
@@ -1772,14 +1772,14 @@
     };
     line.role = "boundary";
     const v = boundaryStatusOf(p, line);
-    if (!v || !v.ok) return fail(v ? v.reason : "대체선 아님");
+    if (!v || !v.ok) return fail(v ? v.reason : t("err.design-line-tool.do-reflect-to-bodice-2"));
     const result = {};
     for (const pc of ["front", "back"]) {
       const r = composeForPiece(p, pc);
-      if (!r.ok) return fail("합성 불가(" + (pc === "front" ? "앞" : "뒤") + "판): " + r.reason);
+      if (!r.ok) return fail(pc === "front" ? t("err.design-line-tool.do-reflect-to-bodice-3", { reason: r.reason }) : t("err.design-line-tool.do-reflect-to-bodice-4", { reason: r.reason }));
       if (!r.empty) result[pc] = { outline: r.outline, lineIds: r.lineIds };
     }
-    if (!result[line.piece] || (result[line.piece].lineIds || []).indexOf(line.id) < 0) return fail("합성 결과에 이 선이 들어가지 않음");
+    if (!result[line.piece] || (result[line.piece].lineIds || []).indexOf(line.id) < 0) return fail(t("err.design-line-tool.do-reflect-to-bodice-5"));
     w.parts = []; w.boundaryPreview = null; w.designOutline = result;
     setComposeNote(reflectDoneNote(p));
     seamStateCache = null; syncRoleButtons(); syncCutStatus(); rerender(); notifyDesignResult();
@@ -1864,7 +1864,7 @@
     const info = seamInfoFor(p, line); if (!info.touches) return;
     const nA = line.segments.length + 1;
     // 끝점을 옮기면 대체 구간 자체(남은 외곽 몫 K)가 바뀐다 → 드래그 중 길이 표시·자석 없음(손 떼면 권위 계측으로 표시).
-    if (editDrag.kind === "anchor" && (editDrag.k === 0 || editDrag.k === nA - 1)) { seamCtx = { touches: true, ok: false, T: null, reason: "끝점은 외곽 연결점 — 옆선 자석은 중간 점·곡선 핸들에서 작동" }; return; }
+    if (editDrag.kind === "anchor" && (editDrag.k === 0 || editDrag.k === nA - 1)) { seamCtx = { touches: true, ok: false, T: null, reason: t("err.design-line-tool.seam-begin-1") }; return; }
     seamCtx = info;
     if (info.T != null) setSeamLive(info, info.len, null);
   }

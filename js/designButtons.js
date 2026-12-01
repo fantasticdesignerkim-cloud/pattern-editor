@@ -84,28 +84,28 @@
   // 저장본 엄격 검증(고쳐 쓰지 않음). null/undefined = 단추 없음.
   function validateStored(v) {
     if (v == null) return { ok: true };
-    if (typeof v !== "object" || Array.isArray(v)) return { ok: false, reason: "단추 설정 형식 오류" };
+    if (typeof v !== "object" || Array.isArray(v)) return { ok: false, reason: t("err.design-buttons.validate-stored-1") };
     var p = v.parameters, m = v.marks;
-    if (!p || !isNum(p.startCm) || !isNum(p.endCm) || typeof p.count !== "number" || Math.floor(p.count) !== p.count || p.count < 1 || p.count > MAX_COUNT) return { ok: false, reason: "단추 설정 값 오류" };
-    if (p.diameterCm != null && !diamOk(p.diameterCm)) return { ok: false, reason: "단추 지름 범위 오류" };   // 생략 = 이전 저장본(지름 1.3 으로 표시)
-    if (p.startCm < 0 || (p.count >= 2 && p.endCm <= p.startCm)) return { ok: false, reason: "단추 시작·끝 범위 오류" };
-    if (!Array.isArray(m) || m.length !== p.count) return { ok: false, reason: "단추 위치 개수 오류" };
+    if (!p || !isNum(p.startCm) || !isNum(p.endCm) || typeof p.count !== "number" || Math.floor(p.count) !== p.count || p.count < 1 || p.count > MAX_COUNT) return { ok: false, reason: t("err.design-buttons.validate-stored-2") };
+    if (p.diameterCm != null && !diamOk(p.diameterCm)) return { ok: false, reason: t("err.design-buttons.validate-stored-3") };   // 생략 = 이전 저장본(지름 1.3 으로 표시)
+    if (p.startCm < 0 || (p.count >= 2 && p.endCm <= p.startCm)) return { ok: false, reason: t("err.design-buttons.validate-stored-4") };
+    if (!Array.isArray(m) || m.length !== p.count) return { ok: false, reason: t("err.design-buttons.validate-stored-5") };
     for (var i = 0; i < m.length; i++) {
-      if (!m[i] || !isNum(m[i].x) || !isNum(m[i].y)) return { ok: false, reason: "단추 위치 좌표 오류" };
-      if (i > 0 && m[i].y <= m[i - 1].y) return { ok: false, reason: "단추 위치 순서 오류" };
+      if (!m[i] || !isNum(m[i].x) || !isNum(m[i].y)) return { ok: false, reason: t("err.design-buttons.validate-stored-6") };
+      if (i > 0 && m[i].y <= m[i - 1].y) return { ok: false, reason: t("err.design-buttons.validate-stored-7") };
     }
     var hasHole = p.holeLengthCm != null;
-    if (!hasHole) return Object.prototype.hasOwnProperty.call(v, "holes") && v.holes != null ? { ok: false, reason: "단춧구멍 길이 없이 구멍 좌표가 있습니다" } : { ok: true };
+    if (!hasHole) return Object.prototype.hasOwnProperty.call(v, "holes") && v.holes != null ? { ok: false, reason: t("err.design-buttons.validate-stored-8") } : { ok: true };
     var h = p.holeLengthCm;
-    if (!isNum(h) || h <= 0 || h > MAX_HOLE) return { ok: false, reason: "단춧구멍 길이 범위 오류" };
-    if (p.diameterCm == null) return { ok: false, reason: "단춧구멍에는 단추 지름이 필요합니다" };
-    if (h < p.diameterCm - EPS) return { ok: false, reason: "단춧구멍이 단추 지름보다 짧습니다" };
-    if (!Array.isArray(v.holes) || v.holes.length !== m.length) return { ok: false, reason: "단춧구멍 개수 오류" };
+    if (!isNum(h) || h <= 0 || h > MAX_HOLE) return { ok: false, reason: t("err.design-buttons.validate-stored-9") };
+    if (p.diameterCm == null) return { ok: false, reason: t("err.design-buttons.validate-stored-10") };
+    if (h < p.diameterCm - EPS) return { ok: false, reason: t("err.design-buttons.validate-stored-11") };
+    if (!Array.isArray(v.holes) || v.holes.length !== m.length) return { ok: false, reason: t("err.design-buttons.validate-stored-12") };
     for (var j = 0; j < m.length; j++) {
       var q = v.holes[j];
-      if (!q || !q.a || !q.b || !isNum(q.a.x) || !isNum(q.a.y) || !isNum(q.b.x) || !isNum(q.b.y)) return { ok: false, reason: "단춧구멍 좌표 오류" };
-      if (Math.abs(q.a.y - m[j].y) > 1e-3 || Math.abs(q.b.y - m[j].y) > 1e-3) return { ok: false, reason: "단춧구멍 높이가 단추와 다릅니다" };
-      if (Math.abs((q.a.x + q.b.x) / 2 - m[j].x) > 1e-3 || Math.abs((q.b.x - q.a.x) - h) > 1e-3) return { ok: false, reason: "단춧구멍이 앞중심·길이와 맞지 않습니다" };
+      if (!q || !q.a || !q.b || !isNum(q.a.x) || !isNum(q.a.y) || !isNum(q.b.x) || !isNum(q.b.y)) return { ok: false, reason: t("err.design-buttons.validate-stored-13") };
+      if (Math.abs(q.a.y - m[j].y) > 1e-3 || Math.abs(q.b.y - m[j].y) > 1e-3) return { ok: false, reason: t("err.design-buttons.validate-stored-14") };
+      if (Math.abs((q.a.x + q.b.x) / 2 - m[j].x) > 1e-3 || Math.abs((q.b.x - q.a.x) - h) > 1e-3) return { ok: false, reason: t("err.design-buttons.validate-stored-15") };
     }
     return { ok: true };
   }
@@ -126,23 +126,23 @@
   //   검증: 앞중심 가운데 · 수평 · 길이 = holeLengthCm ≥ 지름 · 높이 = 단추 높이 · 목~밑단 안쪽(가장자리에 닿지 않음) · 끝이 완성 앞단(cfX+여밈분) 안쪽.
   var SPEC_KEYS = ["diameterCm", "holeLengthCm", "marks", "holes"];
   function validateSpec(spec, pk) {
-    if (!spec || typeof spec !== "object" || Array.isArray(spec)) return { ok: false, reason: "단춧구멍 형식 오류" };
+    if (!spec || typeof spec !== "object" || Array.isArray(spec)) return { ok: false, reason: t("err.design-buttons.validate-spec-1") };
     var ks = Object.keys(spec), i;
-    for (i = 0; i < ks.length; i++) if (SPEC_KEYS.indexOf(ks[i]) < 0) return { ok: false, reason: "단춧구멍 알 수 없는 키" };
+    for (i = 0; i < ks.length; i++) if (SPEC_KEYS.indexOf(ks[i]) < 0) return { ok: false, reason: t("err.design-buttons.validate-spec-2") };
     var d = spec.diameterCm, h = spec.holeLengthCm, m = spec.marks, hs = spec.holes;
-    if (!diamOk(d) || !isNum(h) || h <= 0 || h > MAX_HOLE || h < d - EPS) return { ok: false, reason: "단춧구멍 길이·지름 오류" };
-    if (!Array.isArray(m) || !m.length || m.length > MAX_COUNT || !Array.isArray(hs) || hs.length !== m.length) return { ok: false, reason: "단춧구멍 개수 오류" };
+    if (!diamOk(d) || !isNum(h) || h <= 0 || h > MAX_HOLE || h < d - EPS) return { ok: false, reason: t("err.design-buttons.validate-spec-3") };
+    if (!Array.isArray(m) || !m.length || m.length > MAX_COUNT || !Array.isArray(hs) || hs.length !== m.length) return { ok: false, reason: t("err.design-buttons.validate-stored-12") };
     var fr = frameFromPlacket(pk);
-    if (!fr || !isNum(fr.overlapCm) || !(fr.botY - fr.topY > 0)) return { ok: false, reason: "단춧구멍을 둘 완성 앞단(여밈)을 읽을 수 없습니다" };
-    if (!(h / 2 < fr.overlapCm - EDGE)) return { ok: false, reason: "단춧구멍 끝이 완성 앞단에 닿거나 넘어갑니다" };
+    if (!fr || !isNum(fr.overlapCm) || !(fr.botY - fr.topY > 0)) return { ok: false, reason: t("err.design-buttons.validate-spec-4") };
+    if (!(h / 2 < fr.overlapCm - EDGE)) return { ok: false, reason: t("err.design-buttons.validate-spec-5") };
     for (i = 0; i < m.length; i++) {
       var q = hs[i], k = m[i];
-      if (!k || !isNum(k.x) || !isNum(k.y) || !q || !q.a || !q.b || !isNum(q.a.x) || !isNum(q.a.y) || !isNum(q.b.x) || !isNum(q.b.y)) return { ok: false, reason: "단춧구멍 좌표 오류" };
-      if (i > 0 && k.y <= m[i - 1].y) return { ok: false, reason: "단춧구멍 순서 오류" };
-      if (Math.abs(q.a.y - q.b.y) > 1e-3 || Math.abs(q.a.y - k.y) > 1e-3) return { ok: false, reason: "단춧구멍이 수평·단추 높이가 아닙니다" };
-      if (Math.abs((q.a.x + q.b.x) / 2 - fr.cfX) > 1e-3 || Math.abs(Math.abs(q.b.x - q.a.x) - h) > 1e-3 || Math.abs(k.x - fr.cfX) > 1e-3) return { ok: false, reason: "단춧구멍이 앞중심 가운데·길이와 맞지 않습니다" };
-      if (!(q.a.y > fr.topY + EDGE && q.a.y < fr.botY - EDGE)) return { ok: false, reason: "단춧구멍이 목·밑단 가장자리에 닿거나 벗어납니다" };
-      if (!(Math.max(q.a.x, q.b.x) < fr.cfX + fr.overlapCm - EDGE)) return { ok: false, reason: "단춧구멍 끝이 완성 앞단에 닿거나 넘어갑니다" };
+      if (!k || !isNum(k.x) || !isNum(k.y) || !q || !q.a || !q.b || !isNum(q.a.x) || !isNum(q.a.y) || !isNum(q.b.x) || !isNum(q.b.y)) return { ok: false, reason: t("err.design-buttons.validate-stored-13") };
+      if (i > 0 && k.y <= m[i - 1].y) return { ok: false, reason: t("err.design-buttons.validate-spec-6") };
+      if (Math.abs(q.a.y - q.b.y) > 1e-3 || Math.abs(q.a.y - k.y) > 1e-3) return { ok: false, reason: t("err.design-buttons.validate-spec-7") };
+      if (Math.abs((q.a.x + q.b.x) / 2 - fr.cfX) > 1e-3 || Math.abs(Math.abs(q.b.x - q.a.x) - h) > 1e-3 || Math.abs(k.x - fr.cfX) > 1e-3) return { ok: false, reason: t("err.design-buttons.validate-spec-8") };
+      if (!(q.a.y > fr.topY + EDGE && q.a.y < fr.botY - EDGE)) return { ok: false, reason: t("err.design-buttons.validate-spec-9") };
+      if (!(Math.max(q.a.x, q.b.x) < fr.cfX + fr.overlapCm - EDGE)) return { ok: false, reason: t("err.design-buttons.validate-spec-5") };
     }
     return { ok: true };
   }
