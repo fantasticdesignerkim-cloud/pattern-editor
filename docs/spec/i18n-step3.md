@@ -644,3 +644,113 @@ ko 26자 이하인 칼라·소매 프리셋 이름과 `note.ui` 버튼 글자를
 | `note.sleeve-presets.note-3` | 플레어 소매 | フレアスリーブ | 6 → 7 | +1 |
 | `note.sleeve-presets.note-7` | 퍼프 소매 | パフスリーブ | 5 → 6 | +1 |
 | `note.sleeve-presets.note-23` | 기모노 소매 | キモノスリーブ | 6 → 7 | +1 |
+
+## 3-3 오류 ① err.sleeve* (2026-12-01)
+
+- 기준 `1f33c62`. 앱 v2026.12.01.8 · `i18n.js ?v=`·`LOCALE_VER` 2026120108. `ko.js`·보호 파일·css 무변경.
+- `err.sleeve*` = `err.sleeve` · `err.sleeve-a` ~ `-z` · `err.sleeve-split` · `err.sleeve-outline-edit` · `err.sleeve-presets` **369키**를 채움(en 369 · ja 369). 남은 allowMissing **en 928 · ja 928**(1,297 − 369 = note 92 + err 836). `err.design-sleeve-*` 2키는 이름이 `err.sleeve` 로 시작하지 않아 3-4 몫.
+- 복수형 갈래를 더한 키 없음. `{n}` 은 «place(s)» · «segment(s)» 꼴.
+- 프리셋이 파일을 읽을 때 `t()` 를 부르는 자리(3-2 «남은 문제»)는 손대지 않음(따로 한 묶음).
+
+### 시작 전 확인: `I18N_LANG=ja` 의 cutPrintCheck 실패
+
+en 과 **같은 원인**. 둘 다 §5 한 건만 실패(72/73)하고, 시작 때 사본과 끝의 재단 조각에서 다른 값은 조각 6·7 의 화면용 `note` 2곳뿐이다(«뒤중심 접힘 반쪽(펼치기 전)» 의 en/ja 글자 ↔ ko). 완료 hash · 저장 그래프 · working 은 같다. ko 는 차이 0. 묶음을 채운 뒤에도 같다. 검사는 고치지 않음.
+
+### 고른 표기(3-1·3-2 에 더해)
+
+소매 밑점 = sleeve underarm point / 袖下点(소매 아랫점과 같은 말) · 진동밑 = armhole bottom / 袖ぐり底 · 소매 제도의 절개선 = slash line / 切り開き線, 파트 분리(`err.sleeve-split`)의 절개선 = style line / 切替え線(버튼 글자와 같게) · 대체선 = replacement line / 置き換え線 · «외곽 반영» = «Apply outline» / «輪郭線に反映»(버튼 글자와 같게) · 이음선 = seam line / 切替え線 · 꺾임 = bend / 折れ · 정리 = adjust(ment) / 整理 · AH 다트 = armhole dart / AHダーツ.
+
+칼라 허리 = **collar stand**(형건님 지시): 이번 369키에는 «칼라»가 든 키가 없어 쓸 곳이 없음. 이미 채운 `note.*` 16키는 15키가 «stand height»·«stand», 1키가 «collar stand» — `err.sleeve*` 밖이라 고치지 않음. 3-4 의 `err.ui` 4키에는 collar stand 를 쓴다.
+
+### 쓴 «확인 필요» 후보
+
+17 팔꿈치선(EL 그대로) · 21 소매통(sleeve width / 袖幅) · 24 소매 밑선(underarm seam / 袖下線) · 30 앞 AH 다트 · 31 옆 다트 · 32 목 다트(neck dart / 衿ぐりダーツ) · 45 이음선 · 46 절개·벌림 · 47 달림선 · 58 여밈(closure / 打合せ) · 71 래글런(raglan / ラグラン) — 모두 후보. 보류 중인 소매 경사(slope / 傾斜) · 해제 곡선(release curve / 解除曲線)도 지금 값 그대로.
+
+### 새 용어 표 (형건님 승인 전 · «쓴 키 수»는 그 말이 든 ko 키를 글자로 센 값)
+
+| 한국어 | en 제안 | ja 제안 | 쓴 키 수 | 근거 |
+|---|---|---|---|---|
+| 지원 범위 밖 | outside the supported range | 対応範囲外 | 53 | 앱 말 |
+| (기하) · (수치) | (geometry) · (numerical) | (幾何) · (数値計算) | 42 · 2 | 실패 종류 표시 |
+| 변곡 | inflection | 変曲 | 20 | 3-2 값과 같음 |
+| 출발 Ⓐ · 출발 소매 Ⓐ | starting sleeve Ⓐ | 元になる袖 Ⓐ | 18 | 변형의 바탕 |
+| 제1법칙 | First Law | 第1法則 | 10 | 앱 원칙 이름 |
+| 재제도 | redraft | 再製図 | 9 | 3-2 값과 같음 |
+| 자기 교차 · 스스로 꼬임 | self-intersect · twist over itself | 自己交差 · 自身とねじれる | 7 · 2 | 표준 낱말 |
+| (외곽) 고리 | loop | 輪 | 6 | 표준 낱말 |
+| 절개축 | slash axis | 切り開き軸 | 5 | 용어집 46 에서 |
+| 맞댐량 · 맞댐 회전각 | butt amount · butt rotation angle | 突き合わせ量 · 突き合わせの回転角 | 5 안 | 3-2 «맞댄다» |
+| 수치 가드 · 구현 가드 | numeric guard · app guard | 数値ガード · アプリのガード | 4 | 3-1 «구현 관례» app convention |
+| 턱 겹 · 접힘 모델 · 접힘 중간선 · 접는 선 | tuck layer · fold model · middle line of the fold · fold line | タックの重なり · 折りモデル · 折りの中間線 · 折り線 | 15 안 | 표준 낱말 |
+| 원형 등가 복원 기록 | block-equivalent restore record | 原型等価の復元記録 | 2 | 3-2 «원형 등가» |
+| 진동 어깨점 · 어깨 높이 | armhole shoulder point · shoulder height | 袖ぐりの肩点 · 肩の高さ | 1 · 1 | 용어집 14·10 |
+| 이세 조정량 | ease adjustment | いせの調整量 | 1 | 용어집 26 |
+| 완성 가정선 | assumed finished line | 仮の出来上がり線 | 1 | 용어집 36 |
+| 검증 불감대 | validation dead band | 検証の不感帯 | 1 | 공학 낱말 |
+| 절개 다리 · 턱 다리 | slash leg · tuck leg | 切り開き線 · タック線 | 1 · 1 | 3-2 다트 다리 ダーツ線 |
+| 플레어 계수 · 핸들 계수 | flare factor · handle factor | フレア係数 · ハンドル係数 | 3 안 | 3-1 개더 계수 gather factor |
+| 반쪽 소매산 | half sleeve cap | 半分の袖山 | 1 | 표준 낱말 |
+| 퇴화(구간) | degenerate (section) | 退化 | 1 | 기하 낱말 |
+| 도메인 확정 | domain decisions | 専門的な確定 | 1 | 앱 기록 말 |
+
+### 애매해서 원문으로 둔 것 (3-1 규칙 그대로 · 형건님 결정)
+
+- 쪽수와 함께 인용한 책 글 4개 «예는 몸판 Ⓐ»(P.51) · «예: 소매 Ⓥ»(P.142) · «아래 예는 몸판 Ⓐ 를 사용»(P.53·P.55) · «같은 치수 안에서 곡선 모양이나 소매 아랫점 위치를 변경»(P.143)은 en/ja 안에 한국어 그대로(`BOOK_QUOTE` 에 더함).
+- `err.sleeve-z.right-angle-inward` 의 «직각 출발 → 가이드 바깥으로 부풂» 은 쪽수 없는 앱의 요약으로 보고 번역.
+
+### 검사
+
+- `i18nKeysCheck` 75(`DONE` 에 `err.sleeve*`) · `i18nMsgCheck` 38 · `i18nSavedBytesCheck` 29 · `i18nErrCheck` 33 · `i18nLogicTextCheck` 19 · `appleUiCheck` 39 · `cutDxfCheck` 52 × none/ko/en/ja · `cutPrintCheck` 73(ko).
+- 바이트: DXF 3종 × none/ko/en/ja 같음(`i18nKeysCheck` §6) · 저장값 검사 통과. `6df25e9` 뒤 바뀐 앱 파일은 `index.html` · `i18n.js`(버전 토큰) · `locales/en.js` · `ja.js` 뿐. `6df25e9` 판을 다시 뽑아 나란히 비교하지는 않음.
+- 따로 본 것: 값마다 자리표시자 · 숫자 · 기호(Ⓐ~Ⓩ ★ ● ■ …)를 ko 와 비교 — 다른 숫자는 «한 장 → 1枚» · «2등분 → half» · «제1법칙 → First Law» 처럼 말로 바뀐 것뿐.
+- 하지 않은 것: 전체 runAll · 브라우저(화면 넘침·잘림) — 3-4.
+
+### 긴 문구 (ko 12자 이하인 짧은 사유 22키 중 ko 보다 긴 것 · 글자 수 · 차이 순)
+
+이 묶음은 안내 줄에 나오는 사유라 버튼·탭·입력칸 이름이 없다. 짧은 상태 글자만 골랐다(화면에서 잰 것이 아님). 369키 전체로는 en 이 ko 의 평균 2.4배 길다.
+
+#### en (21)
+
+| 키 | ko | en | 글자 수 | 차이 |
+|---|---|---|---|---|
+| `err.sleeve-outline-edit.stale-blocked` | 소매 적용이 차단됨 | The sleeve is blocked from being applied | 10 → 40 | +30 |
+| `err.sleeve-outline-edit.hem-cut-of-3` | 양쪽 옆선이 남지 않음 | The side seams on both sides do not remain | 12 → 42 | +30 |
+| `err.sleeve-outline-edit.replay-1` | 반영 기록과 다른 구간 | Section differs from the apply record | 12 → 37 | +25 |
+| `err.sleeve.discontinuous` | 소매 외곽이 끊김 | The sleeve outline is broken | 9 → 28 | +19 |
+| `err.sleeve-outline-edit.stale-reapplied` | 소매를 새로 적용함 | The sleeve was applied anew | 10 → 27 | +17 |
+| `err.sleeve.invalid-width` | 소매폭을 읽을 수 없음 | Cannot read the sleeve width | 12 → 28 | +16 |
+| `err.sleeve.no-bodice` | 완료된 몸판이 없습니다 | There is no completed bodice | 12 → 28 | +16 |
+| `err.sleeve-outline-edit.apply-status-2` | 대체선 아님 | Not a replacement line | 6 → 22 | +16 |
+| `err.sleeve.discontinuous-2` | 외곽이 끊김 | The outline is broken | 6 → 21 | +15 |
+| `err.sleeve-s.no-r-draft` | Ⓡ 제도 결과가 없음 | There is no Ⓡ draft result | 11 → 26 | +15 |
+| `err.sleeve-outline-edit.stale-line` | 소매 라인이 바뀜 | The sleeve line changed | 9 → 23 | +14 |
+| `err.sleeve-split.boundary-sleeve-2` | 대체선 없음 | No replacement line | 6 → 19 | +13 |
+| `err.sleeve-a.invalid-elbow-length` | 팔꿈치 길이 값 확인 | Check the elbow length | 11 → 22 | +11 |
+| `err.sleeve.invalid-input` | 입력 값을 확인하세요 | Check the input values | 11 → 22 | +11 |
+| `err.sleeve-outline-edit.apply-status-3` | 소매 기준 없음 | No sleeve reference | 8 → 19 | +11 |
+| `err.sleeve-split.split-sleeve-2` | 절개선 없음 | No style line | 6 → 13 | +7 |
+| `err.sleeve-split.cut-status-1` | 분리 가능 | Can be split | 5 → 12 | +7 |
+| `err.sleeve.no-project` | 디자인 프로젝트 없음 | No design project | 11 → 17 | +6 |
+| `err.sleeve-split.build-closed-ring-1` | 외곽선 없음 | No outline | 6 → 10 | +4 |
+| `err.sleeve-outline-edit.plan-edit-17` | 조각 없음 | No piece | 5 → 8 | +3 |
+| `err.sleeve-a.cuff` | 커프스: {text} | Cuff: {text} | 11 → 12 | +1 |
+
+#### ja (15)
+
+| 키 | ko | ja | 글자 수 | 차이 |
+|---|---|---|---|---|
+| `err.sleeve-outline-edit.apply-status-2` | 대체선 아님 | 置き換え線ではありません | 6 → 12 | +6 |
+| `err.sleeve.no-project` | 디자인 프로젝트 없음 | デザインプロジェクトがありません | 11 → 16 | +5 |
+| `err.sleeve.discontinuous-2` | 외곽이 끊김 | 輪郭線が途切れています | 6 → 11 | +5 |
+| `err.sleeve-split.boundary-sleeve-2` | 대체선 없음 | 置き換え線がありません | 6 → 11 | +5 |
+| `err.sleeve.discontinuous` | 소매 외곽이 끊김 | 袖の輪郭線が途切れています | 9 → 13 | +4 |
+| `err.sleeve-outline-edit.stale-blocked` | 소매 적용이 차단됨 | 袖の適用がブロックされました | 10 → 14 | +4 |
+| `err.sleeve-split.split-sleeve-2` | 절개선 없음 | 切替え線がありません | 6 → 10 | +4 |
+| `err.sleeve-outline-edit.plan-edit-17` | 조각 없음 | パーツがありません | 5 → 9 | +4 |
+| `err.sleeve-outline-edit.stale-line` | 소매 라인이 바뀜 | 袖のラインが変わりました | 9 → 12 | +3 |
+| `err.sleeve-split.build-closed-ring-1` | 외곽선 없음 | 輪郭線がありません | 6 → 9 | +3 |
+| `err.sleeve-s.no-r-draft` | Ⓡ 제도 결과가 없음 | Ⓡ の製図結果がありません | 11 → 13 | +2 |
+| `err.sleeve-outline-edit.apply-status-3` | 소매 기준 없음 | 袖の基準がありません | 8 → 10 | +2 |
+| `err.sleeve.invalid-input` | 입력 값을 확인하세요 | 入力値を確認してください | 11 → 12 | +1 |
+| `err.sleeve-outline-edit.mixed-or` |  또는  |  または  | 4 → 5 | +1 |
+| `err.sleeve-outline-edit.stale-reapplied` | 소매를 새로 적용함 | 袖を新しく適用しました | 10 → 11 | +1 |
