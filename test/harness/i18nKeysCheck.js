@@ -19,7 +19,9 @@ const LANGS = ["ko", "en", "ja"];
 // 아직 번역하지 않은 키(언어:키)는 allowMissing 으로 허용한다. 2a(2026-11-29): index.html 정적 글자 키는 ko 만 있다(영·일 번역 = 3단계).
 //   규칙: 번역을 끝낸 영역(DONE · 3단계에서 묶음마다 늘린다) 밖의 ko 키는 en/ja 에서 빠져도 된다 — 빠진 개수를 출력한다.
 //   3-1(2026-12-01) 화면 틀 = head · header · canvas · inspector · cut · dialog.
-const DONE = /^(head|header|canvas|inspector|cut|dialog)\./;
+//   3-2(2026-12-01) 안내 = note.* 중 2c 이전 751키. 2c 에서 생긴 92키(NOTE_2C)는 3-4 묶음에서 채운다.
+const NOTE_2C = /^note\.(cut-print\.|cut-prep\.why-|storage\.|design-layout\.|ui\.(block-status|bodice-status|sleeve-status|collar-status|design-status|pocket-status|frill-summary|frill-check|status)-)|^note\.ui\.(frill-check)$/;
+const DONE = { test: k => /^(head|header|canvas|inspector|cut|dialog|note)\./.test(k) && !NOTE_2C.test(k) };
 const allowMissing = [];
 
 function loadLocales() {
@@ -40,7 +42,7 @@ LANGS.slice(1).forEach(l => {
   const extra = keys(l).filter(k => !(k in D.ko) && !(base(k) in D.ko));
   ok(extra.length === 0, "3: " + l + " 에만 있는 키 없음" + (extra.length ? " — " + extra.join(", ") : ""));
 });
-ok(Object.keys(D.ko).filter(k => DONE.test(k)).length >= 491 && Object.keys(D.ko).filter(k => DONE.test(k)).every(k => k in D.en && k in D.ja), "1: 번역을 끝낸 영역의 키는 모두 en/ja 에 있다");
+ok(Object.keys(D.ko).filter(k => DONE.test(k)).length >= 1242 && Object.keys(D.ko).filter(k => DONE.test(k)).every(k => k in D.en && k in D.ja), "1: 번역을 끝낸 영역의 키는 모두 en/ja 에 있다");
 console.log("i18nKeysCheck: ko 키 " + keys("ko").length + "개 · allowMissing en " + allowMissing.filter(x => /^en:/.test(x)).length + " · ja " + allowMissing.filter(x => /^ja:/.test(x)).length);
 // §2
 LANGS.slice(1).forEach(l => {
@@ -53,7 +55,8 @@ ok(keys("ko").every(k => /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(base(k))), "2: 키 �
 // §2 (3단계 · 2026-12-01) 번역 값: 복수형 갈래도 같은 자리표시자 · ko 의 갈래는 en/ja 에도 · 태그 없음 · 줄 수 같음 · ko 순서 · 한글 잔여 없음
 //   한글을 남기는 곳: 언어 이름 «한국어» 버튼 · 책 이름 [패턴학교] · «…» 로 인용한 책 원문(BOOK_QUOTE — 출처 인용은 번역하지 않는다).
 const PLURAL = /_(zero|one|two|few|many|other)$/;
-const BOOK_QUOTE = ["치수는 적당하게", "적당히", "소매 아랫점 위치를 변경해서 조정", "원래 암홀 둘레에 연결", "SP 가 각지지 않도록 완만하게 수정"];
+const BOOK_QUOTE = ["치수는 적당하게", "적당히", "소매 아랫점 위치를 변경해서 조정", "원래 암홀 둘레에 연결", "SP 가 각지지 않도록 완만하게 수정",
+  "5 정도", "소매산점", "5.5 정도", "9 정도", "3.5 정도", "2 정도", "(2 정도)", "직선 쪽이 편하다", "Ⓣ 와 같이", "소매 달림 치수가 같도록", "다트 끝", "SP 가 각지지 않도록", "반소매의 변형", "각 파트로 분리할 때: WL", "칼라의 SNP와 뒤 중심"];
 LANGS.slice(1).forEach(l => {
   const ks = keys(l), src = k => D.ko[k] !== undefined ? D.ko[k] : D.ko[base(k) + "_other"] !== undefined ? D.ko[base(k) + "_other"] : D.ko[base(k)];
   const bad = ks.filter(k => holders(src(k)) !== holders(D[l][k]));

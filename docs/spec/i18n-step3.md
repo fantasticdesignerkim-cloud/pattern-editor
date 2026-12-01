@@ -499,3 +499,148 @@ title·aria·placeholder·안내 문장·대화상자는 뺐다. 글자 수라�
 | `cut.cut-view.btn-cut-widths` | 시접량 표시 | 縫い代量を表示 | 6 → 7 | +1 |
 | `cut.cut-seam-card.btn-cut-seam-close` | 닫기 | 閉じる | 2 → 3 | +1 |
 | `inspector.row-sleeve-cuff.label-1` | 커프스·트임 (P.91 ④ 덧단) | カフス・あき (P.91 ④ 剣ボロ) | 18 → 19 | +1 |
+
+## 3-2 안내 note.* (2026-12-01)
+
+- 기준 `98be096`. 앱 v2026.12.01.7 · `i18n.js ?v=`·`LOCALE_VER` 2026120107. `ko.js`·보호 파일·css 무변경.
+- `note.*` 843키 중 **751키**를 채움(en 751 · ja 751). 2c 에서 생긴 **92키**(`18296d9` 56 + `6df25e9` 36)는 지시서대로 3-4 몫. 남은 allowMissing **en 1,297 · ja 1,297**(2,048 → 1,297 = note 92 + err 1,205).
+- 복수형 갈래를 더한 키 없음. `{count}` 키(602·606 계열)는 «manual outline edits: {count}» 꼴로 피함.
+- 메뉴·버튼을 «…» 로 가리키는 말은 3-1 값과 같은 글자(«Save project» · «Finish drawing» · «Apply outline» 등).
+
+### 고른 표기(3-1 에 더해)
+
+칼라 밴드·밴드 = collar stand / 台衿 · 위 칼라 = top collar / 羽根衿 · 칼라 달림선 = attachment line / 付け線 · 꺾임선 = roll line / 折り返し線 · 이음선 = seam line / 切替え線(패턴선 역할 «절개선» style line 과 en 만 다름) · 다트 이동 dart transfer / ダーツ移動 · 목옆점 = SNP.
+
+### 쓴 «확인 필요» 후보
+
+17 팔꿈치선(EL 그대로) · 21 소매통 · 24 소매 밑선 · 30 앞 AH 다트 · 31 옆 다트 · 32 목 다트 · 33 다트이동 · 45 이음선(seam line / 切替え線) · 46 절개·벌림 · 47 달림선 · 48 꺾임선(roll line) · 51 위 칼라(top collar / 羽根衿) · 53 셔츠 칼라(シャツカラー) · 58 여밈(closure) · 69 페플럼 · 70 후드 · 71 래글런·돌먼(ラグラン·ドルマン) · 77 재단 수량(cut quantity / 裁断枚数) — 모두 후보.
+
+### 새 용어 표 (형건님 승인 전 · «쓴 키 수»는 그 말이 든 ko 키를 글자로 센 값)
+
+| 한국어 | en 제안 | ja 제안 | 쓴 키 수 | 근거 |
+|---|---|---|---|---|
+| 김님(확정·승인·지시) | Kim | キム氏 | 15 | 사람 이름 · «확정» = confirmed by / 確定 |
+| 처리 방법(닫는다 · 벌린다) | method (close · spread) | 処理方法(閉じる・開く) | 32 | 책 방법 이름 |
+| 기준점을 잡고 잘라서 벌린다 · 평행으로 잘라서 벌린다 | slash and spread from a pivot point · slash and spread parallel | 基準点を決めて切り開く · 平行に切り開く | 32 안 | 책 방법 이름 · 용어집 46 |
+| 맞댄다 · 맞대면서 벌린다 · 2곳 이상 맞댄다 | butt · butt while spreading · butt at 2 or more places | 突き合わせる · 突き合わせながら開く · 2か所以上突き合わせる | 27 | join 은 «합류»에 이미 씀 |
+| 기준점(벌림·회전) | pivot point | 基準点 | 18 | 길이 측정 기준점은 reference point |
+| 쐐기 · 틈 | wedge · gap | くさび · すき間 | 7 · 19 | 표준 낱말 |
+| 박시 라인 · 셰이프트 라인 | boxy line · shaped line | ボクシーライン · シェイプトライン | 9 · 2 | 책 라인 이름 |
+| 칼라 허리 | stand height / stand | 衿腰 | 16 | 칼라 밴드(台衿)와 다른 뜻 |
+| 누임 | tilt | 寝かし | 7 | 테일러드 제도 |
+| 깃아귀 | collar notch | 衿のきざみ | 3 | 너치(notch)와 나눔 |
+| 꺾임 끝 | roll line end | 折り返し止まり | 1 | 용어집 48 에서 |
+| 앞 윗끝 물림 | front top setback | 前上端の控え | 5 | 자리표시자 이름 {setback} |
+| 앞 중심 올림 · 앞끝 | center front rise · front end/edge | 前中心の上げ · 前端 | 10 | 앞 값은 3-1 |
+| 리본 · 칼라 달림 끝 | ribbon · collar attachment end | リボン · 衿付け止まり | 7 | 표준 낱말 |
+| 플랫 · 세일러 · 보 · 윙 · 테일러드 · 숄 · 오픈 · 프릴 칼라 | flat · sailor · bow · wing · tailored · shawl · open · frill collar | フラット · セーラー · ボー · ウイング · テーラード · ショール · オープン · フリルカラー | 55 | 표준 종류 이름 |
+| 타이트 · 퍼프 · 캡 · 프렌치 · 기모노 · 턱트 소매 | tight · puff · cap · French · kimono · tucked sleeve | タイト · パフ · キャップ · フレンチ · キモノ · タックトスリーブ | 35 안 | 표준 종류 이름 |
+| 한 장 소매 · 두 장 소매 | one-piece · two-piece sleeve | 1枚袖 · 2枚袖 | 11 | 표준 낱말 |
+| 몸판 일체형 | cut in one with the bodice | 身頃続き | 9 | 표준 표현 |
+| 덧천 | gusset | まち | 5 | 표준 낱말 |
+| 덧댐 · 파임 | added paper · hollow | 足し紙 · えぐれ | 6 | 종이 작업 말 |
+| 다트 다리 · 다트 입구 · 다트 끝 | dart leg · dart opening · dart point | ダーツ線 · ダーツ口 · ダーツ止まり | 9 · 6 · 11 | 표준 낱말 |
+| 반폭 | half width | 半幅 | 3 | 표준 낱말 |
+| 파생 몸판 · 파생 외곽선 | derived bodice · derived outline | 派生身頃 · 派生輪郭線 | 13 | 앱 말 |
+| 관리선 · 대체선 | control line · replacement line | 管理線 · 置き換え線 | 6 · 여럿 | 앱 말 |
+| 강체 · 감사용 · 권위값 · 산식 · 관찰값 | rigid · for audit · authoritative · formula · observed value | 剛体 · 監査用 · 正とする値 · 算式 · 観察値 | 5 · 9 · 11 · 6 · 4 | 앱 기록 말 |
+| 봉제 상태 · 봉제 길이 · 봉제 암홀 | sewn state · sewn length · sewn armhole | 縫製状態 · 縫製の長さ · 縫製袖ぐり | 15 | 3-1 «봉제» sewn / 縫製 |
+| 화면 검토용 시안 | option for on-screen review | 画面確認用の試案 | 18 | 3-1 시안 option / 試案 |
+| 팔구멍 · 컷온 · 흡착 · 다트 예산 | arm opening · cut-on · snap · budget | 腕の開き口 · 裁ち出し · スナップ · 予算 | 2 · 1 · 1 · 1 | 표준 낱말 |
+| 중심 솔기 | center seam | 中心の縫い目 | 4 | 표준 낱말 |
+
+### 애매해서 원문으로 둔 것 (3-1 규칙 그대로 · 형건님 결정)
+
+- 책 원문 인용 «5 정도» · «2 정도» · «(2 정도)» · «3.5 정도» · «5.5 정도» · «9 정도» · «직선 쪽이 편하다» · «치수는 적당하게» · «Ⓣ 와 같이» · «소매 달림 치수가 같도록» · «다트 끝» · «SP 가 각지지 않도록» · «소매산점» · «각 파트로 분리할 때: WL» · «칼라의 SNP와 뒤 중심» · 장 이름 «반소매의 변형» 은 en/ja 안에 한국어 그대로. 책 이름 [패턴학교]·『パターン製作の基礎』·쪽수도 그대로. 라인 이름·방법 이름·형(A형 → type A)은 번역.
+- 앱이 정한 말을 가리키는 «어깨 요크» · «교차점 아래 길이 같음» 은 번역.
+
+### 검사
+
+- `i18nKeysCheck` 75(`DONE` = 3-1 영역 + note, 단 2c 92키 제외 · `BOOK_QUOTE` 에 위 인용 15개) · `i18nMsgCheck` 38 · `i18nSavedBytesCheck` 29 · `i18nErrCheck` 33 · `i18nLogicTextCheck` 19 · `appleUiCheck` 39 · `cutDxfCheck` 52 × none/ko/en/ja(DXF 3종 바이트 같음) · `cutPrintCheck` 73(ko).
+- `i18nSavedBytesCheck` 첫 실행은 ja 덤프 자식 프로세스가 SIGSEGV(node 충돌)로 실패, 코드를 바꾸지 않고 다시 돌려 29 통과.
+- `I18N_LANG=en/ja cutPrintCheck` 는 §5 에서 1 실패: §2b 가 언어를 바꿔 놓아 시작 때(en) 만든 조각 사본과 끝(ko)의 화면용 `note` 글자가 달라서다(en 에서 확인: 완료 hash · 저장 그래프 · working 은 같다). 이 검사를 그 언어로 시작하는 것은 묶음 확인 항목이 아니라 고치지 않았다.
+- 하지 않은 것: 전체 runAll · 브라우저(화면 넘침·잘림) — 3-4.
+
+### 남은 문제
+
+- `bodicePresets` 55 · `collarPresets` 105 · `sleevePresets` 37 자리는 파일을 읽을 때 `t()` 를 부른다(`i18n-step2b-2.md` 에 적힌 기존 한계). en/ja 사전은 따로 늦게 실려서, 값을 채워도 시작 화면에서 한국어로 남거나 불러온 순서에 따라 달라질 수 있다(브라우저에서 보지 않음). 사전이 아니라 앱 코드 문제라 이번 묶음에서 고치지 않았다.
+
+### 긴 문구 (버튼·선택 목록에 쓰는 짧은 키 51개 중 ko 보다 긴 것 · 글자 수 · 차이 순)
+
+ko 26자 이하인 칼라·소매 프리셋 이름과 `note.ui` 버튼 글자를 골랐다(안내 문장·사유 제외 · 화면에서 잰 것이 아님).
+
+#### en (51)
+
+| 키 | ko | en | 글자 수 | 차이 |
+|---|---|---|---|---|
+| `note.collar-presets.note-3` | 몸판 연장형 — 별도 설계 필요 | Bodice extension type — needs a separate design | 17 → 47 | +30 |
+| `note.collar-presets.note-8` | E · 몸판 앞끝까지 연장 | E · Extended to the bodice front edge | 14 → 37 | +23 |
+| `note.collar-presets.note-9` | F · 넓힌 목선·잘라서 벌림 | F · Widened neckline · slash and spread | 16 → 39 | +23 |
+| `note.ui.btn-start-title` | 완료본 v{version}으로 디자인 시작 | Start design with completed version v{version} | 23 → 46 | +23 |
+| `note.collar-presets.note-5` | B · 달림선 수평 | B · Attachment line horizontal | 10 → 30 | +20 |
+| `note.collar-presets.note-13` | K · 앞 달림선 곡선 반대 | K · Front attachment curve reversed | 15 → 35 | +20 |
+| `note.collar-presets.note-18` | S · 몸판에 직접 · 어깨 맞댐 | S · On the bodice · butted at shoulder | 18 → 38 | +20 |
+| `note.collar-presets.note-2` | 제도 구조 미확정 | Drafting structure undecided | 9 → 28 | +19 |
+| `note.ui.btn-start-title-continue` | 원형 v{version} 디자인 계속 | Continue the design of block v{version} | 20 → 39 | +19 |
+| `note.collar-presets.note-14` | L · 오픈 칼라(몸판 연동) | L · Open collar (linked to bodice) | 16 → 34 | +18 |
+| `note.collar-presets.note-1` | 제도 기준 미확정 | Drafting basis undecided | 9 → 24 | +15 |
+| `note.collar-presets.note-19` | T · 어깨선 3.5 겹침 | T · Shoulder line overlap 3.5 | 14 → 29 | +15 |
+| `note.collar-presets.note-20` | U · FNP 12 내림 · 어깨 폭 10 | U · FNP lowered 12 · shoulder width 10 | 23 → 38 | +15 |
+| `note.collar-presets.note-21` | V · FNP 12 내림 · 어깨 폭 7 | V · FNP lowered 12 · shoulder width 7 | 22 → 37 | +15 |
+| `note.collar-presets.note-22` | W · FNP 22 내림 · 어깨 폭 10 | W · FNP lowered 22 · shoulder width 10 | 23 → 38 | +15 |
+| `note.collar-presets.note-27` | a · 직사각형 · 목둘레 1배 개더 | a · Rectangle · gathers 1× neckline | 20 → 35 | +15 |
+| `note.ui.btn-collar-body-edit` | 본체 선 편집 켜기 | Turn on body line editing | 10 → 25 | +15 |
+| `note.collar-presets.note-31` | e · 중심에 덧천을 끼운다 | e · Gusset inserted at center | 15 → 29 | +14 |
+| `note.ui.btn-collar-band` | 밴드 적용 | Apply collar stand | 5 → 18 | +13 |
+| `note.collar-presets.note-23` | X · 칼라 폭 3 · 리본 45 | X · Collar width 3 · ribbon 45 | 18 → 30 | +12 |
+| `note.collar-presets.note-24` | Y · 칼라 폭 7 · 리본 60 | Y · Collar width 7 · ribbon 60 | 18 → 30 | +12 |
+| `note.collar-presets.note-25` | Z · 칼라 폭 15 · 리본 75 | Z · Collar width 15 · ribbon 75 | 19 → 31 | +12 |
+| `note.ui.session-only` | 세션 전용 | This session only | 5 → 17 | +12 |
+| `note.collar-presets.note-4` | A · 앞 중심 올림 1cm | A · Center front rise 1cm | 15 → 25 | +10 |
+| `note.collar-presets.note-6` | C · 앞 중심 올림 3cm | C · Center front rise 3cm | 15 → 25 | +10 |
+| `note.collar-presets.note-7` | D · 앞 중심 올림 8.5cm | D · Center front rise 8.5cm | 17 → 27 | +10 |
+| `note.ui.dart-end` | 다트 이동 종료 | Stop dart transfer | 8 → 18 | +10 |
+| `note.collar-presets.note-17` | P · 밴드 폭 5 · 올림 3 | P · Stand width 5 · rise 3 | 17 → 26 | +9 |
+| `note.collar-presets.note-28` | b · 목둘레선 · 6분할 플레어 | b · Neckline · 6-part flare | 18 → 27 | +9 |
+| `note.collar-presets.note-32` | i · 칼라 허리 1 · 누임 6 | i · Stand height 1 · tilt 6 | 18 → 27 | +9 |
+| `note.collar-presets.note-33` | j · 칼라 허리 3 · 누임 2.5 | j · Stand height 3 · tilt 2.5 | 20 → 29 | +9 |
+| `note.collar-presets.note-34` | k · 칼라 허리 1 · 누임 6 | k · Stand height 1 · tilt 6 | 18 → 27 | +9 |
+| `note.sleeve-presets.note-11` | 반소매 | Short sleeve | 3 → 12 | +9 |
+| `note.ui.btn-complete-again` | 다시 완료 | Complete again | 5 → 14 | +9 |
+| `note.ui.btn-design-continue` | 디자인 계속 | Continue design | 6 → 15 | +9 |
+| `note.sleeve-presets.note-17` | 돌먼 소매 | Dolman sleeve | 5 → 13 | +8 |
+| `note.collar-presets.pending-short-1` | 준비 중 | Coming soon | 4 → 11 | +7 |
+| `note.collar-presets.note-10` | H · 칼라 허리 1cm | H · Stand height 1cm | 13 → 20 | +7 |
+| `note.collar-presets.note-11` | I · 칼라 허리 2cm | I · Stand height 2cm | 13 → 20 | +7 |
+| `note.collar-presets.note-12` | J · 칼라 허리 4cm | J · Stand height 4cm | 13 → 20 | +7 |
+| `note.collar-presets.note-26` | 프릴 칼라 | Frill collar | 5 → 12 | +7 |
+| `note.sleeve-presets.note-5` | 턱 소매 | Tuck sleeve | 4 → 11 | +7 |
+| `note.sleeve-presets.note-19` | 셔츠 소매 | Shirt sleeve | 5 → 12 | +7 |
+| `note.sleeve-presets.note-21` | 래글런 소매 | Raglan sleeve | 6 → 13 | +7 |
+| `note.sleeve-presets.note-23` | 기모노 소매 | Kimono sleeve | 6 → 13 | +7 |
+| `note.collar-presets.note-29` | c · V넥 22 · 플레어 | c · V-neck 22 · flare | 15 → 21 | +6 |
+| `note.sleeve-presets.note-1` | 타이트 소매 | Tight sleeve | 6 → 12 | +6 |
+| `note.sleeve-presets.note-3` | 플레어 소매 | Flare sleeve | 6 → 12 | +6 |
+| `note.sleeve-presets.note-7` | 퍼프 소매 | Puff sleeve | 5 → 11 | +6 |
+| `note.collar-presets.note-15` | M · 올림 1 · 간격 3 | M · Rise 1 · gap 3 | 15 → 18 | +3 |
+| `note.collar-presets.note-16` | N · 올림 3 · 간격 7 | N · Rise 3 · gap 7 | 15 → 18 | +3 |
+
+#### ja (15)
+
+| 키 | ko | ja | 글자 수 | 차이 |
+|---|---|---|---|---|
+| `note.sleeve-presets.note-5` | 턱 소매 | タックスリーブ | 4 → 7 | +3 |
+| `note.sleeve-presets.note-17` | 돌먼 소매 | ドルマンスリーブ | 5 → 8 | +3 |
+| `note.ui.btn-start-title-continue` | 원형 v{version} 디자인 계속 | 原型 v{version} のデザインを続ける | 20 → 23 | +3 |
+| `note.collar-presets.note-29` | c · V넥 22 · 플레어 | c · Vネック 22 · フレア | 15 → 17 | +2 |
+| `note.sleeve-presets.note-19` | 셔츠 소매 | シャツスリーブ | 5 → 7 | +2 |
+| `note.sleeve-presets.note-21` | 래글런 소매 | ラグランスリーブ | 6 → 8 | +2 |
+| `note.ui.session-only` | 세션 전용 | セッション限定 | 5 → 7 | +2 |
+| `note.ui.btn-design-continue` | 디자인 계속 | デザインを続ける | 6 → 8 | +2 |
+| `note.collar-presets.note-14` | L · 오픈 칼라(몸판 연동) | L · オープンカラー(身頃連動) | 16 → 17 | +1 |
+| `note.collar-presets.note-18` | S · 몸판에 직접 · 어깨 맞댐 | S · 身頃に直接 · 肩で突き合わせ | 18 → 19 | +1 |
+| `note.collar-presets.note-26` | 프릴 칼라 | フリルカラー | 5 → 6 | +1 |
+| `note.sleeve-presets.note-1` | 타이트 소매 | タイトスリーブ | 6 → 7 | +1 |
+| `note.sleeve-presets.note-3` | 플레어 소매 | フレアスリーブ | 6 → 7 | +1 |
+| `note.sleeve-presets.note-7` | 퍼프 소매 | パフスリーブ | 5 → 6 | +1 |
+| `note.sleeve-presets.note-23` | 기모노 소매 | キモノスリーブ | 6 → 7 | +1 |
