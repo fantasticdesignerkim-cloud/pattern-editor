@@ -35,7 +35,7 @@
 
 ### 새 용어 표 («쓴 키 수»는 그 말이 든 ko 키를 글자로 센 값)
 
-형건님 검토(2026-12-01): 아래 표 = 고친 뒤의 값. 승인 45줄 · 보류 3줄(소매 경사 · 해제 곡선 · 목점). 목점은 형건님 지시가 SNP 이지만, 화면의 두 키(첫 단추·끝 단추)는 앞중심선 위 목점(`designButtons.frameFromPlacket` · FNP)에서 재므로 값을 바꾸지 않고 다시 확인을 기다린다. 앱 v2026.12.01.5 · `i18n.js ?v=`·`LOCALE_VER` 2026120105.
+형건님 검토(2026-12-01): 아래 표 = 고친 뒤의 값. 승인 46줄 · 보류 2줄(소매 경사 · 해제 곡선). 목점은 첫 단추·끝 단추 두 키가 앞중심선 위 목점(`designButtons.frameFromPlacket`)에서 재므로 형건님 결정으로 FNP. 앱 v2026.12.01.6 · `i18n.js ?v=`·`LOCALE_VER` 2026120106.
 
 | 한국어 | en 제안 | ja 제안 | 쓴 키 수 | 근거 |
 |---|---|---|---|---|
@@ -45,7 +45,7 @@
 | 덧단(소매 트임) | placket | 剣ボロ | 5 | 용어집 56 메모: 앞여밈 前立て 와 다른 부품 |
 | 목너비 | neck width | 衿ぐり幅 | 1 | 표준 낱말 조합(출처 미확인) |
 | 앞목·뒤목 깊이 | front/back neck depth | 前/後ろ衿ぐりの深さ | 2 | 표준 낱말 조합(출처 미확인) |
-| 목점 | neck point | ネックポイント | 2 | 표준 낱말 조합(출처 미확인) |
+| 목점(첫·끝 단추 — 앞중심) | front neck point (FNP) | フロントネックポイント(FNP) | 2 | 표준 낱말 조합(출처 미확인) |
 | 엉덩이 길이 | hip length | 腰丈 | 1 | 허리선~엉덩이선 |
 | 손목 둘레 | wrist circumference | 手首回り | 1 | 표준 낱말 조합(출처 미확인) |
 | 손바닥 둘레 | palm circumference | 手のひら回り | 3 | 표준 낱말 조합(출처 미확인) |
@@ -116,8 +116,10 @@ title·aria·placeholder·안내 문장·대화상자는 뺐다. 글자 수라�
 | `inspector.row-sleeve-x.span-2` | 구현 관례 (책에 수치 없음 · 수정 가능 시안값) | App convention (no value in the book · editable option values) | 28 → 62 | +34 |
 | `inspector.insp.inp-pocket-fold-label` | 입구 접어박기 (cm · 앱 초깃값, 교재 수치 아님) | Opening fold-and-stitch (cm · app default, not a textbook value) | 30 → 64 | +34 |
 | `inspector.insp.inp-pocket-tip-label` | 밑각 (cm · 옆 수직선 끝~맨아래 중심) | Bottom point (cm · end of vertical side ~ bottom center) | 24 → 56 | +32 |
+| `inspector.insp.inp-button-start-label` | 첫 단추 (목점에서 cm) | First button (cm from front neck point (FNP)) | 14 → 45 | +31 |
 | `inspector.row-sleeve-u.inp-sleeve-u-front-star1-label` | 앞 암홀 접점1 위치 (암홀 호 비율) | Front armhole contact 1 position (armhole arc ratio) | 21 → 52 | +31 |
 | `inspector.row-sleeve-u.inp-sleeve-u-front-star2-label` | 앞 암홀 접점2 위치 (암홀 호 비율) | Front armhole contact 2 position (armhole arc ratio) | 21 → 52 | +31 |
+| `inspector.insp.inp-button-end-label` | 끝 단추 (목점에서 cm) | Last button (cm from front neck point (FNP)) | 14 → 44 | +30 |
 | `inspector.row-sleeve-v.span-2` | 이번 확정 시안 설정값 (일반 공식 아님) | Settings of this final option (not a general formula) | 23 → 53 | +30 |
 | `inspector.row-sleeve-u.inp-sleeve-u-back-star-label` | 뒤 암홀 접점 위치 (암홀 호 비율) | Back armhole contact position (armhole arc ratio) | 20 → 49 | +29 |
 | `inspector.row-sleeve-v.inp-sleeve-v-front-lower-join-cm-label` | 앞 암홀 합류 (암홀 아랫점 위, cm) | Front armhole join (above armhole bottom point, cm) | 22 → 51 | +29 |
@@ -147,7 +149,6 @@ title·aria·placeholder·안내 문장·대화상자는 뺐다. 글자 수라�
 | `inspector.row-sleeve-t.inp-sleeve-t-front-star1-label` | 앞 ★1 위치 (암홀 호 비율) | Front ★1 position (armhole arc ratio) | 17 → 37 | +20 |
 | `inspector.row-sleeve-t.inp-sleeve-t-front-star2-label` | 앞 ★2 위치 (암홀 호 비율) | Front ★2 position (armhole arc ratio) | 17 → 37 | +20 |
 | `inspector.insp.inp-pocket-cx-label` | 앞중심에서 주머니 가운데까지 (cm · 앱 초깃값) | Center front to pocket center (cm · app default) | 28 → 48 | +20 |
-| `inspector.insp.inp-button-start-label` | 첫 단추 (목점에서 cm) | First button (cm from neck point) | 14 → 33 | +19 |
 | `inspector.row-sleeve-s.inp-sleeve-s-cap-gather-side-cm-label` | 띠 바깥 개더 범위 각 (cm) | Gather range outside band, each (cm) | 17 → 36 | +19 |
 | `inspector.row-sleeve-t.inp-sleeve-t-front-slope-drop-cm-label` | 경사 직각 앞 (cm) | Slope perpendicular, front (cm) | 12 → 31 | +19 |
 | `inspector.row-sleeve-t.inp-sleeve-t-cap-height-ratio-label` | 소매산 높이 (평균 어깨 길이 ×) | Cap height (average shoulder length ×) | 19 → 38 | +19 |
@@ -157,7 +158,6 @@ title·aria·placeholder·안내 문장·대화상자는 뺐다. 글자 수라�
 | `inspector.row-sleeve-v.inp-sleeve-v-cuff-fair-cm-label` | 다듬기 — 소맷부리 모서리 (cm) | Smoothing — sleeve opening corner (cm) | 19 → 38 | +19 |
 | `inspector.insp.inp-collar-body-projection-label` | 칼라 앞끝 돌출 (cm) | Collar front end projection (cm) | 13 → 32 | +19 |
 | `cut.cut-view.cut-defaults` | 기본 시접 1cm · 골선 0cm | Default seam allowance 1cm · fold 0cm | 18 → 37 | +19 |
-| `inspector.insp.inp-button-end-label` | 끝 단추 (목점에서 cm) | Last button (cm from neck point) | 14 → 32 | +18 |
 | `inspector.row-sleeve-palm.inp-sleeve-palm-label` | 손바닥 둘레 (cm, 선택) | Palm circumference (cm, optional) | 15 → 33 | +18 |
 | `inspector.row-sleeve-upper-arm.inp-sleeve-upper-arm-label` | 위팔 둘레 (cm) | Upper arm circumference (cm) | 10 → 28 | +18 |
 | `inspector.row-sleeve-r.inp-sleeve-r-cap-handle-label` | 소매산 부푼 정도 (핸들 × 현) | Sleeve cap fullness (handle × chord) | 18 → 36 | +18 |
@@ -400,8 +400,8 @@ title·aria·placeholder·안내 문장·대화상자는 뺐다. 글자 수라�
 
 | 키 | ko | ja | 글자 수 | 차이 |
 |---|---|---|---|---|
-| `inspector.insp.inp-button-start-label` | 첫 단추 (목점에서 cm) | 第1ボタン (ネックポイントから cm) | 14 → 20 | +6 |
-| `inspector.insp.inp-button-end-label` | 끝 단추 (목점에서 cm) | 最終ボタン (ネックポイントから cm) | 14 → 20 | +6 |
+| `inspector.insp.inp-button-start-label` | 첫 단추 (목점에서 cm) | 第1ボタン (フロントネックポイント(FNP)から cm) | 14 → 29 | +15 |
+| `inspector.insp.inp-button-end-label` | 끝 단추 (목점에서 cm) | 最終ボタン (フロントネックポイント(FNP)から cm) | 14 → 29 | +15 |
 | `canvas.line-quick-bar.line-quick-boundary` | 외곽 대체 미리보기 | 輪郭線の置き換えをプレビュー | 10 → 14 | +4 |
 | `header.menu-view.chk-dart-waist-label` | 허리다트 | ウエストダーツ | 4 → 7 | +3 |
 | `header.project-open-confirm.btn-cancel-open-project` | 취소 | キャンセル | 2 → 5 | +3 |
