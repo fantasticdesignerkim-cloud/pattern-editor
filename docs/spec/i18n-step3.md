@@ -792,3 +792,105 @@ en 과 **같은 원인**. 둘 다 §5 한 건만 실패(72/73)하고, 시작 때
 - **`ab1461e` 와 바이트 비교**: 같은 컴퓨터에서 고치기 전에 뽑은 값과 DXF 3종 × none/ko/en/ja 12개 · 인쇄 HTML(기본 · 여백 7/겹침 20 · 안내 ko/en/ja) · `projectFileCheck` 덤프 ko/en/ja 가 전부 같음. `i18nSavedBytesCheck` 29.
 - 프리셋·ui·i18n 을 쓰는 검사 130개(`*Check.js`) 전부 통과. 전체 runAll 은 돌리지 않음(3-4).
 - 브라우저(격리 `127.0.0.1:8437` · localStorage 시작·끝 0키 · 콘솔 오류 0): 원형 → 디자인 시작 → 플레어 라인 · 소매 Ⓙ · 스탠드 칼라 · 후드 e(보류)를 고르고 ko → en → ja → ko. 선택값 그대로, 글자 따라옴, ko 로 돌아오면 처음과 같음. 저장 언어 en 으로 새로 열어도 en.
+
+## 3-4a 남은 err.* 와 2c 키 (2026-12-01 · 토큰 경고로 여기서 끊음)
+
+- 기준 `4ee7ca2`. 앱 v2026.12.01.12 · `i18n.js ?v=`·`LOCALE_VER`·`designLineTool.js ?v=` 2026120112. `ko.js`·보호 파일·css·요소 id·핸들러 무변경.
+- 채운 키: **en 928 · ja 928**(err.* 836 + 2c note 92 — 지시의 92 는 2c 키만 센 수). 더한 복수형 0. 남은 allowMissing **en 0 · ja 0**(928 → 0). `i18nKeysCheck` 의 `DONE` = 모든 키.
+- `designLineTool`: `err.design-line-tool.side-seam-labels-1` 의 `{josa}`(와/과)를 ko 화면에서만 넣는다(en/ja 는 빈 글자). 저장하지 않는 화면 글자.
+- `cutDxfCheck` 의 2 검사가 en/ja 화면 알림을 한국어로만 찾던 것을 세 언어로 찾게 고침(DXF 바이트 검사는 그대로).
+- 종이에 한국어로 고정된 «수량 미정»·«식서 보류»·«식서 미정»은 en/ja 안내에서도 종이 글자를 그대로 쓰고 괄호에 뜻을 붙임(`BOOK_QUOTE` 에 더함).
+- 용어집(커밋하지 않음): 50번 en 칸 = collar band · J절에 칼라 밴드 줄을 더하고 «같은 말이 된다» 메모를 고침.
+- 쓴 «확인 필요» 후보: 23 sleeve opening circumference / 袖口回り · 30 armhole dart / AHダーツ · 45 style line / 切替え線 · 46 slash · spread / 切り開き · 47 attachment line / 付け線 · 48 roll line / 折り返し線 · 51 top collar / 羽根衿 · 69 peplum / ペプラム · 70 hood / フード.
+
+### 새 용어 표 (제안 · 형건님 승인 전 · «키 수»는 이 묶음 ko 키에서 글자로 센 값)
+
+| 한국어 | en 제안 | ja 제안 | 키 수 | 근거 |
+|---|---|---|---|---|
+| 옆선 자석 · 자석 | side seam magnet · magnet | 脇線マグネット | 5 | 앱 기능 이름 · 낱말 그대로 |
+| 스냅 · 붙음 | snap | スナップ · 吸着 | 3 | 화면 조작 말 |
+| 접는선 | fold line | 折り線 | 4 | 골(fold · わ)과 구별 |
+| 앞단 | front edge | 前端 | 10 | 3-2 값 그대로(같은 키 1개) |
+| 가위집 | snip | 切り込み | 2 | 출처 미확인 |
+| 박음 칸(덧단) | stitching box | 縫い枠 | 1 | 출처 미확인 |
+| 시접선 | seam allowance line | 縫い代線 | 12 | 용어집 35 + 선 |
+| 옆허리 다트 | side waist dart | 脇ウエストダーツ | 8 | 용어집 11 · 29 조합 |
+| 기준판 | reference side | 基準側 | 4 | 앞·뒤 중 고정하는 쪽 |
+| 다트 정리 · 입구 정리 | dart finish · opening finish | ダーツの整理 · ダーツ口の整理 | 4 | 3-2 값 그대로 |
+| 좌우 한 쌍 | left/right pair | 左右1組 | 6 | 3-2 값 그대로 |
+| 외곽 검사 | outline check | 輪郭線の検査 | 3 | 검사 = check |
+| 서명(설정의) | signature | 署名 | 4 | 공학 낱말 |
+| 무결성 | integrity | 整合性 | 2 | 공학 낱말 |
+| 오목 모서리 · 내각 | concave corner · interior angle | くぼんだ角 · 内角 | 4 | 기하 낱말 |
+| 몸판 탭의 여밈(완료 몸판) | closure | 打合せ | 24 | 3-2 값 그대로 |
+| 윗변 · 뒤 위 모서리(후드) | top edge · back top corner | 上辺 · 後ろ上の角 | 2 | 출처 미확인 |
+| 재단 길이(개더용) | cut length | 裁断の長さ | 1 | 출처 미확인 |
+| 외곽 처짐 | outer edge sag | 輪郭線の下がり | 1 | 외곽 휨(bow · 反り)과 구별 |
+| 칼라 끝 밑변 · 앞변 | collar point base · front edge | 衿先の底辺 · 前辺 | 2 | 윙 칼라 끝 삼각형 |
+| V선 휨 | V line bow | V 線の反り | 1 | 3-1 휨 bow |
+| 목점(칼라 제도) | neck point | ネックポイント | 3 | 3-1 은 앞중심 목점 = FNP |
+| 달림변(프릴) | attachment edge | 付け辺 | 1 | 달림선과 구별 |
+| 저장 이력 · 원문 | save history · original | 保存履歴 · 元の内容 | 2 | 앱 저장 말 |
+
+### 검사
+
+- `4ee7ca2` 와 바이트: 고치기 전에 뽑은 값과 DXF 3종 × none/ko/en/ja · 인쇄 HTML(`cutPrintCheck` 출력) · ko 저장 덤프가 전부 같음. en/ja 덤프는 `cut.print`(«확인할 것» 목록 · `i18nSavedBytesCheck` 가 목록 밖 같음을 확인)와 `cut.screenWhy`(화면 사유)만 다름.
+- `i18nKeysCheck` 75 · `i18nMsgCheck` 38 · `i18nSavedBytesCheck` 29 · `i18nErrCheck` 33 · `i18nLogicTextCheck` 19 · `i18nPresetCheck` 32 · `appleUiCheck` 39 · `cutPrintCheck` 73 · `cutPrepIntegrationCheck` 64 · `designLineToolCheck` 165 · `sideSeamMagnetCheck` 102 · `cutDxfCheck` 52 × none/ko/en/ja.
+- 하지 않은 것(3-4b): 프리셋 글자를 키로 옮기기 · 전체 runAll 168 · 브라우저(en/ja 넘침, 실제 인쇄 창, 저장 알림 창, 프릴 외 칼라 안내).
+
+### 3-4b 에서 이어 할 것
+
+- 프리셋 남은 한국어: 세 파일의 이름·입력 이름·보류 사유가 든 줄 약 370(`grep` 기준 · 수치 이름 `label` 포함), `ui.js` 의 «준비 중» 4곳(483·501·512·1867·1880 줄 부근)·«적용 가능» 3007·«카라 없음» 2968·3003·3728·4048·4468, `collarPresets` `reference.structure` 등과 `blockedBy`.
+- 주의: `ui.js` 1339·1481·1493 은 `f.label` 을 `i18n.ko("err.ui.read-sleeve-t-inputs-*")` 에 넣는다 — 저장되는 글자인지 먼저 확인하고, 저장되면 ko 이름을 넘겨야 한다.
+- `designLineTool` 의 `EDGE_KO`·앞/뒤 이름, `cutPrep` 의 `DART_MODE_LABEL` 등 파일 안 한국어 이름은 en/ja 문구 안에 그대로 끼어든다(이 묶음 범위 밖).
+
+### 긴 문구 (ko 8자 이하 키 중 ko 보다 긴 것 · 글자 수 · 화면에서 잰 것이 아님)
+
+| 키 | ko | en | 글자 수 | ja | 글자 수 |
+|---|---|---|---|---|---|
+| `err.ui.no-stand` | 밴드 적용 필요 | Collar band needs to be applied | 8 → 31 | 台衿の適用が必要 | 8 → 8 |
+| `err.design-line-tool.seam-fit-gate-1` | 외곽 합성 불가 | The outline cannot be composed | 8 → 30 | 輪郭線を合成できません | 8 → 11 |
+| `err.cut-prep.unfold-of-3` | 시접 미완 | Seam allowance incomplete | 5 → 25 | 縫い代が未完成 | 5 → 7 |
+| `err.design-line-tool.check-part-3` | 폐곡선 미연결 | Closed curve not connected | 7 → 26 | 閉曲線が未接続 | 7 → 7 |
+| `err.ui.ease-unmeasured` | 이세 측정 불가 | The ease cannot be measured | 8 → 27 | いせを測定できません | 8 → 10 |
+| `err.ui.no-collar` | 칼라 적용 필요 | Collar needs to be applied | 8 → 26 | 衿の適用が必要 | 8 → 7 |
+| `err.ui.invalid-side-shape` | 옆선 형태 확인 | Check the side seam shape | 8 → 25 | 脇線の形を確認 | 8 → 7 |
+| `err.design-line-tool.do-reflect-to-bodice-2` | 대체선 아님 | Not a replacement line | 6 → 22 | 置き換え線ではありません | 6 → 12 |
+| `err.ui.no-bodice-2` | 몸판 완료 필요 | Bodice completion needed | 8 → 24 | 身頃の完了が必要 | 8 → 8 |
+| `err.ui.invalid-overlap` | 여밈 값 확인 | Check the closure value | 7 → 23 | 打合せの値を確認 | 7 → 8 |
+| `err.ui.degenerate-area` | 형상이 퇴화됨 | The shape is degenerate | 7 → 23 | 形が退化しています | 7 → 9 |
+| `err.ui.no-hood` | 후드 적용 필요 | Hood needs to be applied | 8 → 24 | フードの適用が必要 | 8 → 9 |
+| `err.ui.no-sleeve-4` | 소매 완료 필요 | Sleeve completion needed | 8 → 24 | 袖の完了が必要 | 8 → 7 |
+| `err.cut-prep.notch-line-1` | 변을 찾지 못함 | The edge was not found | 8 → 22 | 辺が見つかりません | 8 → 9 |
+| `err.design-line-tool.check-part-2` | 연속성 끊김 | Continuity is broken | 6 → 20 | 連続性が途切れています | 6 → 11 |
+| `err.design-line-tool.replace-arc-on-ring-2` | 결과 방향 오류 | Result direction error | 8 → 22 | 結果の方向エラー | 8 → 8 |
+| `err.design-line-tool.boundary-plan-1` | 대체선 없음 | No replacement line | 6 → 19 | 置き換え線がありません | 6 → 11 |
+| `err.ui.unmeasured` | 측정 불가 | Cannot be measured | 5 → 18 | 測定不可 | 5 → 4 |
+| `err.design-line-tool.check-part-1` | 세그먼트 부족 | Not enough segments | 7 → 19 | セグメント不足 | 7 → 7 |
+| `err.design-line-tool.check-part-4` | 자기 교차 | Self-intersection | 5 → 17 | 自己交差 | 5 → 4 |
+| `err.design-line-tool.split-ring-by-cut-9` | 파트 방향 오류 | Part direction error | 8 → 20 | パーツの方向エラー | 8 → 9 |
+| `err.design-line-tool.seam-info-for-9` | 옆선 자석 꺼짐 | Side seam magnet off | 8 → 20 | 脇線マグネット オフ | 8 → 10 |
+| `err.ui.no-attach` | 부착선 없음 | No attachment line | 6 → 18 | 付け線がありません | 6 → 9 |
+| `note.cut-prep.why-fold-zero` | 골선 길이가 0 | The fold length is 0 | 8 → 20 | わの長さが 0 | 8 → 7 |
+| `err.design-done-marks.apply-1` | 몸판 완료 | Bodice completed | 5 → 16 | 身頃 完了 | 5 → 5 |
+| `err.design-done-marks.apply-3` | 소매 완료 | Sleeve completed | 5 → 16 | 袖 完了 | 5 → 4 |
+| `err.design-done-marks.apply-5` | 칼라 완료 | Collar completed | 5 → 16 | 衿 完了 | 5 → 4 |
+| `err.design-line-tool.validate-cut-2` | 선이 비었음 | The line is empty | 6 → 17 | 線が空です | 6 → 5 |
+| `err.design-line-tool.boundary-reason-of-1` | 대체 가능 | Can be replaced | 5 → 15 | 置き換え可能 | 5 → 6 |
+| `err.project-file.empty-file` | 빈 파일입니다 | The file is empty | 7 → 17 | 空のファイルです | 7 → 8 |
+| `err.seam-allowance.build-4` | 변 형식 오류 | Edge format error | 7 → 17 | 辺の形式エラー | 7 → 7 |
+| `err.ui.read-pos-2` | 0 초과 | greater than 0 | 4 → 14 | 0 超過 | 4 → 4 |
+| `note.cut-print.check-title` | 확인할 것 | Things to check | 5 → 15 | 確認すること | 5 → 6 |
+| `err.design-line-tool.validate-cut-1` | 절개선이 아님 | Not a style line | 7 → 16 | 切替え線ではありません | 7 → 11 |
+| `err.seam-match.shoulder-of-1` | 몸판 외곽 없음 | No bodice outline | 8 → 17 | 身頃の輪郭線がありません | 8 → 12 |
+| `err.ui.no-line` | 관리선 없음 | No control line | 6 → 15 | 管理線がありません | 6 → 9 |
+| `err.design-line-tool.validate-cut-11` | 분리 가능 | Can be split | 5 → 12 | 分割できます | 5 → 6 |
+| `err.design-line-tool.split-ring-by-cut-1` | 절개선 없음 | No style line | 6 → 13 | 切替え線がありません | 6 → 10 |
+| `err.inspector-insights.render-sleeve-compare-1` | 다름 | Different | 2 → 9 | 違い | 2 → 2 |
+| `err.cut-prep.compose-placket-12` | 안단 0 | Facing 0 | 4 → 8 | 見返し 0 | 4 → 5 |
+| `err.cut-print.preflight-10` | 이유 없음 | No reason | 5 → 9 | 理由なし | 5 → 4 |
+| `err.design-line-tool.build-piece-ring-1` | 외곽선 없음 | No outline | 6 → 10 | 輪郭線がありません | 6 → 9 |
+| `err.ui.no-project` | 프로젝트 없음 | No project | 7 → 10 | プロジェクトがありません | 7 → 12 |
+| `err.ui.read-elbow-1` | 10–60 범위 | range 10–60 | 8 → 11 | 10–60 の範囲 | 8 → 9 |
+| `err.design-line-tool.check-part-5` | 면적 0 | Area 0 | 4 → 6 | 面積 0 | 4 → 4 |
+| `err.ui.read-pos-1` | 비어 있음 | Empty | 5 → 5 | 空欄 | 5 → 2 |

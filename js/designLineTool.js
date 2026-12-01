@@ -1547,7 +1547,7 @@
         if (ms.status === "measured") len = ms.length;
         else if (ms.reason === "side-seam-partially-unresolved") {   // 2026-11-09: 실제 replacedEdges 에 있는 의미만 나열(진동·밑단을 무조건 같이 쓰지 않음)
           const other = []; outl.forEach(sg => { if (sg && sg.edgeStatus === "unresolved" && Array.isArray(sg.replacedEdges) && sg.replacedEdges.indexOf("side-seam") >= 0) sg.replacedEdges.forEach(e => { if (e !== "side-seam") { const k = EDGE_KO[e] || e; if (other.indexOf(k) < 0) other.push(k); } }); });
-          const lst = other.join("·"), lc = lst ? lst.charCodeAt(lst.length - 1) - 0xAC00 : -1, josa = (lc >= 0 && lc < 11172 && lc % 28 !== 0) ? "과" : "와";
+          const lst = other.join("·"), lc = lst ? lst.charCodeAt(lst.length - 1) - 0xAC00 : -1, josa = window.i18n && window.i18n.lang() !== "ko" ? "" : (lc >= 0 && lc < 11172 && lc % 28 !== 0) ? "과" : "와";
           reason = (lst ? globalThis.t("err.design-line-tool.side-seam-labels-1", { lst: lst, josa: josa }) : globalThis.t("err.design-line-tool.side-seam-labels-2"));
         } else reason = globalThis.t("err.design-line-tool.side-seam-labels-3");
         if (len != null && seamLive && editDrag && seamLive.piece === pc && seamLive.composed) { len = seamLive.len; live = true; }

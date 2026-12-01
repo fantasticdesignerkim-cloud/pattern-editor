@@ -21,8 +21,8 @@ const LANGS = ["ko", "en", "ja"];
 //   3-1(2026-12-01) 화면 틀 = head · header · canvas · inspector · cut · dialog.
 //   3-2(2026-12-01) 안내 = note.* 중 2c 이전 751키. 2c 에서 생긴 92키(NOTE_2C)는 3-4 묶음에서 채운다.
 //   3-3(2026-12-01) 오류 ① = err.sleeve* 369키.
-const NOTE_2C = /^note\.(cut-print\.|cut-prep\.why-|storage\.|design-layout\.|ui\.(block-status|bodice-status|sleeve-status|collar-status|design-status|pocket-status|frill-summary|frill-check|status)-)|^note\.ui\.(frill-check)$/;
-const DONE = { test: k => (/^(head|header|canvas|inspector|cut|dialog|note)\./.test(k) && !NOTE_2C.test(k)) || /^err\.sleeve/.test(k) };
+//   3-4(2026-12-01) 남은 err.* 836 + 2c 키 92 = 모든 영역이 끝났다(allowMissing 0).
+const DONE = { test: () => true };
 const allowMissing = [];
 
 function loadLocales() {
@@ -43,7 +43,7 @@ LANGS.slice(1).forEach(l => {
   const extra = keys(l).filter(k => !(k in D.ko) && !(base(k) in D.ko));
   ok(extra.length === 0, "3: " + l + " 에만 있는 키 없음" + (extra.length ? " — " + extra.join(", ") : ""));
 });
-ok(Object.keys(D.ko).filter(k => DONE.test(k)).length >= 1611 && Object.keys(D.ko).filter(k => DONE.test(k)).every(k => k in D.en && k in D.ja), "1: 번역을 끝낸 영역의 키는 모두 en/ja 에 있다");
+ok(Object.keys(D.ko).filter(k => DONE.test(k)).length >= 2539 && Object.keys(D.ko).filter(k => DONE.test(k)).every(k => k in D.en && k in D.ja), "1: 번역을 끝낸 영역의 키는 모두 en/ja 에 있다");
 console.log("i18nKeysCheck: ko 키 " + keys("ko").length + "개 · allowMissing en " + allowMissing.filter(x => /^en:/.test(x)).length + " · ja " + allowMissing.filter(x => /^ja:/.test(x)).length);
 // §2
 LANGS.slice(1).forEach(l => {
@@ -58,7 +58,8 @@ ok(keys("ko").every(k => /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(base(k))), "2: 키 �
 const PLURAL = /_(zero|one|two|few|many|other)$/;
 const BOOK_QUOTE = ["치수는 적당하게", "적당히", "소매 아랫점 위치를 변경해서 조정", "원래 암홀 둘레에 연결", "SP 가 각지지 않도록 완만하게 수정",
   "5 정도", "소매산점", "5.5 정도", "9 정도", "3.5 정도", "2 정도", "(2 정도)", "직선 쪽이 편하다", "Ⓣ 와 같이", "소매 달림 치수가 같도록", "다트 끝", "SP 가 각지지 않도록", "반소매의 변형", "각 파트로 분리할 때: WL", "칼라의 SNP와 뒤 중심",
-  "예는 몸판 Ⓐ", "예: 소매 Ⓥ", "아래 예는 몸판 Ⓐ 를 사용", "같은 치수 안에서 곡선 모양이나 소매 아랫점 위치를 변경"];
+  "예는 몸판 Ⓐ", "예: 소매 Ⓥ", "아래 예는 몸판 Ⓐ 를 사용", "같은 치수 안에서 곡선 모양이나 소매 아랫점 위치를 변경",
+  "수량 미정", "식서 보류", "식서 미정"];   // 끝의 셋 = 인쇄 도면에 한국어 고정으로 찍히는 글자(화면 안내가 그 글자를 인용)
 LANGS.slice(1).forEach(l => {
   const ks = keys(l), src = k => D.ko[k] !== undefined ? D.ko[k] : D.ko[base(k) + "_other"] !== undefined ? D.ko[base(k) + "_other"] : D.ko[base(k)];
   const bad = ks.filter(k => holders(src(k)) !== holders(D[l][k]));
