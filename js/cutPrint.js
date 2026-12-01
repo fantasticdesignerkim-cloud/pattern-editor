@@ -11,7 +11,7 @@
 (function () {
   "use strict";
   function W() { return (typeof window !== "undefined") ? window : {}; }
-  // 인쇄 문서 <html lang> = 화면에서 고른 언어(다국어 1단계 · js/i18n.js). 없으면 ko. 도면·표 글자는 옮기지 않는다(한국어 원문 고정).
+  // 인쇄 문서 <html lang> = 화면에서 고른 언어(다국어 1단계 · js/i18n.js). 없으면 ko. 도면·표·라벨 글자는 옮기지 않는다(한국어 원문 고정). 안내 쪽 «확인할 것» 목록(제목 포함)만 화면 언어를 따른다(2c 마).
   function docLang() { var i = W().i18n, l = i && typeof i.lang === "function" ? i.lang() : null; return l === "en" || l === "ja" ? l : "ko"; }
   var DEF = { paperWmm: 210, paperHmm: 297, marginMm: 10, overlapMm: 10, safetyMm: 1, padCm: 0.5, bandMm: 12 };   // bandMm = 각 장 위쪽 안내 띠(장 이름·검척선·이웃 장) — 패턴 영역과 겹치지 않는 예약 자리
   var LIM = { marginMin: 3, marginMax: 30, overlapMin: 0, overlapMax: 40, stepMinMm: 60 };
@@ -49,7 +49,7 @@
     if (G.state === "invalid") out.blockers.push(t("err.cut-print.preflight-7", { reason: G.reason }));
     if (m.dartSpec && m.dartSpec.state === "invalid") out.blockers.push(t("err.cut-print.preflight-8", { reason: m.dartSpec.reason }));
     (d.missing || []).forEach(function (x) { out.blockers.push(t("err.cut-print.preflight-9", { label: x.label, reason: x.reason })); });
-    (d.holeWhy || []).forEach(function (t) { out.warnings.push("단춧구멍은 인쇄·DXF 에 넣지 않습니다(막는 문제 아님 · 어느 쪽에도 내보내지 않음) — " + t); });
+    (d.holeWhy || []).forEach(function (why) { out.warnings.push(t("note.cut-print.check-hole-skipped", { why: why })); });
     var shown = 0;
     d.pieces.forEach(function (p) {
       if (!p.check.ok) { out.blockers.push(t("err.cut-print.preflight-11", { label: p.label, reason: p.check.reason || t("err.cut-print.preflight-10") })); return; }
@@ -57,10 +57,10 @@
       if (!sm || !sm.ok || !r || !r.seam) { out.blockers.push(t("err.cut-print.preflight-12", { label: p.label })); return; }
       if (r.seamWhy) { out.blockers.push(t("err.cut-print.preflight-13", { label: p.label, seamWhy: r.seamWhy })); return; }
       shown++;
-      (sm.notches || []).filter(function (n) { return n.held; }).forEach(function (n) { out.attention.push("«" + p.label + "» 맞춤 «" + n.name + "» 보류 — 다트 입구 정리로 그 자리 완성선이 바뀜(어긋남 " + n.heldDevCm + "cm · 기울기 " + n.heldDevDeg + "°) · 인쇄·DXF 에서 뺍니다(위치를 옮기지 않음 · 저장값 그대로)"); });
-      if (r.halfWhy) out.warnings.push("«" + p.label + "» 뒤판을 골로 펼치지 않고 반쪽으로 인쇄합니다 — " + r.halfWhy);
-      if (r.foldWhy) out.warnings.push("«" + p.label + "» 골선을 펼치지 못해 반쪽으로 인쇄합니다(골선 표시) — " + r.foldWhy);
-      if (r.buttonholeWhy) out.warnings.push("단춧구멍은 인쇄·DXF 에 넣지 않습니다(막는 문제 아님 · 어느 쪽에도 내보내지 않음) — 착용자 오른앞판을 확인하지 못했습니다: " + r.buttonholeWhy);
+      (sm.notches || []).filter(function (n) { return n.held; }).forEach(function (n) { out.attention.push(t("note.cut-print.check-notch-held", { label: p.label, name: n.name, cm: n.heldDevCm, deg: n.heldDevDeg })); });
+      if (r.halfWhy) out.warnings.push(t("note.cut-print.check-back-half", { label: p.label, why: r.halfWhy }));
+      if (r.foldWhy) out.warnings.push(t("note.cut-print.check-fold-half", { label: p.label, why: r.foldWhy }));
+      if (r.buttonholeWhy) out.warnings.push(t("note.cut-print.check-hole-side", { why: r.buttonholeWhy }));
       // ⑦ 앞판 좌우 한 쌍: 보이는 조각마다 한 줄(각 1장 · 같은 설정을 반사). 쌍이 아닐 때는 예전과 같은 한 줄.
       var insts = r.pair && D[r.pair.mirrorId] ? [p.id, r.pair.mirrorId] : [p.id];
       insts.forEach(function (iid) {
@@ -69,18 +69,18 @@
           qty: { n: q.qty == null ? null : q.qty, kind: q.qty == null ? "none" : q.explicit ? "user" : "default", how: q.how || "" },
           grain: { kind: g.held ? "held" : g.angleDeg == null ? "none" : !g.ok ? "unfit" : (g.explicitAngle || g.explicitAt) ? "user" : "default", angleDeg: g.angleDeg == null ? null : g.angleDeg, shown: !!g.ok, basis: g.basis || null, basisKind: g.basisKind || null, why: g.why || g.heldWhy || null } };
         out.rows.push(row);
-        if (row.qty.kind === "none") out.attention.push("«" + lab + "» 재단 수량 미정 — 종이에 «수량 미정»으로 인쇄됩니다");
-        if (row.grain.kind === "held") out.attention.push("«" + lab + "» 식서 보류 — " + (row.grain.shown ? "임시 기본 방향을 점선으로 인쇄합니다" : "화살표 없이 «식서 보류»로 인쇄합니다") + "(저장해 둔 설정은 적용하지 않음)");
-        if (row.grain.kind === "none") out.attention.push("«" + lab + "» 식서 방향 미정 — 화살표 없이 «식서 미정»으로 인쇄됩니다");
-        if (row.grain.kind === "unfit") out.attention.push("«" + lab + "» 식서 화살표가 조각 안에 들어가지 않아 인쇄되지 않습니다");
+        if (row.qty.kind === "none") out.attention.push(t("note.cut-print.check-qty-none", { label: lab }));
+        if (row.grain.kind === "held") out.attention.push(row.grain.shown ? t("note.cut-print.check-grain-held-dashed", { label: lab }) : t("note.cut-print.check-grain-held", { label: lab }));
+        if (row.grain.kind === "none") out.attention.push(t("note.cut-print.check-grain-none", { label: lab }));
+        if (row.grain.kind === "unfit") out.attention.push(t("note.cut-print.check-grain-unfit", { label: lab }));
       });
     });
     out.pairing = m.pairing || null;   // ⑦ 쌍으로 펼치지 않은 사유(reason)는 경고가 아니라 참고 — 기존 수량·표시 그대로이므로 화면 «참고»에서만 알린다
     if (!shown && !out.blockers.length) out.blockers.push(t("err.cut-print.preflight-14"));
-    if (m.orphans && m.orphans.length) out.warnings.push("연결이 끊긴 시접 설정 " + m.orphans.length + "건 — 인쇄에 쓰이지 않습니다");
-    if (m.notchOrphans && m.notchOrphans.length) out.warnings.push("연결이 끊긴 맞춤 표시 " + m.notchOrphans.length + "건 — 인쇄되지 않습니다");
-    if (Q.stale && Q.stale.length) out.warnings.push("지금 없는 조각의 수량 설정 " + Q.stale.length + "건 — 쓰이지 않습니다");
-    if (G.stale && G.stale.length) out.warnings.push("지금 없는 조각의 식서 설정 " + G.stale.length + "건 — 쓰이지 않습니다");
+    if (m.orphans && m.orphans.length) out.warnings.push(t("note.cut-print.check-seam-orphans", { n: m.orphans.length }));
+    if (m.notchOrphans && m.notchOrphans.length) out.warnings.push(t("note.cut-print.check-notch-orphans", { n: m.notchOrphans.length }));
+    if (Q.stale && Q.stale.length) out.warnings.push(t("note.cut-print.check-qty-stale", { n: Q.stale.length }));
+    if (G.stale && G.stale.length) out.warnings.push(t("note.cut-print.check-grain-stale", { n: G.stale.length }));
     out.ok = out.blockers.length === 0;
     return out;
   }
@@ -305,7 +305,7 @@
     });
     o.push("</table>");
     var notes = pre.attention.concat(pre.warnings);
-    if (notes.length) o.push("<h2 class=\"cp-warn\">확인할 것</h2><ul class=\"cp-warn\">" + notes.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + "</ul>");
+    if (notes.length) o.push("<h2 class=\"cp-warn\">" + esc(t("note.cut-print.check-title")) + "</h2><ul class=\"cp-warn\">" + notes.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + "</ul>");
     else o.push("<div>수량·식서는 모두 기본값 또는 직접 지정한 값입니다(보류·미정 없음).</div>");
     return sty(o.join(""));
   }

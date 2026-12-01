@@ -348,17 +348,17 @@
   //   일반 INTERNAL / AAMA 8 로 나가는 내부 봉제 표시 — 재단선·너치가 아니다. side = 착용자 오른쪽(왼앞판에는 반사 복제하지 않는다).
   function buttonholeMarks(bt, q) {
     var hs = bt && bt.holes, L = bt && bt.holeLengthCm;   // bt = 동결된 designResult.buttonholes
-    if (!Array.isArray(hs) || !hs.length || !(typeof L === "number" && isFinite(L) && L > 0)) return { ok: false, reason: "단춧구멍 기록을 읽을 수 없습니다" };
+    if (!Array.isArray(hs) || !hs.length || !(typeof L === "number" && isFinite(L) && L > 0)) return { ok: false, reason: t("note.cut-prep.why-hole-1") };
     var DBv = W().designButtons;
     if (DBv && DBv.validateSpec) { var vs = DBv.validateSpec(bt, { parameters: { overlapCm: q.overlapCm }, construction: [{}, { from: { x: q.cfX, y: q.topY }, to: { x: q.cfX, y: q.botY } }] }); if (!vs.ok) return { ok: false, reason: vs.reason }; }
     var T = 1e-3, marks = [], i, h;
     for (i = 0; i < hs.length; i++) {
       h = hs[i];
-      if (!h || !h.a || !h.b || !allFinite([{ kind: "line", from: h.a, to: h.b }])) return { ok: false, reason: "단춧구멍 좌표를 읽을 수 없습니다" };
-      if (Math.abs(h.a.y - h.b.y) > T) return { ok: false, reason: "단춧구멍이 수평이 아닙니다" };
-      if (Math.abs((h.a.x + h.b.x) / 2 - q.cfX) > T || Math.abs(Math.abs(h.b.x - h.a.x) - L) > T) return { ok: false, reason: "단춧구멍이 앞중심 가운데·길이와 맞지 않습니다" };
-      if (!(h.a.y > q.topY + 1e-6 && h.a.y < q.botY - 1e-6)) return { ok: false, reason: "단춧구멍이 앞단 목~밑단 가장자리에 닿거나 벗어났습니다" };
-      if (!(Math.max(h.a.x, h.b.x) < q.foldX - 1e-6)) return { ok: false, reason: "단춧구멍 끝이 완성 앞단에 닿거나 넘어갑니다" };
+      if (!h || !h.a || !h.b || !allFinite([{ kind: "line", from: h.a, to: h.b }])) return { ok: false, reason: t("note.cut-prep.why-hole-2") };
+      if (Math.abs(h.a.y - h.b.y) > T) return { ok: false, reason: t("note.cut-prep.why-hole-3") };
+      if (Math.abs((h.a.x + h.b.x) / 2 - q.cfX) > T || Math.abs(Math.abs(h.b.x - h.a.x) - L) > T) return { ok: false, reason: t("note.cut-prep.why-hole-4") };
+      if (!(h.a.y > q.topY + 1e-6 && h.a.y < q.botY - 1e-6)) return { ok: false, reason: t("note.cut-prep.why-hole-5") };
+      if (!(Math.max(h.a.x, h.b.x) < q.foldX - 1e-6)) return { ok: false, reason: t("note.cut-prep.why-hole-6") };
       marks.push({ kind: "buttonhole", outline: [{ kind: "line", from: { x: h.a.x, y: h.a.y }, to: { x: h.b.x, y: h.b.y } }], side: "right" });
     }
     return { ok: true, marks: marks.map(function (m) { var mn = normOutline(m.outline); return { kind: m.kind, segs: mn.segs, side: m.side }; }), lengthCm: L };
@@ -380,7 +380,7 @@
       info.push("최종 몸판 = 소매 파생 몸판 — 원래 몸판(bodiceResult) 앞·뒤는 중복이라 조각에 넣지 않았습니다");
       // 소매 Ⓡ~Ⓩ 엔진은 여밈 붙은 몸판을 받지 않는다(bodice-not-a) — 이 조합은 실제 엔진이 만들지 않는 경로라 합성 근거가 없다.
       if (b && b.placket) missing.push({ id: "placket", label: "앞 여밈·컷온 안단", reason: t("err.cut-prep.candidates-1") });
-      if (R.buttonholes) holeWhy.push("소매 파생 몸판에는 앞단을 합치지 않아 오른앞판 앞단을 찾을 수 없어 단춧구멍을 출력하지 않습니다");
+      if (R.buttonholes) holeWhy.push(t("note.cut-prep.why-hole-derived"));
     } else if (b) {
       var yoke = !!(b.frontYoke && b.frontBody && b.backYoke && b.backBody), sYoke = !!(b.shoulderYoke && b.frontBody && b.backBody),
         princess = !!(b.frontCenter && b.frontSide && b.backCenter && b.backSide), peplum = !!(b.frontPeplum || b.backPeplum);
@@ -395,7 +395,7 @@
       if (b.placket) {
         if (!modes) out.forEach(function (c) { if (c.id === "front") { c.placket = b.placket; if (R.buttonholes) c.buttons = R.buttonholes; } });   // 나뉘지 않은 앞판 한 장 = 합성 대상(buildPieces) · 단춧구멍은 동결된 designResult.buttonholes 에서만, 합친 앞단 위에만
         else {
-          if (R.buttonholes) holeWhy.push("나뉜 앞판(요크·프린세스·페플럼)은 오른앞판 앞단 한 장으로 합치지 않아 단춧구멍을 출력하지 않습니다");
+          if (R.buttonholes) holeWhy.push(t("note.cut-prep.why-hole-split"));
           missing.push({ id: "placket", label: "앞 여밈·컷온 안단", reason: peplum ? t("err.cut-prep.candidates-3", { overlapCm: b.placket.parameters.overlapCm, facingWidthCm: b.placket.parameters.facingWidthCm }) : t("err.cut-prep.candidates-4", { overlapCm: b.placket.parameters.overlapCm, facingWidthCm: b.placket.parameters.facingWidthCm }) });
           if (peplum) out.forEach(function (c) { if (c.id === "front") c.marks = [{ kind: "placket", outline: b.placket.outline }]; });
         }
@@ -518,10 +518,10 @@
           if (c.buttons) {   // 단춧구멍: 합친 앞판의 앞중심 가운데 수평선 · 착용자 오른쪽 앞판에만(displayOf 가 좌우 쌍에서 걸러 낸다)
             var bh = buttonholeMarks(c.buttons, pc.info);
             if (bh.ok) { marks = marks.concat(bh.marks); rec.buttonholes = { count: bh.marks.length, lengthCm: bh.lengthCm }; }
-            else holeWhy.push(bh.reason + " · 단춧구멍을 출력하지 않습니다");
+            else holeWhy.push(t("note.cut-prep.why-hole-not-output", { reason: bh.reason }));
           }
         } else {
-          if (c.buttons) holeWhy.push("앞판과 앞단을 한 장으로 합치지 못해 오른앞판 앞단을 정할 수 없어 단춧구멍을 출력하지 않습니다");
+          if (c.buttons) holeWhy.push(t("note.cut-prep.why-hole-placket"));
           var why = pc.ok ? pchk.reason : pc.reason, pn = normOutline(c.placket.outline);
           missing.push({ id: "placket", label: "앞 여밈·컷온 안단", reason: pn.ok ? t("err.cut-prep.build-pieces-2", { why: why }) : t("err.cut-prep.build-pieces-3", { why: why }) });
           if (pn.ok) marks.push({ kind: "placket", segs: pn.segs });
@@ -605,7 +605,7 @@
       var name = lab === "center" ? (/^back/.test(rec.id) ? "뒤중심" : "앞중심") : (EDGE_NAME[lab] || lab);
       var e = { roots: ix.map(function (k) { return it[k] && it[k].root || null; }), id: id, label: lab, name: name, segs: ix, darts: darts, positional: !!positional, foldCapable: foldable, defaultKind: foldable ? "fold" : "seam", sig: hashStr(canon(es)) };
       if (wholeWhy) { e.whole = true; e.wholeReason = wholeWhy; }
-      if (lab === "center" && rec.group === "bodice" && /^back/.test(rec.id) && !foldable) e.noFoldWhy = darts.length ? "뒤중심선 변에 다트가 있어 골로 펼칠 수 없음" : !straight ? "뒤중심선이 한 직선이 아니어서(곡선·꺾임) 골로 펼칠 수 없음" : "뒤중심선이 골 조건을 채우지 못함";
+      if (lab === "center" && rec.group === "bodice" && /^back/.test(rec.id) && !foldable) e.noFoldWhy = darts.length ? t("note.cut-prep.why-nofold-dart") : !straight ? t("note.cut-prep.why-nofold-curve") : t("note.cut-prep.why-nofold-other");
       return e;
     }
     for (i = 0; i < n; i++) if (!it[i]) return whole("변 이름을 알 수 없는 선이 있어 구간별로 나누지 않았습니다");
@@ -1119,7 +1119,7 @@
     var n = p.segs.length, F = e.segs, last = F[F.length - 1], start = (last + 1) % n, N = [];
     for (var k = 0; k < n - F.length; k++) N.push(p.segs[(start + k) % n]);
     var A = p.segs[F[0]].from, B = p.segs[last].to;
-    if (!N.length || Math.hypot(B.x - A.x, B.y - A.y) < 1e-6) return { ok: false, why: "골선 길이가 0" };
+    if (!N.length || Math.hypot(B.x - A.x, B.y - A.y) < 1e-6) return { ok: false, why: t("note.cut-prep.why-fold-zero") };
     var M = mirrorFn(A, B), mirRev = N.slice().reverse().map(function (g) { return mirSeg(rev(g), M); });
     var out = { ok: true, A: A, B: B, M: M, outline: N.concat(mirRev), seam: null, seamWhy: null };
     if (sm && sm.ok && sm.points) {
@@ -1168,13 +1168,13 @@
     var out = { active: false, base: base, mirrorId: base + "~m", reason: null }, no = function (r) { out.reason = r; return out; };
     var p = (d.pieces || []).filter(function (x) { return x.id === base; })[0]; if (!p) return out;
     var nm = pairKindName(base);
-    if (!p.check.ok || !p.edges) return no(nm + " 외곽 검사가 끝나지 않아 좌우 한 쌍으로 펼치지 않았습니다");
+    if (!p.check.ok || !p.edges) return no(t("note.cut-prep.why-pair-check", { nm: nm }));
     if (base === "front") {
       var other = (d.pieces || []).filter(function (x) { return x.id !== base && /^front/i.test(x.id); })[0];
-      if (other) return no("앞판이 이미 따로 나뉘어 있어(«" + other.label + "») 좌우 한 쌍으로 펼치지 않고 기존 수량 그대로 둡니다");
+      if (other) return no(t("note.cut-prep.why-pair-split", { label: other.label }));
     }
     var n = q.pieces[base] != null ? q.pieces[base] : defaultQty(base, false);
-    if (n !== 1) return no(nm + " 재단 수량이 " + n + "장(직접 지정)이라 «왼 1장 + 오른 1장» 한 쌍으로 펼치지 않습니다 — 수량 의미를 추정해 바꾸지 않고 기존 한 조각 그대로 둡니다");
+    if (n !== 1) return no(t("note.cut-prep.why-pair-qty", { nm: nm, n: n }));
     var cfX = null, bb = bboxOf([p.segs], []);
     if (base === "front") {
       if (p.placket) cfX = p.placket.cfX;
@@ -1182,7 +1182,7 @@
         var ce = p.edges.filter(function (e) { return e.label === "center"; });
         if (ce.length === 1) { var cs = ce[0].segs.map(function (i) { return p.segs[i]; }); if (cs.every(function (g) { return g.kind === "line" && Math.abs(g.from.x - g.to.x) < 1e-6 && Math.abs(g.from.x - cs[0].from.x) < 1e-6; })) cfX = cs[0].from.x; }
       }
-      if (cfX == null || !isFinite(cfX)) return no("앞중심을 세로 직선으로 확인하지 못해 좌우 한 쌍으로 펼치지 않았습니다");
+      if (cfX == null || !isFinite(cfX)) return no(t("note.cut-prep.why-pair-cf"));
     }
     // 앞판: 앞중심이 오른쪽 끝 = 오른앞판. 소매·커프스: 원본 = 오른쪽 · 반사 = 왼쪽(제도 기준 관례 — 모양이 거울상일 뿐 재단·봉제는 두 장이 한 쌍으로 같다)
     var origSide = base === "front" ? (cfX > (bb.minX + bb.maxX) / 2 ? "R" : "L") : "R", mirSide = origSide === "R" ? "L" : "R";
@@ -1299,7 +1299,7 @@
       // 반쪽 재단 이유(뒤판): 골로 펼치려면 뒤중심선이 «한 직선 · 다트 없음 · 골선으로 지정» 이어야 한다. 아니면 어느 조건이 막았는지 남긴다(출력·화면 안내용 · 형상 무변경).
       r.halfWhy = null;
       if (!unf && !fe && p.id === "back" && p.edges) { var ce0 = p.edges.filter(function (e) { return e.label === "center"; })[0];
-        if (ce0) r.halfWhy = ce0.noFoldWhy || (ce0.foldCapable ? "뒤중심선이 골선이 아니라 봉제선(시접 있음)으로 지정되어 있음" : null); }
+        if (ce0) r.halfWhy = ce0.noFoldWhy || (ce0.foldCapable ? t("note.cut-prep.why-half-seam") : null); }
       // 접어 정리한 완성 외곽(역할: 정리 외곽) — 원래 완성선(r.outline · 열린 다트 긴 V)과 따로 든다. 골 펼친 조각은 같은 방식으로 반사해 한 장.
       r.trued = null; r.truedDarts = [];
       if (sm && sm.trued) { var tu = unf ? unfoldOf({ segs: sm.trued.ring }, fe, null) : null; r.trued = unf ? (tu && tu.ok ? tu.outline : null) : sm.trued.ring;
@@ -1355,7 +1355,7 @@
       if (paired && !rr.unfolded) return;
       rr.marks = rr.marks.filter(function (mk) { return mk.kind !== "buttonhole"; });
       var pr0 = prs && prs[id];
-      rr.buttonholeWhy = rr.unfolded ? "앞판이 골로 펼쳐져 좌우를 가를 수 없습니다" : (pr0 && pr0.reason) || "좌우 한 쌍(왼 1장 + 오른 1장)으로 펼쳐지지 않아 오른앞판을 정할 수 없습니다";
+      rr.buttonholeWhy = rr.unfolded ? t("note.cut-prep.why-side-unfolded") : (pr0 && pr0.reason) || t("note.cut-prep.why-side-unpaired");
     });
     return out;
   }

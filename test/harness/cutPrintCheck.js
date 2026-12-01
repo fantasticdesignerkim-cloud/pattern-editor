@@ -185,6 +185,33 @@ let B;
   B = PR(S).buildHtml(P, null, META);
 }
 
+// ══ §2b 인쇄 언어(2c 마 · 2026-12-01): 안내 쪽 «확인할 것» 목록(제목 포함)만 화면 언어 — 도면·라벨·치수·표는 같다 ══
+if (!process.env.I18N_MARK) {
+  const { i18n: I, locales: LC } = require("./i18nT"), real = S.W.cutPrep, clone = o => JSON.parse(J(o)), wi = S.W.i18n;
+  const keep = { g: J(P.working.cutGrain === undefined ? null : P.working.cutGrain), q: J(P.working.cutQty === undefined ? null : P.working.cutQty) };
+  S.CUT.setGrain("front", { angleDeg: 80 }, P); S.CUT.setQty("cuff", 4, P); P.working.cutGrain.pieces.front.sig = "n1-a-b";
+  P.working.cutGrain.pieces.gone = { sig: "n1-a-b", angleDeg: 10 }; P.working.cutQty.pieces.gone = 2;
+  S.W.cutPrep = Object.assign({}, real, { qtyOf: (...a) => { const q = clone(real.qtyOf(...a)); q.pieces["collar-stand"].qty = null; q.pieces["collar-stand"].explicit = false; return q; },
+    grainOf: (...a) => { const g = clone(real.grainOf(...a)); g.pieces["collar-body"] = Object.assign(g.pieces["collar-body"], { ok: false, angleDeg: null, held: false }); return g; } });
+  S.W.i18n = I;
+  const mk = lg => { I.setLang(lg, false); return PR(S).buildHtml(P, null, META); };
+  ["en", "ja"].forEach(lg => { LC[lg] = {}; Object.keys(LC.ko).forEach(k => { LC[lg][k] = "<" + lg + ":" + k + "> " + (LC.ko[k].match(/\{\w+\}/g) || []).join(" "); }); });
+  const H = { ko: mk("ko"), en: mk("en"), ja: mk("ja"), ko2: mk("ko") };
+  if (process.env.CUTPRINT_OUT) ["ko", "en", "ja"].forEach(lg => fs.writeFileSync(path.join(process.env.CUTPRINT_OUT, "notes-" + lg + ".html"), H[lg].html || ""));
+  const RE = /<h2 class="cp-warn"[^>]*>[\s\S]*?<\/ul>/, list = h => (RE.exec(h) || [""])[0], rest = h => h.replace(RE, "").replace(/<html lang="\w+">/, "<html>");
+  const items = h => [...list(h).matchAll(/<li>([\s\S]*?)<\/li>/g)].map(x => x[1]);
+  ok(H.ko.ok && items(H.ko.html).length >= 5 && /확인할 것/.test(list(H.ko.html)) && H.ko2.html === H.ko.html, "2b: ko 목록 " + items(H.ko.html).length + "줄 · 언어를 바꿨다 돌아와도 ko 인쇄는 같은 바이트");
+  ["en", "ja"].forEach(lg => {
+    ok(rest(H[lg].html) === rest(H.ko.html) && H[lg].html.indexOf('<html lang="' + lg + '">') > 0, "2b: " + lg + " = «확인할 것» 목록과 <html lang> 말고는 ko 와 같은 바이트(도면·라벨·치수·표·제목)");
+    ok(items(H[lg].html).length === items(H.ko.html).length && items(H[lg].html).every(x => x.indexOf("&lt;" + lg + ":note.cut-print.check-") === 0) && list(H[lg].html).indexOf("&lt;" + lg + ":note.cut-print.check-title&gt;") > 0, "2b: " + lg + " 목록은 제목·모든 줄이 사전 값");
+  });
+  const pf = SRC["cutPrint.js"].slice(SRC["cutPrint.js"].indexOf("function preflight("), SRC["cutPrint.js"].indexOf("// ── 도형 → SVG"));
+  ok((pf.match(/(warnings|attention)\.push\(/g) || []).length === 13 && (pf.match(/(warnings|attention)\.push\((row\.grain\.shown \? )?t\("note\.cut-print\.check-/g) || []).length === 13, "2b: preflight 알림에 한국어 리터럴 없음");
+  I.setLang("ko", false); delete LC.en; delete LC.ja; S.W.cutPrep = real; S.W.i18n = wi;
+  const g0 = JSON.parse(keep.g), q0 = JSON.parse(keep.q); if (g0 === null) delete P.working.cutGrain; else P.working.cutGrain = g0; if (q0 === null) delete P.working.cutQty; else P.working.cutQty = q0;
+  ok(PR(S).buildHtml(P, null, META).html === B.html, "2b: 시험 뒤 원래 상태(같은 인쇄)");
+}
+
 // ══ §3 1:1 치수 · 타일 · 누락 없음 · 복제 없음 ══
 {
   const T = tilesOf(B.body), o = B.opts;

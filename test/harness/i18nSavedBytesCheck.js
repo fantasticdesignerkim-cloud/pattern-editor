@@ -24,6 +24,10 @@ function digest(d) {
 }
 const strip = d => JSON.stringify(Object.assign({}, d, { cut: Object.assign({}, d.cut, { screenWhy: null }), sleeves: Object.keys(d.sleeves).map(L => { const r = Object.assign({}, d.sleeves[L]); delete r.lines; delete r.screen; return r; }) }));
 const ko = run(false), en = run(true);
+// 2c 마(2026-12-01): 안내 쪽 «확인할 것» 목록(제목 포함)만 화면 언어를 따른다 — en 인쇄의 그 목록을 ko 목록으로 바꿔 놓으면 기준과 같은 바이트여야 한다.
+const LIST = /<h2 class="cp-warn"[^>]*>[\s\S]*?<\/ul>/, koList = (LIST.exec(ko.cut.print || "") || [""])[0], enList = (LIST.exec(en.cut.print || "") || [""])[0];
+ok(/확인할 것/.test(koList) && !/§/.test(koList) && /§note\.cut-print\.check-title§/.test(enList) && koList.split("<li>").length === enList.split("<li>").length, "인쇄 «확인할 것» 목록: ko 는 원문 · en 표지는 같은 줄 수의 사전 값");
+if (en.cut.print) en.cut.print = en.cut.print.replace(LIST, () => koList);
 if (process.env.I18N_SAVED_UPDATE) { fs.writeFileSync(BASE, JSON.stringify(digest(ko), null, 1) + "\n"); console.log("기준을 새로 썼다: " + BASE); }
 const base = JSON.parse(fs.readFileSync(BASE, "utf8"));
 [["ko", ko], ["en 표지", en]].forEach(([nm, d]) => {
