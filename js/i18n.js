@@ -11,7 +11,7 @@
 // ══════════════════════════════════════════════
 (function () {
   var KEY = "dorobo.ui.lang", LANGS = ["ko", "en", "ja"];
-  var LOCALE_VER = "2026120109";   // en/ja 사전을 끼워 넣을 때 붙이는 ?v= 토큰 — locales/*.js 를 고치면 올린다
+  var LOCALE_VER = "2026120110";   // en/ja 사전을 끼워 넣을 때 붙이는 ?v= 토큰 — locales/*.js 를 고치면 올린다
   var root = document.documentElement;
   var L = window.DOROBO_LOCALES = window.DOROBO_LOCALES || {};
   var missing = {}, loading = {}, cur = null;

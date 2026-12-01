@@ -761,3 +761,10 @@ en 과 **같은 원인**. 둘 다 §5 한 건만 실패(72/73)하고, 시작 때
 - ko 에 «칼라 허리»가 든 채운 키 16개 중 **15키**의 en 을 고침(`note.collar-annotation.note-6`·`-14`, `note.collar-presets.note-10`·`-11`·`-12`·`-32`·`-33`·`-34`, `description-25`~`-28`·`-30`~`-32`). `note.collar-annotation.note-3` 은 이미 collar stand. `description-32` 의 «높은 허리»도 high collar stand 로 맞춤.
 - 칼라 밴드를 줄여 stand 로 쓴 키(밴드 폭 = Stand width 등)는 «칼라 허리»가 아니어서 그대로. 남은 `err.ui` 의 칼라 허리 4키는 3-4 에서 collar stand 로 채운다.
 - 글자 수: «Stand height» 와 «Collar stand» 는 12자로 같아 3-2 긴 문구 표의 길이는 그대로(표의 글자만 예전 값).
+
+## 3-3b 앞 용어 고침: 칼라 밴드 en = collar band (2026-12-01)
+
+- 형건님 결정. 앱 v2026.12.01.10 · `i18n.js ?v=`·`LOCALE_VER` 2026120110. `ko.js`·`ja.js` 무변경.
+- ko 에 «밴드»가 든 채운 키 **30키**의 en 을 고침: 칼라 밴드 = collar band, 줄인 «밴드» = band(밴드 폭 = Band width, «밴드 적용» = «Apply collar band», 입력칸 = Collar band width). 스탠드 칼라(stand collar)와 칼라 허리(collar stand)는 그대로.
+- 남은 `err.*` 의 «밴드» 키는 3-4 에서 같은 말(band)로 채운다.
+- 3-2·3-3 절의 표에 있는 예전 값(collar stand · Apply collar stand)은 그때 기록으로 둔다. 용어집 50번 칸(읽기 전용)은 고치지 않음.
