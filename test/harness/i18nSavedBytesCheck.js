@@ -9,10 +9,10 @@ const fs = require("fs"), os = require("os"), path = require("path"), { spawnSyn
 const BASE = path.join(__dirname, "i18n-saved-baseline.json"), sha = s => crypto.createHash("sha256").update(s, "utf8").digest("hex").slice(0, 24);
 let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else { fail++; console.log("  FAIL " + m); } };
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "i18n-saved-"));
-function run(mark) {
-  const f = path.join(dir, mark ? "en.json" : "ko.json"), env = Object.assign({}, process.env, { PROJECT_DUMP: f }); delete env.I18N_MARK; if (mark) env.I18N_MARK = "1";
+function run(mark, lang) {
+  const f = path.join(dir, lang ? "real-" + lang + ".json" : mark ? "en.json" : "ko.json"), env = Object.assign({}, process.env, { PROJECT_DUMP: f }); delete env.I18N_MARK; delete env.I18N_LANG; if (lang) env.I18N_LANG = lang; else if (mark) env.I18N_MARK = "1";
   const r = spawnSync(process.execPath, [path.join(__dirname, "projectFileCheck.js")], { env, maxBuffer: 1 << 26, encoding: "utf8" });
-  if (!fs.existsSync(f)) { console.log("  FAIL 덤프 없음(" + (mark ? "en 표지" : "ko") + ") status=" + r.status + " signal=" + r.signal + "\n" + String(r.stdout || "").slice(-1500) + String(r.stderr || "").slice(-1500)); process.exit(1); }
+  if (!fs.existsSync(f)) { console.log("  FAIL 덤프 없음(" + (lang ? "실제 " + lang : mark ? "en 표지" : "ko") + ") status=" + r.status + " signal=" + r.signal + "\n" + String(r.stdout || "").slice(-1500) + String(r.stderr || "").slice(-1500)); process.exit(1); }
   return JSON.parse(fs.readFileSync(f, "utf8"));
 }
 function digest(d) {
@@ -54,6 +54,13 @@ ok(leak.length === 0, "en 표지가 저장 데이터에 없다" + (leak.length ?
 ["R", "S", "T", "U"].forEach(L => {
   const a = ko.sleeves[L].screen.join("\n"), b = en.sleeves[L].screen.join("\n");
   ok(!/§/.test(a) && /§note\.design-sleeve-[rt]\./.test(b), L + ": 화면 줄은 en 표지로 보이고 ko 는 원문");
+});
+// 3단계(2026-12-01): 실제 en/ja 사전으로 저장해도 기준과 같은 바이트(인쇄는 «확인할 것» 목록만 화면 언어)
+["en", "ja"].forEach(l => {
+  const d = run(false, l);
+  ok(!!d.cut.print && LIST.test(d.cut.print), "실제 " + l + ": 인쇄 HTML 이 있고 «확인할 것» 목록이 들어 있다");
+  if (d.cut.print) d.cut.print = d.cut.print.replace(LIST, () => koList);
+  ok(JSON.stringify(digest(d)) === JSON.stringify(digest(ko)), "실제 " + l + " 사전: 저장 JSON·지문·완료 hash·소매·칼라·재단·인쇄 = ko");
 });
 console.log("i18nSavedBytesCheck: " + pass + " passed, " + fail + " failed");
 process.exit(fail ? 1 : 0);

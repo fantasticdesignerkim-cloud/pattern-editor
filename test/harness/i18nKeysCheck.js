@@ -17,8 +17,9 @@ function ok(c, n) { if (c) PASS++; else { FAIL++; fails.push(n); } }
 const read = f => fs.readFileSync(path.join(ROOT, f), "utf8");
 const LANGS = ["ko", "en", "ja"];
 // 아직 번역하지 않은 키(언어:키)는 allowMissing 으로 허용한다. 2a(2026-11-29): index.html 정적 글자 키는 ko 만 있다(영·일 번역 = 3단계).
-//   규칙: 번역한 키(TRANSLATED) 밖의 ko 키는 en/ja 에서 빠져도 된다 — 빠진 개수를 출력한다.
-const TRANSLATED = ["header.menu.language"];
+//   규칙: 번역을 끝낸 영역(DONE · 3단계에서 묶음마다 늘린다) 밖의 ko 키는 en/ja 에서 빠져도 된다 — 빠진 개수를 출력한다.
+//   3-1(2026-12-01) 화면 틀 = head · header · canvas · inspector · cut · dialog.
+const DONE = /^(head|header|canvas|inspector|cut|dialog)\./;
 const allowMissing = [];
 
 function loadLocales() {
@@ -27,7 +28,7 @@ function loadLocales() {
   return sb.window.DOROBO_LOCALES;
 }
 const D = loadLocales();
-Object.keys(D.ko).filter(k => TRANSLATED.indexOf(k) < 0).forEach(k => ["en", "ja"].forEach(l => { if (!(k in D[l])) allowMissing.push(l + ":" + k); }));
+Object.keys(D.ko).filter(k => !DONE.test(k)).forEach(k => ["en", "ja"].forEach(l => { if (!(k in D[l])) allowMissing.push(l + ":" + k); }));
 const keys = l => Object.keys(D[l] || {});
 const holders = s => [...new Set((String(s).match(/\{([A-Za-z0-9_]+)\}/g) || []))].sort().join(",");
 const base = k => k.replace(/_(zero|one|two|few|many|other)$/, "");
@@ -39,7 +40,7 @@ LANGS.slice(1).forEach(l => {
   const extra = keys(l).filter(k => !(k in D.ko) && !(base(k) in D.ko));
   ok(extra.length === 0, "3: " + l + " 에만 있는 키 없음" + (extra.length ? " — " + extra.join(", ") : ""));
 });
-ok(TRANSLATED.every(k => k in D.en && k in D.ja), "1: 번역한 키(언어 메뉴)는 en/ja 에 있다");
+ok(Object.keys(D.ko).filter(k => DONE.test(k)).length >= 491 && Object.keys(D.ko).filter(k => DONE.test(k)).every(k => k in D.en && k in D.ja), "1: 번역을 끝낸 영역의 키는 모두 en/ja 에 있다");
 console.log("i18nKeysCheck: ko 키 " + keys("ko").length + "개 · allowMissing en " + allowMissing.filter(x => /^en:/.test(x)).length + " · ja " + allowMissing.filter(x => /^ja:/.test(x)).length);
 // §2
 LANGS.slice(1).forEach(l => {
@@ -48,6 +49,27 @@ LANGS.slice(1).forEach(l => {
 });
 ok(LANGS.every(l => keys(l).every(k => typeof D[l][k] === "string" && D[l][k].length > 0)), "2: 모든 값은 빈 문자열이 아닌 글자");
 ok(keys("ko").every(k => /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(base(k))), "2: 키 이름 = 영역.화면/모듈.항목 (소문자·점·하이픈)");
+
+// §2 (3단계 · 2026-12-01) 번역 값: 복수형 갈래도 같은 자리표시자 · ko 의 갈래는 en/ja 에도 · 태그 없음 · 줄 수 같음 · ko 순서 · 한글 잔여 없음
+//   한글을 남기는 곳: 언어 이름 «한국어» 버튼 · 책 이름 [패턴학교] · «…» 로 인용한 책 원문(BOOK_QUOTE — 출처 인용은 번역하지 않는다).
+const PLURAL = /_(zero|one|two|few|many|other)$/;
+const BOOK_QUOTE = ["치수는 적당하게", "적당히", "소매 아랫점 위치를 변경해서 조정", "원래 암홀 둘레에 연결", "SP 가 각지지 않도록 완만하게 수정"];
+LANGS.slice(1).forEach(l => {
+  const ks = keys(l), src = k => D.ko[k] !== undefined ? D.ko[k] : D.ko[base(k) + "_other"] !== undefined ? D.ko[base(k) + "_other"] : D.ko[base(k)];
+  const bad = ks.filter(k => holders(src(k)) !== holders(D[l][k]));
+  ok(bad.length === 0, "2: " + l + " 자리표시자(복수형 갈래 포함) = ko" + (bad.length ? " — " + bad.join(", ") : ""));
+  const pl = keys("ko").filter(k => PLURAL.test(k) && DONE.test(k) && !(k in D[l]));
+  ok(pl.length === 0, "2: ko 의 복수형 갈래가 " + l + " 에도 있다" + (pl.length ? " — " + pl.join(", ") : ""));
+  const plx = ks.filter(k => PLURAL.test(k) && !(k in D.ko) && !(base(k) in D.ko && /\{count\}/.test(D.ko[base(k)])) && !(base(k) + "_other" in D.ko));
+  ok(plx.length === 0, "2: " + l + " 가 더한 복수형 갈래는 {count} 를 쓰는 키뿐" + (plx.length ? " — " + plx.join(", ") : ""));
+  ok(ks.every(k => !/<\/?[a-z]/i.test(D[l][k])), "2: " + l + " 값에 HTML 태그 없음");
+  const nl = ks.filter(k => D[l][k].split("\n").length !== src(k).split("\n").length);
+  ok(nl.length === 0, "2: " + l + " 줄 수 = ko" + (nl.length ? " — " + nl.join(", ") : ""));
+  const han = ks.filter(k => k !== "header.ax-lang.button-1" && /[가-힣]/.test(BOOK_QUOTE.reduce((s, q) => s.split("«" + q + "»").join(""), D[l][k]).split("[패턴학교]").join("")));
+  ok(han.length === 0, "2: " + l + " 값에 번역하지 않은 한글 없음(책 인용·언어 이름 제외)" + (han.length ? " — " + han.join(", ") : ""));
+  const ord = ks.filter(k => k in D.ko), want = keys("ko").filter(k => k in D[l]);
+  ok(ord.join() === want.join(), "2: " + l + " 키 순서 = ko");
+});
 
 // §4 소스에서 쓰는 키
 {
@@ -199,6 +221,15 @@ function boot(opts) {
   ok(f.I.t("no.such.key") === "no.such.key", "8: ko 에도 없는 키 → 키 이름");
   ok(f.I.t("test.only-ko", { other: 1 }) === "한국어만 {name}", "8: 넘기지 않은 자리표시자는 그대로 둔다");
   ok(f.I.t("test.count", { count: 1, n: "1" }) === "1 개(하나)" && f.I.t("test.count", { count: 3, n: "3" }) === "3 개", "8: 복수형 _one/_other 를 받을 수 있다");
+  // 저장·hash 데이터: en/ja 값이 있어도 i18n.ko 는 늘 한국어 · 화면 t 는 en/ja 값 · fromKo 는 저장된 ko 글자를 바꾼다(3단계)
+  ["en", "ja"].forEach(l => {
+    const h = boot({ nav: { languages: ["ko-KR"] }, store: { "dorobo.ui.lang": l } }), kk = Object.keys(h.D.ko);
+    ok(h.I.lang() === l && kk.every(k => h.I.ko(k) === h.D.ko[k]), "8: " + l + " 화면에서도 i18n.ko 는 모든 키(" + kk.length + ")에서 한국어");
+    const bad = Object.keys(h.D[l]).filter(k => k in h.D.ko && h.I.t(k) !== h.D[l][k]);
+    ok(bad.length === 0, "8: " + l + " t() = 사전 값" + (bad.length ? " — " + bad.slice(0, 5).join(", ") : ""));
+    ok(h.I.fromKo(h.D.ko["inspector.insp.block-status-note"]) === h.D[l]["inspector.insp.block-status-note"], "8: " + l + " fromKo 는 화면 글자만 바꾼다");
+  });
+  ok(boot({ nav: { languages: ["en-US"] } }).I.t("dialog.storage.dxf-done", { count: 1 }).indexOf("1 pattern line)") > 0 && boot({ nav: { languages: ["en-US"] } }).I.t("dialog.storage.dxf-done", { count: 3 }).indexOf("3 pattern lines)") > 0 && boot({ nav: { languages: ["ja-JP"] } }).I.t("dialog.storage.dxf-done", { count: 1 }).indexOf("1本") > 0, "8: dxf-done 복수형(en _one) · ja 는 한 갈래");
   // en.js 를 못 읽어도 한국어로 보이고 숨김이 풀린다
   const g = boot({ nav: { languages: ["en-US"] }, noLoad: true });
   ok(g.I.lang() === "en" && g.label.textContent === "언어" && g.root.hasOwnProperty("data-i18n-ready"), "8: 사전 로드 실패 → 한국어 원문 · data-i18n-ready(숨김 해제)");

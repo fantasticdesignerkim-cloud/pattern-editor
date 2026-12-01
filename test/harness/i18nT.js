@@ -20,11 +20,13 @@ function boot(lang) {
   vm.runInContext(read("js/locales/ko.js"), sb, { filename: "ko.js" });
   // I18N_MARK=1 (i18nSavedBytesCheck): en 사전 = 모든 키를 «§키§» 표지로 채우고 언어 = en — 저장값이 언어를 따라가면 표지가 남는다.
   if (process.env.I18N_MARK && lang === "en") { const L = sb.window.DOROBO_LOCALES; L.en = {}; Object.keys(L.ko).forEach(k => { L.en[k] = "§" + k + "§"; }); }
+  // I18N_LANG=en|ja (i18nSavedBytesCheck · 3단계): 실제 en/ja 사전을 올리고 그 언어로 — 저장값이 번역을 따라가는지 본다.
+  if (process.env.I18N_LANG && lang === process.env.I18N_LANG) vm.runInContext(read("js/locales/" + lang + ".js"), sb, { filename: lang + ".js" });
   vm.runInContext(read("js/i18n.js"), sb, { filename: "i18n.js" });
   locales = sb.window.DOROBO_LOCALES;
   return sb.window.i18n;
 }
-const I = boot(process.env.I18N_MARK ? "en" : "ko"), L0 = locales;
+const I = boot(process.env.I18N_MARK ? "en" : process.env.I18N_LANG || "ko"), L0 = locales;
 // patchVm() — 2b 뒷부분 ①(2026-11-30): js 안내 문구가 t() 를 쓰게 되어 앱 파일 대부분이 전역 t 를 부른다.
 //   하네스 파일 맨 위에서 한 번 부르면, 이 프로세스의 vm.createContext / runInNewContext 가 받은 sandbox 에
 //   t 가 없을 때만 위 ko t 를 넣는다(sandbox 가 t 를 직접 정한 경우는 그대로 · 실제 localStorage 무접촉).

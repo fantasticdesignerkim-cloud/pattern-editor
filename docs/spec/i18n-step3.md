@@ -1,0 +1,495 @@
+# 다국어 3단계 — en·ja 사전 채우기
+
+## 3-1 화면 틀 (2026-12-01)
+
+- 기준 `6df25e9`. 앱 v2026.12.01.4 · `i18n.js ?v=`·`LOCALE_VER` 2026120104. `ko.js`(그래서 그 `?v=`)·보호 파일·css 무변경.
+- 채운 키: **en 490 · ja 490**(+ 이미 있던 `header.menu.language` = 각 491) + en 복수형 1(`dialog.storage.dxf-done_one`). 남은 allowMissing **en 2,048 · ja 2,048**(2,538 → 2,048).
+
+| 영역 | ko 키 | i18n.ko 고정 | 묶음 |
+|---|---|---|---|
+| head · header · canvas · inspector · cut · dialog | 1 · 51 · 53 · 344 · 20 · 22 = 491 | 0 | 3-1 (완료) |
+| note | 843 | 161 | 3-2 · 일부 3-4 |
+| err | 1,205 | 329 | 3-3 · 3-4 |
+| 합 | 2,539 | 490 | |
+
+### 고른 표기 (전체에서 같게)
+
+| 한국어 | en | ja |
+|---|---|---|
+| 칼라 | collar | 衿(종류 이름은 용어집대로 …カラー) |
+| 암홀 | armhole | 袖ぐり |
+| 너치 · 맞춤 표시 | notch | ノッチ |
+| 골선 | fold | わ |
+| 소맷부리 | sleeve opening | 袖口 |
+| 재단선 · 완성선/봉제선 | cutting line · stitching line | 裁ち切り線 · 出来上がり線 |
+| 소매산 | sleeve cap | 袖山 |
+| 이세 | ease | いせ |
+| 여밈분 | button extension | 打合い量 |
+| 네크라인·목둘레 | neckline | 衿ぐり |
+| 트임 | slit | あき |
+| 옆선 | side seam | 脇線 |
+
+### 쓴 «확인 필요» 후보
+
+17 팔꿈치선 elbow line / エルボーライン · 21 소매통 sleeve width / 袖幅 · 23 소매단둘레 sleeve opening circumference / 袖口回り · 24 소매 밑선 underarm seam / 袖下線 · 30 앞 AH 다트 front armhole dart / 前AHダーツ · 31 옆 다트 side dart / わきダーツ · 32 목 다트 neck dart / 衿ぐりダーツ · 33 다트이동 dart transfer / ダーツ移動 · 34 다트 총량 total dart intake / 総ダーツ量 · 45 절개선(패턴선 역할) style line / 切替え線 · 46 절개·벌림 slash · spread / 切り開き · 58 여밈 closure / 打合せ · 70 후드 hood / フード · 83 어깨 길이 shoulder length / 肩幅. (14개 · 22 소맷부리 en 은 용어집 «보통» 칸의 sleeve opening.)
+
+### 새 용어 표 (제안 · 형건님 승인 대기 — «쓴 키 수»는 그 말이 든 ko 키를 글자로 센 값)
+
+| 한국어 | en 제안 | ja 제안 | 쓴 키 수 | 근거 |
+|---|---|---|---|---|
+| 여유량(품·옆 여유) | wearing ease | ゆとり量 | 6 | 이세(ease · いせ)와 en 이 겹쳐 «wearing»을 붙임 |
+| 품 | body width | 身幅 | 1 | 표준 낱말 조합(출처 미확인) |
+| 여밈량(커프스) | overlap | 打合い量 | 1 | 용어집 57 여밈분과 같은 뜻 · 커프스는 짧게 |
+| 덧단(소매 트임) | placket | 剣ぼろ | 5 | 용어집 56 메모: 앞여밈 前立て 와 다른 부품 |
+| 목너비 | neck width | 衿ぐり幅 | 1 | 표준 낱말 조합(출처 미확인) |
+| 앞목·뒤목 깊이 | front/back neck depth | 前/後ろ衿ぐりの深さ | 2 | 표준 낱말 조합(출처 미확인) |
+| 목점 | neck point | ネックポイント | 2 | 표준 낱말 조합(출처 미확인) |
+| 엉덩이 길이 | hip length | 腰丈 | 1 | 허리선~엉덩이선 |
+| 손목 둘레 | wrist circumference | 手首回り | 1 | 표준 낱말 조합(출처 미확인) |
+| 손바닥 둘레 | palm circumference | 手のひら回り | 3 | 표준 낱말 조합(출처 미확인) |
+| 위팔 둘레 | upper arm circumference | 上腕回り | 3 | 표준 낱말 조합(출처 미확인) |
+| 위팔선 | bicep line | 上腕線 | 1 | E4 bicep line |
+| 팔꿈치 둘레 | elbow circumference | 肘回り | 3 | 표준 낱말 조합(출처 미확인) |
+| 팔꿈치 길이 | elbow length | 肘丈 | 1 | 표준 낱말 조합(출처 미확인) |
+| 머리 둘레 | head circumference | 頭回り | 1 | 표준 낱말 조합(출처 미확인) |
+| 소매통선 | sleeve width line | 袖幅線 | 6 | 소매통(sleeve width · 袖幅) + 선 |
+| 암홀선 / 암홀 호 / 암홀 합류 | armhole line / arc / join | 袖ぐり線 / 弧 / 合流 | 17 | 암홀 합성어 |
+| 암홀 아랫점 | armhole bottom point | 袖ぐり底点 | 11 | 표준 낱말 조합(출처 미확인) |
+| 소매 아랫점 | sleeve underarm point | 袖底点 | 8 | 표준 낱말 조합(출처 미확인) |
+| 소매 달림선 · 몸판 달림선 | attachment line | 袖付け線 / 付け線 | 11 | 용어집 47 은 칼라 쪽(en 후보 없음) |
+| 커프스 달림 | cuff attachment | カフス付け | 3 | 표준 낱말 조합(출처 미확인) |
+| 소매 중심선 | sleeve center line | 袖中心線 | 5 | 표준 낱말 조합(출처 미확인) |
+| 소매 경사 | sleeve slope | 袖の傾斜 | 17 | 표준 낱말 조합(출처 미확인) |
+| 어깨 끝 · 어깨 연장 | shoulder end · extension | 肩先 · 肩の延長 | 3 | 표준 낱말 조합(출처 미확인) |
+| 절개(선) — 소매 벌림용 | slash (line) | 切り開き(線) | 6 | 용어집 46 · 스타일용 절개선(45 style line)과 나눔 |
+| 벌림(분량) | spread | 開き量 | 5 | 용어집 46 에서 분량만 |
+| 박기 끝 | stitching end | 縫い止まり | 3 | 표준 낱말 조합(출처 미확인) |
+| 부풂·부풀림 / 부푼 정도 | bulge / fullness | ふくらみ | 8 | 표준 낱말 조합(출처 미확인) |
+| 둥글림 | rounding | 丸み | 4 | 표준 낱말 조합(출처 미확인) |
+| 다듬기 | fairing | 整え | 9 | 표준 낱말 조합(출처 미확인) |
+| 해제 곡선 | release curve | 解除曲線 | 4 | 표준 낱말 조합(출처 미확인) |
+| 핸들 · 현 · 접점 · 합류 | handle · chord · contact · join | ハンドル · 弦 · 接点 · 合流 | 33 | 표준 낱말 조합(출처 미확인) |
+| 구현 관례 | app convention | アプリの慣例 | 11 | 표준 낱말 조합(출처 미확인) |
+| 설정값 | setting | 設定値 | 74 | 표준 낱말 조합(출처 미확인) |
+| 확정 시안 · 시안 | approved trial · trial | 確定試案 · 試案 | 31 | 표준 낱말 조합(출처 미확인) |
+| 외곽(선) | outline | 外形 | 8 | 칼라 외곽 휨만 outer edge |
+| 패턴선 | pattern line | パターン線 | 4 | 표준 낱말 조합(출처 미확인) |
+| 기초선 · 안내점 · 종속선 | base line · guide point · dependent line | 基礎線 · 案内点 · 従属線 | 3 | 표준 낱말 조합(출처 미확인) |
+| 보조선 · 안내선 | guide line | 補助線 · 案内線 | 20 | en 은 둘이 같다 |
+| 몸판 라인 · 소매 라인 | bodice line · sleeve line | 身頃のライン · 袖のライン | 2 | 표준 낱말 조합(출처 미확인) |
+| 세부 제도 · 제도 | drafting (variation) | 製図(の種類) | 3 | 표준 낱말 조합(출처 미확인) |
+| 다트량 | dart intake | ダーツ量 | 1 | 용어집 34 에서 |
+| 맞춤 길이 | seam match lengths | 縫い合わせ寸法 | 1 | 표준 낱말 조합(출처 미확인) |
+| 칼라 본체 | collar body | 衿本体 | 4 | 용어집 51 위 칼라와 같은 뜻인지 확인 필요 |
+| 칼라 끝 · 칼라 앞끝 돌출 · 외곽 휨 | collar point · front end projection · outer edge bow | 衿先 · 前端の突き出し · 外形の反り | 3 | 표준 낱말 조합(출처 미확인) |
+| 주머니 오각 패치 · 밑각 · 입구 접어박기 | pentagon patch · bottom point · opening fold-and-stitch | 五角形パッチ · 底角 · 口の折り縫い | 4 | 표준 낱말 조합(출처 미확인) |
+| 조각 · 파트 | piece · part | パーツ(布片 1곳) | 8 | 표준 낱말 조합(출처 미확인) |
+| Design 형상 | design shape | デザイン形状 | 3 | 표준 낱말 조합(출처 미확인) |
+
+### 애매해서 원문으로 둔 것 (형건님 결정)
+
+- 책 원문 인용 «치수는 적당하게» · «적당히» · «소매 아랫점 위치를 변경해서 조정» · «원래 암홀 둘레에 연결» · «SP 가 각지지 않도록 완만하게 수정» — 인용이라 en/ja 툴팁 안에 **한국어 그대로** 남겼다(11키). 책 이름 [패턴학교]·쪽수도 그대로. 앱 메뉴를 가리키는 «디자인 시작»·«적용»·«프로젝트 저장»·«PDF로 저장»은 번역했다.
+- 언어 버튼 «한국어»(`header.ax-lang.button-1`)는 세 언어 모두 «한국어».
+- `inspector.insp.sel-cap-formula-opt-recommended` «추천식» = Recommended / 推奨式.
+
+### 검사
+
+- `i18nKeysCheck`: 번역을 끝낸 영역(`DONE`)은 빠진 키 0 · 복수형 갈래까지 자리표시자 같음 · 태그 없음 · 줄 수 · ko 순서 · 한글 잔여 없음 · en/ja 화면에서 `i18n.ko` 는 2,539키 모두 한국어. 새 suite 없음(runAll 수 그대로).
+- `i18nSavedBytesCheck`: 실제 en·ja 사전으로 저장 — 저장 JSON·지문·완료 hash·소매·칼라·재단·인쇄(«확인할 것» 제외) = ko 기준(`I18N_LANG`). 기준 파일 무변경.
+- 통과: `i18nKeysCheck` 75 · `i18nMsgCheck` 38 · `i18nSavedBytesCheck` 29 · `i18nErrCheck` 33 · `i18nLogicTextCheck` 19 · `appleUiCheck` 39 · `cutDxfCheck` 52 × none/ko/en/ja(DXF 3종 바이트 같음) · `cutPrintCheck` 73.
+- 하지 않은 것: 전체 runAll · 브라우저(화면 넘침·잘림 포함) — 지시대로 3-4 에서.
+
+### 긴 문구 (좁은 요소 292키 중 ko 보다 긴 것 · 글자 수 · 차이 순)
+
+title·aria·placeholder·안내 문장·대화상자는 뺐다. 글자 수라서 ja·ko 의 전각 폭과 en 의 반각 폭은 다르다.
+
+#### en (286)
+
+| 키 | ko | en | 글자 수 | 차이 |
+|---|---|---|---|---|
+| `inspector.row-sleeve-z.span-1` | 책 수치 (P.55 아래 · 소매길이 = 위 공용 칸, 기본 12 · 끝 내림 없음) | Book values (P.55 bottom · sleeve length = shared field above, default 12 · no end drop) | 47 → 88 | +41 |
+| `inspector.row-sleeve-v.inp-sleeve-v-front-underarm-width-cm-label` | 앞 소매 아랫점 (폭선 위 중심에서, cm) | Front sleeve underarm point (on width line from center, cm) | 24 → 59 | +35 |
+| `inspector.row-sleeve-y.span-1` | 책 수치 (P.55 위 · 소매길이 = 위 공용 칸, 기본 5) | Book values (P.55 top · sleeve length = shared field above, default 5) | 35 → 70 | +35 |
+| `inspector.row-sleeve-v.inp-sleeve-v-back-underarm-width-cm-label` | 뒤 소매 아랫점 (폭선 위 중심에서, cm) | Back sleeve underarm point (on width line from center, cm) | 24 → 58 | +34 |
+| `inspector.insp.inp-pocket-fold-label` | 입구 접어박기 (cm · 앱 초깃값, 교재 수치 아님) | Opening fold-and-stitch (cm · app default, not a textbook value) | 30 → 64 | +34 |
+| `inspector.row-sleeve-x.span-2` | 구현 관례 (책에 수치 없음 · 수정 가능 시안값) | App convention (no value in the book · editable trial values) | 28 → 61 | +33 |
+| `inspector.row-sleeve-v.span-2` | 이번 확정 시안 설정값 (일반 공식 아님) | Settings of this approved trial (not a general formula) | 23 → 55 | +32 |
+| `inspector.insp.inp-pocket-tip-label` | 밑각 (cm · 옆 수직선 끝~맨아래 중심) | Bottom point (cm · end of vertical side ~ bottom center) | 24 → 56 | +32 |
+| `inspector.row-sleeve-u.inp-sleeve-u-front-star1-label` | 앞 암홀 접점1 위치 (암홀 호 비율) | Front armhole contact 1 position (armhole arc ratio) | 21 → 52 | +31 |
+| `inspector.row-sleeve-u.inp-sleeve-u-front-star2-label` | 앞 암홀 접점2 위치 (암홀 호 비율) | Front armhole contact 2 position (armhole arc ratio) | 21 → 52 | +31 |
+| `inspector.row-sleeve-u.inp-sleeve-u-back-star-label` | 뒤 암홀 접점 위치 (암홀 호 비율) | Back armhole contact position (armhole arc ratio) | 20 → 49 | +29 |
+| `inspector.row-sleeve-v.inp-sleeve-v-front-lower-join-cm-label` | 앞 암홀 합류 (암홀 아랫점 위, cm) | Front armhole join (above armhole bottom point, cm) | 22 → 51 | +29 |
+| `inspector.row-sleeve-h-ref.label-1` | 비교: 벌리기 전 도안(참고) | Compare: pattern before spreading (reference) | 16 → 45 | +29 |
+| `inspector.row-sleeve-t.inp-sleeve-t-side-dart-drop-cm-label` | 옆 다트 위치 (암홀 아랫점 아래, cm) | Side dart position (below armhole bottom point, cm) | 23 → 51 | +28 |
+| `inspector.row-sleeve-v.inp-sleeve-v-back-lower-join-cm-label` | 뒤 암홀 합류 (암홀 아랫점 위, cm) | Back armhole join (above armhole bottom point, cm) | 22 → 50 | +28 |
+| `inspector.row-sleeve-y.inp-sleeve-y-side-dart-drop-cm-label` | 옆 다트 위치 (암홀 아랫점에서, cm) | Side dart position (from armhole bottom point, cm) | 22 → 50 | +28 |
+| `inspector.insp.inp-sleeve-cuff-label` | 소매부리 완성둘레 (cm) | Finished sleeve opening circumference (cm) | 14 → 42 | +28 |
+| `inspector.row-sleeve-y.inp-sleeve-y-join-from-bottom-cm-label` | 합류점 J (암홀 아랫점에서 호, cm) | Join point J (arc from armhole bottom point, cm) | 22 → 48 | +26 |
+| `cut.cut-seam-card.cut-seam-kind-opt-seam` | 봉제선(시접 있음) | Stitching line (with seam allowance) | 10 → 36 | +26 |
+| `inspector.row-sleeve-n-cut.inp-sleeve-n-cut-label` | 절개 위치 (중심선 좌우 각, cm) | Slash position (each side of center line, cm) | 20 → 45 | +25 |
+| `inspector.insp.inp-sleeve-bicep-label` | 위팔 완성둘레 (cm) | Finished upper arm circumference (cm) | 12 → 37 | +25 |
+| `inspector.row-sleeve-x.inp-sleeve-x-neck-dart-ratio-label` | 목 다트 위치 (목둘레 SNP 에서 비율) | Neck dart position (ratio from SNP on neckline) | 23 → 47 | +24 |
+| `inspector.insp.label-10` | 소매단둘레 | Sleeve opening circumference | 5 → 28 | +23 |
+| `inspector.row-sleeve-r.inp-sleeve-r-cap-height-cm-label` | 소매통선 위치 (새 SP 에서, cm) | Sleeve width line position (from new SP, cm) | 21 → 44 | +23 |
+| `inspector.row-sleeve-n-stitch.inp-sleeve-n-stitch-label` | 박기 끝 (소맷부리에서, cm) | Stitching end (from sleeve opening, cm) | 17 → 39 | +22 |
+| `inspector.row-sleeve-t.inp-sleeve-t-slope-run-cm-label` | 경사 안내 (어깨선 연장, cm) | Slope guide (shoulder line extended, cm) | 18 → 40 | +22 |
+| `inspector.row-sleeve-t.inp-sleeve-t-cuff-ratio-label` | 소맷부리 (뒤 소매통 ×) | Sleeve opening (back sleeve width ×) | 14 → 36 | +22 |
+| `inspector.row-sleeve-v.inp-sleeve-v-front-under-handle-ratio-label` | 앞 소매 아래 곡선 핸들 비 | Front sleeve lower curve handle ratio | 15 → 37 | +22 |
+| `canvas.main.span-2` | 빈 곳 드래그 · 두 손가락으로 이동 | Drag an empty area · pan with two fingers | 20 → 41 | +21 |
+| `inspector.row-sleeve-v.inp-sleeve-v-back-under-handle-ratio-label` | 뒤 소매 아래 곡선 핸들 비 | Back sleeve lower curve handle ratio | 15 → 36 | +21 |
+| `inspector.row-sleeve-w.span-2` | 시안 설정값 (일반 공식 아님) | Trial settings (not a general formula) | 17 → 38 | +21 |
+| `inspector.insp.inp-body-bust-ease-label` | 품·여유량 (cm) | Body width · wearing ease (cm) | 10 → 30 | +20 |
+| `inspector.row-sleeve-r.inp-sleeve-r-armhole-handle-label` | 몸판 암홀 부푼 정도 (핸들 × 현) | Bodice armhole fullness (handle × chord) | 20 → 40 | +20 |
+| `inspector.row-sleeve-t.inp-sleeve-t-front-star1-label` | 앞 ★1 위치 (암홀 호 비율) | Front ★1 position (armhole arc ratio) | 17 → 37 | +20 |
+| `inspector.row-sleeve-t.inp-sleeve-t-front-star2-label` | 앞 ★2 위치 (암홀 호 비율) | Front ★2 position (armhole arc ratio) | 17 → 37 | +20 |
+| `inspector.insp.inp-pocket-cx-label` | 앞중심에서 주머니 가운데까지 (cm · 앱 초깃값) | Center front to pocket center (cm · app default) | 28 → 48 | +20 |
+| `inspector.insp.inp-button-start-label` | 첫 단추 (목점에서 cm) | First button (cm from neck point) | 14 → 33 | +19 |
+| `inspector.row-sleeve-s.inp-sleeve-s-cap-gather-side-cm-label` | 띠 바깥 개더 범위 각 (cm) | Gather range outside band, each (cm) | 17 → 36 | +19 |
+| `inspector.row-sleeve-t.inp-sleeve-t-front-slope-drop-cm-label` | 경사 직각 앞 (cm) | Slope perpendicular, front (cm) | 12 → 31 | +19 |
+| `inspector.row-sleeve-t.inp-sleeve-t-cap-height-ratio-label` | 소매산 높이 (평균 어깨 길이 ×) | Cap height (average shoulder length ×) | 19 → 38 | +19 |
+| `inspector.row-sleeve-t.inp-sleeve-t-back-star-label` | 뒤 ★ 위치 (암홀 호 비율) | Back ★ position (armhole arc ratio) | 16 → 35 | +19 |
+| `inspector.row-sleeve-u.inp-sleeve-u-front-slope-drop-cm-label` | 경사 직각 앞 ★ (cm) | Slope perpendicular, front ★ (cm) | 14 → 33 | +19 |
+| `inspector.row-sleeve-v.inp-sleeve-v-front-bulge-cm-label` | 앞 달림선 부풂 (cm) | Front attachment line bulge (cm) | 13 → 32 | +19 |
+| `inspector.row-sleeve-v.inp-sleeve-v-release-handle-ratio-label` | 뒤 해제 곡선 핸들 비 | Back release curve handle ratio | 12 → 31 | +19 |
+| `inspector.row-sleeve-v.inp-sleeve-v-shoulder-fair-cm-label` | 다듬기 — 뒤 어깨 닫은 자리 (cm) | Fairing — closed back shoulder dart (cm) | 21 → 40 | +19 |
+| `inspector.insp.inp-collar-body-projection-label` | 칼라 앞끝 돌출 (cm) | Collar front end projection (cm) | 13 → 32 | +19 |
+| `cut.cut-view.cut-defaults` | 기본 시접 1cm · 골선 0cm | Default seam allowance 1cm · fold 0cm | 18 → 37 | +19 |
+| `inspector.insp.inp-button-end-label` | 끝 단추 (목점에서 cm) | Last button (cm from neck point) | 14 → 32 | +18 |
+| `inspector.row-sleeve-palm.inp-sleeve-palm-label` | 손바닥 둘레 (cm, 선택) | Palm circumference (cm, optional) | 15 → 33 | +18 |
+| `inspector.row-sleeve-upper-arm.inp-sleeve-upper-arm-label` | 위팔 둘레 (cm) | Upper arm circumference (cm) | 10 → 28 | +18 |
+| `inspector.row-sleeve-r.inp-sleeve-r-cap-handle-label` | 소매산 부푼 정도 (핸들 × 현) | Sleeve cap fullness (handle × chord) | 18 → 36 | +18 |
+| `inspector.row-sleeve-t.inp-sleeve-t-back-slope-drop-cm-label` | 경사 직각 뒤 (cm) | Slope perpendicular, back (cm) | 12 → 30 | +18 |
+| `inspector.row-sleeve-u.inp-sleeve-u-back-slope-drop-cm-label` | 경사 직각 뒤 ★ (cm) | Slope perpendicular, back ★ (cm) | 14 → 32 | +18 |
+| `inspector.row-sleeve-v.inp-sleeve-v-lower-handle-ratio-label` | 몸판 아래 곡선 핸들 (현 ×) | Bodice lower curve handle (chord ×) | 17 → 35 | +18 |
+| `inspector.insp.label-22` | 제도 치수 표시 | Show drafting measurements | 8 → 26 | +18 |
+| `canvas.line-quick-bar.line-quick-boundary` | 외곽 대체 미리보기 | Preview outline replacement | 10 → 27 | +17 |
+| `inspector.insp.btn-generate` | 패턴 생성 / 다시 계산 | Generate / recalculate pattern | 13 → 30 | +17 |
+| `inspector.row-sleeve-v.inp-sleeve-v-release-beyond-ap-cm-label` | 뒤 해제 곡선 끝 (Ap 너머, cm) | Back release curve end (beyond Ap, cm) | 21 → 38 | +17 |
+| `inspector.row-sleeve-v.inp-sleeve-v-cuff-fair-cm-label` | 다듬기 — 소맷부리 모서리 (cm) | Fairing — sleeve opening corner (cm) | 19 → 36 | +17 |
+| `inspector.row-sleeve-y.inp-sleeve-y-drop-cm-label` | 끝 내림 (연장선 직각, cm) | End drop (square to extension, cm) | 17 → 34 | +17 |
+| `inspector.insp.div-2` | 계산·정합 결과 | Calculation · fit results | 8 → 25 | +17 |
+| `inspector.insp.btn-pocket-book` | 교재 도해 값(15·16·3) | Textbook diagram values (15·16·3) | 16 → 33 | +17 |
+| `inspector.row-sleeve-h-pieces.label-1` | 원래 종이 조각(녹색) | Original paper pieces (green) | 12 → 29 | +17 |
+| `inspector.row-sleeve-ref.label-1` | 원형 소매 비교 | Compare with block sleeve | 8 → 25 | +17 |
+| `inspector.insp.inp-body-waist-offset-label` | 허리 옆선 이동 (cm) | Side seam shift at waist (cm) | 13 → 29 | +16 |
+| `inspector.row-sleeve-o-inner.inp-sleeve-o-inner-label` | 안쪽 절개 (중심에서 좌우 각, cm) | Inner slash (each side of center, cm) | 21 → 37 | +16 |
+| `inspector.insp.label-20` | 앞 주머니 (오각 패치) | Front pocket (pentagon patch) | 13 → 29 | +16 |
+| `inspector.insp.inp-pocket-top-label` | 가슴선에서 입구까지 (cm · 앱 초깃값) | Bust line to opening (cm · app default) | 23 → 39 | +16 |
+| `inspector.insp.div-3` | 몸판과 소매를 드래그해 이동할 수 있습니다 | Drag the bodice and sleeve to move them | 23 → 39 | +16 |
+| `inspector.insp.label-12` | 소매산 보정 | Sleeve cap adjustment | 6 → 21 | +15 |
+| `inspector.insp.label-15` | 앞여밈 단추 | Front closure buttons | 6 → 21 | +15 |
+| `inspector.row-sleeve-t.inp-sleeve-t-front-cap-in-cm-label` | 소매산 차이 앞 아래 (소매 쪽, cm) | Lower front cap gap (sleeve side, cm) | 22 → 37 | +15 |
+| `inspector.row-sleeve-p-flare.inp-sleeve-p-flare-label` | 플레어 계수 (× 소매통) | Flare factor (× sleeve width) | 14 → 29 | +15 |
+| `inspector.insp.inp-collar-body-front-width-label` | 칼라 끝 사선 길이 (cm) | Collar point slant length (cm) | 15 → 30 | +15 |
+| `cut.cut-seam-card.cut-seam-kind-opt-fold` | 골선(시접 0) | Fold (seam allowance 0) | 8 → 23 | +15 |
+| `canvas.insp.label-5` | 곡선핸들 전체리셋 | Reset all curve handles | 9 → 23 | +14 |
+| `inspector.insp.label-8` | 등길이 | Back waist length | 3 → 17 | +14 |
+| `inspector.insp.inp-body-hem-offset-label` | 밑단 옆선 이동 (cm) | Side seam shift at hem (cm) | 13 → 27 | +14 |
+| `inspector.insp.label-14` | 앞중심 여밈 | Center front closure | 6 → 20 | +14 |
+| `inspector.row-sleeve-cuff-inputs.inp-cuff-wrist-label` | 손목 둘레 (cm) | Wrist circumference (cm) | 10 → 24 | +14 |
+| `inspector.row-sleeve-v.inp-sleeve-v-front-star-above-m-cm-label` | 앞 ★ 위치 (M 위, cm) | Front ★ position (above M, cm) | 16 → 30 | +14 |
+| `inspector.row-sleeve-z.inp-sleeve-z-side-leg-cm-label` | 둥글림 옆선 아래 C → H (cm) | Rounding down side seam C → H (cm) | 20 → 34 | +14 |
+| `inspector.row-sleeve-o-spacing.inp-sleeve-o-spacing-label` | 절개 간격 (안쪽 → 바깥, cm) | Slash spacing (inner → outer, cm) | 19 → 33 | +14 |
+| `inspector.insp.btn-reset-sleeve` | 원형 소매로 | Back to block sleeve | 6 → 20 | +14 |
+| `inspector.insp.inp-collar-stand-height-label` | 밴드 폭 (cm) | Collar stand width (cm) | 9 → 23 | +14 |
+| `inspector.insp.sel-pocket-side-label` | 다는 앞판 (착용자 기준) | Front bodice side (wearer's) | 14 → 28 | +14 |
+| `cut.cut-view.btn-cut-widths` | 시접량 표시 | Show seam allowances | 6 → 20 | +14 |
+| `inspector.row-peplum-info.label-1` | 제작 정보 표시 | Show construction info | 8 → 22 | +14 |
+| `canvas.line-quick-bar.line-quick-reflect` | 몸판 외곽으로 반영 | Apply to bodice outline | 10 → 23 | +13 |
+| `canvas.line-quick-bar.line-quick-complete-bodice` | 몸판 모양 완료 | Complete bodice shape | 8 → 21 | +13 |
+| `inspector.insp.summary-1` | 원형 · 치수 | Block · Measurements | 7 → 20 | +13 |
+| `inspector.seam-match-card.span-1` | 맞춤 길이 | Seam match lengths | 5 → 18 | +13 |
+| `inspector.insp.sel-bodice-preset-label` | 세부 제도 | Drafting variation | 5 → 18 | +13 |
+| `inspector.insp.inp-body-waist-dart-total-label` | 허리 다트량 (cm · 봉제 a·b·d·e) | Waist dart intake (cm · sewn a·b·d·e) | 24 → 37 | +13 |
+| `inspector.insp.inp-body-waist-target-label` | 목표 완성 허리 (cm) | Target finished waist (cm) | 13 → 26 | +13 |
+| `inspector.insp.inp-placket-overlap-label` | 여밈분 (cm) | Button extension (cm) | 8 → 21 | +13 |
+| `inspector.row-sleeve-r.inp-sleeve-r-shoulder-ext-cm-label` | 어깨 연장 (cm) | Shoulder extension (cm) | 10 → 23 | +13 |
+| `inspector.row-sleeve-r.inp-sleeve-r-elbow-girth-cm-label` | 팔꿈치 둘레 (cm) | Elbow circumference (cm) | 11 → 24 | +13 |
+| `inspector.row-sleeve-r.inp-sleeve-r-hem-drop-cm-label` | 소맷부리 아래 (cm) | Below sleeve opening (cm) | 12 → 25 | +13 |
+| `inspector.row-sleeve-v.inp-sleeve-v-back-star-above-m-cm-label` | 뒤 ★ 위치 (M 위, cm) | Back ★ position (above M, cm) | 16 → 29 | +13 |
+| `inspector.insp.btn-complete-sleeve` | 소매 모양 완료 | Complete sleeve shape | 8 → 21 | +13 |
+| `inspector.insp.inp-hood-head-label` | 머리 둘레 (cm) | Head circumference (cm) | 10 → 23 | +13 |
+| `inspector.insp.btn-complete-collar` | 칼라 모양 완료 | Complete collar shape | 8 → 21 | +13 |
+| `inspector.insp.btn-design-compose` | 디자인 외곽 합성 | Compose design outline | 9 → 22 | +13 |
+| `header.menu-view.chk-dep-label` | 종속선 | Dependent lines | 3 → 15 | +12 |
+| `canvas.main.btn-dart-move` | 다트이동 시작 | Start dart transfer | 7 → 19 | +12 |
+| `inspector.insp.label-11` | 소매산 공식 | Sleeve cap formula | 6 → 18 | +12 |
+| `inspector.insp.label-13` | 다트 총량 (cm) | Total dart intake (cm) | 10 → 22 | +12 |
+| `inspector.insp.inp-button-count-label` | 단추 개수 | Number of buttons | 5 → 17 | +12 |
+| `inspector.row-sleeve-h-palm.inp-sleeve-h-palm-label` | 손바닥 둘레 (cm) | Palm circumference (cm) | 11 → 23 | +12 |
+| `inspector.row-sleeve-q-ratio.inp-sleeve-q-ratio-label` | 소매산 높이 비율 (기본 1/4 · 1/4 ~ 3/4) | Cap height ratio (default 1/4 · 1/4 ~ 3/4) | 30 → 42 | +12 |
+| `inspector.row-sleeve-r.inp-sleeve-r-sleeve-length-cm-label` | 소매 길이 (새 SP 에서, cm) | Sleeve length (from new SP, cm) | 19 → 31 | +12 |
+| `inspector.row-sleeve-t.inp-sleeve-t-cap-out-cm-label` | 소매산 차이 위 (몸판 쪽, cm) | Upper cap gap (bodice side, cm) | 19 → 31 | +12 |
+| `canvas.dart-prop-source-row.label-1` | 소스 다트각 | Source dart angle | 6 → 17 | +11 |
+| `inspector.insp.inp-neck-front-depth-label` | 앞목 깊이 (cm) | Front neck depth (cm) | 10 → 21 | +11 |
+| `inspector.row-sleeve-cuff-inputs.inp-cuff-width-label` | 커프스 완성 폭 (cm) | Finished cuff width (cm) | 13 → 24 | +11 |
+| `inspector.row-sleeve-z.inp-sleeve-z-bulge-front-cm-label` | 부풀림 앞 (가이드 E–C 에서, cm) | Bulge, front (from guide E–C, cm) | 22 → 33 | +11 |
+| `inspector.insp.btn-sleeve-cap-revert` | 기본 소매산으로 돌아가기 | Back to basic sleeve cap | 13 → 24 | +11 |
+| `inspector.insp.inp-hood-measure-label` | 후드 치수 (cm) | Hood measurement (cm) | 10 → 21 | +11 |
+| `inspector.insp.btn-collar-body-revert` | 수치형으로 돌아가기 | Back to numeric shape | 10 → 21 | +11 |
+| `inspector.insp.btn-design-line` | 선·곡선 그리기 | Draw lines · curves | 8 → 19 | +11 |
+| `canvas.main.span-3` | + 드래그 · 두 손가락으로 이동 | + drag · pan with two fingers | 18 → 29 | +11 |
+| `header.menu-view.chk-dim-label` | 치수 | Measurements | 2 → 12 | +10 |
+| `header.menu-view.chk-pattern-label` | 패턴선 | Pattern lines | 3 → 13 | +10 |
+| `canvas.insp.label-4` | 소매산 리셋 | Reset sleeve cap | 6 → 16 | +10 |
+| `canvas.dart-side-row.btn-dart-side-front` | 앞판 | Front bodice | 2 → 12 | +10 |
+| `canvas.context-strip.label-3` | 전체 다트각 | Total dart angle | 6 → 16 | +10 |
+| `inspector.insp.inp-neck-back-depth-label` | 뒤목 깊이 (cm) | Back neck depth (cm) | 10 → 20 | +10 |
+| `inspector.insp.inp-button-diameter-label` | 단추 지름 (cm) | Button diameter (cm) | 10 → 20 | +10 |
+| `inspector.insp.inp-button-hole-label` | 단춧구멍 길이 (cm) | Buttonhole length (cm) | 12 → 22 | +10 |
+| `inspector.insp.label-16` | 몸판 완료 | Complete bodice | 5 → 15 | +10 |
+| `inspector.row-sleeve-r.inp-sleeve-r-front-side-ease-cm-label` | 옆 여유 앞 (cm) | Side ease, front (cm) | 11 → 21 | +10 |
+| `inspector.row-sleeve-z.inp-sleeve-z-bulge-back-cm-label` | 부풀림 뒤 (가이드 E–C 에서, cm) | Bulge, back (from guide E–C, cm) | 22 → 32 | +10 |
+| `inspector.row-sleeve-tuck.inp-sleeve-tuck-label` | 턱 분량 (각, cm) | Tuck amount (each, cm) | 12 → 22 | +10 |
+| `inspector.insp.btn-apply-cap` | 소매산 적용 | Apply sleeve cap | 6 → 16 | +10 |
+| `inspector.insp.label-17` | 소매 완료 | Complete sleeve | 5 → 15 | +10 |
+| `inspector.insp.inp-collar-front-rise-label` | 앞 중심 올림 (cm) | Center front rise (cm) | 12 → 22 | +10 |
+| `inspector.insp.inp-collar-body-bow-label` | 외곽 휨 (cm) | Outer edge bow (cm) | 9 → 19 | +10 |
+| `inspector.insp.btn-collar-body-manual` | 본체 직접 수정 | Edit body directly | 8 → 18 | +10 |
+| `inspector.insp.label-19` | 칼라 완료 | Complete collar | 5 → 15 | +10 |
+| `inspector.row-sleeve-cuff.label-1` | 커프스·트임 (P.91 ④ 덧단) | Cuff · slit (P.91 ④ placket) | 18 → 28 | +10 |
+| `header.menu-view.chk-guide-label` | 안내점 | Guide points | 3 → 12 | +9 |
+| `header.menu-file.label-2` | 마지막 저장선 | Last saved curve | 7 → 16 | +9 |
+| `header.project-open-confirm.btn-confirm-open-project` | 교체하고 열기 | Replace and open | 7 → 16 | +9 |
+| `canvas.insp.label-1` | 암홀선 | Armhole line | 3 → 12 | +9 |
+| `canvas.dart-side-row.btn-dart-side-back` | 뒤판 | Back bodice | 2 → 11 | +9 |
+| `canvas.context-strip.label-1` | 이동 가능각 | Available angle | 6 → 15 | +9 |
+| `inspector.insp.label-9` | 소매길이 | Sleeve length | 4 → 13 | +9 |
+| `inspector.insp.btn-complete-draft` | 원형 완료 | Complete block | 5 → 14 | +9 |
+| `inspector.insp.btn-complete-design` | Design 형상 완료 | Complete design shape | 12 → 21 | +9 |
+| `inspector.insp.inp-body-side-curve-label` | 옆선 곡선화 (0–1) | Side seam curve (0–1) | 12 → 21 | +9 |
+| `inspector.neckline-cards.button-2` | 셔츠 목선 | Shirt neckline | 5 → 14 | +9 |
+| `inspector.insp.inp-neck-square-width-label` | 가로폭 (cm) | Width across (cm) | 8 → 17 | +9 |
+| `inspector.insp.btn-neck-revert` | 기본형으로 돌아가기 | Back to basic shape | 10 → 19 | +9 |
+| `inspector.insp.btn-clear-placket` | 여밈 제거 | Remove closure | 5 → 14 | +9 |
+| `inspector.insp.btn-clear-buttons` | 단추 제거 | Remove buttons | 5 → 14 | +9 |
+| `inspector.insp.inp-sleeve-length-label` | 소매길이 (cm) | Sleeve length (cm) | 9 → 18 | +9 |
+| `inspector.row-sleeve-cuff-inputs.inp-cuff-ease-label` | 여유량 (cm) | Wearing ease (cm) | 8 → 17 | +9 |
+| `inspector.row-sleeve-cuff-inputs.inp-cuff-placket-width-label` | 덧단 폭 (cm) | Placket width (cm) | 9 → 18 | +9 |
+| `inspector.row-sleeve-rise.inp-sleeve-rise-label` | 소매산 상승 (cm) | Sleeve cap rise (cm) | 11 → 20 | +9 |
+| `inspector.row-sleeve-n-side.inp-sleeve-n-side-label` | 양옆 벌림 (각, cm) | Side spread (each, cm) | 13 → 22 | +9 |
+| `inspector.row-sleeve-r.inp-sleeve-r-back-side-ease-cm-label` | 옆 여유 뒤 (cm) | Side ease, back (cm) | 11 → 20 | +9 |
+| `inspector.insp.btn-apply-collar-body` | 칼라 본체 적용 | Apply collar body | 8 → 17 | +9 |
+| `inspector.insp.div-1` | 제도 입력값 | Drafting inputs | 6 → 15 | +9 |
+| `inspector.insp.btn-layout-sleeve-right` | 소매 오른쪽 | Sleeve to right | 6 → 15 | +9 |
+| `cut.cut-view.btn-cut-back` | 디자인으로 | Back to design | 5 → 14 | +9 |
+| `canvas.insp.btn-arm-edit` | 편집 시작 | Start editing | 5 → 13 | +8 |
+| `canvas.line-quick-bar.line-quick-cancel` | 그리기 취소 | Cancel drawing | 6 → 14 | +8 |
+| `canvas.line-quick-bar.line-quick-finish` | 그리기 완료 | Finish drawing | 6 → 14 | +8 |
+| `canvas.line-quick-bar.line-quick-boundary-apply` | 외곽 반영 | Apply outline | 5 → 13 | +8 |
+| `inspector.insp.sel-cap-formula-opt-recommended` | 추천식 | Recommended | 3 → 11 | +8 |
+| `inspector.insp.dirty-state` | 패턴 생성 버튼을 누르세요 | Press Generate pattern | 14 → 22 | +8 |
+| `inspector.neckline-cards.button-3` | 스탠드 F 목선 | Stand F neckline | 8 → 16 | +8 |
+| `inspector.insp.inp-neck-corner-radius-label` | 모서리 둥글기 (cm) | Corner rounding (cm) | 12 → 20 | +8 |
+| `inspector.insp.inp-placket-facing-label` | 안단 폭 (cm) | Facing width (cm) | 9 → 17 | +8 |
+| `inspector.insp.btn-apply-placket` | 여밈 적용 | Apply closure | 5 → 13 | +8 |
+| `inspector.insp.btn-apply-buttons` | 단추 적용 | Apply buttons | 5 → 13 | +8 |
+| `inspector.row-sleeve-s.inp-sleeve-s-spread-cm-label` | 총 벌림 G (cm) | Total spread G (cm) | 11 → 19 | +8 |
+| `inspector.row-sleeve-x.inp-sleeve-x-sp-fair-cm-label` | SP 다듬기 폭 (cm) | SP fairing width (cm) | 13 → 21 | +8 |
+| `inspector.row-sleeve-z.inp-sleeve-z-chord-leg-cm-label` | 둥글림 가이드 위 C → T (cm) | Rounding on guide C → T (cm) | 20 → 28 | +8 |
+| `inspector.row-sleeve-o-spread.inp-sleeve-o-spread-label` | 벌림 (틈마다, cm) | Spread (per gap, cm) | 12 → 20 | +8 |
+| `inspector.insp.inp-collar-body-width-label` | CB 칼라 폭 (cm) | CB collar width (cm) | 12 → 20 | +8 |
+| `inspector.insp.btn-layout-center-body` | 몸판 중앙 | Center bodice | 5 → 13 | +8 |
+| `inspector.insp.btn-design-select` | 선택·편집 | Select · edit | 5 → 13 | +8 |
+| `header.menu-view.chk-base-label` | 기초선 | Base lines | 3 → 10 | +7 |
+| `header.menu-view.chk-dart-waist-label` | 허리다트 | Waist darts | 4 → 11 | +7 |
+| `header.menu-file.label-7` | 패턴 내보내기 | Export pattern | 7 → 14 | +7 |
+| `canvas.insp.label-3` | 소매산 | Sleeve cap | 3 → 10 | +7 |
+| `canvas.context-strip.label-5` | 현재 단계 | Current step | 5 → 12 | +7 |
+| `canvas.line-quick-bar.line-quick-role-cut` | 절개선 | Style line | 3 → 10 | +7 |
+| `canvas.line-quick-bar.line-quick-role-guide` | 보조선 | Guide line | 3 → 10 | +7 |
+| `inspector.insp.inp-neck-width-label` | 목너비 (cm) | Neck width (cm) | 8 → 15 | +7 |
+| `inspector.insp.inp-neck-curve-amount-label` | 곡선 정도 (0–1) | Curve amount (0–1) | 11 → 18 | +7 |
+| `inspector.insp.inp-neck-v-depth-label` | V끝점 깊이 (cm) | V point depth (cm) | 11 → 18 | +7 |
+| `inspector.insp.chk-button-no-hole-label` | 단춧구멍 없음 | No buttonholes | 7 → 14 | +7 |
+| `inspector.row-sleeve-n-center.inp-sleeve-n-center-label` | 가운데 벌림 (cm) | Center spread (cm) | 11 → 18 | +7 |
+| `inspector.row-sleeve-v.span-1` | 책 수치 (P.52 · P.142–143) | Book values (P.52 · P.142–143) | 23 → 30 | +7 |
+| `inspector.row-sleeve-w.span-1` | 책 수치 (P.53 · P.142–143) | Book values (P.53 · P.142–143) | 23 → 30 | +7 |
+| `inspector.row-sleeve-x.span-1` | 책 수치 (P.54 · P.144–145) | Book values (P.54 · P.144–145) | 23 → 30 | +7 |
+| `inspector.insp.sel-sleeve-side-label` | 옆선 | Side seam | 2 → 9 | +7 |
+| `inspector.insp.sel-sleeve-side-opt-gentle` | 완만 곡선 | Gentle curve | 5 → 12 | +7 |
+| `inspector.insp.btn-apply-sleeve` | 소매 적용 | Apply sleeve | 5 → 12 | +7 |
+| `inspector.insp.btn-apply-collar` | 칼라 적용 | Apply collar | 5 → 12 | +7 |
+| `inspector.insp.btn-clear-pocket` | 주머니 해제 | Remove pocket | 6 → 13 | +7 |
+| `header.menu.language` | 언어 | Language | 2 → 8 | +6 |
+| `header.menu-file.label-1` | 곡선 저장 | Save curves | 5 → 11 | +6 |
+| `header.menu-file.btn-save-project` | 파일로 저장 | Save to file | 6 → 12 | +6 |
+| `canvas.line-quick-bar.line-quick-to-curve` | 곡선으로 | Make curve | 4 → 10 | +6 |
+| `canvas.line-quick-bar.line-quick-split` | 파트 분리 | Split parts | 5 → 11 | +6 |
+| `inspector.insp.btn-start-design` | 디자인 시작 | Start design | 6 → 12 | +6 |
+| `inspector.insp.sel-bodice-family-label` | 몸판 라인 | Bodice line | 5 → 11 | +6 |
+| `inspector.insp.sel-sleeve-family-label` | 소매 라인 | Sleeve line | 5 → 11 | +6 |
+| `inspector.row-sleeve-cuff-inputs.inp-cuff-vent-length-label` | 트임 길이 (cm) | Slit length (cm) | 10 → 16 | +6 |
+| `inspector.row-sleeve-elbow.inp-sleeve-elbow-label` | 팔꿈치 길이 EL (cm) | Elbow length EL (cm) | 14 → 20 | +6 |
+| `inspector.row-sleeve-r.inp-sleeve-r-cuff-add-cm-label` | 커프스 더하기 (cm) | Cuff addition (cm) | 12 → 18 | +6 |
+| `inspector.insp.sel-sleeve-side-opt-straight` | 직선 | Straight | 2 → 8 | +6 |
+| `inspector.insp.btn-sleeve-cap-manual` | 소매산 직접 수정 | Edit sleeve cap | 9 → 15 | +6 |
+| `inspector.insp.sel-collar-family-label` | 칼라 종류 | Collar type | 5 → 11 | +6 |
+| `inspector.insp.label-18` | 칼라 본체 | Collar body | 5 → 11 | +6 |
+| `inspector.insp.btn-apply-pocket` | 주머니 적용 | Apply pocket | 6 → 12 | +6 |
+| `inspector.insp.btn-layout-reset` | 배치 초기화 | Reset layout | 6 → 12 | +6 |
+| `header.main.span-1` | 문화식 원형 | Bunka block | 6 → 11 | +5 |
+| `header.stage-bar.stage-cut` | 재단 | Cutting | 2 → 7 | +5 |
+| `header.menu-file.label-5` | 프로젝트 저장 | Save project | 7 → 12 | +5 |
+| `header.menu-file.label-6` | 프로젝트 열기 | Open project | 7 → 12 | +5 |
+| `canvas.context-strip.label-2` | 회전량 | Rotation | 3 → 8 | +5 |
+| `canvas.line-quick-bar.line-quick-role-boundary` | 외곽 | Outline | 2 → 7 | +5 |
+| `inspector.insp.btn-apply-bodice-preset` | 라인 적용 | Apply line | 5 → 10 | +5 |
+| `inspector.neckline-cards.button-1` | 원형 유지 | Keep block | 5 → 10 | +5 |
+| `inspector.row-sleeve-cuff-inputs.inp-cuff-tip-label` | 뾰족 끝 높이 (cm) | Point height (cm) | 12 → 17 | +5 |
+| `inspector.row-sleeve-drop.inp-sleeve-drop-label` | ★ 가운데 내림 (cm) | ★ Center drop (cm) | 13 → 18 | +5 |
+| `inspector.row-sleeve-star.inp-sleeve-star-label` | ★ 가운데 상승 (cm) | ★ Center rise (cm) | 13 → 18 | +5 |
+| `cut.cut-view.btn-cut-fit-sel` | 조각 보기 | View piece | 5 → 10 | +5 |
+| `cut.cut-view.btn-cut-print` | 인쇄·DXF | Print · DXF | 6 → 11 | +5 |
+| `header.stage-bar.button-3` | 출력 | Output | 2 → 6 | +4 |
+| `header.main.button-3` | 화면 초기화 | Reset view | 6 → 10 | +4 |
+| `header.menu-file.button-3` | JSON 다운로드 | Download JSON | 9 → 13 | +4 |
+| `header.menu-file.btn-open-project` | 파일 열기 | Open file | 5 → 9 | +4 |
+| `header.project-open-confirm.btn-cancel-open-project` | 취소 | Cancel | 2 → 6 | +4 |
+| `header.menu-file.button-5` | DXF 다운로드 | Download DXF | 8 → 12 | +4 |
+| `canvas.main.mode-body` | 몸판 | Bodice | 2 → 6 | +4 |
+| `canvas.main.mode-sleeve` | 소매 | Sleeve | 2 → 6 | +4 |
+| `canvas.insp.label-2` | 네크라인 | Neckline | 4 → 8 | +4 |
+| `canvas.context-strip.label-4` | 대상 | Target | 2 → 6 | +4 |
+| `inspector.design-subtabs.button-2` | 칼라 | Collar | 2 → 6 | +4 |
+| `inspector.design-subtabs.button-3` | 디테일 | Details | 3 → 7 | +4 |
+| `inspector.insp.inp-body-hem-extension-label` | 엉덩이 길이 (cm) | Hip length (cm) | 11 → 15 | +4 |
+| `inspector.neckline-cards.button-5` | V넥 | V-neck | 2 → 6 | +4 |
+| `inspector.insp.btn-neck-manual` | 세부 수정 | Fine-tune | 5 → 9 | +4 |
+| `inspector.row-sleeve-cuff-inputs.inp-cuff-overlap-label` | 여밈량 (cm) | Overlap (cm) | 8 → 12 | +4 |
+| `inspector.row-sleeve-v.inp-sleeve-v-sp-fair-cm-label` | 다듬기 — SP (cm) | Fairing — SP (cm) | 13 → 17 | +4 |
+| `inspector.insp.inp-sleeve-cap-height-label` | 소매산 높이 (cm) | Cap height (cm) | 11 → 15 | +4 |
+| `inspector.insp.btn-reset-collar-body` | 본체 초기화 | Reset body | 6 → 10 | +4 |
+| `inspector.insp.inp-pocket-w-label` | 폭 (cm) | Width (cm) | 6 → 10 | +4 |
+| `inspector.insp.inp-pocket-h-label` | 높이 (cm) | Height (cm) | 7 → 11 | +4 |
+| `inspector.insp.label-21` | 배치 | Layout | 2 → 6 | +4 |
+| `cut.cut-seam-card.label-1` | 폭 | Width | 1 → 5 | +4 |
+| `header.stage-bar.button-1` | 원형 | Block | 2 → 5 | +3 |
+| `header.stage-bar.button-2` | 디자인 | Design | 3 → 6 | +3 |
+| `header.ax-theme.button-1` | 시스템 | System | 3 → 6 | +3 |
+| `header.ax-theme.button-2` | 밝게 | Light | 2 → 5 | +3 |
+| `header.menu-file.label-3` | 데이터 내보내기 | Export data | 8 → 11 | +3 |
+| `header.menu-file.label-4` | 데이터 가져오기 | Import data | 8 → 11 | +3 |
+| `canvas.insp.button-1` | 리셋 | Reset | 2 → 5 | +3 |
+| `canvas.context-strip.btn-dart-apply` | 적용 | Apply | 2 → 5 | +3 |
+| `canvas.line-quick-bar.line-quick-boundary-undo` | 반영 되돌리기 | Undo apply | 7 → 10 | +3 |
+| `canvas.line-quick-bar.line-quick-expand` | 도구 | Tools | 2 → 5 | +3 |
+| `inspector.neckline-cards.button-6` | 스퀘어 | Square | 3 → 6 | +3 |
+| `inspector.insp.btn-reset-body-length` | 0으로 초기화 | Reset to 0 | 7 → 10 | +3 |
+| `cut.cut-view.btn-cut-fit` | 전체 보기 | View all | 5 → 8 | +3 |
+| `cut.cut-seam-card.btn-cut-seam-close` | 닫기 | Close | 2 → 5 | +3 |
+| `header.menu-view.summary-1` | 보기 | View | 2 → 4 | +2 |
+| `header.menu-file.summary-1` | 파일 | File | 2 → 4 | +2 |
+| `header.menu-file.button-1` | 저장 | Save | 2 → 4 | +2 |
+| `header.menu-file.save-count` | 저장 0건 | 0 saved | 5 → 7 | +2 |
+| `inspector.insp.sel-cap-formula-opt-culture` | 문화식 | Bunka | 3 → 5 | +2 |
+| `inspector.neckline-cards.button-4` | 라운드 | Round | 3 → 5 | +2 |
+| `inspector.neckline-cards.button-7` | 보트 | Boat | 2 → 4 | +2 |
+| `inspector.insp.btn-reset-collar` | 초기화 | Reset | 3 → 5 | +2 |
+| `inspector.insp.sel-pocket-side-opt-left` | 왼쪽 | Left | 2 → 4 | +2 |
+| `inspector.insp.sel-pocket-side-opt-right` | 오른쪽 | Right | 3 → 5 | +2 |
+| `cut.cut-seam-card.cut-seam-kind-wrap` | 종류 | Type | 2 → 4 | +2 |
+| `header.ax-theme.button-3` | 어둡게 | Dark | 3 → 4 | +1 |
+| `canvas.main.mode-all` | 전체 | All | 2 → 3 | +1 |
+| `canvas.line-quick-bar.line-quick-more` | 더보기 | More | 3 → 4 | +1 |
+| `inspector.insp.label-7` | W 허리둘레 | W Waist | 6 → 7 | +1 |
+
+#### ja (95)
+
+| 키 | ko | ja | 글자 수 | 차이 |
+|---|---|---|---|---|
+| `inspector.insp.inp-button-start-label` | 첫 단추 (목점에서 cm) | 第1ボタン (ネックポイントから cm) | 14 → 20 | +6 |
+| `inspector.insp.inp-button-end-label` | 끝 단추 (목점에서 cm) | 最終ボタン (ネックポイントから cm) | 14 → 20 | +6 |
+| `header.menu-view.chk-dart-waist-label` | 허리다트 | ウエストダーツ | 4 → 7 | +3 |
+| `header.project-open-confirm.btn-cancel-open-project` | 취소 | キャンセル | 2 → 5 | +3 |
+| `canvas.line-quick-bar.line-quick-boundary` | 외곽 대체 미리보기 | 外形の置き換えをプレビュー | 10 → 13 | +3 |
+| `inspector.insp.dirty-state` | 패턴 생성 버튼을 누르세요 | パターン生成ボタンを押してください | 14 → 17 | +3 |
+| `inspector.insp.inp-body-waist-target-label` | 목표 완성 허리 (cm) | 目標出来上がりウエスト (cm) | 13 → 16 | +3 |
+| `inspector.insp.inp-neck-back-depth-label` | 뒤목 깊이 (cm) | 後ろ衿ぐりの深さ (cm) | 10 → 13 | +3 |
+| `inspector.row-sleeve-v.inp-sleeve-v-back-star-above-m-cm-label` | 뒤 ★ 위치 (M 위, cm) | 後ろ ★ の位置 (M の上, cm) | 16 → 19 | +3 |
+| `inspector.row-sleeve-o-spread.inp-sleeve-o-spread-label` | 벌림 (틈마다, cm) | 開き量 (すき間ごと, cm) | 12 → 15 | +3 |
+| `inspector.insp.inp-sleeve-bicep-label` | 위팔 완성둘레 (cm) | 上腕の出来上がり回り (cm) | 12 → 15 | +3 |
+| `cut.cut-seam-card.cut-seam-kind-opt-seam` | 봉제선(시접 있음) | 出来上がり線(縫い代あり) | 10 → 13 | +3 |
+| `header.menu-view.chk-pattern-label` | 패턴선 | パターン線 | 3 → 5 | +2 |
+| `header.menu-file.summary-1` | 파일 | ファイル | 2 → 4 | +2 |
+| `header.menu-file.label-5` | 프로젝트 저장 | プロジェクトの保存 | 7 → 9 | +2 |
+| `header.menu-file.label-6` | 프로젝트 열기 | プロジェクトを開く | 7 → 9 | +2 |
+| `header.menu-file.btn-open-project` | 파일 열기 | ファイルを開く | 5 → 7 | +2 |
+| `header.menu-file.label-7` | 패턴 내보내기 | パターンの書き出し | 7 → 9 | +2 |
+| `canvas.insp.label-5` | 곡선핸들 전체리셋 | 曲線ハンドル全リセット | 9 → 11 | +2 |
+| `canvas.insp.button-1` | 리셋 | リセット | 2 → 4 | +2 |
+| `canvas.dart-side-row.btn-dart-side-back` | 뒤판 | 後ろ身頃 | 2 → 4 | +2 |
+| `canvas.line-quick-bar.line-quick-more` | 더보기 | もっと見る | 3 → 5 | +2 |
+| `canvas.line-quick-bar.line-quick-cancel` | 그리기 취소 | 描画をキャンセル | 6 → 8 | +2 |
+| `inspector.design-subtabs.button-3` | 디테일 | ディテール | 3 → 5 | +2 |
+| `inspector.seam-match-card.span-1` | 맞춤 길이 | 縫い合わせ寸法 | 5 → 7 | +2 |
+| `inspector.insp.inp-body-bust-ease-label` | 품·여유량 (cm) | 身幅・ゆとり量 (cm) | 10 → 12 | +2 |
+| `inspector.insp.inp-body-waist-dart-total-label` | 허리 다트량 (cm · 봉제 a·b·d·e) | ウエストダーツ量 (cm · 縫製 a·b·d·e) | 24 → 26 | +2 |
+| `inspector.neckline-cards.button-5` | V넥 | Vネック | 2 → 4 | +2 |
+| `inspector.insp.inp-neck-front-depth-label` | 앞목 깊이 (cm) | 前衿ぐりの深さ (cm) | 10 → 12 | +2 |
+| `inspector.insp.label-15` | 앞여밈 단추 | 前打合せのボタン | 6 → 8 | +2 |
+| `inspector.row-sleeve-cuff-inputs.inp-cuff-width-label` | 커프스 완성 폭 (cm) | カフスの出来上がり幅 (cm) | 13 → 15 | +2 |
+| `inspector.row-sleeve-r.inp-sleeve-r-back-side-ease-cm-label` | 옆 여유 뒤 (cm) | 脇のゆとり 後ろ (cm) | 11 → 13 | +2 |
+| `inspector.row-sleeve-r.inp-sleeve-r-armhole-handle-label` | 몸판 암홀 부푼 정도 (핸들 × 현) | 身頃の袖ぐりのふくらみ (ハンドル × 弦) | 20 → 22 | +2 |
+| `inspector.row-sleeve-t.inp-sleeve-t-back-star-label` | 뒤 ★ 위치 (암홀 호 비율) | 後ろ ★ の位置 (袖ぐり弧の比率) | 16 → 18 | +2 |
+| `inspector.row-sleeve-v.inp-sleeve-v-front-star-above-m-cm-label` | 앞 ★ 위치 (M 위, cm) | 前 ★ の位置 (M の上, cm) | 16 → 18 | +2 |
+| `inspector.row-sleeve-z.inp-sleeve-z-bulge-back-cm-label` | 부풀림 뒤 (가이드 E–C 에서, cm) | ふくらみ 後ろ (ガイド E–C から, cm) | 22 → 24 | +2 |
+| `inspector.row-sleeve-o-spacing.inp-sleeve-o-spacing-label` | 절개 간격 (안쪽 → 바깥, cm) | 切り開きの間隔 (内側 → 外側, cm) | 19 → 21 | +2 |
+| `inspector.insp.sel-sleeve-side-opt-gentle` | 완만 곡선 | ゆるやかな曲線 | 5 → 7 | +2 |
+| `inspector.insp.sel-pocket-side-label` | 다는 앞판 (착용자 기준) | 付ける前身頃 (着用者から見て) | 14 → 16 | +2 |
+| `inspector.insp.inp-pocket-top-label` | 가슴선에서 입구까지 (cm · 앱 초깃값) | バストラインから口まで (cm · アプリ初期値) | 23 → 25 | +2 |
+| `header.stage-bar.button-2` | 디자인 | デザイン | 3 → 4 | +1 |
+| `header.main.button-3` | 화면 초기화 | 表示をリセット | 6 → 7 | +1 |
+| `header.ax-theme.button-1` | 시스템 | システム | 3 → 4 | +1 |
+| `header.ax-theme.button-2` | 밝게 | ライト | 2 → 3 | +1 |
+| `header.menu-file.label-2` | 마지막 저장선 | 最後に保存した線 | 7 → 8 | +1 |
+| `header.menu-file.button-3` | JSON 다운로드 | JSONダウンロード | 9 → 10 | +1 |
+| `header.menu-file.btn-save-project` | 파일로 저장 | ファイルに保存 | 6 → 7 | +1 |
+| `header.menu-file.button-5` | DXF 다운로드 | DXFダウンロード | 8 → 9 | +1 |
+| `canvas.main.btn-dart-move` | 다트이동 시작 | ダーツ移動を開始 | 7 → 8 | +1 |
+| `canvas.insp.label-1` | 암홀선 | 袖ぐり線 | 3 → 4 | +1 |
+| `canvas.dart-side-row.btn-dart-side-front` | 앞판 | 前身頃 | 2 → 3 | +1 |
+| `canvas.line-quick-bar.line-quick-role-cut` | 절개선 | 切替え線 | 3 → 4 | +1 |
+| `canvas.line-quick-bar.line-quick-to-curve` | 곡선으로 | 曲線に変換 | 4 → 5 | +1 |
+| `canvas.line-quick-bar.line-quick-expand` | 도구 | ツール | 2 → 3 | +1 |
+| `inspector.insp.sel-bodice-family-label` | 몸판 라인 | 身頃のライン | 5 → 6 | +1 |
+| `inspector.insp.btn-apply-bodice-preset` | 라인 적용 | ラインを適用 | 5 → 6 | +1 |
+| `inspector.insp.inp-body-waist-offset-label` | 허리 옆선 이동 (cm) | ウエスト脇線の移動 (cm) | 13 → 14 | +1 |
+| `inspector.neckline-cards.button-2` | 셔츠 목선 | シャツ衿ぐり | 5 → 6 | +1 |
+| `inspector.neckline-cards.button-4` | 라운드 | ラウンド | 3 → 4 | +1 |
+| `inspector.neckline-cards.button-6` | 스퀘어 | スクエア | 3 → 4 | +1 |
+| `inspector.neckline-cards.button-7` | 보트 | ボート | 2 → 3 | +1 |
+| `inspector.insp.inp-neck-width-label` | 목너비 (cm) | 衿ぐり幅 (cm) | 8 → 9 | +1 |
+| `inspector.insp.inp-neck-curve-amount-label` | 곡선 정도 (0–1) | 曲線の度合い (0–1) | 11 → 12 | +1 |
+| `inspector.insp.label-14` | 앞중심 여밈 | 前中心の打合せ | 6 → 7 | +1 |
+| `inspector.insp.inp-placket-overlap-label` | 여밈분 (cm) | 打合い量 (cm) | 8 → 9 | +1 |
+| `inspector.insp.btn-apply-placket` | 여밈 적용 | 打合せを適用 | 5 → 6 | +1 |
+| `inspector.insp.btn-clear-placket` | 여밈 제거 | 打合せを削除 | 5 → 6 | +1 |
+| `inspector.insp.inp-button-diameter-label` | 단추 지름 (cm) | ボタンの直径 (cm) | 10 → 11 | +1 |
+| `inspector.insp.btn-apply-buttons` | 단추 적용 | ボタンを適用 | 5 → 6 | +1 |
+| `inspector.insp.btn-clear-buttons` | 단추 제거 | ボタンを削除 | 5 → 6 | +1 |
+| `inspector.row-sleeve-cuff-inputs.inp-cuff-overlap-label` | 여밈량 (cm) | 打合い量 (cm) | 8 → 9 | +1 |
+| `inspector.row-sleeve-cuff-inputs.inp-cuff-ease-label` | 여유량 (cm) | ゆとり量 (cm) | 8 → 9 | +1 |
+| `inspector.row-sleeve-cuff-inputs.inp-cuff-placket-width-label` | 덧단 폭 (cm) | 剣ぼろの幅 (cm) | 9 → 10 | +1 |
+| `inspector.row-sleeve-n-side.inp-sleeve-n-side-label` | 양옆 벌림 (각, cm) | 両脇の開き量 (各, cm) | 13 → 14 | +1 |
+| `inspector.row-sleeve-r.inp-sleeve-r-front-side-ease-cm-label` | 옆 여유 앞 (cm) | 脇のゆとり 前 (cm) | 11 → 12 | +1 |
+| `inspector.row-sleeve-s.inp-sleeve-s-cap-gather-side-cm-label` | 띠 바깥 개더 범위 각 (cm) | 帯の外側のギャザー範囲 各 (cm) | 17 → 18 | +1 |
+| `inspector.row-sleeve-t.inp-sleeve-t-back-slope-drop-cm-label` | 경사 직각 뒤 (cm) | 傾斜の直角 後ろ (cm) | 12 → 13 | +1 |
+| `inspector.row-sleeve-t.inp-sleeve-t-front-star1-label` | 앞 ★1 위치 (암홀 호 비율) | 前 ★1 の位置 (袖ぐり弧の比率) | 17 → 18 | +1 |
+| `inspector.row-sleeve-t.inp-sleeve-t-front-star2-label` | 앞 ★2 위치 (암홀 호 비율) | 前 ★2 の位置 (袖ぐり弧の比率) | 17 → 18 | +1 |
+| `inspector.row-sleeve-u.inp-sleeve-u-back-slope-drop-cm-label` | 경사 직각 뒤 ★ (cm) | 傾斜の直角 後ろ ★ (cm) | 14 → 15 | +1 |
+| `inspector.row-sleeve-v.inp-sleeve-v-front-bulge-cm-label` | 앞 달림선 부풂 (cm) | 前付け線のふくらみ (cm) | 13 → 14 | +1 |
+| `inspector.row-sleeve-v.inp-sleeve-v-lower-handle-ratio-label` | 몸판 아래 곡선 핸들 (현 ×) | 身頃の下側曲線のハンドル (弦 ×) | 17 → 18 | +1 |
+| `inspector.row-sleeve-x.inp-sleeve-x-neck-dart-ratio-label` | 목 다트 위치 (목둘레 SNP 에서 비율) | 衿ぐりダーツの位置 (衿ぐりのSNPからの比率) | 23 → 24 | +1 |
+| `inspector.row-sleeve-z.inp-sleeve-z-bulge-front-cm-label` | 부풀림 앞 (가이드 E–C 에서, cm) | ふくらみ 前 (ガイド E–C から, cm) | 22 → 23 | +1 |
+| `inspector.row-sleeve-tuck.inp-sleeve-tuck-label` | 턱 분량 (각, cm) | タック分量 (各, cm) | 12 → 13 | +1 |
+| `inspector.insp.inp-sleeve-cuff-label` | 소매부리 완성둘레 (cm) | 袖口の出来上がり回り (cm) | 14 → 15 | +1 |
+| `inspector.insp.btn-reset-sleeve` | 원형 소매로 | 原型の袖に戻す | 6 → 7 | +1 |
+| `inspector.insp.inp-collar-body-bow-label` | 외곽 휨 (cm) | 外形の反り (cm) | 9 → 10 | +1 |
+| `inspector.insp.label-20` | 앞 주머니 (오각 패치) | 前ポケット (五角形パッチ) | 13 → 14 | +1 |
+| `inspector.insp.inp-pocket-fold-label` | 입구 접어박기 (cm · 앱 초깃값, 교재 수치 아님) | 口の折り縫い (cm · アプリ初期値、教科書の数値ではない) | 30 → 31 | +1 |
+| `inspector.insp.btn-apply-pocket` | 주머니 적용 | ポケットを適用 | 6 → 7 | +1 |
+| `inspector.insp.btn-clear-pocket` | 주머니 해제 | ポケットを解除 | 6 → 7 | +1 |
+| `cut.cut-view.btn-cut-widths` | 시접량 표시 | 縫い代量を表示 | 6 → 7 | +1 |
+| `cut.cut-seam-card.btn-cut-seam-close` | 닫기 | 閉じる | 2 → 3 | +1 |
+| `inspector.row-sleeve-cuff.label-1` | 커프스·트임 (P.91 ④ 덧단) | カフス・あき (P.91 ④ 剣ぼろ) | 18 → 19 | +1 |
