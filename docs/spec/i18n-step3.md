@@ -526,7 +526,7 @@ title·aria·placeholder·안내 문장·대화상자는 뺐다. 글자 수라�
 | 기준점(벌림·회전) | pivot point | 基準点 | 18 | 길이 측정 기준점은 reference point |
 | 쐐기 · 틈 | wedge · gap | くさび · すき間 | 7 · 19 | 표준 낱말 |
 | 박시 라인 · 셰이프트 라인 | boxy line · shaped line | ボクシーライン · シェイプトライン | 9 · 2 | 책 라인 이름 |
-| 칼라 허리 | stand height / stand | 衿腰 | 16 | 칼라 밴드(台衿)와 다른 뜻 |
+| 칼라 허리 | collar stand(2026-12-01 형건님 결정 · 처음 값 stand height / stand) | 衿腰 | 16 | 칼라 밴드(台衿)와 다른 뜻이나 en 은 같은 말 |
 | 누임 | tilt | 寝かし | 7 | 테일러드 제도 |
 | 깃아귀 | collar notch | 衿のきざみ | 3 | 너치(notch)와 나눔 |
 | 꺾임 끝 | roll line end | 折り返し止まり | 1 | 용어집 48 에서 |
@@ -754,3 +754,10 @@ en 과 **같은 원인**. 둘 다 §5 한 건만 실패(72/73)하고, 시작 때
 | `err.sleeve.invalid-input` | 입력 값을 확인하세요 | 入力値を確認してください | 11 → 12 | +1 |
 | `err.sleeve-outline-edit.mixed-or` |  또는  |  または  | 4 → 5 | +1 |
 | `err.sleeve-outline-edit.stale-reapplied` | 소매를 새로 적용함 | 袖を新しく適用しました | 10 → 11 | +1 |
+
+## 3-3 뒤 용어 고침: 칼라 허리 en = collar stand (2026-12-01)
+
+- 형건님 결정. 앱 v2026.12.01.9 · `i18n.js ?v=`·`LOCALE_VER` 2026120109. `ko.js`·`ja.js` 무변경. 용어집에도 적음(커밋하지 않는 파일).
+- ko 에 «칼라 허리»가 든 채운 키 16개 중 **15키**의 en 을 고침(`note.collar-annotation.note-6`·`-14`, `note.collar-presets.note-10`·`-11`·`-12`·`-32`·`-33`·`-34`, `description-25`~`-28`·`-30`~`-32`). `note.collar-annotation.note-3` 은 이미 collar stand. `description-32` 의 «높은 허리»도 high collar stand 로 맞춤.
+- 칼라 밴드를 줄여 stand 로 쓴 키(밴드 폭 = Stand width 등)는 «칼라 허리»가 아니어서 그대로. 남은 `err.ui` 의 칼라 허리 4키는 3-4 에서 collar stand 로 채운다.
+- 글자 수: «Stand height» 와 «Collar stand» 는 12자로 같아 3-2 긴 문구 표의 길이는 그대로(표의 글자만 예전 값).
