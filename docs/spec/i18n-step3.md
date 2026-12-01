@@ -768,3 +768,27 @@ en 과 **같은 원인**. 둘 다 §5 한 건만 실패(72/73)하고, 시작 때
 - ko 에 «밴드»가 든 채운 키 **30키**의 en 을 고침: 칼라 밴드 = collar band, 줄인 «밴드» = band(밴드 폭 = Band width, «밴드 적용» = «Apply collar band», 입력칸 = Collar band width). 스탠드 칼라(stand collar)와 칼라 허리(collar stand)는 그대로.
 - 남은 `err.*` 의 «밴드» 키는 3-4 에서 같은 말(band)로 채운다.
 - 3-2·3-3 절의 표에 있는 예전 값(collar stand · Apply collar stand)은 그때 기록으로 둔다. 용어집 50번 칸(읽기 전용)은 고치지 않음.
+
+## 3-3b 프리셋 문구가 파일을 읽을 때 굳던 것 (2026-12-01)
+
+- 기준 `cc8c1be`(그 앞 `ab1461e`). 앱 v2026.12.01.11 · 고친 파일 `?v=`·`LOCALE_VER` 2026120111. locales·보호 파일·css·요소 id·핸들러 무변경.
+- 대상: 몸판 55 · 칼라 105 · 소매 39 = `t()` **199곳**(고유 키 199 · 지시의 197 은 앞 묶음에서 센 값).
+
+### 고친 것
+
+- `bodicePresets`·`collarPresets`·`sleevePresets`: 글자 칸을 getter(`get label() { return t("키"); }`)로 바꿔 **읽을 때마다** 지금 언어로 만든다. `PENDING_NOTE`·`PENDING_SHORT`·보류 사유는 함수로, 공개 API 의 `PENDING_*` 도 getter. 목록을 만드는 복사만 `cloneLive`(getter 를 굳히지 않음). 동결·검증·해석·수치는 그대로.
+- `ui.js` `redrawPresetTexts`(`i18n.onChange`): 선택 목록 6개의 **글자만** 다시 쓴다(옵션을 다시 만들지 않아 선택값·비활성 그대로). 이미 그린 안내 4줄(몸판 라인 · 소매 라인 · 소매 적용 대상 · 칼라 종류)도 다시 쓴다. 보류 안내(`collarSelectionStr`·`collarFailStr`·`bodiceSelectionStr`)는 `i18n.lazy` 로 넘겨 언어를 바꾸면 따라온다.
+- `i18n.js`: 처음 켤 때 en/ja 사전이 화면보다 늦게 읽히면 `onChange` 를 한 번 부른다(ko 는 안 부름 · `render()` 는 안 부름).
+- 프리셋 글자는 저장·지문·완료 hash 에 들어가지 않는다(저장하는 것은 id·baseMethod·수치). 새 `i18n.ko` 자리 없음.
+
+### 손대지 않은 것
+
+아직 `t()` 가 아닌 한국어 글자(라인·종류 이름 일부, 변형 이름 일부, «준비 중»·«적용 가능»·«카라 없음»·`blockedBy` 문장, `ui.js` 의 설명 문장)는 en/ja 화면에서도 한국어로 남는다.
+
+### 검사
+
+- 새 suite `i18nPresetCheck` 32(runAll 에 등록 — 1개 늘어남): 언어를 바꾸면 세 파일의 글자가 따라오고 ko 로 돌아오면 처음과 같음 · 동결 · 수치 같음 · t() 를 읽을 때 굳히는 자리 없음.
+- 세 프리셋의 공개 값 전체(ko)가 고치기 전과 같음(JSON 바이트 비교).
+- **`ab1461e` 와 바이트 비교**: 같은 컴퓨터에서 고치기 전에 뽑은 값과 DXF 3종 × none/ko/en/ja 12개 · 인쇄 HTML(기본 · 여백 7/겹침 20 · 안내 ko/en/ja) · `projectFileCheck` 덤프 ko/en/ja 가 전부 같음. `i18nSavedBytesCheck` 29.
+- 프리셋·ui·i18n 을 쓰는 검사 130개(`*Check.js`) 전부 통과. 전체 runAll 은 돌리지 않음(3-4).
+- 브라우저(격리 `127.0.0.1:8437` · localStorage 시작·끝 0키 · 콘솔 오류 0): 원형 → 디자인 시작 → 플레어 라인 · 소매 Ⓙ · 스탠드 칼라 · 후드 e(보류)를 고르고 ko → en → ja → ko. 선택값 그대로, 글자 따라옴, ko 로 돌아오면 처음과 같음. 저장 언어 en 으로 새로 열어도 en.

@@ -28,6 +28,19 @@
     if (typeof structuredClone === "function") return structuredClone(v);
     return JSON.parse(JSON.stringify(v));
   }
+  // 글자 칸은 getter(get label() { return t("키"); })라 읽을 때마다 지금 언어로 만든다(2026-12-01 i18n 3-3b).
+  //   목록을 만들 때 쓰는 복사는 getter 를 값으로 굳히지 않고 그대로 옮긴다(그 밖은 깊은 복사).
+  function cloneLive(v) {
+    if (Array.isArray(v)) return v.map(cloneLive);
+    if (v === null || typeof v !== "object") return v;
+    var o = {};
+    Object.keys(v).forEach(function (k) {
+      var d = Object.getOwnPropertyDescriptor(v, k);
+      if (d.get) Object.defineProperty(o, k, { get: d.get, enumerable: true, configurable: true });
+      else if (d.value !== undefined) o[k] = cloneLive(d.value);
+    });
+    return o;
+  }
   function deepFreeze(o) {
     if (!o || typeof o !== "object" || Object.isFrozen(o)) return o;
     Object.freeze(o);
@@ -38,8 +51,8 @@
   var isNum = function (v) { return typeof v === "number" && isFinite(v); };
   var EMPTY = Object.freeze([]);
 
-  var PENDING_NOTE = t("note.sleeve-presets.pending-note-1");
-  var BLOCKED = t("err.sleeve-presets.blocked");
+  function pendingNote() { return t("note.sleeve-presets.pending-note-1"); }
+  function blockedText() { return t("err.sleeve-presets.blocked"); }
 
   // 레코드 = 실행 가능한 프리셋. method 는 designSleeveA 의 제도 방식 이름.
   var RECORDS = [
@@ -294,111 +307,111 @@
   ];
 
   function pendingFamily(id, order, label, symbol, page) {
-    return { id: id, order: order, label: label, symbol: symbol, page: page, availability: "pending-page", note: PENDING_NOTE,
-      familyNote: t("note.sleeve-presets.label-1"),
+    return { id: id, order: order, label: label, symbol: symbol, page: page, availability: "pending-page", get note() { return pendingNote(); },
+      get familyNote() { return t("note.sleeve-presets.label-1"); },
       variants: [{ id: "bunka-sleeve-" + symbol, symbol: symbol, label: symbol + " · " + label, page: page, availability: "pending-page",
-        presetId: null, blockedBy: BLOCKED, note: PENDING_NOTE }] };
+        presetId: null, get blockedBy() { return blockedText(); }, get note() { return pendingNote(); } }] };
   }
 
   // 반소매(P.46–48)의 아직 구현하지 않은 변형: 제목만 판독(2026-10-13) — 본문·도해 해석과 김님 확정 전이라 보류(blockedBy 를 들고 있다).
-  var SHORT_BLOCKED = t("err.sleeve-presets.short-blocked");
+  function shortBlocked() { return t("err.sleeve-presets.short-blocked"); }
   function shortPending(symbol, title, page) {
     return { id: "bunka-sleeve-" + symbol, symbol: symbol, label: symbol + " · " + title, page: page, availability: "pending-page",
-      presetId: null, blockedBy: SHORT_BLOCKED, note: PENDING_NOTE };
+      presetId: null, get blockedBy() { return shortBlocked(); }, get note() { return pendingNote(); } };
   }
 
   // ── 카탈로그(교시 순서 = P.36–37) ──
   var CATALOG = [
     { id: "straight-sleeve", order: 1, label: "스트레이트 소매", symbol: "A", page: 40, availability: "available", note: null,
-      familyNote: t("note.sleeve-presets.label-2"),
+      get familyNote() { return t("note.sleeve-presets.label-2"); },
       variants: [
         { id: "bunka-sleeve-A", symbol: "A", label: "A · 기본 패턴(완성한 몸판의 진동둘레를 토대로 제도)", page: 40, methodPage: 137,
           availability: "available", presetId: "bunka-sleeve-A", note: null }
       ] },
-    { id: "tight-sleeve", order: 2, label: t("note.sleeve-presets.note-1"), symbol: "B", page: 41, availability: "available", note: null,
-      familyNote: t("note.sleeve-presets.label-3"),
+    { id: "tight-sleeve", order: 2, get label() { return t("note.sleeve-presets.note-1"); }, symbol: "B", page: 41, availability: "available", note: null,
+      get familyNote() { return t("note.sleeve-presets.label-3"); },
       variants: [
         { id: "bunka-sleeve-B", symbol: "B", label: "B · 소맷부리를 소매폭의 3/4 로 맞댐(소매 Ⓐ 기반)", page: 41, methodPage: 41,
           availability: "available", presetId: "bunka-sleeve-B", note: null },
-        { id: "bunka-sleeve-C", symbol: "C", label: t("note.sleeve-presets.note-2"), page: 41, methodPage: 41,
+        { id: "bunka-sleeve-C", symbol: "C", get label() { return t("note.sleeve-presets.note-2"); }, page: 41, methodPage: 41,
           availability: "available", presetId: "bunka-sleeve-C", note: null }
       ] },
-    { id: "flare-sleeve", order: 3, label: t("note.sleeve-presets.note-3"), symbol: "D", page: 42, availability: "available", note: null,
-      familyNote: t("note.sleeve-presets.label-4"),
+    { id: "flare-sleeve", order: 3, get label() { return t("note.sleeve-presets.note-3"); }, symbol: "D", page: 42, availability: "available", note: null,
+      get familyNote() { return t("note.sleeve-presets.label-4"); },
       variants: [
         { id: "bunka-sleeve-D", symbol: "D", label: "D · 절개 2개 · 플레어 소매폭×0.5(소매 Ⓐ 기반)", page: 42, methodPage: 42,
           availability: "available", presetId: "bunka-sleeve-D", note: null },
-        { id: "bunka-sleeve-E", symbol: "E", label: t("note.sleeve-presets.note-4"), page: 42, methodPage: 42,
+        { id: "bunka-sleeve-E", symbol: "E", get label() { return t("note.sleeve-presets.note-4"); }, page: 42, methodPage: 42,
           availability: "available", presetId: "bunka-sleeve-E", note: null }
       ] },
-    { id: "tuck-sleeve", order: 4, label: t("note.sleeve-presets.note-5"), symbol: "F", page: 43, availability: "available", note: null,
-      familyNote: t("note.sleeve-presets.label-5"),
+    { id: "tuck-sleeve", order: 4, get label() { return t("note.sleeve-presets.note-5"); }, symbol: "F", page: 43, availability: "available", note: null,
+      get familyNote() { return t("note.sleeve-presets.label-5"); },
       variants: [
         { id: "bunka-sleeve-F", symbol: "F", label: "F · 평행 절개 4개 · 소맷부리 기준점 · 턱 분량 입력(소매 Ⓐ 기반)", page: 43, methodPage: 43,
           availability: "available", presetId: "bunka-sleeve-F", note: null },
-        { id: "bunka-sleeve-G", symbol: "G", label: t("note.sleeve-presets.note-6"), page: 43, methodPage: 43,
+        { id: "bunka-sleeve-G", symbol: "G", get label() { return t("note.sleeve-presets.note-6"); }, page: 43, methodPage: 43,
           availability: "available", presetId: "bunka-sleeve-G", note: null }
       ] },
-    { id: "puff-sleeve", order: 5, label: t("note.sleeve-presets.note-7"), symbol: "H", page: 44, availability: "available", note: null,
-      familyNote: t("note.sleeve-presets.label-6"),
+    { id: "puff-sleeve", order: 5, get label() { return t("note.sleeve-presets.note-7"); }, symbol: "H", page: 44, availability: "available", note: null,
+      get familyNote() { return t("note.sleeve-presets.label-6"); },
       variants: [
         { id: "bunka-sleeve-H", symbol: "H", label: "H · EL 아래 a·b 절개 · 소맷부리만 벌림 · 커프스 개더(소매 Ⓐ 기반, 시안)", page: 44, methodPage: 44,
           availability: "available", presetId: "bunka-sleeve-H", note: null },
-        { id: "bunka-sleeve-I", symbol: "I", label: t("note.sleeve-presets.note-8"), page: 44, methodPage: 44,
+        { id: "bunka-sleeve-I", symbol: "I", get label() { return t("note.sleeve-presets.note-8"); }, page: 44, methodPage: 44,
           availability: "available", presetId: "bunka-sleeve-I", note: null },
-        { id: "bunka-sleeve-J", symbol: "J", label: t("note.sleeve-presets.note-9"), page: 45, methodPage: 45,
+        { id: "bunka-sleeve-J", symbol: "J", get label() { return t("note.sleeve-presets.note-9"); }, page: 45, methodPage: 45,
           availability: "available", presetId: "bunka-sleeve-J", note: null },
-        { id: "bunka-sleeve-K", symbol: "K", label: t("note.sleeve-presets.note-10"), page: 45, methodPage: 45,
+        { id: "bunka-sleeve-K", symbol: "K", get label() { return t("note.sleeve-presets.note-10"); }, page: 45, methodPage: 45,
           availability: "available", presetId: "bunka-sleeve-K", note: null }
       ] },
-    { id: "short-sleeve", order: 6, label: t("note.sleeve-presets.note-11"), symbol: "L", page: 46, availability: "available", note: null,
-      familyNote: t("note.sleeve-presets.label-7"),
+    { id: "short-sleeve", order: 6, get label() { return t("note.sleeve-presets.note-11"); }, symbol: "L", page: 46, availability: "available", note: null,
+      get familyNote() { return t("note.sleeve-presets.label-7"); },
       variants: [
         { id: "bunka-sleeve-L", symbol: "L", label: "L · 소맷부리를 잘라서 벌린다(퍼프) · 절개 3개 2:1:1 · 커프스 개더 0.5배(소매 Ⓐ 기반, 시안)", page: 46, methodPage: 46,
           availability: "available", presetId: "bunka-sleeve-L", note: null },
-        { id: "bunka-sleeve-M", symbol: "M", label: t("note.sleeve-presets.note-12"), page: 46, methodPage: 46,
+        { id: "bunka-sleeve-M", symbol: "M", get label() { return t("note.sleeve-presets.note-12"); }, page: 46, methodPage: 46,
           availability: "available", presetId: "bunka-sleeve-M", note: null },
-        { id: "bunka-sleeve-N", symbol: "N", label: t("note.sleeve-presets.note-13"), page: 47, methodPage: 47,
+        { id: "bunka-sleeve-N", symbol: "N", get label() { return t("note.sleeve-presets.note-13"); }, page: 47, methodPage: 47,
           availability: "available", presetId: "bunka-sleeve-N", note: null },
-        { id: "bunka-sleeve-O", symbol: "O", label: t("note.sleeve-presets.note-14"), page: 47, methodPage: 47,
+        { id: "bunka-sleeve-O", symbol: "O", get label() { return t("note.sleeve-presets.note-14"); }, page: 47, methodPage: 47,
           availability: "available", presetId: "bunka-sleeve-O", note: null },
-        { id: "bunka-sleeve-P", symbol: "P", label: t("note.sleeve-presets.note-15"), page: 48, methodPage: 48,
+        { id: "bunka-sleeve-P", symbol: "P", get label() { return t("note.sleeve-presets.note-15"); }, page: 48, methodPage: 48,
           availability: "available", presetId: "bunka-sleeve-P", note: null },
-        { id: "bunka-sleeve-Q", symbol: "Q", label: t("note.sleeve-presets.note-16"), page: 48, methodPage: 48,
+        { id: "bunka-sleeve-Q", symbol: "Q", get label() { return t("note.sleeve-presets.note-16"); }, page: 48, methodPage: 48,
           availability: "available", presetId: "bunka-sleeve-Q", note: null }
       ] },
-    { id: "dolman-sleeve", order: 7, label: t("note.sleeve-presets.note-17"), symbol: "R", page: 49, availability: "available", note: null,
-      familyNote: t("note.sleeve-presets.label-8"),
+    { id: "dolman-sleeve", order: 7, get label() { return t("note.sleeve-presets.note-17"); }, symbol: "R", page: 49, availability: "available", note: null,
+      get familyNote() { return t("note.sleeve-presets.label-8"); },
       variants: [
         { id: "bunka-sleeve-R", symbol: "R", label: "R · 몸판 Ⓐ 에 직접 제도 · 한 장 소매 · 커프스 개더 1배(몸판 Ⓐ 만, 시안)", page: 49, methodPage: 49,
           availability: "available", presetId: "bunka-sleeve-R", note: null },
-        { id: "bunka-sleeve-S", symbol: "S", label: t("note.sleeve-presets.note-18"), page: 49, methodPage: 49,
+        { id: "bunka-sleeve-S", symbol: "S", get label() { return t("note.sleeve-presets.note-18"); }, page: 49, methodPage: 49,
           availability: "available", presetId: "bunka-sleeve-S", note: null }
       ] },
-    { id: "shirt-sleeve", order: 8, label: t("note.sleeve-presets.note-19"), symbol: "T", page: 50, availability: "available", note: null,
-      familyNote: t("note.sleeve-presets.label-9"),
+    { id: "shirt-sleeve", order: 8, get label() { return t("note.sleeve-presets.note-19"); }, symbol: "T", page: 50, availability: "available", note: null,
+      get familyNote() { return t("note.sleeve-presets.label-9"); },
       variants: [
         { id: "bunka-sleeve-T", symbol: "T", label: "T · 몸판 Ⓐ 에 직접 제도 · 소매산 높이 = 평균 어깨 길이 × 3/4 · 한 장 소매(몸판 Ⓐ 만, 시안)", page: 50, methodPage: 50,
           availability: "available", presetId: "bunka-sleeve-T", note: null },
-        { id: "bunka-sleeve-U", symbol: "U", label: t("note.sleeve-presets.note-20"), page: 51, methodPage: 51,
+        { id: "bunka-sleeve-U", symbol: "U", get label() { return t("note.sleeve-presets.note-20"); }, page: 51, methodPage: 51,
           availability: "available", presetId: "bunka-sleeve-U", note: null }
       ] },
-    { id: "raglan-sleeve", order: 9, label: t("note.sleeve-presets.note-21"), symbol: "V", page: 52, availability: "available", note: null,
-      familyNote: t("note.sleeve-presets.label-10"),
+    { id: "raglan-sleeve", order: 9, get label() { return t("note.sleeve-presets.note-21"); }, symbol: "V", page: 52, availability: "available", note: null,
+      get familyNote() { return t("note.sleeve-presets.label-10"); },
       variants: [
         { id: "bunka-sleeve-V", symbol: "V", label: "V · 몸판 Ⓐ 에 소매 달림선을 그리고 직접 제도 · 소매산 높이 = 평균 어깨 길이 × 3/4 · 두 장 소매(중심 솔기 · 몸판 Ⓐ 만)", page: 52, methodPage: 52,
           availability: "available", presetId: "bunka-sleeve-V", note: null },
-        { id: "bunka-sleeve-W", symbol: "W", label: t("note.sleeve-presets.note-22"), page: 53, methodPage: 53,
+        { id: "bunka-sleeve-W", symbol: "W", get label() { return t("note.sleeve-presets.note-22"); }, page: 53, methodPage: 53,
           availability: "available", presetId: "bunka-sleeve-W", note: null }
       ] },
-    { id: "kimono-sleeve", order: 10, label: t("note.sleeve-presets.note-23"), symbol: "X", page: 54, availability: "available", note: null,
-      familyNote: t("note.sleeve-presets.label-11"),
+    { id: "kimono-sleeve", order: 10, get label() { return t("note.sleeve-presets.note-23"); }, symbol: "X", page: 54, availability: "available", note: null,
+      get familyNote() { return t("note.sleeve-presets.label-11"); },
       variants: [
         { id: "bunka-sleeve-X", symbol: "X", label: "X · 몸판에서 이어진 소매 + 덧천(몸판 Ⓐ 만 · 앞 AH 다트 → 목둘레, 시안)", page: 54, methodPage: 54,
           availability: "available", presetId: "bunka-sleeve-X", note: null },
-        { id: "bunka-sleeve-Y", symbol: "Y", label: t("note.sleeve-presets.note-24"), page: 55, methodPage: 55,
+        { id: "bunka-sleeve-Y", symbol: "Y", get label() { return t("note.sleeve-presets.note-24"); }, page: 55, methodPage: 55,
           availability: "available", presetId: "bunka-sleeve-Y", note: null },
-        { id: "bunka-sleeve-Z", symbol: "Z", label: t("note.sleeve-presets.note-25"), page: 55, methodPage: 55,
+        { id: "bunka-sleeve-Z", symbol: "Z", get label() { return t("note.sleeve-presets.note-25"); }, page: 55, methodPage: 55,
           availability: "available", presetId: "bunka-sleeve-Z", note: null }
       ] }
   ];
@@ -445,10 +458,10 @@
       if (!f) fail("unknown-record-family", r.id);
       if (!f.variants.some(function (v) { return v.presetId === r.id; })) fail("record-without-variant", r.id);
     });
-    var list = deepFreeze(clone(families)), byId = {};
+    var list = deepFreeze(cloneLive(families)), byId = {};
     list.forEach(function (f) { byId[f.id] = f; });
     var recById = {};
-    deepFreeze(clone(records)).forEach(function (r) { recById[r.id] = r; });
+    deepFreeze(cloneLive(records)).forEach(function (r) { recById[r.id] = r; });
     return { list: list, byId: Object.freeze(byId), recById: Object.freeze(recById) };
   }
   var REG = build(CATALOG, RECORDS);
@@ -489,6 +502,6 @@
     families: families, family: family, variants: variants, variant: variant, get: get,
     familyOptions: familyOptions, variantOptions: variantOptions, resolve: resolve, displayTitle: displayTitle,
     validateRecord: validateRecord,
-    PENDING_NOTE: PENDING_NOTE, DEFAULT_FAMILY_ID: "straight-sleeve", DEFAULT_ID: "bunka-sleeve-A"
+    get PENDING_NOTE() { return pendingNote(); }, DEFAULT_FAMILY_ID: "straight-sleeve", DEFAULT_ID: "bunka-sleeve-A"
   });
 })();

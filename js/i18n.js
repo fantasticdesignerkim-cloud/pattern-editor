@@ -11,7 +11,7 @@
 // ══════════════════════════════════════════════
 (function () {
   var KEY = "dorobo.ui.lang", LANGS = ["ko", "en", "ja"];
-  var LOCALE_VER = "2026120110";   // en/ja 사전을 끼워 넣을 때 붙이는 ?v= 토큰 — locales/*.js 를 고치면 올린다
+  var LOCALE_VER = "2026120111";   // en/ja 사전을 끼워 넣을 때 붙이는 ?v= 토큰 — locales/*.js 를 고치면 올린다
   var root = document.documentElement;
   var L = window.DOROBO_LOCALES = window.DOROBO_LOCALES || {};
   var missing = {}, loading = {}, cur = null;
@@ -153,7 +153,8 @@
   function markRoot() { root.setAttribute("lang", cur); root.setAttribute("data-lang", cur); }
   function finish(rerender) {
     applyDom(); redrawShown(); syncMenu(); root.setAttribute("data-i18n-ready", "");
-    if (rerender) changed.forEach(function (f) { try { f(); } catch (e) {} });
+    // 처음 켤 때도 en/ja 사전이 화면보다 늦게 읽혔으면 이미 그린 글자를 다시 쓴다(ko 는 다시 쓸 것이 없음).
+    if (rerender || cur !== "ko") changed.forEach(function (f) { try { f(); } catch (e) {} });
     if (rerender && typeof window.render === "function") { try { window.render(); } catch (e) {} }
   }
   // en/ja 사전이 아직 없으면 끼워 넣고, 다 읽혔거나 실패하면(→ ko 로 대체) done 을 부른다.

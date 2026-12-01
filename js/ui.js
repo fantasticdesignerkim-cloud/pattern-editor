@@ -465,6 +465,31 @@
     const count = {}; names.forEach(n => { count[n] = (count[n] || 0) + 1; });
     return names.map((n, i) => (n && count[n] === 1) ? n : opts[i].label);
   }
+  // 프리셋 선택 목록의 글자만 지금 언어로 다시 쓴다(2026-12-01 i18n 3-3b) — 옵션을 다시 만들지 않으므로 선택값·순서·비활성은 그대로다.
+  function relabelPresetOptions(selId, opts, names, pendingText) {
+    const sel = document.getElementById(selId); if (!sel) return;
+    const want = {}; opts.forEach((o, i) => { want[o.value] = names[i] + (o.available ? "" : " · " + pendingText); });
+    Array.prototype.forEach.call(sel.options || [], op => { const v = want[op.value]; if (op.value && v !== undefined && op.textContent !== v) op.textContent = v; });
+  }
+  function redrawPresetTexts() {
+    const each = (P, famId, varId, fid, pendingText) => {
+      if (!P) return;
+      const fo = P.familyOptions(), vo = P.variantOptions(fid);
+      relabelPresetOptions(famId, fo, presetDisplayLabels(fo, id => { const f = P.family(id); return f ? f.label : null; }), pendingText);
+      relabelPresetOptions(varId, vo, presetDisplayLabels(vo), pendingText);
+    };
+    const CP = window.collarPresets;
+    each(window.bodicePresets, "selBodiceFamily", "selBodicePreset", selectedBodiceFamilyId(), "준비 중");
+    each(window.sleevePresets, "selSleeveFamily", "selSleevePreset", selectedSleeveFamilyId(), "준비 중");
+    each(CP, "selCollarFamily", "selCollarPreset", selectedCollarFamilyId(), CP ? CP.PENDING_SHORT : "");
+    // 안내 줄은 이미 그린 것만 다시 쓴다(빈 줄을 새로 채우지 않는다). 프로젝트·입력값은 건드리지 않는다.
+    const drawn = id => { const el = document.getElementById(id); return !!(el && el.textContent); };
+    if (drawn("designBodiceLineNote")) bodiceLineNote();
+    if (drawn("designSleeveLineNote")) sleeveLineNote();
+    if (drawn("sleeveApplyTarget")) syncSleeveApplyTarget(designProjectNow());
+    if (drawn("designCollarCatalogNote")) syncCollarPresetLabel();
+  }
+  i18n.onChange(redrawPresetTexts);
   function selectedBodiceFamilyId() { const s = document.getElementById("selBodiceFamily"); return s ? s.value : ""; }
   function selectedBodiceVariantId() { const s = document.getElementById("selBodicePreset"); return s ? s.value : ""; }
   function rebuildBodiceFamilyOptions() {
@@ -528,7 +553,7 @@
   function onApplyBodicePreset() {
     const project = designProjectNow(); if (!project || !window.bodicePresets) return;
     const r = window.bodicePresets.resolve(selectedBodiceFamilyId(), selectedBodiceVariantId());
-    if (!r.ok) { setBodyNote(bodiceSelectionStr(r.reason)); return; }
+    if (!r.ok) { setBodyNote(i18n.lazy(() => bodiceSelectionStr(r.reason))); return; }
     const body = window.bodicePresets.bodyParams(r.presetId) || {};
     const put = (id, key) => { const el = document.getElementById(id); if (el) el.value = fmtL(typeof body[key] === "number" ? body[key] : 0); };
     put("inpBodyBustEase", "bustEaseCm"); put("inpBodyHemExtension", "hemExtensionBelowWaistCm");
@@ -3082,7 +3107,7 @@
       if (!hh.valid) { setCollarNote(i18n.msg("note.ui.set-collar-note-3")); return; }
       if (!hmv.valid) { setCollarNote(i18n.msg("note.ui.set-collar-note-4")); return; }
       const rh = deriveHood(project, hh.v, hmv.v);
-      if (!rh.ok) { setCollarNote(i18n.msg("note.ui.set-collar-note-33", { reason: collarFailStr(rh.reason) })); return; }   // 실패 시 이전 유지
+      if (!rh.ok) { setCollarNote(i18n.msg("note.ui.set-collar-note-33", { reason: i18n.lazy(() => collarFailStr(rh.reason)) })); return; }   // 실패 시 이전 유지
       if (window.designLayout) window.designLayout.afterCollar();
       if (typeof render === "function") render();
       updateCollarPanel(project);
@@ -3098,7 +3123,7 @@
     const keepEnd = cNow.has && pdNow.ok && cNow.presetId === pdNow.id && cNow.frontEndCm != null;
     const endCm = keepEnd ? cNow.frontEndCm : (pdNow.ok && pdNow.stand ? pdNow.stand.frontEndCm : 0.5);
     const r = deriveCollar(project, h.v, fr.v, endCm);
-    if (!r.ok) { setCollarNote(i18n.msg("note.ui.set-collar-note-33", { reason: collarFailStr(r.reason) })); return; }   // 실패 시 이전 유지
+    if (!r.ok) { setCollarNote(i18n.msg("note.ui.set-collar-note-33", { reason: i18n.lazy(() => collarFailStr(r.reason)) })); return; }   // 실패 시 이전 유지
     if (window.designLayout) window.designLayout.afterCollar();
     if (typeof render === "function") render();
     updateCollarPanel(project);
@@ -3122,13 +3147,13 @@
     const project = designProjectNow(); if (!project || !window.designCollar || !window.bodiceCheckpoint || !window.collarPresets) return;
     if (!collarGateOk(project)) { setCollarNote(i18n.msg("note.ui.set-collar-note-2")); return; }
     const sel = resolveCollarSelection();
-    if (!sel.ok) { setCollarNote(i18n.msg("note.ui.set-collar-note-33", { reason: collarFailStr(sel.reason) })); return; }   // 미구현/알 수 없음 → M 으로 대체하지 않음
+    if (!sel.ok) { setCollarNote(i18n.msg("note.ui.set-collar-note-33", { reason: i18n.lazy(() => collarFailStr(sel.reason)) })); return; }   // 미구현/알 수 없음 → M 으로 대체하지 않음
     const preset = window.collarPresets.get(sel.presetId);
     if (collarBodyManual(project)) { setCollarBodyNote(i18n.msg("note.ui.set-collar-body-note-10", { label: preset.label })); return; }
     const plan = window.collarPresets.composeDraft(sel.presetId, window.bodiceCheckpoint.latest(project), window.designCollar);
     if (!plan.ok) {
       if (plan.stage === "body") setCollarBodyNote(i18n.msg("note.ui.set-collar-note-33", { reason: collarBodyFailStr(plan.reason) }));
-      else setCollarNote(i18n.msg("note.ui.set-collar-note-33", { reason: collarFailStr(plan.reason) }));
+      else setCollarNote(i18n.msg("note.ui.set-collar-note-33", { reason: i18n.lazy(() => collarFailStr(plan.reason)) }));
       return;
     }
     project.working.collarDraft = plan.draft;   // ── 원자 교체(스탠드·본체 둘 다 ok) ──
@@ -3155,7 +3180,7 @@
     if (applyBtn) applyBtn.disabled = !gate || !pd.ok || collarBodyManual(project);
     if (resetBtn) resetBtn.disabled = !(project.working.collarDraft);
     if (!gate) setCollarNote(i18n.msg("note.ui.set-collar-note-2"));
-    else if (!pd.ok) setCollarNote(collarSelectionStr(pd.reason) + (m ? " · 현재 카라 형상은 그대로 유지" : ""));
+    else if (!pd.ok) setCollarNote(i18n.lazy(() => collarSelectionStr(pd.reason) + (m ? " · 현재 카라 형상은 그대로 유지" : "")));
     else if (m && stale) setCollarNote(i18n.msg("note.ui.set-collar-note-7"));
     else if (m) setCollarNote(onePieceSummary(m));
     else setCollarNote(i18n.msg("note.ui.set-collar-note-8"));
@@ -3182,7 +3207,7 @@
     if (applyBtn) applyBtn.disabled = !gate || !pd.ok;
     if (resetBtn) resetBtn.disabled = !(project.working.collarDraft);
     if (!gate) setCollarNote(i18n.msg("note.ui.set-collar-note-2"));
-    else if (!pd.ok) setCollarNote(collarSelectionStr(pd.reason) + (m ? " · 현재 카라 형상은 그대로 유지" : ""));
+    else if (!pd.ok) setCollarNote(i18n.lazy(() => collarSelectionStr(pd.reason) + (m ? " · 현재 카라 형상은 그대로 유지" : "")));
     else if (m && stale) setCollarNote(i18n.msg("note.ui.set-collar-note-9"));
     else if (m) setCollarNote(openCollarSummary(m));
     else setCollarNote(i18n.msg("note.ui.set-collar-note-10"));
@@ -3227,7 +3252,7 @@
     if (applyBtn) applyBtn.disabled = !gate || !pd.ok;
     if (resetBtn) resetBtn.disabled = !(project.working.collarDraft);
     if (!gate) setCollarNote(i18n.msg("note.ui.set-collar-note-2"));
-    else if (!pd.ok) setCollarNote(collarSelectionStr(pd.reason) + (m ? " · 현재 카라 형상은 그대로 유지" : ""));
+    else if (!pd.ok) setCollarNote(i18n.lazy(() => collarSelectionStr(pd.reason) + (m ? " · 현재 카라 형상은 그대로 유지" : "")));
     else if (m && stale) setCollarNote(i18n.msg("note.ui.set-collar-note-11"));
     else if (m) setCollarNote(sailorCollarSummary(m));
     else setCollarNote(i18n.msg("note.ui.set-collar-note-12"));
@@ -3254,7 +3279,7 @@
     if (applyBtn) applyBtn.disabled = !gate || !pd.ok;
     if (resetBtn) resetBtn.disabled = !(project.working.collarDraft);
     if (!gate) setCollarNote(i18n.msg("note.ui.set-collar-note-2"));
-    else if (!pd.ok) setCollarNote(collarSelectionStr(pd.reason) + (m ? " · 현재 카라 형상은 그대로 유지" : ""));
+    else if (!pd.ok) setCollarNote(i18n.lazy(() => collarSelectionStr(pd.reason) + (m ? " · 현재 카라 형상은 그대로 유지" : "")));
     else if (m && stale) setCollarNote(i18n.msg("note.ui.set-collar-note-13"));
     else if (m) setCollarNote(bowCollarSummary(m));
     else setCollarNote(i18n.msg("note.ui.set-collar-note-14"));
@@ -3281,7 +3306,7 @@
     if (applyBtn) applyBtn.disabled = !gate || !pd.ok;
     if (resetBtn) resetBtn.disabled = !(project.working.collarDraft);
     if (!gate) setCollarNote(i18n.msg("note.ui.set-collar-note-2"));
-    else if (!pd.ok) setCollarNote(collarSelectionStr(pd.reason) + (m ? " · 현재 카라 형상은 그대로 유지" : ""));
+    else if (!pd.ok) setCollarNote(i18n.lazy(() => collarSelectionStr(pd.reason) + (m ? " · 현재 카라 형상은 그대로 유지" : "")));
     else if (m && stale) setCollarNote(i18n.msg("note.ui.set-collar-note-15"));
     else if (m) setCollarNote(i18n.cat(" · ", [frillCollarBody(m), i18n.msg("note.ui.session-only")]));
     else setCollarNote(i18n.msg("note.ui.set-collar-note-16"));
@@ -3331,7 +3356,7 @@
     if (applyBtn) applyBtn.disabled = !gate || !pd.ok;
     if (resetBtn) resetBtn.disabled = !(project.working.collarDraft);
     if (!gate) setCollarNote(i18n.msg("note.ui.set-collar-note-2"));
-    else if (!pd.ok) setCollarNote(collarSelectionStr(pd.reason) + (m ? " · 현재 카라 형상은 그대로 유지" : ""));
+    else if (!pd.ok) setCollarNote(i18n.lazy(() => collarSelectionStr(pd.reason) + (m ? " · 현재 카라 형상은 그대로 유지" : "")));
     else if (m && stale) setCollarNote(i18n.msg("note.ui.set-collar-note-17"));
     else if (m) setCollarNote(hoodSummary(m));
     else setCollarNote(i18n.msg("note.ui.set-collar-note-18"));
@@ -3358,7 +3383,7 @@
     if (applyBtn) applyBtn.disabled = !gate || !pd.ok;
     if (resetBtn) resetBtn.disabled = !(project.working.collarDraft);
     if (!gate) setCollarNote(i18n.msg("note.ui.set-collar-note-2"));
-    else if (!pd.ok) setCollarNote(collarSelectionStr(pd.reason) + (m ? " · 현재 카라 형상은 그대로 유지" : ""));
+    else if (!pd.ok) setCollarNote(i18n.lazy(() => collarSelectionStr(pd.reason) + (m ? " · 현재 카라 형상은 그대로 유지" : "")));
     else if (m && stale) setCollarNote(i18n.msg("note.ui.set-collar-note-19"));
     else if (m) setCollarNote(tailoredSummary(m));
     else setCollarNote(i18n.msg("note.ui.set-collar-note-20"));
@@ -3385,7 +3410,7 @@
     if (applyBtn) applyBtn.disabled = !gate || !pd.ok;
     if (resetBtn) resetBtn.disabled = !(project.working.collarDraft);
     if (!gate) setCollarNote(i18n.msg("note.ui.set-collar-note-2"));
-    else if (!pd.ok) setCollarNote(collarSelectionStr(pd.reason) + (m ? " · 현재 카라 형상은 그대로 유지" : ""));
+    else if (!pd.ok) setCollarNote(i18n.lazy(() => collarSelectionStr(pd.reason) + (m ? " · 현재 카라 형상은 그대로 유지" : "")));
     else if (m && stale) setCollarNote(i18n.msg("note.ui.set-collar-note-21"));
     else if (m) setCollarNote(shawlSummary(m));
     else setCollarNote(i18n.msg("note.ui.set-collar-note-22"));
@@ -3419,7 +3444,7 @@
     if (applyBtn) applyBtn.disabled = !gate || !pd.ok;
     if (resetBtn) resetBtn.disabled = !(project.working.collarDraft);
     if (!gate) setCollarNote(i18n.msg("note.ui.set-collar-note-2"));
-    else if (!pd.ok) setCollarNote(collarSelectionStr(pd.reason) + (m ? " · 현재 카라 형상은 그대로 유지" : ""));
+    else if (!pd.ok) setCollarNote(i18n.lazy(() => collarSelectionStr(pd.reason) + (m ? " · 현재 카라 형상은 그대로 유지" : "")));
     else if (m && stale) setCollarNote(i18n.msg("note.ui.set-collar-note-23"));
     else if (m) setCollarNote(m.shoulderOverlapCm != null ? flatOverlapSummary(m) : flatCollarSummary(m));
     else setCollarNote(i18n.msg("note.ui.set-collar-note-24"));
@@ -3445,7 +3470,7 @@
     if (applyBtn) applyBtn.disabled = !gate || !pd.ok;
     if (resetBtn) resetBtn.disabled = !(project.working.collarDraft);
     if (!gate) setCollarNote(i18n.msg("note.ui.set-collar-note-2"));
-    else if (!pd.ok) setCollarNote(collarSelectionStr(pd.reason) + (m ? " · 현재 카라 형상은 그대로 유지" : ""));
+    else if (!pd.ok) setCollarNote(i18n.lazy(() => collarSelectionStr(pd.reason) + (m ? " · 현재 카라 형상은 그대로 유지" : "")));
     else if (m && stale) setCollarNote(i18n.msg("note.ui.set-collar-note-25"));
     else if (m) setCollarNote(bandOnePieceSummary(m));
     else setCollarNote(i18n.msg("note.ui.set-collar-note-26"));
@@ -3460,7 +3485,7 @@
     if (applyBtn) applyBtn.disabled = !gate || !pd.ok;
     if (resetBtn) resetBtn.disabled = !(project.working.collarDraft);
     if (!gate) setCollarNote(i18n.msg("note.ui.set-collar-note-2"));
-    else if (!pd.ok) setCollarNote(collarSelectionStr(pd.reason) + (m ? " · 현재 카라 형상은 그대로 유지" : ""));
+    else if (!pd.ok) setCollarNote(i18n.lazy(() => collarSelectionStr(pd.reason) + (m ? " · 현재 카라 형상은 그대로 유지" : "")));
     else if (m && m.band && m.tip && stale) setCollarNote(i18n.msg("note.ui.set-collar-note-27"));
     else if (m && m.band && m.tip) setCollarNote(wingSummary(m));
     else setCollarNote(i18n.msg("note.ui.set-collar-note-28"));
@@ -3475,7 +3500,7 @@
     if (applyBtn) applyBtn.disabled = !gate || !pd.ok;
     if (resetBtn) resetBtn.disabled = !cd;
     if (!gate) setCollarNote(i18n.msg("note.ui.set-collar-note-2"));
-    else if (!pd.ok) setCollarNote(collarSelectionStr(pd.reason) + (m ? " · 현재 카라 형상은 그대로 유지" : ""));
+    else if (!pd.ok) setCollarNote(i18n.lazy(() => collarSelectionStr(pd.reason) + (m ? " · 현재 카라 형상은 그대로 유지" : "")));
     else if (m && collarStale(project)) setCollarNote(i18n.msg("note.ui.set-collar-note-29"));
     else if (m) {
       const d = m.attachDiffCm;
@@ -3547,7 +3572,7 @@
     if (applyBtn) applyBtn.disabled = !gate || !pd.ok;   // 미구현 제도형에서는 적용 불가(형상 생성기 없음)
     if (resetBtn) resetBtn.disabled = !c.has;
     if (!gate) setCollarNote(i18n.msg("note.ui.set-collar-note-2"));
-    else if (!pd.ok) setCollarNote(collarSelectionStr(pd.reason) + (c.has ? " · 현재 카라 형상은 그대로 유지" : ""));
+    else if (!pd.ok) setCollarNote(i18n.lazy(() => collarSelectionStr(pd.reason) + (c.has ? " · 현재 카라 형상은 그대로 유지" : "")));
     else if (c.has && collarStale(project)) setCollarNote(i18n.msg("note.ui.set-collar-note-31"));
     // 윗선 목 구간(upperNeckSegmentLenCm)은 곡률 반영값 — C2 봉제 길이는 앞끝 여백과 함께 C2 에서 확정.
     else if (c.has && c.geom && c.measure) {
@@ -3620,7 +3645,7 @@
     if (!w.valid || !fw.valid || !proj.valid || !bow.valid) { setCollarBodyNote(i18n.msg("note.ui.set-collar-body-note-2")); return; }
     // CB 제도 간격(gap)은 입력이 없으므로 기존 커밋값(없으면 교재 M 기준)을 유지한다.
     const prevBody = committedCollarBody(project), pd = collarPresetDefaults();
-    if (!pd.ok) { setCollarBodyNote(i18n.msg("note.ui.set-collar-note-33", { reason: collarFailStr(pd.reason) })); return; }
+    if (!pd.ok) { setCollarBodyNote(i18n.msg("note.ui.set-collar-note-33", { reason: i18n.lazy(() => collarFailStr(pd.reason)) })); return; }
     const gapCm = (prevBody.has && prevBody.params && prevBody.params.gapCm != null) ? prevBody.params.gapCm : pd.body.gapCm;   // 선택 프리셋 body 기본값
     const r = deriveCollarBody(project, { gapCm: gapCm, cbWidthCm: w.v, frontProjectionCm: proj.v, pointDiagonalCm: fw.v, outerBowCm: bow.v });
     if (!r.ok) { setCollarBodyNote(i18n.msg("note.ui.set-collar-note-33", { reason: collarBodyFailStr(r.reason) })); return; }   // 이전 유지
@@ -3651,7 +3676,7 @@
     if (applyBtn) applyBtn.disabled = !ready || !pd.ok;   // 미구현 제도형에서는 본체 적용 불가
     if (resetBtn) resetBtn.disabled = !cb.has;
     if (!ready) setCollarBodyNote(i18n.msg("note.ui.set-collar-body-note-3"));
-    else if (!pd.ok) setCollarBodyNote(collarSelectionStr(pd.reason) + (cb.has ? " · 현재 본체 형상은 그대로 유지" : ""));
+    else if (!pd.ok) setCollarBodyNote(i18n.lazy(() => collarSelectionStr(pd.reason) + (cb.has ? " · 현재 본체 형상은 그대로 유지" : "")));
     else if (collarBodyManual(project)) {
       if (collarBodyInvalid(project)) setCollarBodyNote(i18n.msg("note.ui.set-collar-body-note-11", { reason: collarBodyReasonStr(project.working.collarDraft.body.invalidReason) }));
       else { const m = cb.measure || {}; setCollarBodyNote(i18n.msg("note.ui.set-collar-body-note-12", { diag: fmtL(m.pointDiagonalLenCm || 0), outer: fmtL(m.outerEdgeLenCm || 0) })); }

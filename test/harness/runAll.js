@@ -241,6 +241,7 @@ const suites = [
   { file: "i18nKeysCheck.js",       golden: false },
   { file: "i18nMsgCheck.js",        golden: false },   // 다국어 2b 뒷부분 ②: 안내 키 기억(i18n.msg · cat · show)
   { file: "i18nErrCheck.js",        golden: false },   // 다국어 2b 뒷부분 ③(2b-4a): i18n.ko · 저장되는 사유 글자가 언어와 무관
+  { file: "i18nPresetCheck.js",     golden: false },   // 다국어 3-3b: 프리셋 글자가 파일 읽을 때 굳지 않음
   { file: "i18nSavedBytesCheck.js", golden: false },   // 저장 JSON·지문·완료 hash 가 언어와 무관(en 표지 · 기준 372b994)
 ];
 
