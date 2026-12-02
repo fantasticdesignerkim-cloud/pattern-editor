@@ -937,3 +937,26 @@ en 130/133 · ja 78/133. en: `sleeve-presets.input-drop-cm-2` 12→39 · `collar
 ### 남은 한국어(범위 밖 · 다음 묶음 후보)
 
 `ui.js` «소매 적용» 안내 앞부분 · «보류 사유: » · «원형 소매 기준 (기본)» · `collarSelectionStr` 의 다른 사유 · `seamMatchSummary` · 인쇄 패널·안내 쪽(`cutPrint.js`) · `designLineTool` `EDGE_KO` · `cutPrep` `DART_MODE_LABEL` · 소매 Ⓐ/Ⓑ `infoLines`.
+
+## 3-4c 새 용어 승인 반영 · en 버튼 5개 줄임 (2026-12-02)
+
+- 기준 `b89d372`. 앱 v2026.12.02.3 · `i18n.js ?v=`·`LOCALE_VER` 2026120203. `ko.js`·보호 파일·css·요소 id·핸들러 무변경.
+- 형건님 결정 반영(en/ja 만):
+  - ① 목점(칼라 제도) — 코드(`designCollar.js`)를 보고 나눔. SNP 로 읽히는 키는 없음(모두 목둘레선 ∩ 중심선 점).
+
+    | 키 | 쓰는 곳 | 점 | 고친 것 |
+    |---|---|---|---|
+    | `err.ui.ambiguous-neck-point` | `bodiceSeamFrame(…, "back")` 다음 `"front"` (평칼라·후드 등 6곳) — 사유 글자에 조각이 없음 | BNP 또는 FNP | en back or front neck point (BNP/FNP) · ja バックネックポイント(BNP)またはフロントネックポイント(FNP) |
+    | `err.ui.ambiguous-front-neck-point` | `frontNecklineFromBodice` (앞판만) | FNP | en front neck point (FNP) · ja フロントネックポイント(FNP) |
+    | `err.ui.invalid-break-point` | `buildBreakLine` 앞목점→꺾임 끝 | FNP | en «The FNP» → front neck point (FNP) · ja (FNP) 덧붙임 |
+    | `note.collar-presets.input-break-point-distance-cm` | 같은 값의 입력 칸 이름 | FNP | 이미 FNP — 그대로(칸 이름 길이) |
+    | `inspector.insp.inp-button-*` · `note.ui.set-buttons-note-5/6` | 단추 위치 | FNP | 3-1 값 그대로 |
+  - ② 시접선 12키 → en cut line · ja 裁ち切り線 (`err.cut-prep.*` 3 · `err.cut-print.preflight-12/13` · `err.seam-allowance.*` 7).
+  - ③ `note.ui.frill-summary-gather` ja 付け辺 → 付け線.
+  - ④ 올림형 보류(값 그대로): 스탠드 칼라 C·D(`record-stand-collar-c/d`) — 칼라 기초 수평선의 앞 중심 끝 Ⓑ 를 위로 올리는 양 `frontRiseCm`(C 3 · D 8.5, A 1 · B 0). D 는 기초선 감산 2.5 · 안내점 Ⓐ 올림 2 를 더함(`computeStand`).
+  - ⑤ 위칼라 보류(값 그대로).
+- en 버튼(78px, 글자 칸 66 · 72px): Center bodice → **Bodice mid**(64.3/66) · Sleeve to right → **Sleeve →** · Reset layout → **Reset** · Draw lines · curves → **Draw lines** · Finish drawing → **Finish**(`canvas.line-quick-bar.line-quick-finish` — 빠른 막대 «그리기 완료» 와 같은 키). 브라우저(격리 `127.0.0.1:8420`, localStorage 시작 0 · 끝 0, 원형 완료 → 디자인)에서 다섯 개 모두 scrollWidth = clientWidth · 콘솔 오류 0. ja·ko 는 원래 안 잘림.
+- `cutDxfCheck` 2b 가 en/ja 알림을 옛 글자(seam allowance line · 縫い代線)로 찾던 것을 새 글자로.
+- 바이트: `b89d372` 와 같음 — 인쇄 HTML 6 · DXF 3종 × none/ko/en/ja · 저장 덤프 ko(기본) · 실제 ko/en/ja.
+- 검사: `i18nKeysCheck` 75 · `i18nMsgCheck` 38 · `i18nSavedBytesCheck` 29 · `i18nErrCheck` 33 · `i18nLogicTextCheck` 19 · `i18nPresetCheck` 34 · `appleUiCheck` 39 · `seamAllowanceCheck` 44 · `cutPrintCheck` 73 · `cutPrepIntegrationCheck` 64 · `designLineToolCheck` 165 · `sideSeamMagnetCheck` 102 · `collarPresetsCheck` 532 · `seamMatchCheck` 55 · `projectFileCheck` 113 · `cutDxfCheck` 52 × none/ko/en/ja. 전체 runAll 은 돌리지 않음.
+- 용어집(커밋하지 않음): K 절 승인 33줄 · 보류 2줄(올림형 · 위칼라).

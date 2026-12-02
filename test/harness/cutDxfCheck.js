@@ -306,7 +306,7 @@ const BN = pid => PN0(EX.m, pid).replace(/[^A-Za-z0-9]+/g, "_").toUpperCase() + 
     S5.draw("back", [{ x: 0, y: HEM_Y }, { x: 12, y: 57.2 }, { x: SX, y: 50 }], [null, { x: 4, y: -0.6 }, null]); const r1 = S5.DLT.doReflectToBodice();
     S5.draw("front", [{ x: CF, y: HEM_Y }, { x: 35, y: 57.2 }, { x: SX, y: 50 }], [null, { x: -4, y: -0.6 }, null]); const r2 = S5.DLT.doReflectToBodice();
     const c5 = r1 === true && r2 === true && S5.BC.complete(P5).ok && S5.W.sleeveAApply.apply(P5, { sleeveLengthCm: 52, cuff: cuffOf(S5, null) }).ok && completeChain(S5, P5), b5 = DX(S5).build(P5, META);
-    ok(c5 && !b5.ok && !b5.dxf && b5.blockers.some(x => /시접선 미완|seam allowance line incomplete|縫い代線が未完成/.test(x)), "2b: 시접선을 닫지 못하는 곡선 밑단(꺾인 곡선 · 반경 < 시접 폭) = 완성된 듯 내보내지 않고 이유를 댄다 " + J(b5.blockers && b5.blockers[0])); }
+    ok(c5 && !b5.ok && !b5.dxf && b5.blockers.some(x => /시접선 미완|cut line incomplete|裁ち切り線が未完成/.test(x)), "2b: 시접선을 닫지 못하는 곡선 밑단(꺾인 곡선 · 반경 < 시접 폭) = 완성된 듯 내보내지 않고 이유를 댄다 " + J(b5.blockers && b5.blockers[0])); }
 }
 
 // ══ §3 막는 경우 · 수량·식서 상태 ══
