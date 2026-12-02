@@ -53,24 +53,24 @@
   // body 파라미터로 허용하는 키 — `designBodice.computeGeometry` 의 body 계약과 1:1.
   //   여기에 없는 키는 레코드에 둘 수 없다(오타·추측 값이 조용히 형상을 바꾸는 걸 막는다).
   var BODY_FIELDS = [
-    { key: "bustEaseCm", label: "품·여유량", unit: "cm" },
-    { key: "hemExtensionBelowWaistCm", label: "엉덩이 길이", unit: "cm" },
-    { key: "waistSideOffsetCm", label: "허리 옆선 이동", unit: "cm" },
-    { key: "hemSideOffsetCm", label: "밑단 옆선 이동", unit: "cm" },
-    { key: "sideSeamCurve", label: "옆선 곡선화", unit: "" },
-    { key: "waistDartScales", label: "허리 다트 배분", unit: "" },
-    { key: "waistDartExtraCm", label: "허리 다트 폭 추가(절대 cm)", unit: "cm" },
-    { key: "flare", label: "다트를 닫아 밑단 벌리기", unit: "" },
-    { key: "flareSlash", label: "진동 가장 안쪽 수직 절개로 플레어 더 벌리기", unit: "" },
-    { key: "neckTuck", label: "다트를 닫아 목둘레 절개 2곳 벌리기(턱)", unit: "" },
-    { key: "neckGather", label: "다트를 닫아 목둘레 절개 1곳 벌리고 개더로 줄이기", unit: "" },
-    { key: "neckGatherBand", label: "목둘레 개더 + 앞·뒤 중심 평행 띠(개더 분량 추가)", unit: "" },
-    { key: "waistSeam", label: "허리 이음선(상·하 조각 분리)", unit: "" },
-    { key: "peplumFlare", label: "페플럼 맞대면서 플레어 벌리기", unit: "" },
-    { key: "peplumCut", label: "페플럼 WL 등분 수직 절개로 벌리기", unit: "" },
-    { key: "yokeSeam", label: "요크 이음선(요크·몸판 조각 분리)", unit: "" },
-    { key: "yokeGather", label: "요크 이음선 아래 몸판 중심 개더 띠", unit: "" },
-    { key: "princess", label: "프린세스 이음선(앞·뒤 중심·옆 조각 분리)", unit: "" }
+    { key: "bustEaseCm", get label() { return t("note.bodice-presets.field-bust-ease-cm"); }, unit: "cm" },
+    { key: "hemExtensionBelowWaistCm", get label() { return t("note.bodice-presets.field-hem-extension-below-waist-cm"); }, unit: "cm" },
+    { key: "waistSideOffsetCm", get label() { return t("note.bodice-presets.field-waist-side-offset-cm"); }, unit: "cm" },
+    { key: "hemSideOffsetCm", get label() { return t("note.bodice-presets.field-hem-side-offset-cm"); }, unit: "cm" },
+    { key: "sideSeamCurve", get label() { return t("note.bodice-presets.field-side-seam-curve"); }, unit: "" },
+    { key: "waistDartScales", get label() { return t("note.bodice-presets.field-waist-dart-scales"); }, unit: "" },
+    { key: "waistDartExtraCm", get label() { return t("note.bodice-presets.field-waist-dart-extra-cm"); }, unit: "cm" },
+    { key: "flare", get label() { return t("note.bodice-presets.field-flare"); }, unit: "" },
+    { key: "flareSlash", get label() { return t("note.bodice-presets.field-flare-slash"); }, unit: "" },
+    { key: "neckTuck", get label() { return t("note.bodice-presets.field-neck-tuck"); }, unit: "" },
+    { key: "neckGather", get label() { return t("note.bodice-presets.field-neck-gather"); }, unit: "" },
+    { key: "neckGatherBand", get label() { return t("note.bodice-presets.field-neck-gather-band"); }, unit: "" },
+    { key: "waistSeam", get label() { return t("note.bodice-presets.field-waist-seam"); }, unit: "" },
+    { key: "peplumFlare", get label() { return t("note.bodice-presets.field-peplum-flare"); }, unit: "" },
+    { key: "peplumCut", get label() { return t("note.bodice-presets.field-peplum-cut"); }, unit: "" },
+    { key: "yokeSeam", get label() { return t("note.bodice-presets.field-yoke-seam"); }, unit: "" },
+    { key: "yokeGather", get label() { return t("note.bodice-presets.field-yoke-gather"); }, unit: "" },
+    { key: "princess", get label() { return t("note.bodice-presets.field-princess"); }, unit: "" }
   ];
   var BODY_KEYS = BODY_FIELDS.map(function (f) { return f.key; });
   var DART_SYMBOLS = ["a", "b", "d", "e"];   // [패턴학교]가 쓰는 봉제 허리다트 넷
@@ -82,83 +82,83 @@
       presetId: null, referenceNote: referenceNote, blockedBy: blockedBy, get note() { return pendingNote(); } };
   }
   function availVariant(id, symbol, label, page) {
-    return { id: id, symbol: symbol, label: label, page: page, availability: "available",
+    return { id: id, symbol: symbol, get label() { return typeof label === "function" ? label() : label; }, page: page, availability: "available",
       presetId: id, note: null };
   }
 
   // ── 카탈로그(교재 순서 = 기초 강의 1 의 교시 순서) ──
   var CATALOG = [
-    { id: "boxy-line", order: 1, label: "박시 라인", symbol: "A", page: 14,
+    { id: "boxy-line", order: 1, get label() { return t("note.bodice-presets.name-boxy-line"); }, symbol: "A", page: 14,
       availability: "available", note: null,
       get familyNote() { return t("note.bodice-presets.label-1"); },
       variants: [
-        availVariant("bunka-bodice-A", "A", "A · 기본 패턴(변형 없음)", 14),
-        availVariant("bunka-bodice-B", "B", "B · 밑단에서 1cm 추가", 15)
+        availVariant("bunka-bodice-A", "A", function () { return t("note.bodice-presets.name-bodice-a"); }, 14),
+        availVariant("bunka-bodice-B", "B", function () { return t("note.bodice-presets.name-bodice-b"); }, 15)
       ] },
-    { id: "shaped-line", order: 2, label: "셰이프트 라인", symbol: "C", page: 16,
+    { id: "shaped-line", order: 2, get label() { return t("note.bodice-presets.name-shaped-line"); }, symbol: "C", page: 16,
       availability: "available", note: null,
       get familyNote() { return t("note.bodice-presets.label-2"); },
       variants: [
-        availVariant("bunka-bodice-C", "C", "C · 다트 a·e · 옆선 −1 · 밑단 +1", 16),
-        availVariant("bunka-bodice-D", "D", "D · 다트 a·b·d(½)·e · 옆선 −1.5 · 밑단 +1", 17)
+        availVariant("bunka-bodice-C", "C", function () { return t("note.bodice-presets.name-bodice-c"); }, 16),
+        availVariant("bunka-bodice-D", "D", function () { return t("note.bodice-presets.name-bodice-d"); }, 17)
       ] },
-    { id: "princess-line", order: 3, label: "프린세스 라인", symbol: "E", page: 18,
+    { id: "princess-line", order: 3, get label() { return t("note.bodice-presets.name-princess-line"); }, symbol: "E", page: 18,
       availability: "available", note: null,
       get familyNote() { return t("note.bodice-presets.label-3"); },
       variants: [
-        availVariant("bunka-bodice-E", "E", "E · 프린세스 이음선(앞·뒤 중심/옆 4조각) · 다트 a·e · 옆선 −1 · 밑단 +1", 18),
-        availVariant("bunka-bodice-F", "F", "F · 프린세스 이음선 · 다트 a +1 · e +1.5 · 옆선 −1.5 · 밑단 +1", 19)
+        availVariant("bunka-bodice-E", "E", function () { return t("note.bodice-presets.name-bodice-e"); }, 18),
+        availVariant("bunka-bodice-F", "F", function () { return t("note.bodice-presets.name-bodice-f"); }, 19)
       ] },
-    { id: "flare-line", order: 4, label: "플레어 라인", symbol: "G", page: 20,
+    { id: "flare-line", order: 4, get label() { return t("note.bodice-presets.name-flare-line"); }, symbol: "G", page: 20,
       availability: "available", note: null,
       get familyNote() { return t("note.bodice-presets.label-4"); },
       variants: [
-        availVariant("bunka-bodice-G", "G", "G · 밑단 폭 3cm 추가 · 다트를 닫아 밑단을 벌린다", 20),
-        availVariant("bunka-bodice-H", "H", "H · Ⓖ 방법 + 진동 가장 안쪽에서 밑단까지 수직 절개를 넣어 플레어 분량을 더 벌린다", 21)
+        availVariant("bunka-bodice-G", "G", function () { return t("note.bodice-presets.name-bodice-g"); }, 20),
+        availVariant("bunka-bodice-H", "H", function () { return t("note.bodice-presets.name-bodice-h"); }, 21)
      ] },
-    { id: "neck-tuck", order: 5, label: "목둘레에 턱을 넣는다", symbol: "I", page: 22,
+    { id: "neck-tuck", order: 5, get label() { return t("note.bodice-presets.name-neck-tuck"); }, symbol: "I", page: 22,
       availability: "available", note: null,
       get familyNote() { return t("note.bodice-presets.label-5"); },
       variants: [
-        availVariant("bunka-bodice-I", "I", "I · 밑단 폭을 1cm 추가 · 다트를 닫아 목둘레를 벌린다", 22),
-        availVariant("bunka-bodice-J", "J", "J · 밑단 폭 1cm 추가 · 다트를 닫아 목둘레를 벌리고 중심에 턱 분량(평행 띠)을 추가", 23)
+        availVariant("bunka-bodice-I", "I", function () { return t("note.bodice-presets.name-bodice-i"); }, 22),
+        availVariant("bunka-bodice-J", "J", function () { return t("note.bodice-presets.name-bodice-j"); }, 23)
       ] },
-    { id: "neck-gather", order: 6, label: "목둘레에 개더를 넣는다", symbol: "K", page: 24,
+    { id: "neck-gather", order: 6, get label() { return t("note.bodice-presets.name-neck-gather"); }, symbol: "K", page: 24,
       availability: "available", note: null,
       get familyNote() { return t("note.bodice-presets.label-6"); },
       variants: [
-        availVariant("bunka-bodice-K", "K", "K · 밑단 폭을 1cm 추가 · 다트를 닫아 목둘레를 벌리고 개더로 줄인다", 24),
-        availVariant("bunka-bodice-L", "L", "L · Ⓚ 방법 + 중심에 개더 분량을 평행으로 추가", 25)
+        availVariant("bunka-bodice-K", "K", function () { return t("note.bodice-presets.name-bodice-k"); }, 24),
+        availVariant("bunka-bodice-L", "L", function () { return t("note.bodice-presets.name-bodice-l"); }, 25)
       ] },
-    { id: "waist-seam", order: 7, label: "허리 이음선", symbol: "M", page: 26,
+    { id: "waist-seam", order: 7, get label() { return t("note.bodice-presets.name-waist-seam"); }, symbol: "M", page: 26,
       availability: "available", note: null,
       get familyNote() { return t("note.bodice-presets.label-7"); },
       variants: [
-        availVariant("bunka-bodice-M", "M", "M · 옆선 −1.5 · 밑단 +1 · 다트 b·d 를 닫고 페플럼은 맞댄다", 26),
-        availVariant("bunka-bodice-N", "N", "N · Ⓜ 방법 + 페플럼은 맞대면서 플레어 분량을 벌린다", 27),
-        availVariant("bunka-bodice-O", "O", "O · 박시 몸판 + 페플럼 절개 3조각 벌림(허리 이음선 · 밑단 +2)", 28),
-        availVariant("bunka-bodice-P", "P", "P · 박시 몸판 + 이음선 WL−5cm · 페플럼 절개 벌림(밑단 +1.5)", 29)
+        availVariant("bunka-bodice-M", "M", function () { return t("note.bodice-presets.name-bodice-m"); }, 26),
+        availVariant("bunka-bodice-N", "N", function () { return t("note.bodice-presets.name-bodice-n"); }, 27),
+        availVariant("bunka-bodice-O", "O", function () { return t("note.bodice-presets.name-bodice-o"); }, 28),
+        availVariant("bunka-bodice-P", "P", function () { return t("note.bodice-presets.name-bodice-p"); }, 29)
       ] },
-    { id: "yoke-seam-1", order: 8, label: "요크 이음선 ①", symbol: "Q", page: 30,
+    { id: "yoke-seam-1", order: 8, get label() { return t("note.bodice-presets.name-yoke-seam-1"); }, symbol: "Q", page: 30,
       availability: "available", note: null,
       get familyNote() { return t("note.bodice-presets.label-8"); },
       variants: [
-        availVariant("bunka-bodice-Q", "Q", "Q · 박시 몸판 + 이음선(다트 끝 높이) · 앞 AH·뒤 어깨 다트를 이음선에 흡수 · 밑단 +1", 30),
-        availVariant("bunka-bodice-R", "R", "R · Ⓠ 방법 + 이음선 아래 몸판 중심에 개더 분량 추가(뒤 10cm · 앞 다트끝 거리−1cm)", 31)
+        availVariant("bunka-bodice-Q", "Q", function () { return t("note.bodice-presets.name-bodice-q"); }, 30),
+        availVariant("bunka-bodice-R", "R", function () { return t("note.bodice-presets.name-bodice-r"); }, 31)
       ] },
-    { id: "yoke-seam-2", order: 9, label: "요크 이음선 ②", symbol: "S", page: 32,
+    { id: "yoke-seam-2", order: 9, get label() { return t("note.bodice-presets.name-yoke-seam-2"); }, symbol: "S", page: 32,
       availability: "available", note: null,
       get familyNote() { return t("note.bodice-presets.label-9"); },
       variants: [
-        availVariant("bunka-bodice-S", "S", "S · 박시 몸판 + 이음선(뒤 BL−5 · 앞 BP 경유 사선) · 앞 AH 다트 흡수 · 뒤 어깨 다트 보존 · 중심 개더 = 이음선×½ · 밑단 +1", 32),
-        availVariant("bunka-bodice-T", "T", "T · Ⓢ 요크·이음선 + 몸판 절개 2곳 밑단 벌림(∅ = BL 폭×½−2.5) · 밑단 +2.5", 33)
+        availVariant("bunka-bodice-S", "S", function () { return t("note.bodice-presets.name-bodice-s"); }, 32),
+        availVariant("bunka-bodice-T", "T", function () { return t("note.bodice-presets.name-bodice-t"); }, 33)
       ] },
-    { id: "yoke-seam-3", order: 10, label: "요크 이음선 ③", symbol: "U", page: 34,
+    { id: "yoke-seam-3", order: 10, get label() { return t("note.bodice-presets.name-yoke-seam-3"); }, symbol: "U", page: 34,
       availability: "available", note: null,
       get familyNote() { return t("note.bodice-presets.label-10"); },
       variants: [
-        availVariant("bunka-bodice-U", "U", "U · 박시 몸판 + 어깨 요크 한 장(뒤 다트를 먼저 닫아 앞 요크와 어깨선에서 맞댐) · 앞 이음선 어깨 평행 −6 · 앞 AH 다트 몸판에서 닫아 쐐기 개더 · 뒤 중심 개더 ∅×0.5 · 밑단 +1", 34),
-        availVariant("bunka-bodice-V", "V", "V · Ⓤ 방법 + 앞뒤 개더 분량 추가 · 뒤 중심 개더 ∅×1 · 앞 BP→밑단 수직 절개를 평행으로 벌려 총 개더 ●×1.2 · 밑단 +1", 35)
+        availVariant("bunka-bodice-U", "U", function () { return t("note.bodice-presets.name-bodice-u"); }, 34),
+        availVariant("bunka-bodice-V", "V", function () { return t("note.bodice-presets.name-bodice-v"); }, 35)
       ] }
   ];
 
@@ -167,7 +167,7 @@
   //   ★ waistDartScales 는 **원형(=[학교책]) 다트 대비 배율**이다. 교재 도해가 "쓰지 않는" 다트는 0.
   var RECORDS = [
     {
-      id: "bunka-bodice-A", label: "교재 A 기본 패턴", familyId: "boxy-line", symbol: "A", page: 14,
+      id: "bunka-bodice-A", get label() { return t("note.bodice-presets.record-bodice-a"); }, familyId: "boxy-line", symbol: "A", page: 14,
       get description() { return t("note.bodice-presets.description-1"); },
       get source() { return t("note.bodice-presets.source-1"); },
       baseMethod: "bunka-bodice-A-v1",
@@ -181,7 +181,7 @@
       body: { hemExtensionBelowWaistCm: 20 }
     },
     {
-      id: "bunka-bodice-B", label: "교재 B 밑단 추가", familyId: "boxy-line", symbol: "B", page: 15,
+      id: "bunka-bodice-B", get label() { return t("note.bodice-presets.record-bodice-b"); }, familyId: "boxy-line", symbol: "B", page: 15,
       get description() { return t("note.bodice-presets.description-2"); },
       get source() { return t("note.bodice-presets.source-2"); },
       baseMethod: "bunka-bodice-B-v1",
@@ -189,7 +189,7 @@
       body: { hemExtensionBelowWaistCm: 20, hemSideOffsetCm: 1 }
     },
     {
-      id: "bunka-bodice-G", label: "교재 G 플레어", familyId: "flare-line", symbol: "G", page: 20,
+      id: "bunka-bodice-G", get label() { return t("note.bodice-presets.record-bodice-g"); }, familyId: "flare-line", symbol: "G", page: 20,
       get description() { return t("note.bodice-presets.description-3"); },
       get source() { return t("note.bodice-presets.source-3"); },
       baseMethod: "bunka-bodice-G-v1",
@@ -200,7 +200,7 @@
               waistDartScales: { a: 0, b: 0, d: 0, e: 0 }, flare: true }
     },
     {
-      id: "bunka-bodice-H", label: "교재 H 플레어 + 절개", familyId: "flare-line", symbol: "H", page: 21,
+      id: "bunka-bodice-H", get label() { return t("note.bodice-presets.record-bodice-h"); }, familyId: "flare-line", symbol: "H", page: 21,
       get description() { return t("note.bodice-presets.description-4"); },
       get source() { return t("note.bodice-presets.source-4"); },
       baseMethod: "bunka-bodice-H-v1",
@@ -209,7 +209,7 @@
               waistDartScales: { a: 0, b: 0, d: 0, e: 0 }, flare: true, flareSlash: true }
     },
     {
-      id: "bunka-bodice-I", label: "교재 I 목둘레 턱", familyId: "neck-tuck", symbol: "I", page: 22,
+      id: "bunka-bodice-I", get label() { return t("note.bodice-presets.record-bodice-i"); }, familyId: "neck-tuck", symbol: "I", page: 22,
       get description() { return t("note.bodice-presets.description-5"); },
       get source() { return t("note.bodice-presets.source-5"); },
       baseMethod: "bunka-bodice-I-v1",
@@ -217,7 +217,7 @@
               waistDartScales: { a: 0, b: 0, d: 0, e: 0 }, neckTuck: true }
     },
     {
-      id: "bunka-bodice-J", label: "교재 J 목둘레 턱 + 중심 턱 분량", familyId: "neck-tuck", symbol: "J", page: 23,
+      id: "bunka-bodice-J", get label() { return t("note.bodice-presets.record-bodice-j"); }, familyId: "neck-tuck", symbol: "J", page: 23,
       get description() { return t("note.bodice-presets.description-6"); },
       get source() { return t("note.bodice-presets.source-6"); },
       baseMethod: "bunka-bodice-J-v1",
@@ -225,7 +225,7 @@
               waistDartScales: { a: 0, b: 0, d: 0, e: 0 }, neckTuck: "J" }
     },
     {
-      id: "bunka-bodice-K", label: "교재 K 목둘레 개더", familyId: "neck-gather", symbol: "K", page: 24,
+      id: "bunka-bodice-K", get label() { return t("note.bodice-presets.record-bodice-k"); }, familyId: "neck-gather", symbol: "K", page: 24,
       get description() { return t("note.bodice-presets.description-7"); },
       get source() { return t("note.bodice-presets.source-7"); },
       baseMethod: "bunka-bodice-K-v1",
@@ -233,7 +233,7 @@
               waistDartScales: { a: 0, b: 0, d: 0, e: 0 }, neckGather: true }
     },
     {
-      id: "bunka-bodice-L", label: "교재 L 목둘레 개더 + 중심 개더 분량", familyId: "neck-gather", symbol: "L", page: 25,
+      id: "bunka-bodice-L", get label() { return t("note.bodice-presets.record-bodice-l"); }, familyId: "neck-gather", symbol: "L", page: 25,
       get description() { return t("note.bodice-presets.description-8"); },
       get source() { return t("note.bodice-presets.source-8"); },
       baseMethod: "bunka-bodice-L-v1",
@@ -241,7 +241,7 @@
               waistDartScales: { a: 0, b: 0, d: 0, e: 0 }, neckGatherBand: true }
     },
     {
-      id: "bunka-bodice-M", label: "교재 M 허리 이음선", familyId: "waist-seam", symbol: "M", page: 26,
+      id: "bunka-bodice-M", get label() { return t("note.bodice-presets.record-bodice-m"); }, familyId: "waist-seam", symbol: "M", page: 26,
       get description() { return t("note.bodice-presets.description-9"); },
       get source() { return t("note.bodice-presets.source-9"); },
       baseMethod: "bunka-bodice-M-v1",
@@ -252,7 +252,7 @@
       body: { hemExtensionBelowWaistCm: 20, waistSideOffsetCm: -1.5, hemSideOffsetCm: 1, waistSeam: true }
     },
     {
-      id: "bunka-bodice-N", label: "교재 N 허리 이음선 + 페플럼 플레어", familyId: "waist-seam", symbol: "N", page: 27,
+      id: "bunka-bodice-N", get label() { return t("note.bodice-presets.record-bodice-n"); }, familyId: "waist-seam", symbol: "N", page: 27,
       get description() { return t("note.bodice-presets.description-10"); },
       get source() { return t("note.bodice-presets.source-10"); },
       baseMethod: "bunka-bodice-N-v1",
@@ -262,7 +262,7 @@
       body: { hemExtensionBelowWaistCm: 20, waistSideOffsetCm: -1.5, hemSideOffsetCm: 1, waistSeam: true, peplumFlare: true }
     },
     {
-      id: "bunka-bodice-O", label: "교재 O 허리 이음선 + 페플럼 절개 벌림", familyId: "waist-seam", symbol: "O", page: 28,
+      id: "bunka-bodice-O", get label() { return t("note.bodice-presets.record-bodice-o"); }, familyId: "waist-seam", symbol: "O", page: 28,
       get description() { return t("note.bodice-presets.description-11"); },
       get source() { return t("note.bodice-presets.source-11"); },
       baseMethod: "bunka-bodice-O-v1",
@@ -272,7 +272,7 @@
       body: { hemExtensionBelowWaistCm: 20, hemSideOffsetCm: 2, waistDartScales: { a: 0, b: 0, d: 0, e: 0 }, waistSeam: true, peplumCut: true }
     },
     {
-      id: "bunka-bodice-P", label: "교재 P 허리 이음선(WL 아래 5cm) + 페플럼 절개 벌림", familyId: "waist-seam", symbol: "P", page: 29,
+      id: "bunka-bodice-P", get label() { return t("note.bodice-presets.record-bodice-p"); }, familyId: "waist-seam", symbol: "P", page: 29,
       get description() { return t("note.bodice-presets.description-12"); },
       get source() { return t("note.bodice-presets.source-12"); },
       baseMethod: "bunka-bodice-P-v1",
@@ -281,7 +281,7 @@
       body: { hemExtensionBelowWaistCm: 20, waistDartScales: { a: 0, b: 0, d: 0, e: 0 }, waistSeam: true, peplumCut: "P" }
     },
     {
-      id: "bunka-bodice-Q", label: "교재 Q 요크 이음선 ①", familyId: "yoke-seam-1", symbol: "Q", page: 30,
+      id: "bunka-bodice-Q", get label() { return t("note.bodice-presets.record-bodice-q"); }, familyId: "yoke-seam-1", symbol: "Q", page: 30,
       get description() { return t("note.bodice-presets.description-13"); },
       get source() { return t("note.bodice-presets.source-13"); },
       baseMethod: "bunka-bodice-Q-v1",
@@ -290,7 +290,7 @@
       body: { hemExtensionBelowWaistCm: 20, hemSideOffsetCm: 1, yokeSeam: true }
     },
     {
-      id: "bunka-bodice-R", label: "교재 R 요크 이음선 ① + 중심 개더", familyId: "yoke-seam-1", symbol: "R", page: 31,
+      id: "bunka-bodice-R", get label() { return t("note.bodice-presets.record-bodice-r"); }, familyId: "yoke-seam-1", symbol: "R", page: 31,
       get description() { return t("note.bodice-presets.description-14"); },
       get source() { return t("note.bodice-presets.source-14"); },
       baseMethod: "bunka-bodice-R-v1",
@@ -298,7 +298,7 @@
       body: { hemExtensionBelowWaistCm: 20, hemSideOffsetCm: 1, yokeSeam: true, yokeGather: true }
     },
     {
-      id: "bunka-bodice-S", label: "교재 S 요크 이음선 ②", familyId: "yoke-seam-2", symbol: "S", page: 32,
+      id: "bunka-bodice-S", get label() { return t("note.bodice-presets.record-bodice-s"); }, familyId: "yoke-seam-2", symbol: "S", page: 32,
       get description() { return t("note.bodice-presets.description-15"); },
       get source() { return t("note.bodice-presets.source-15"); },
       baseMethod: "bunka-bodice-S-v1",
@@ -307,7 +307,7 @@
       body: { hemExtensionBelowWaistCm: 20, hemSideOffsetCm: 1, yokeSeam: "S" }
     },
     {
-      id: "bunka-bodice-T", label: "교재 T 요크 이음선 ②(절개 벌림)", familyId: "yoke-seam-2", symbol: "T", page: 33,
+      id: "bunka-bodice-T", get label() { return t("note.bodice-presets.record-bodice-t"); }, familyId: "yoke-seam-2", symbol: "T", page: 33,
       get description() { return t("note.bodice-presets.description-16"); },
       get source() { return t("note.bodice-presets.source-16"); },
       baseMethod: "bunka-bodice-T-v1",
@@ -316,7 +316,7 @@
       body: { hemExtensionBelowWaistCm: 20, hemSideOffsetCm: 2.5, yokeSeam: "T" }
     },
     {
-      id: "bunka-bodice-U", label: "교재 U 요크 이음선 ③", familyId: "yoke-seam-3", symbol: "U", page: 34,
+      id: "bunka-bodice-U", get label() { return t("note.bodice-presets.record-bodice-u"); }, familyId: "yoke-seam-3", symbol: "U", page: 34,
       get description() { return t("note.bodice-presets.description-17"); },
       get source() { return t("note.bodice-presets.source-17"); },
       baseMethod: "bunka-bodice-U-v1",
@@ -325,7 +325,7 @@
       body: { hemExtensionBelowWaistCm: 20, hemSideOffsetCm: 1, yokeSeam: "U" }
     },
     {
-      id: "bunka-bodice-V", label: "교재 V 요크 이음선 ③ 변형", familyId: "yoke-seam-3", symbol: "V", page: 35,
+      id: "bunka-bodice-V", get label() { return t("note.bodice-presets.record-bodice-v"); }, familyId: "yoke-seam-3", symbol: "V", page: 35,
       get description() { return t("note.bodice-presets.description-18"); },
       get source() { return t("note.bodice-presets.source-18"); },
       baseMethod: "bunka-bodice-V-v1",
@@ -333,7 +333,7 @@
       body: { hemExtensionBelowWaistCm: 20, hemSideOffsetCm: 1, yokeSeam: "V" }
     },
     {
-      id: "bunka-bodice-C", label: "교재 C 셰이프트(다트 2개)", familyId: "shaped-line", symbol: "C", page: 16,
+      id: "bunka-bodice-C", get label() { return t("note.bodice-presets.record-bodice-c"); }, familyId: "shaped-line", symbol: "C", page: 16,
       get description() { return t("note.bodice-presets.description-19"); },
       get source() { return t("note.bodice-presets.source-19"); },
       baseMethod: "bunka-bodice-C-v1",
@@ -341,7 +341,7 @@
       body: { hemExtensionBelowWaistCm: 20, waistSideOffsetCm: -1, hemSideOffsetCm: 1, waistDartScales: { a: 1, b: 0, d: 0, e: 1 } }
     },
     {
-      id: "bunka-bodice-E", label: "교재 E 프린세스 라인", familyId: "princess-line", symbol: "E", page: 18,
+      id: "bunka-bodice-E", get label() { return t("note.bodice-presets.record-bodice-e"); }, familyId: "princess-line", symbol: "E", page: 18,
       get description() { return t("note.bodice-presets.description-20"); },
       get source() { return t("note.bodice-presets.source-20"); },
       baseMethod: "bunka-bodice-E-v1",
@@ -351,7 +351,7 @@
       body: { hemExtensionBelowWaistCm: 20, waistSideOffsetCm: -1, hemSideOffsetCm: 1, waistDartScales: { a: 1, b: 0, d: 0, e: 1 }, princess: "E" }
     },
     {
-      id: "bunka-bodice-F", label: "교재 F 프린세스 라인(더 줄임)", familyId: "princess-line", symbol: "F", page: 19,
+      id: "bunka-bodice-F", get label() { return t("note.bodice-presets.record-bodice-f"); }, familyId: "princess-line", symbol: "F", page: 19,
       get description() { return t("note.bodice-presets.description-21"); },
       get source() { return t("note.bodice-presets.source-21"); },
       baseMethod: "bunka-bodice-F-v1",
@@ -360,7 +360,7 @@
       body: { hemExtensionBelowWaistCm: 20, waistSideOffsetCm: -1.5, hemSideOffsetCm: 1, waistDartScales: { a: 1, b: 0, d: 0, e: 1 }, waistDartExtraCm: { a: 1, e: 1.5 }, princess: "F" }
     },
     {
-      id: "bunka-bodice-D", label: "교재 D 셰이프트(다트 4개)", familyId: "shaped-line", symbol: "D", page: 17,
+      id: "bunka-bodice-D", get label() { return t("note.bodice-presets.record-bodice-d"); }, familyId: "shaped-line", symbol: "D", page: 17,
       get description() { return t("note.bodice-presets.description-22"); },
       get source() { return t("note.bodice-presets.source-22"); },
       baseMethod: "bunka-bodice-D-v1",

@@ -479,9 +479,11 @@
       relabelPresetOptions(varId, vo, presetDisplayLabels(vo), pendingText);
     };
     const CP = window.collarPresets;
-    each(window.bodicePresets, "selBodiceFamily", "selBodicePreset", selectedBodiceFamilyId(), "준비 중");
-    each(window.sleevePresets, "selSleeveFamily", "selSleevePreset", selectedSleeveFamilyId(), "준비 중");
+    each(window.bodicePresets, "selBodiceFamily", "selBodicePreset", selectedBodiceFamilyId(), i18n.t("note.ui.pending-short"));
+    each(window.sleevePresets, "selSleeveFamily", "selSleevePreset", selectedSleeveFamilyId(), i18n.t("note.ui.pending-short"));
     each(CP, "selCollarFamily", "selCollarPreset", selectedCollarFamilyId(), CP ? CP.PENDING_SHORT : "");
+    { const fs = document.getElementById("selCollarFamily"), none = fs && Array.prototype.find.call(fs.options || [], op => op.value === "none");   // «카라 없음»(COLLAR_NONE · catalog 밖 옵션)
+      if (none && none.textContent !== i18n.t("note.ui.collar-none")) none.textContent = i18n.t("note.ui.collar-none"); }
     // 안내 줄은 이미 그린 것만 다시 쓴다(빈 줄을 새로 채우지 않는다). 프로젝트·입력값은 건드리지 않는다.
     const drawn = id => { const el = document.getElementById(id); return !!(el && el.textContent); };
     if (drawn("designBodiceLineNote")) bodiceLineNote();
@@ -498,7 +500,7 @@
     const BP = window.bodicePresets, opts = BP.familyOptions(), names = presetDisplayLabels(opts, id => { const f = BP.family(id); return f ? f.label : null; });
     opts.forEach((o, i) => {
       const el = document.createElement("option");
-      el.value = o.value; el.textContent = names[i] + (o.available ? "" : " · 준비 중"); el.disabled = !o.available;
+      el.value = o.value; el.textContent = names[i] + (o.available ? "" : " · " + i18n.t("note.ui.pending-short")); el.disabled = !o.available;
       sel.appendChild(el);
     });
     sel.value = window.bodicePresets.DEFAULT_FAMILY_ID;
@@ -509,7 +511,7 @@
     const keep = sel.value;
     sel.replaceChildren.apply(sel, opts.map((o, i) => {
       const el = document.createElement("option");
-      el.value = o.value; el.textContent = names[i] + (o.available ? "" : " · 준비 중"); el.disabled = !o.available;
+      el.value = o.value; el.textContent = names[i] + (o.available ? "" : " · " + i18n.t("note.ui.pending-short")); el.disabled = !o.available;
       return el;
     }));
     const found = opts.some(o => o.value === keep);
@@ -1336,7 +1338,7 @@
     (rec ? rec.inputs : []).forEach(f => {
       const el = document.getElementById(f.key === "sleeveLengthCm" ? "inpSleeveLength" : "inpSleeve" + sym + "_" + f.key), t = el ? String(el.value).trim() : "", n = Number(t);
       raw[f.key] = el ? el.value : null;
-      if (!bad && (t === "" || !isFinite(n))) bad = (t === "" ? i18n.ko("err.ui.read-sleeve-t-inputs-1", { label: f.label }) : i18n.ko("err.ui.read-sleeve-t-inputs-2", { label: f.label }));
+      if (!bad && (t === "" || !isFinite(n))) bad = (t === "" ? i18n.ko("err.ui.read-sleeve-t-inputs-1", { label: window.sleevePresets.koLabel(f) }) : i18n.ko("err.ui.read-sleeve-t-inputs-2", { label: window.sleevePresets.koLabel(f) }));
       v[f.key] = n;
     });
     return { values: v, raw: raw, bad: bad };
@@ -1478,7 +1480,7 @@
     (rec ? rec.inputs : []).forEach(f => {
       const el = document.getElementById("inpSleeveR_" + f.key), t = el ? String(el.value).trim() : "", n = Number(t);
       raw[f.key] = el ? el.value : null;
-      if (!bad && (t === "" || !isFinite(n))) bad = (t === "" ? i18n.ko("err.ui.read-sleeve-t-inputs-1", { label: f.label }) : i18n.ko("err.ui.read-sleeve-t-inputs-2", { label: f.label }));
+      if (!bad && (t === "" || !isFinite(n))) bad = (t === "" ? i18n.ko("err.ui.read-sleeve-t-inputs-1", { label: window.sleevePresets.koLabel(f) }) : i18n.ko("err.ui.read-sleeve-t-inputs-2", { label: window.sleevePresets.koLabel(f) }));
       v[f.key] = n;
     });
     return { values: v, raw: raw, bad: bad };
@@ -1490,7 +1492,7 @@
     (rec ? rec.inputs : []).forEach(f => {
       const el = document.getElementById("inpSleeveS_" + f.key), t = el ? String(el.value).trim() : "", n = Number(t);
       raw[f.key] = el ? el.value : null;
-      if (!bad && (t === "" || !isFinite(n))) bad = (t === "" ? i18n.ko("err.ui.read-sleeve-t-inputs-1", { label: f.label }) : i18n.ko("err.ui.read-sleeve-t-inputs-2", { label: f.label }));
+      if (!bad && (t === "" || !isFinite(n))) bad = (t === "" ? i18n.ko("err.ui.read-sleeve-t-inputs-1", { label: window.sleevePresets.koLabel(f) }) : i18n.ko("err.ui.read-sleeve-t-inputs-2", { label: window.sleevePresets.koLabel(f) }));
       v[f.key] = n;
     });
     return { values: v, raw: raw, bad: bad };
@@ -1864,7 +1866,7 @@
     const SPx = window.sleevePresets, fopts = SPx.familyOptions(), fnames = presetDisplayLabels(fopts, id => { const f = SPx.family(id); return f ? f.label : null; });
     fopts.forEach((o, i) => {
       const el = document.createElement("option");
-      el.value = o.value; el.textContent = fnames[i] + (o.available ? "" : " · 준비 중"); el.disabled = !o.available;
+      el.value = o.value; el.textContent = fnames[i] + (o.available ? "" : " · " + i18n.t("note.ui.pending-short")); el.disabled = !o.available;
       sel.appendChild(el);
     });
     sel.value = SLEEVE_BASE;
@@ -1877,7 +1879,7 @@
     const keep = sel.value;
     sel.replaceChildren.apply(sel, opts.map((o, i) => {
       const el = document.createElement("option");
-      el.value = o.value; el.textContent = names[i] + (o.available ? "" : " · 준비 중"); el.disabled = !o.available;
+      el.value = o.value; el.textContent = names[i] + (o.available ? "" : " · " + i18n.t("note.ui.pending-short")); el.disabled = !o.available;
       return el;
     }));
     const found = opts.some(o => o.value === keep);
@@ -2965,7 +2967,7 @@
   }
   function collarSelectionStr(reason) {
     const m = { "unknown-collar-family": "카라 종류를 선택하세요", "unknown-collar-variant": "세부 제도형을 선택하세요",
-      "collar-none": "카라를 달지 않습니다 · «카라 없음 적용»으로 확정", "collar-preset-unavailable": (window.collarPresets ? window.collarPresets.PENDING_NOTE : t("note.collar-presets.pending-note-1")), "no-module": "" };
+      "collar-none": i18n.t("note.ui.collar-none-choose"), "collar-preset-unavailable": (window.collarPresets ? window.collarPresets.PENDING_NOTE : t("note.collar-presets.pending-note-1")), "no-module": "" };
     if (reason === "collar-preset-unavailable") { const n = pendingSlotNote(); if (n) return n; }
     return m[reason] != null ? m[reason] : "";
   }
@@ -3000,11 +3002,11 @@
     const note = document.getElementById("designCollarCatalogNote");
     if (note && window.collarPresets) {
       const fid = selectedCollarFamilyId();
-      if (fid === COLLAR_NONE) { i18n.show(note, "카라 없음 · 카라 부품을 만들지 않습니다(목 마감 형상 없음) · 몸판·소매 검사만으로 Design 형상 완료"); return; }
+      if (fid === COLLAR_NONE) { i18n.show(note, i18n.t("note.ui.collar-none-selected")); return; }
       const vid = selectedCollarVariantId(), v = window.collarPresets.variant(fid, vid);
       const t = window.collarPresets.displayTitle(fid, vid);   // 교재 분류명(표식·교재 페이지는 화면에서 숨김 — 메타는 유지)
       const head = t ? t.familyLabel + (v ? " · " + presetDisplayName(v.label) : "") : "카라 종류";
-      if (r.ok) i18n.show(note, head + " · 적용 가능");
+      if (r.ok) i18n.show(note, head + " · " + i18n.t("note.ui.preset-applicable"));
       else {
         const ref = collarReferenceStr(fid, selectedCollarVariantId());
         i18n.show(note, head + " · " + collarSelectionStr(r.reason) + (ref ? " · " + ref : ""));
@@ -3725,7 +3727,7 @@
     const note = document.getElementById("collarDraftModeNote");
     fillDraftList("collarDraftInputs", model ? model.inputs : []);
     fillDraftList("collarDraftResults", model ? model.results : []);
-    if (note) i18n.show(note, !model ? (collarNoneApplied(project) ? "카라 없음 · 표시할 제도 치수 없음" : isTwoPieceCollar(project) ? "«밴드 적용» 후 표시" : "«카라 적용» 후 표시") : (model.note || ""));
+    if (note) i18n.show(note, !model ? i18n.msg(collarNoneApplied(project) ? "note.ui.collar-none-no-dims" : isTwoPieceCollar(project) ? "note.ui.after-band-apply" : "note.ui.after-collar-apply") : (model.note || ""));
   }
 
   // ── C3 칼라 본체 직접 편집(관리형 선, 소매산 manual 미러) ──
@@ -4045,7 +4047,7 @@
     if (!project || !window.designResult) { if (btn) btn.disabled = true; if (checkNote) i18n.show(checkNote, ""); if (statusNote) i18n.show(statusNote, i18n.msg("inspector.insp.design-result-status-note")); return; }
     const c = window.designResult.check(project);
     if (window.designDoneMarks) window.designDoneMarks.update(project, c);   // 완료 표시 캐시(같은 권위 검사 결과 · render 매 프레임 재검사 없음)
-    if (checkNote) i18n.show(checkNote, c.ok ? ((c._collarNone ? "몸판·소매 완료 · 카라 없음" : "몸판·소매·카라 완료") + " · 유효 절개선 " + c._cuts.length + "개") : ("완료 전 검사: " + designResultFailText(c, c.fails[0])));
+    if (checkNote) i18n.show(checkNote, c.ok ? i18n.msg(c._collarNone ? "note.ui.design-done-check-none" : "note.ui.design-done-check", { n: c._cuts.length }) : ("완료 전 검사: " + designResultFailText(c, c.fails[0])));
     if (btn) btn.disabled = !c.ok;
     const latest = window.designResult.latest(project);
     if (statusNote) {
@@ -4465,7 +4467,7 @@
     //   선택 변경은 옵션·버튼 문구·입력 표시만 갱신하고 **collarDraft·완료본·몸판을 건드리지 않는다**.
     const famSel = document.getElementById("selCollarFamily"), presetSel = document.getElementById("selCollarPreset");
     if (famSel && presetSel && window.collarPresets && famSel.options.length === 0) {
-      { const op = document.createElement("option"); op.value = COLLAR_NONE; op.textContent = "카라 없음"; famSel.appendChild(op); }   // ④ 명시 선택(catalog family 아님)
+      { const op = document.createElement("option"); op.value = COLLAR_NONE; op.textContent = i18n.t("note.ui.collar-none"); famSel.appendChild(op); }   // ④ 명시 선택(catalog family 아님)
       const CPx = window.collarPresets, fopts = CPx.familyOptions(), fnames = presetDisplayLabels(fopts, id => { const f = CPx.family(id); return f ? f.label : null; });
       fopts.forEach((o, i) => {
         const op = document.createElement("option"); op.value = o.value;

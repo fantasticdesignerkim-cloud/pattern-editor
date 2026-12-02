@@ -44,6 +44,12 @@ FILES.forEach(n => {
   // 최상위 var 에 t() 결과를 담지 않는다 · 객체 칸에 바로 넣지 않는다
   ok(!/var \w+ = t\("/.test(src) && !/\w+: t\("/.test(src) && !/\.\w+ = t\("/.test(src), n + ": t() 를 읽을 때 굳히는 자리가 없다");
 });
+// 3-4b: 소매 입력 칸 이름 — 화면은 지금 언어, 저장되는 거부 글자용 koLabel 은 언어와 무관하게 ko(고치기 전과 같은 글자)
+{ const SP = sb.sleevePresets, ins = () => SP.families().flatMap(f => f.variants).filter(v => v.presetId).flatMap(v => SP.get(v.presetId).inputs);
+  sb.i18n.setLang("ko", false); const k0 = ins().map(f => f.label);
+  ["en", "ja"].forEach(l => { sb.i18n.setLang(l, false); const fs2 = ins();
+    ok(k0.length > 100 && fs2.every((f, i) => SP.koLabel(f) === k0[i] && f.label !== k0[i]), "sleevePresets " + l + ": 입력 칸 " + k0.length + "개 — 화면 이름은 " + l + " · koLabel 은 ko"); });
+  sb.i18n.setLang("ko", false); }
 const ui = read("js/ui.js"), body = (/function redrawPresetTexts\(\) \{[\s\S]*?\n  \}\n/.exec(ui) || [""])[0], rel = (/function relabelPresetOptions\([\s\S]*?\n  \}\n/.exec(ui) || [""])[0];
 ok(/i18n\.onChange\(redrawPresetTexts\)/.test(ui) && body && ["selBodiceFamily", "selBodicePreset", "selSleeveFamily", "selSleevePreset", "selCollarFamily", "selCollarPreset"].every(id => body.indexOf('"' + id + '"') >= 0), "ui: 언어를 바꾸면 선택 목록 6개를 다시 쓴다");
 ok(rel && !/replaceChildren|innerHTML|createElement|appendChild|\.value = |disabled/.test(rel + body), "ui: 옵션을 다시 만들거나 선택값·비활성을 바꾸지 않는다");

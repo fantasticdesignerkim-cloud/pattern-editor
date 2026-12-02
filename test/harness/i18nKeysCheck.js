@@ -133,6 +133,8 @@ ok(/<span class="ax-theme-label" data-i18n="header\.menu\.language">언어<\/spa
   ok(/소매통선/.test(vis) && /암홀선/.test(vis) && /암홀 아랫점/.test(vis) && /암홀 호/.test(vis) && /암홀 합류/.test(vis), "5: 바꾼 합성어(소매통선 · 암홀선 · 암홀 아랫점 · 암홀 호 · 암홀 합류)");
   // i18n.ko 로 읽는 키 = 저장·지문·완료본에 들어가는 글자 → 표기를 바꾸지 않는다(바이트 유지 · 2b-4a). 화면에만 쓰는 값만 검사한다.
   const stored = new Set(); fs.readdirSync(path.join(ROOT, "js")).filter(f => /\.js$/.test(f)).forEach(f => { for (const m of read("js/" + f).matchAll(/i18n\.ko\(\s*"([a-z0-9.\-]+)"/g)) stored.add(m[1]); });
+  // 3-4b: 소매 입력 칸 이름(sleevePresets inp(칸, "키"))은 sleevePresets.koLabel → i18n.ko 로 저장되는 거부 글자에 들어간다 → 저장 키와 같이 취급.
+  for (const m of read("js/sleevePresets.js").matchAll(/\binp\("\w+", "([a-z0-9.\-]+)"/g)) stored.add(m[1]);
   ok(Object.keys(D.ko).filter(k => !stored.has(k)).every(k => !/카라|BL 등길이|소매 폭(?!선)/.test(D.ko[k])), "5: ko 사전 값에도 옛 표기 없음(저장되는 i18n.ko 키 제외)");
 }
 

@@ -894,3 +894,46 @@ en 과 **같은 원인**. 둘 다 §5 한 건만 실패(72/73)하고, 시작 때
 | `err.ui.read-elbow-1` | 10–60 범위 | range 10–60 | 8 → 11 | 10–60 の範囲 | 8 → 9 |
 | `err.design-line-tool.check-part-5` | 면적 0 | Area 0 | 4 → 6 | 面積 0 | 4 → 4 |
 | `err.ui.read-pos-1` | 비어 있음 | Empty | 5 → 5 | 空欄 | 5 → 2 |
+
+## 3-4b 프리셋 남은 한국어 · ui «준비 중»·«적용 가능»·«칼라 없음» (2026-12-02)
+
+- 기준 `a013b20`. 앱 v2026.12.02.1 · `ko.js`·`i18n.js`·세 프리셋 `?v=`·`LOCALE_VER` 2026120201 · `ui.js ?v=` 2026120202(브라우저 확인 중 고친 판). 보호 파일·css·요소 id·핸들러 무변경.
+- 새 키 **300**(ko·en·ja 각각 · ko 는 더하기만): 몸판 72 · 칼라 135 · 소매 83 · `note.ui` 10. 같은 글자는 한 키(칼라 158 → 135, 소매 149 → 83). allowMissing en 0 · ja 0 유지.
+- 프리셋: 이름·입력 이름·단위·참고 문장·보류 사유(`referenceNote`·`blockedBy`)를 getter(`get label() { return t("키"); }`)로. 함수 인자로 넘기던 글자는 `function () { return t("키"); }` 로 넘기고 `availVariant`·`hoodRefVariant`·`highNeckRefVariant`·`bandRefVariant` 가 getter 로 담는다(칼라 `liveText`). 칸 순서·동결·수치 그대로.
+- 소매 입력 칸은 `inp(칸, "키", {나머지})` — 화면 이름은 지금 언어, **`sleevePresets.koLabel(f)`** 은 늘 ko. `ui.js` 의 Ⓣ~Ⓩ·Ⓡ·Ⓢ 입력 거부 글자(`i18n.ko("err.ui.read-sleeve-t-inputs-*", { label })`)는 저장되므로 `koLabel` 을 넣는다.
+- `ui.js`: «준비 중»(선택 목록 6곳) · «적용 가능» · «칼라 없음»(선택 옵션 · 안내 3줄 · 완료 검사 줄 2갈래 · 제도 치수 안내 3갈래)을 키로. 언어를 바꾸면 «칼라 없음» 옵션 글자도 다시 쓴다. 같은 함수 안의 지역 변수 `t`(displayTitle 등)가 전역 `t` 를 가려서 **`i18n.t(…)`** 로 부른다(처음엔 `t is not a function` — 하네스는 못 잡고 브라우저에서 잡음).
+- ko 표기: 화면 전용 `note.ui.*` 새 값은 용어집대로 «칼라»(옛 «카라» 아님 · 화면 ko 글자가 이 몇 줄만 바뀜). 프리셋 값은 바이트 유지라 «소매 폭» 두 칸(`input-flare-ratio`·`input-cuff-ratio`)은 옛 표기 그대로 — 소매 입력 이름은 `koLabel` 로 저장 글자에 들어가므로 `i18nKeysCheck` 5 가 저장 키로 친다.
+
+### 새 용어 표 (제안 · 형건님 승인 전)
+
+| 한국어 | en | ja | 근거 |
+|---|---|---|---|
+| 교재 (레코드 이름 앞) | Textbook | 教科書 | 3-3b·3-4a 값 그대로 |
+| 기본형 · 수평형 · 올림형 · 연장형 | basic type · horizontal type · rise type · extension type | 基本形 · 水平形 · 上げ形 · 延長形 | «형» = type |
+| 몸판 이음선(허리·요크·프린세스) | (waist/yoke/princess) seam line | 切替え線 | 용어집 45 후보 · 3-3b 값 |
+| 칼라 이음선(후드·위칼라) | joining line | 縫い合わせ線 | 3-4a 값 |
+| 가봉 | fitting | 仮縫い | 표준 낱말 |
+| 반전 기준 | mirror reference | 反転基準 | 3-4a «반전» |
+| 단위 배 · 개(절개 수) | × · pcs | 倍 · 本 | 입력 칸 단위 |
+
+### 검사
+
+- 세 프리셋 공개 값 전체(ko · 모든 공개 함수 × 모든 family/variant/preset): 고치기 전과 JSON 바이트 같음(새 `koLabel` 하나만 더해짐).
+- `a013b20`(= `4ee7ca2` 바이트) 과 같음: DXF 3종 × none/ko/en/ja · 인쇄 HTML 6개(`CUTPRINT_OUT`) · 저장 덤프 ko/en/ja(`PROJECT_DUMP`).
+- `i18nPresetCheck` 34(+2: en/ja 에서 소매 입력 칸 이름은 그 언어 · `koLabel` 은 ko) · `i18nKeysCheck` 75 · `i18nSavedBytesCheck` 29 · `i18nMsgCheck` 38 · `i18nErrCheck` 33 · `i18nLogicTextCheck` 19.
+- 전체 runAll(모든 수정 뒤 한 번에 · 배경 실행): **169 suite 전부 통과** · 골든 diff 0 · 충돌 없음. (처음 돌린 것은 브라우저에서 `ui.js` 를 고치느라 도중에 멈추고 다시 돌림.)
+- 브라우저(격리 `127.0.0.1:8441` · localStorage 시작 0 · 끝 0 · `dorobo.ui.lang` 지움 · 콘솔 오류 0):
+  - 원형 완료 → 디자인 → 요크 ③ · 셔츠 소매 · 하이넥 l(보류)을 고르고 ko → en → ja → ko: 선택값 그대로, 목록·안내가 따라오고 ko 로 돌아오면 처음과 바이트 같음.
+  - 프릴 외 칼라 안내: 셔츠 칼라 G «Shirt collar · Collar stand 3cm · Can be applied» / «シャツカラー · 衿腰 3cm · 適用可能» · 칼라 없음 안내 en/ja.
+  - 몸판 Ⓐ 완료 → 원형 소매 완료 → «Apply no collar» → Design 완료(«Bodice · sleeve complete · no collar · 0 valid style lines»). ko/en/ja 에서 저장한 파일이 시각만 빼고 같음 · en/ja 에서 다시 열면 완료 hash 4개 같음 · 저장 안 된 변경 없음(실제 `onSave`·`onOpenFile`, 내려받기는 페이지 안에서 가로챔).
+  - 저장 알림: 용량(QuotaExceededError) · 저장 이력 손상(`armhole_data` 깨짐) 문구가 en/ja 로 나옴(`alert` 를 가로채 글자를 봄 — 알림 창 모양은 미검증).
+  - 인쇄: «인쇄 창 열기»를 눌러 `print()` 가 불리고 `html lang` = en/ja (네이티브 인쇄 창은 `print` 를 가로채 **미검증**). 인쇄 패널·안내 쪽 문구는 아직 한국어(범위 밖).
+  - en 넘침(화면 실측 · 3-1 키): `btnLayoutCenterBody` · `btnLayoutSleeveRight` · `btnLayoutReset` · `btnDesignLine` · `btnDesignFinish` 가 78px 버튼에서 잘림. ja 넘침 0. 프리셋 선택 목록(폭 96px)은 세 언어 모두 긴 이름이 잘림(원래 그랬음).
+
+### 긴 문구 (ko 12자 이하 프리셋 이름·입력 이름 중 ko 보다 긴 것 · 글자 수 · 상위 5)
+
+en 130/133 · ja 78/133. en: `sleeve-presets.input-drop-cm-2` 12→39 · `collar-presets.record-stand-collar-e` 11→35 · `collar-presets.input-tip-edge-cm` 11→34 · `sleeve-presets.input-stitch-end-cm` 12→35 · `collar-presets.input-tip-setback-cm` 10→31. ja: `collar-presets.input-break-point-distance-cm` 12→23 · 나머지는 +3 이하.
+
+### 남은 한국어(범위 밖 · 다음 묶음 후보)
+
+`ui.js` «소매 적용» 안내 앞부분 · «보류 사유: » · «원형 소매 기준 (기본)» · `collarSelectionStr` 의 다른 사유 · `seamMatchSummary` · 인쇄 패널·안내 쪽(`cutPrint.js`) · `designLineTool` `EDGE_KO` · `cutPrep` `DART_MODE_LABEL` · 소매 Ⓐ/Ⓑ `infoLines`.

@@ -20,102 +20,102 @@
 
   // 섹션별 편집 필드(키 순서 = 기존 parameters 키 순서). min/minExclusive 는 엔진 실패 계약과 같은 하한.
   var STAND_FIELDS = [
-    { key: "bandWidthCm", label: "밴드 폭", unit: "cm", min: 0, minExclusive: true },
-    { key: "frontRiseCm", label: "앞 중심 올림", unit: "cm", min: 0 },
-    { key: "frontEndCm", label: "앞 끝선(앞 중심선 앞)", unit: "cm", min: 0 }
+    { key: "bandWidthCm", get label() { return t("note.collar-presets.input-band-width-cm"); }, unit: "cm", min: 0, minExclusive: true },
+    { key: "frontRiseCm", get label() { return t("note.collar-presets.input-front-rise-cm"); }, unit: "cm", min: 0 },
+    { key: "frontEndCm", get label() { return t("note.collar-presets.input-front-end-cm"); }, unit: "cm", min: 0 }
   ];
   // 단독 스탠드 칼라(family 1, 교재 P.146). 셔츠 칼라 밴드의 frontEndCm 과 의미를 공유하지 않는다.
   var STANDALONE_FIELDS = [
-    { key: "collarWidthCm", label: "칼라 폭", unit: "cm", min: 0, minExclusive: true },
-    { key: "frontRiseCm", label: "앞 중심 올림", unit: "cm", min: 0 },
-    { key: "topSetbackCm", label: "앞 윗끝 물림", unit: "cm", min: 0 }
+    { key: "collarWidthCm", get label() { return t("note.collar-presets.input-collar-width-cm"); }, unit: "cm", min: 0, minExclusive: true },
+    { key: "frontRiseCm", get label() { return t("note.collar-presets.input-front-rise-cm"); }, unit: "cm", min: 0 },
+    { key: "topSetbackCm", get label() { return t("note.collar-presets.input-top-setback-cm"); }, unit: "cm", min: 0 }
   ];
   // 한 장 셔츠 칼라(family 2, 교재 P.147) 실행 파라미터. 키 순서 = designCollar.computeOnePiece 계약.
   var ONE_PIECE_FIELDS = [
-    { key: "riseCm", label: "올림 치수(★)", unit: "cm", min: 0, minExclusive: true },
-    { key: "backCollarWidthCm", label: "뒤 칼라 폭", unit: "cm", min: 0, minExclusive: true },
-    { key: "collarStandCm", label: "칼라 허리", unit: "cm", min: 0, minExclusive: true },
-    { key: "frontCollarWidthCm", label: "앞 칼라 폭", unit: "cm", min: 0, minExclusive: true },
-    { key: "tipProjectionCm", label: "칼라 끝(수평)", unit: "cm", min: 0 },
-    { key: "attachCurveCm", label: "달림선 곡률", unit: "cm", min: 0 }
+    { key: "riseCm", get label() { return t("note.collar-presets.input-rise-cm"); }, unit: "cm", min: 0, minExclusive: true },
+    { key: "backCollarWidthCm", get label() { return t("note.collar-presets.input-back-collar-width-cm"); }, unit: "cm", min: 0, minExclusive: true },
+    { key: "collarStandCm", get label() { return t("note.collar-presets.input-collar-stand-cm"); }, unit: "cm", min: 0, minExclusive: true },
+    { key: "frontCollarWidthCm", get label() { return t("note.collar-presets.input-front-collar-width-cm"); }, unit: "cm", min: 0, minExclusive: true },
+    { key: "tipProjectionCm", get label() { return t("note.collar-presets.input-tip-projection-cm"); }, unit: "cm", min: 0 },
+    { key: "attachCurveCm", get label() { return t("note.collar-presets.input-attach-curve-cm"); }, unit: "cm", min: 0 }
   ];
   // 오픈 칼라(family 2 안의 몸판 연동 제도, 교재 L P.65) 실행 파라미터. 키 순서 = designCollar.computeOpenCollar 계약.
   //   G~K 의 ONE_PIECE_FIELDS 와 의미를 공유하지 않는다(올림 ★·앞 칼라 폭·칼라 끝이 없고, 몸판 꺾임선 치수가 있다).
   var OPEN_COLLAR_FIELDS = [
-    { key: "backCollarWidthCm", label: "뒤 칼라 폭", unit: "cm", min: 0, minExclusive: true },
-    { key: "collarStandCm", label: "칼라 허리", unit: "cm", min: 0, minExclusive: true },
-    { key: "frontEndRiseCm", label: "앞 끝 올림(기초선 위)", unit: "cm", min: 0 },
-    { key: "frontStraightCm", label: "앞 직선 구간", unit: "cm", min: 0, minExclusive: true },
-    { key: "breakPointDistanceCm", label: "앞목점→꺾임 끝(직선)", unit: "cm", min: 0, minExclusive: true }
+    { key: "backCollarWidthCm", get label() { return t("note.collar-presets.input-back-collar-width-cm"); }, unit: "cm", min: 0, minExclusive: true },
+    { key: "collarStandCm", get label() { return t("note.collar-presets.input-collar-stand-cm"); }, unit: "cm", min: 0, minExclusive: true },
+    { key: "frontEndRiseCm", get label() { return t("note.collar-presets.input-front-end-rise-cm"); }, unit: "cm", min: 0 },
+    { key: "frontStraightCm", get label() { return t("note.collar-presets.input-front-straight-cm"); }, unit: "cm", min: 0, minExclusive: true },
+    { key: "breakPointDistanceCm", get label() { return t("note.collar-presets.input-break-point-distance-cm"); }, unit: "cm", min: 0, minExclusive: true }
   ];
   // 윙 칼라(교재 Q, P.68) 칼라 끝 파라미터. 키 순서 = designCollar.computeWingTip 계약.
   //   세로 성분 √(앞변²−후퇴²)은 **파생값**이라 입력에 두지 않는다.
   var WING_TIP_FIELDS = [
-    { key: "tipBaseCm", label: "꺾임선 위 밑변(앞끝→뒤)", unit: "cm", min: 0, minExclusive: true },
-    { key: "tipSetbackCm", label: "칼라 끝 수평 후퇴", unit: "cm", min: 0, minExclusive: true },
-    { key: "tipEdgeCm", label: "칼라 끝 앞변(직선)", unit: "cm", min: 0, minExclusive: true }
+    { key: "tipBaseCm", get label() { return t("note.collar-presets.input-tip-base-cm"); }, unit: "cm", min: 0, minExclusive: true },
+    { key: "tipSetbackCm", get label() { return t("note.collar-presets.input-tip-setback-cm"); }, unit: "cm", min: 0, minExclusive: true },
+    { key: "tipEdgeCm", get label() { return t("note.collar-presets.input-tip-edge-cm"); }, unit: "cm", min: 0, minExclusive: true }
   ];
   // 플랫 칼라 S(교재 P.69) 파라미터. 키 순서 = designCollar.computeFlatCollarS 계약.
   //   달림선은 **몸판 목둘레선 그대로**라 입력이 없고(파생), 어깨 맞댐도 수치가 아니다.
   var FLAT_COLLAR_FIELDS = [
-    { key: "collarWidthCm", label: "칼라 폭(뒤 중심·어깨)", unit: "cm", min: 0, minExclusive: true },
-    { key: "frontEndFromFnpCm", label: "앞 칼라 폭(FNP→칼라 끝)", unit: "cm", min: 0, minExclusive: true },
-    { key: "frontEndOffsetCm", label: "칼라 끝 안내선(앞 중심선에서)", unit: "cm", min: 0 }
+    { key: "collarWidthCm", get label() { return t("note.collar-presets.input-collar-width-cm-2"); }, unit: "cm", min: 0, minExclusive: true },
+    { key: "frontEndFromFnpCm", get label() { return t("note.collar-presets.input-front-end-from-fnp-cm"); }, unit: "cm", min: 0, minExclusive: true },
+    { key: "frontEndOffsetCm", get label() { return t("note.collar-presets.input-front-end-offset-cm"); }, unit: "cm", min: 0 }
   ];
   // 플랫 칼라 T(교재 P.69 하단) 파라미터. 키 순서 = designCollar.computeFlatCollarT 계약.
   //   S 와 달리 어깨선을 겹치고(3.5) 뒤 중심 달림선을 0.5 올려 재작도한다.
   var FLAT_COLLAR_T_FIELDS = [
-    { key: "collarWidthCm", label: "칼라 폭(뒤 중심·어깨)", unit: "cm", min: 0, minExclusive: true },
-    { key: "cbRiseCm", label: "뒤 중심 달림선 올림", unit: "cm", min: 0 },
-    { key: "shoulderOverlapCm", label: "어깨선 겹침(어깨 끝 간격)", unit: "cm", min: 0 },
-    { key: "frontEndFromFnpCm", label: "앞 칼라 폭(FNP→칼라 끝)", unit: "cm", min: 0, minExclusive: true },
-    { key: "frontEndOffsetCm", label: "칼라 끝 안내선(앞 중심선에서)", unit: "cm", min: 0 }
+    { key: "collarWidthCm", get label() { return t("note.collar-presets.input-collar-width-cm-2"); }, unit: "cm", min: 0, minExclusive: true },
+    { key: "cbRiseCm", get label() { return t("note.collar-presets.input-cb-rise-cm"); }, unit: "cm", min: 0 },
+    { key: "shoulderOverlapCm", get label() { return t("note.collar-presets.input-shoulder-overlap-cm"); }, unit: "cm", min: 0 },
+    { key: "frontEndFromFnpCm", get label() { return t("note.collar-presets.input-front-end-from-fnp-cm"); }, unit: "cm", min: 0, minExclusive: true },
+    { key: "frontEndOffsetCm", get label() { return t("note.collar-presets.input-front-end-offset-cm"); }, unit: "cm", min: 0 }
   ];
   // 세일러 칼라(교재 U·V·W, P.70 · 제도 방법 P.150) 파라미터. 키 순서 = designCollar.computeSailorCollarU 계약.
   //   U·V·W 는 **같은 제도(P.150)** 이고 수치만 다르다 — 생성기·필드·키 순서를 공유한다.
   //   V 목둘레(FNP 에서 내림 · 현에서 휨)는 **칼라 안에서만 파생**한다 — 몸판 geometry 는 바꾸지 않는다.
   var SAILOR_COLLAR_FIELDS = [
-    { key: "vDropCm", label: "V 목둘레(FNP에서 내림)", unit: "cm", min: 0, minExclusive: true },
-    { key: "vHollowCm", label: "V선 휨(현에서)", unit: "cm", min: 0 },
-    { key: "shoulderOverlapCm", label: "어깨선 겹침", unit: "cm", min: 0 },
-    { key: "cbRiseCm", label: "뒤 중심 달림선 올림", unit: "cm", min: 0 },
-    { key: "cbWidthCm", label: "뒤 중심 칼라 폭", unit: "cm", min: 0, minExclusive: true },
-    { key: "backOuterCm", label: "뒤 칼라 외곽(뒤 중심에 직각)", unit: "cm", min: 0, minExclusive: true },
-    { key: "shoulderWidthCm", label: "어깨 칼라 폭", unit: "cm", min: 0, minExclusive: true },
-    { key: "frontOuterBowCm", label: "앞 외곽선 휨(현에서)", unit: "cm", min: 0 }
+    { key: "vDropCm", get label() { return t("note.collar-presets.input-v-drop-cm"); }, unit: "cm", min: 0, minExclusive: true },
+    { key: "vHollowCm", get label() { return t("note.collar-presets.input-v-hollow-cm"); }, unit: "cm", min: 0 },
+    { key: "shoulderOverlapCm", get label() { return t("note.collar-presets.input-shoulder-overlap-cm-2"); }, unit: "cm", min: 0 },
+    { key: "cbRiseCm", get label() { return t("note.collar-presets.input-cb-rise-cm"); }, unit: "cm", min: 0 },
+    { key: "cbWidthCm", get label() { return t("note.collar-presets.input-cb-width-cm"); }, unit: "cm", min: 0, minExclusive: true },
+    { key: "backOuterCm", get label() { return t("note.collar-presets.input-back-outer-cm"); }, unit: "cm", min: 0, minExclusive: true },
+    { key: "shoulderWidthCm", get label() { return t("note.collar-presets.input-shoulder-width-cm"); }, unit: "cm", min: 0, minExclusive: true },
+    { key: "frontOuterBowCm", get label() { return t("note.collar-presets.input-front-outer-bow-cm"); }, unit: "cm", min: 0 }
   ];
   // 보 칼라(교재 X·Y·Z, P.71) 파라미터. 키 순서 = designCollar.computeBowCollar 계약.
   //   X·Y·Z 는 **같은 제도**(교재: Y·Z 는 "Ⓧ와 같이 제도한다")이고 칼라 폭·리본 길이만 다르다 —
   //   생성기·필드·키 순서를 공유한다. 칼라 달림 끝 3 은 세 도해 공통 표기다.
   var BOW_COLLAR_FIELDS = [
-    { key: "collarWidthCm", label: "칼라 폭", unit: "cm", min: 0, minExclusive: true },
-    { key: "ribbonLengthCm", label: "리본 길이(칼라 달림 끝부터)", unit: "cm", min: 0, minExclusive: true },
-    { key: "attachEndFromCfCm", label: "칼라 달림 끝(앞 중심에서 목둘레선 따라)", unit: "cm", min: 0 }
+    { key: "collarWidthCm", get label() { return t("note.collar-presets.input-collar-width-cm"); }, unit: "cm", min: 0, minExclusive: true },
+    { key: "ribbonLengthCm", get label() { return t("note.collar-presets.input-ribbon-length-cm"); }, unit: "cm", min: 0, minExclusive: true },
+    { key: "attachEndFromCfCm", get label() { return t("note.collar-presets.input-attach-end-from-cf-cm"); }, unit: "cm", min: 0 }
   ];
   // 프릴 칼라(교재 a·b·c, P.72–73). styleCode 0=개더 직사각형, 1=기본 목둘레 플레어, 2=V넥 플레어.
   // 같은 키 순서를 공유해 checkpoint·annotation 이 한 계약으로 처리한다.
   var FRILL_COLLAR_FIELDS = [
-    { key: "styleCode", label: "제도 방식(0 개더·1 플레어·2 V넥 플레어)", unit: "", min: 0 },
-    { key: "collarWidthCm", label: "칼라 폭", unit: "cm", min: 0, minExclusive: true },
-    { key: "gatherRatio", label: "개더 배율", unit: "배", min: 1 },
-    { key: "vDropCm", label: "V 목둘레(FNP에서 내림)", unit: "cm", min: 0 },
-    { key: "vHollowCm", label: "V선 휨(현에서)", unit: "cm", min: 0 },
-    { key: "spreadCount", label: "절개·전개 수", unit: "개", min: 0 },
-    { key: "spreadEachCm", label: "외곽 벌림(각 절개)", unit: "cm", min: 0 }
+    { key: "styleCode", get label() { return t("note.collar-presets.input-style-code"); }, unit: "", min: 0 },
+    { key: "collarWidthCm", get label() { return t("note.collar-presets.input-collar-width-cm"); }, unit: "cm", min: 0, minExclusive: true },
+    { key: "gatherRatio", get label() { return t("note.collar-presets.input-gather-ratio"); }, get unit() { return t("note.collar-presets.unit-gather-ratio"); }, min: 1 },
+    { key: "vDropCm", get label() { return t("note.collar-presets.input-v-drop-cm"); }, unit: "cm", min: 0 },
+    { key: "vHollowCm", get label() { return t("note.collar-presets.input-v-hollow-cm"); }, unit: "cm", min: 0 },
+    { key: "spreadCount", get label() { return t("note.collar-presets.input-spread-count"); }, get unit() { return t("note.collar-presets.unit-spread-count"); }, min: 0 },
+    { key: "spreadEachCm", get label() { return t("note.collar-presets.input-spread-each-cm"); }, unit: "cm", min: 0 }
   ];
   // 후드(교재 d, P.74 · 제도 방법 P.151) 파라미터. 키 순서 = designCollar.computeHood 계약.
   //   ★ 후드 폭·길이는 **머리 둘레·후드 치수에서 파생**한다(교재 공식): 폭 = 머리둘레/2 + widthOffset,
   //     길이 = 후드 치수 + lengthOffset. 교재 예시(머리둘레 56·후드 치수 39)에서 d = 폭 25·길이 44.
   //   머리 둘레·후드 치수는 몸판 치수(B/W/BL)에서 파생되지 않는 **후드 전용 치수**라 여기서 편집한다.
   var HOOD_FIELDS = [
-    { key: "styleCode", label: "도해(0=d)", unit: "", min: 0 },
-    { key: "headCircumferenceCm", label: "머리 둘레", unit: "cm", min: 0, minExclusive: true },
-    { key: "hoodMeasureCm", label: "후드 치수", unit: "cm", min: 0, minExclusive: true },
-    { key: "widthOffsetCm", label: "후드 폭 보정(머리둘레/2 에서)", unit: "cm" },
-    { key: "lengthOffsetCm", label: "후드 길이 보정(후드 치수에서)", unit: "cm" },
-    { key: "topStraightCm", label: "윗변 직선(앞 위 모서리에서)", unit: "cm", min: 0, minExclusive: true },
-    { key: "cornerCurveCm", label: "뒤 위 모서리 곡선(대각)", unit: "cm", min: 0, minExclusive: true },
-    { key: "snpRadiusCm", label: "SNP 기준 반원 반지름(Ⓑ)", unit: "cm", min: 0, minExclusive: true }
+    { key: "styleCode", get label() { return t("note.collar-presets.input-style-code-2"); }, unit: "", min: 0 },
+    { key: "headCircumferenceCm", get label() { return t("note.collar-presets.input-head-circumference-cm"); }, unit: "cm", min: 0, minExclusive: true },
+    { key: "hoodMeasureCm", get label() { return t("note.collar-presets.input-hood-measure-cm"); }, unit: "cm", min: 0, minExclusive: true },
+    { key: "widthOffsetCm", get label() { return t("note.collar-presets.input-width-offset-cm"); }, unit: "cm" },
+    { key: "lengthOffsetCm", get label() { return t("note.collar-presets.input-length-offset-cm"); }, unit: "cm" },
+    { key: "topStraightCm", get label() { return t("note.collar-presets.input-top-straight-cm"); }, unit: "cm", min: 0, minExclusive: true },
+    { key: "cornerCurveCm", get label() { return t("note.collar-presets.input-corner-curve-cm"); }, unit: "cm", min: 0, minExclusive: true },
+    { key: "snpRadiusCm", get label() { return t("note.collar-presets.input-snp-radius-cm"); }, unit: "cm", min: 0, minExclusive: true }
   ];
   // 테일러드 칼라(교재 h·i, P.78·79 · 제도 방법 P.152–153) 파라미터. 키 순서 = designCollar.computeTailoredCollar 계약.
   //   ★ 교재 9교시 머리말: "칼라 폭은 일정하게 두고, **칼라 허리의 높이와 누임 치수를 변경한 2종류**".
@@ -123,43 +123,43 @@
   //   SNP 에서 어깨선 연장 0.7 은 h·i 공통이라 **제도법 상수**(designCollar.TAILORED_METHOD)로 두고
   //     레코드에 복제하지 않는다.
   var TAILORED_FIELDS = [
-    { key: "collarStandCm", label: "칼라 허리", unit: "cm", min: 0, minExclusive: true },
-    { key: "collarWidthCm", label: "칼라 폭(뒤)", unit: "cm", min: 0, minExclusive: true },
-    { key: "lapelWidthCm", label: "라펠 폭", unit: "cm", min: 0, minExclusive: true },
-    { key: "layDownCm", label: "누임 치수(★)", unit: "cm", min: 0, minExclusive: true },
-    { key: "neckShiftCm", label: "목둘레 이동량", unit: "cm", min: 0 },
-    { key: "tipRadiusCm", label: "칼라 끝(반원 반지름)", unit: "cm", min: 0, minExclusive: true },
-    { key: "lapelBowCm", label: "라펠 외형 휨", unit: "cm", min: 0 },
-    { key: "frontNeckCm", label: "앞 목둘레선(깃아귀 방향)", unit: "cm", min: 0 },
-    { key: "frontRiseCm", label: "앞 중심 올림", unit: "cm", min: 0 }
+    { key: "collarStandCm", get label() { return t("note.collar-presets.input-collar-stand-cm"); }, unit: "cm", min: 0, minExclusive: true },
+    { key: "collarWidthCm", get label() { return t("note.collar-presets.input-collar-width-cm-3"); }, unit: "cm", min: 0, minExclusive: true },
+    { key: "lapelWidthCm", get label() { return t("note.collar-presets.input-lapel-width-cm"); }, unit: "cm", min: 0, minExclusive: true },
+    { key: "layDownCm", get label() { return t("note.collar-presets.input-lay-down-cm"); }, unit: "cm", min: 0, minExclusive: true },
+    { key: "neckShiftCm", get label() { return t("note.collar-presets.input-neck-shift-cm"); }, unit: "cm", min: 0 },
+    { key: "tipRadiusCm", get label() { return t("note.collar-presets.input-tip-radius-cm"); }, unit: "cm", min: 0, minExclusive: true },
+    { key: "lapelBowCm", get label() { return t("note.collar-presets.input-lapel-bow-cm"); }, unit: "cm", min: 0 },
+    { key: "frontNeckCm", get label() { return t("note.collar-presets.input-front-neck-cm"); }, unit: "cm", min: 0 },
+    { key: "frontRiseCm", get label() { return t("note.collar-presets.input-front-rise-cm"); }, unit: "cm", min: 0 }
   ];
   // 숄 칼라(교재 j·k, P.80·81 · 제도 방법 P.154–155) 파라미터. 키 순서 = designCollar.computeShawlCollar 계약.
   //   테일러드와 단계 1~4 를 공유하지만 **깃아귀가 없어** tipRadiusCm·lapelBowCm 이 없다 —
   //   외곽이 뒤 중심에서 꺾임 끝까지 한 줄기라 칼라 끝 작도도 라펠 외형 휨도 쓰지 않는다.
   var SHAWL_FIELDS = [
-    { key: "collarStandCm", label: "칼라 허리", unit: "cm", min: 0, minExclusive: true },
-    { key: "collarWidthCm", label: "칼라 폭(뒤)", unit: "cm", min: 0, minExclusive: true },
-    { key: "lapelWidthCm", label: "라펠 폭", unit: "cm", min: 0, minExclusive: true },
-    { key: "layDownCm", label: "누임 치수(★)", unit: "cm", min: 0, minExclusive: true },
-    { key: "neckShiftCm", label: "목둘레 이동량", unit: "cm", min: 0 },
-    { key: "frontNeckCm", label: "앞 목둘레선(이음선 기준)", unit: "cm", min: 0 },
-    { key: "frontRiseCm", label: "앞 중심 올림", unit: "cm", min: 0 }
+    { key: "collarStandCm", get label() { return t("note.collar-presets.input-collar-stand-cm"); }, unit: "cm", min: 0, minExclusive: true },
+    { key: "collarWidthCm", get label() { return t("note.collar-presets.input-collar-width-cm-3"); }, unit: "cm", min: 0, minExclusive: true },
+    { key: "lapelWidthCm", get label() { return t("note.collar-presets.input-lapel-width-cm"); }, unit: "cm", min: 0, minExclusive: true },
+    { key: "layDownCm", get label() { return t("note.collar-presets.input-lay-down-cm"); }, unit: "cm", min: 0, minExclusive: true },
+    { key: "neckShiftCm", get label() { return t("note.collar-presets.input-neck-shift-cm"); }, unit: "cm", min: 0 },
+    { key: "frontNeckCm", get label() { return t("note.collar-presets.input-front-neck-cm-2"); }, unit: "cm", min: 0 },
+    { key: "frontRiseCm", get label() { return t("note.collar-presets.input-front-rise-cm"); }, unit: "cm", min: 0 }
   ];
   // 밴드+위 칼라 한 장(교재 R, P.68) 위 칼라 파라미터. 키 순서 = designCollar.computeBandOnePiece 계약.
   //   외곽 뒤 구간은 **몸판 뒤 목둘레 ×** 에서 오므로 입력에 두지 않는다(파생).
   var UPPER_ONE_PIECE_FIELDS = [
-    { key: "upperWidthCm", label: "위 칼라 폭(CB)", unit: "cm", min: 0, minExclusive: true },
-    { key: "frontWidthCm", label: "앞 칼라 폭(Ⓒ에서 수직)", unit: "cm", min: 0, minExclusive: true },
-    { key: "outerBowCm", label: "외곽 앞 구간 처짐", unit: "cm", min: 0 }
+    { key: "upperWidthCm", get label() { return t("note.collar-presets.input-upper-width-cm"); }, unit: "cm", min: 0, minExclusive: true },
+    { key: "frontWidthCm", get label() { return t("note.collar-presets.input-front-width-cm"); }, unit: "cm", min: 0, minExclusive: true },
+    { key: "outerBowCm", get label() { return t("note.collar-presets.input-outer-bow-cm"); }, unit: "cm", min: 0 }
   ];
   // Q 는 교재 본문대로 밴드의 **꺾임선을 수평 직선**으로 긋는다(type 계약 — 레코드 수치가 아니다).
   var WING_STAND_OPTIONS = { horizontalTopLine: true };
   var BODY_FIELDS = [
-    { key: "gapCm", label: "위칼라 gap(CB)", unit: "cm", min: 0, minExclusive: true },
-    { key: "cbWidthCm", label: "위칼라 CB 폭", unit: "cm", min: 0, minExclusive: true },
-    { key: "frontProjectionCm", label: "수평 돌출", unit: "cm", min: 0 },
-    { key: "pointDiagonalCm", label: "끝 사선", unit: "cm", min: 0, minExclusive: true },
-    { key: "outerBowCm", label: "외곽 휨", unit: "cm" }
+    { key: "gapCm", get label() { return t("note.collar-presets.input-gap-cm"); }, unit: "cm", min: 0, minExclusive: true },
+    { key: "cbWidthCm", get label() { return t("note.collar-presets.input-cb-width-cm-2"); }, unit: "cm", min: 0, minExclusive: true },
+    { key: "frontProjectionCm", get label() { return t("note.collar-presets.input-front-projection-cm"); }, unit: "cm", min: 0 },
+    { key: "pointDiagonalCm", get label() { return t("note.collar-presets.input-point-diagonal-cm"); }, unit: "cm", min: 0, minExclusive: true },
+    { key: "outerBowCm", get label() { return t("note.collar-presets.input-outer-bow-cm-2"); }, unit: "cm" }
   ];
 
   // ── 교재 카라 분류 catalog(family 층) ──
@@ -175,21 +175,23 @@
   // variant 의 교재 표식(symbol)은 **안정 필드**다 — 표시 제목은 label 문자열을 파싱하지 않고 이 값을 쓴다.
   //   label 은 글자이거나 함수다(함수면 읽을 때마다 부른다).
   function liveNote(v, f) { Object.defineProperty(v, "note", { get: f, enumerable: true, configurable: true }); }
+  // 글자 칸(referenceNote·blockedBy)이 함수면 getter 로 — 읽을 때마다 지금 언어(2026-12-02 i18n 3-4b). 문자열·null 은 그대로 넣는다.
+  function liveText(v, k, x) { if (typeof x === "function") Object.defineProperty(v, k, { get: x, enumerable: true, configurable: true }); else v[k] = x; }
   function pendingVariant(id, symbol, label) { return { id: id, symbol: symbol, get label() { return typeof label === "function" ? label() : label; }, availability: "pending-source", presetId: null, get note() { return pendingNote(); } }; }
   // 참고 도면 수치 표시 순서·의미(라벨). frontEndMark 는 **도면 표기이고 기하학적 의미는 미확정**이라 그대로 적는다.
   var REFERENCE_FIELDS = [
-    { key: "backCollarWidthCm", label: "뒤 칼라 폭", unit: "cm" },
-    { key: "frontCollarWidthCm", label: "앞 칼라 폭", unit: "cm" },
-    { key: "collarStandCm", label: "칼라 허리", unit: "cm" },
-    { key: "riseCm", label: "올림 치수(★)", unit: "cm" },
-    { key: "frontEndMarkCm", label: "도면 앞쪽 표기(의미 미확정)", unit: "cm" },
-    { key: "attachCurveMarkCm", label: "달림선 곡률 표기", unit: "cm" }
+    { key: "backCollarWidthCm", get label() { return t("note.collar-presets.input-back-collar-width-cm"); }, unit: "cm" },
+    { key: "frontCollarWidthCm", get label() { return t("note.collar-presets.input-front-collar-width-cm"); }, unit: "cm" },
+    { key: "collarStandCm", get label() { return t("note.collar-presets.input-collar-stand-cm"); }, unit: "cm" },
+    { key: "riseCm", get label() { return t("note.collar-presets.input-rise-cm"); }, unit: "cm" },
+    { key: "frontEndMarkCm", get label() { return t("note.collar-presets.input-front-end-mark-cm"); }, unit: "cm" },
+    { key: "attachCurveMarkCm", get label() { return t("note.collar-presets.input-attach-curve-mark-cm"); }, unit: "cm" }
   ];
   // family 3 참고 전용 variant(실행 수치 아님). 제도 근거가 확정되지 않은 O·Q·R.
   //   unresolved = **이 수치를 좌표로 옮기려면 확정돼야 하는 기준(자유도)**. 비어 있지 않으면 실행하지 않는다.
   function bandRefVariant(id, symbol, label, page, ref, note, methodPage, unresolved) {
     var v = pendingVariant(id, symbol, label);
-    v.page = page; v.bandReference = ref; v.referenceNote = note;
+    v.page = page; v.bandReference = ref; liveText(v, "referenceNote", note);
     if (methodPage) v.requiresMethodPage = methodPage;
     if (unresolved) { v.unresolved = unresolved; liveNote(v, function () { return t("note.collar-presets.note-1"); }); }
     return v;
@@ -198,7 +200,7 @@
   //   blockedBy = **d 와 무엇이 다른지**(왜 같은 생성기로 못 그리는지). 있으면 실행하지 않는다.
   function hoodRefVariant(id, symbol, label, page, referenceNote, blockedBy) {
     var v = pendingVariant(id, symbol, label);
-    v.page = page; v.referenceNote = referenceNote; v.blockedBy = blockedBy; v.requiresMethodPage = 151;
+    v.page = page; liveText(v, "referenceNote", referenceNote); liveText(v, "blockedBy", blockedBy); v.requiresMethodPage = 151;
     liveNote(v, function () { return t("note.collar-presets.note-2"); });
     return v;
   }
@@ -208,14 +210,14 @@
   //   methodPage 는 m 에만 있다(l·n 은 전용 제도 방법 페이지가 교재에 없고 도해뿐).
   function highNeckRefVariant(id, symbol, label, referenceNote, blockedBy, methodPage) {
     var v = pendingVariant(id, symbol, label);
-    v.page = 82; v.referenceNote = referenceNote; v.blockedBy = blockedBy;
+    v.page = 82; liveText(v, "referenceNote", referenceNote); liveText(v, "blockedBy", blockedBy);
     if (methodPage) v.requiresMethodPage = methodPage;
     liveNote(v, function () { return t("note.collar-presets.note-3"); });
     return v;
   }
   var CATALOG = [
     // 스탠드 family: A~F는 P.60~62 도면과 P.146 제도법을 기반으로 실행 가능.
-    { id: "stand-collar", order: 1, label: "스탠드 칼라", symbol: "A", page: 60, generator: "stand-collar-v1", availability: "available", note: null,
+    { id: "stand-collar", order: 1, get label() { return t("note.collar-presets.name-stand-collar"); }, symbol: "A", page: 60, generator: "stand-collar-v1", availability: "available", note: null,
       variants: [
         { id: "bunka-stand-collar-A", symbol: "A", get label() { return t("note.collar-presets.note-4"); }, page: 60, availability: "available", presetId: "bunka-stand-collar-A", note: null },
         { id: "bunka-stand-collar-B", symbol: "B", get label() { return t("note.collar-presets.note-5"); }, page: 60, availability: "available", presetId: "bunka-stand-collar-B", note: null },
@@ -228,18 +230,18 @@
     //   생성 구조가 다르다. G~J 는 앞뒤 칼라 폭을 고정한 채 칼라 허리·올림(★)만 바꿔 비교한 계열,
     //   K 는 I 의 앞 달림선 곡선을 반대로 그린 변형, L 은 꺾임선을 앞중심에서 떨어뜨린 오픈 칼라(몸판 연동).
     //   ★ L 은 목둘레 길이만으로 독립 생성되지 않는다 — 몸판 앞 목둘레선·여밈 끝선에서 꺾임선을 먼저 그린다.
-    { id: "shirt-collar-one-piece", order: 2, label: "셔츠 칼라", symbol: "G", page: 63, generator: "shirt-one-piece-v1", availability: "available", note: null,
+    { id: "shirt-collar-one-piece", order: 2, get label() { return t("note.collar-presets.name-shirt-collar-one-piece"); }, symbol: "G", page: 63, generator: "shirt-one-piece-v1", availability: "available", note: null,
       reference: {
         pages: [63, 64, 65], methodPage: METHOD_PAGE,
-        structure: "한 장 구조(달림선·칼라 허리·꺾임선·외곽선·칼라 끝)",
-        attachLine: "달림선 길이 = 몸판 뒤목(×) + 앞목(⊘)",
-        commonWidths: "G~J 공통 뒤 칼라 폭 3.5cm · 앞 칼라 폭 6.5cm",
-        fitting: "수치를 바꾸면 칼라 외곽 치수가 부족·과다해 가봉 필요(교재 본문)"
+        get structure() { return t("note.collar-presets.ref-shirt-collar-one-piece-structure"); },
+        get attachLine() { return t("note.collar-presets.ref-shirt-collar-one-piece-attach-line"); },
+        get commonWidths() { return t("note.collar-presets.ref-shirt-collar-one-piece-common-widths"); },
+        get fitting() { return t("note.collar-presets.ref-shirt-collar-one-piece-fitting"); }
       },
       variants: [
         // G~L 실행 가능. G~K 는 P.147 한 장 제도(RECORDS 의 onePiece 가 수치 출처),
         //   L 은 같은 family 안의 **몸판 연동 오픈 칼라**(RECORDS 의 openCollar · designCollar.computeOpenCollar)다.
-        { id: "bunka-shirt-collar-G", symbol: "G", label: "G · 칼라 허리 3cm", page: 63, availability: "available", presetId: "bunka-shirt-collar-G", note: null },
+        { id: "bunka-shirt-collar-G", symbol: "G", get label() { return t("note.collar-presets.name-shirt-collar-g"); }, page: 63, availability: "available", presetId: "bunka-shirt-collar-G", note: null },
         { id: "bunka-shirt-collar-H", symbol: "H", get label() { return t("note.collar-presets.note-10"); }, page: 63, availability: "available", presetId: "bunka-shirt-collar-H", note: null },
         { id: "bunka-shirt-collar-I", symbol: "I", get label() { return t("note.collar-presets.note-11"); }, page: 64, availability: "available", presetId: "bunka-shirt-collar-I", note: null },
         { id: "bunka-shirt-collar-J", symbol: "J", get label() { return t("note.collar-presets.note-12"); }, page: 64, availability: "available", presetId: "bunka-shirt-collar-J", note: null },
@@ -247,29 +249,29 @@
         { id: "bunka-shirt-collar-L", symbol: "L", get label() { return t("note.collar-presets.note-14"); }, page: 65, availability: "available", presetId: "bunka-shirt-collar-L", note: null }
       ] },
     // 구현된 유일한 family: 밴드 + 위칼라 2피스(designCollar.computeStand/computeBody).
-    { id: "shirt-collar-with-band", order: 3, label: "칼라 밴드 달린 셔츠 칼라", symbol: "M", page: 66, generator: "shirt-collar-with-band-v2", availability: "available", note: null,
+    { id: "shirt-collar-with-band", order: 3, get label() { return t("note.collar-presets.name-shirt-collar-with-band"); }, symbol: "M", page: 66, generator: "shirt-collar-with-band-v2", availability: "available", note: null,
       variants: [
         { id: "bunka-shirt-collar-M", symbol: "M", get label() { return t("note.collar-presets.note-15"); }, page: 66, availability: "available", presetId: "bunka-shirt-collar-M", note: null },
         { id: "bunka-band-collar-N", symbol: "N", get label() { return t("note.collar-presets.note-16"); }, page: 66, availability: "available", presetId: "bunka-band-collar-N", note: null },
         // O: 올림 8.5 라 D(P.61) 방식으로 기초선을 ×+⊘−2.5 로 줄이고 앞쪽 2/3 안내점 Ⓐ 를 2 올린다.
         //    (P.146 ⑥·P.148 ⑥ 의 유일한 명명 안내점이 Ⓐ 이고, 올려야 ⑭ 뒤 중심 수정이 성립한다.)
-        { id: "bunka-band-collar-O", symbol: "O", label: "O · 올림 8.5 · 간격 14", page: 67, availability: "available", presetId: "bunka-band-collar-O", note: null },
+        { id: "bunka-band-collar-O", symbol: "O", get label() { return t("note.collar-presets.name-band-collar-o"); }, page: 67, availability: "available", presetId: "bunka-band-collar-O", note: null },
         { id: "bunka-band-collar-P", symbol: "P", get label() { return t("note.collar-presets.note-17"); }, page: 67, availability: "available", presetId: "bunka-band-collar-P", note: null },
         // Q: 수평 꺾임선 밴드 + 앞 위 끝 칼라 끝(7·1.5·4.5 는 전부 꺾임선·Ⓒ 기준).
-        { id: "bunka-band-collar-Q", symbol: "Q", label: "Q · 윙 칼라", page: 68, availability: "available", presetId: "bunka-band-collar-Q", note: null },
+        { id: "bunka-band-collar-Q", symbol: "Q", get label() { return t("note.collar-presets.name-band-collar-q"); }, page: 68, availability: "available", presetId: "bunka-band-collar-Q", note: null },
         // R: 밴드 윗선을 경계로 위 칼라를 한 장으로 잇는다(외곽 뒤 구간 = 뒤 목둘레 ×).
-        { id: "bunka-band-collar-R", symbol: "R", label: "R · 밴드+위칼라 한 장", page: 68, availability: "available", presetId: "bunka-band-collar-R", note: null }
+        { id: "bunka-band-collar-R", symbol: "R", get label() { return t("note.collar-presets.name-band-collar-r"); }, page: 68, availability: "available", presetId: "bunka-band-collar-R", note: null }
       ] },
     // 플랫 칼라 family: S 는 P.69 도해 + P.149(T 제도 방법)의 공통 절차로 실행 가능.
     //   T(어깨선 3.5 겹침 + 뒤 중심 0.5 올림)는 이번 증분 범위 밖이라 참고 슬롯으로 둔다.
-    { id: "flat-collar", order: 4, label: "플랫 칼라", symbol: "S", page: 69, generator: "flat-collar-v1", availability: "available", note: null,
+    { id: "flat-collar", order: 4, get label() { return t("note.collar-presets.name-flat-collar"); }, symbol: "S", page: 69, generator: "flat-collar-v1", availability: "available", note: null,
       variants: [
         { id: "bunka-flat-collar-S", symbol: "S", get label() { return t("note.collar-presets.note-18"); }, page: 69, availability: "available", presetId: "bunka-flat-collar-S", note: null },
         { id: "bunka-flat-collar-T", symbol: "T", get label() { return t("note.collar-presets.note-19"); }, page: 69, availability: "available", presetId: "bunka-flat-collar-T", note: null }
       ] },
     // 세일러 칼라 family: U·V·W 전부 P.70 도해 + P.150 제도 방법(하나의 생성기)으로 실행 가능.
     //   교재 본문: V = "칼라 폭을 조정하여 U와 같은 방식으로 제도한다" / W = "목둘레를 바꿔 U와 같이 제도한다".
-    { id: "sailor-collar", order: 5, label: "세일러 칼라", symbol: "U", page: 70, generator: "sailor-collar-v1", availability: "available", note: null,
+    { id: "sailor-collar", order: 5, get label() { return t("note.collar-presets.name-sailor-collar"); }, symbol: "U", page: 70, generator: "sailor-collar-v1", availability: "available", note: null,
       variants: [
         { id: "bunka-sailor-collar-U", symbol: "U", get label() { return t("note.collar-presets.note-20"); }, page: 70, availability: "available", presetId: "bunka-sailor-collar-U", note: null },
         { id: "bunka-sailor-collar-V", symbol: "V", get label() { return t("note.collar-presets.note-21"); }, page: 70, availability: "available", presetId: "bunka-sailor-collar-V", note: null },
@@ -277,7 +279,7 @@
       ] },
     // 보 칼라 family: X·Y·Z 전부 P.71 도해(하나의 제도 — 목둘레를 수평선에 올린 직사각형 한 장)로 실행 가능.
     //   교재 본문: Y·Z = "Ⓧ와 같이 제도한다" — 칼라 폭과 리본 길이 두 수치만 다르다.
-    { id: "bow-collar", order: 6, label: "보 칼라", symbol: "X", page: 71, generator: "bow-collar-v1", availability: "available", note: null,
+    { id: "bow-collar", order: 6, get label() { return t("note.collar-presets.name-bow-collar"); }, symbol: "X", page: 71, generator: "bow-collar-v1", availability: "available", note: null,
       variants: [
         { id: "bunka-bow-collar-X", symbol: "X", get label() { return t("note.collar-presets.note-23"); }, page: 71, availability: "available", presetId: "bunka-bow-collar-X", note: null },
         { id: "bunka-bow-collar-Y", symbol: "Y", get label() { return t("note.collar-presets.note-24"); }, page: 71, availability: "available", presetId: "bunka-bow-collar-Y", note: null },
@@ -291,27 +293,27 @@
       ] },
     // 후드 family: d 는 P.74 도해 + P.151 전체 제도법으로 실행 가능.
     //   e·f·g 는 **d 의 수치 변형이 아니라 제도 구조가 다르다** — 참고 수치만 기록하고 실행하지 않는다.
-    { id: "hood", order: 8, label: "후드", symbol: "d", page: 74, generator: "hood-v1", availability: "available", note: null,
+    { id: "hood", order: 8, get label() { return t("note.collar-presets.name-hood"); }, symbol: "d", page: 74, generator: "hood-v1", availability: "available", note: null,
       variants: [
         { id: "bunka-hood-d", symbol: "d", get label() { return t("note.collar-presets.note-30"); }, page: 74, availability: "available", presetId: "bunka-hood-d", note: null },
         hoodRefVariant("bunka-hood-e", "e", function () { return t("note.collar-presets.note-31"); }, 75,
-          "d 제도의 중심에서 덧천 폭을 잘라 이음선을 만들고 같은 치수로 덧천을 그린다(덧천 폭 뒷머리 5 → 뒤 목둘레 3)", "덧천이 별도 조각이라 한 조각 모델을 확장해야 함"),
-        hoodRefVariant("bunka-hood-f", "f", "f · 앞 중심을 7cm 세운다", 76,
-          "폭 = 머리둘레/2+4(32) · 길이 = 후드 치수(39) · 윗변 9.5 · 모서리 7.5 · 앞 중심 7 세움", "앞 끝 윤곽선이 직선이 아니라 큰 곡선 — d 와 제도 구조가 다름"),
-        hoodRefVariant("bunka-hood-g", "g", "g · 이음선을 넣는다", 77,
-          "폭 = 머리둘레/2−6(22) · 길이 = 후드 치수−3(36) · 달림선 ×+⊠−0.3(이음선 여유분)", "턱~정수리 대각 이음선 + 여유분 배분이 별도 설계")
+          function () { return t("note.collar-presets.reference-hood-e"); }, function () { return t("note.collar-presets.blocked-hood-e"); }),
+        hoodRefVariant("bunka-hood-f", "f", function () { return t("note.collar-presets.name-hood-f"); }, 76,
+          function () { return t("note.collar-presets.reference-hood-f"); }, function () { return t("note.collar-presets.blocked-hood-f"); }),
+        hoodRefVariant("bunka-hood-g", "g", function () { return t("note.collar-presets.name-hood-g"); }, 77,
+          function () { return t("note.collar-presets.reference-hood-g"); }, function () { return t("note.collar-presets.blocked-hood-g"); })
       ] },
     // 테일러드 칼라 family: h·i 전부 P.78·79 도해 + P.152–153 제도 방법으로 실행 가능.
     //   교재가 "칼라 폭은 일정하게 두고 칼라 허리·누임 치수만 바꾼 2종류"라고 못박는다 — 하나의 생성기.
-    { id: "tailored-collar", order: 9, label: "테일러드 칼라", symbol: "h", page: 78, generator: "tailored-collar-v1", availability: "available", note: null,
+    { id: "tailored-collar", order: 9, get label() { return t("note.collar-presets.name-tailored-collar"); }, symbol: "h", page: 78, generator: "tailored-collar-v1", availability: "available", note: null,
       variants: [
-        { id: "bunka-tailored-collar-h", symbol: "h", label: "h · 칼라 허리 3 · 누임 2.5", page: 78, availability: "available", presetId: "bunka-tailored-collar-h", note: null },
+        { id: "bunka-tailored-collar-h", symbol: "h", get label() { return t("note.collar-presets.name-tailored-collar-h"); }, page: 78, availability: "available", presetId: "bunka-tailored-collar-h", note: null },
         { id: "bunka-tailored-collar-i", symbol: "i", get label() { return t("note.collar-presets.note-32"); }, page: 79, availability: "available", presetId: "bunka-tailored-collar-i", note: null }
       ] },
     // 숄 칼라 family: j·k 전부 P.80·81 도해 + P.154–155 제도 방법으로 실행 가능.
     //   교재: "칼라 폭은 일정하게 두고 칼라 허리의 높이를 변경한 2종류" — 테일러드와 같은 구조.
     //   ★ 안단(겉 라펠 + 겉 위 칼라)은 앞 몸판을 포함하는 별도 조각이라 이번 범위 밖이다.
-    { id: "shawl-collar", order: 10, label: "숄 칼라", symbol: "j", page: 80, generator: "shawl-collar-v1", availability: "available", note: null,
+    { id: "shawl-collar", order: 10, get label() { return t("note.collar-presets.name-shawl-collar"); }, symbol: "j", page: 80, generator: "shawl-collar-v1", availability: "available", note: null,
       variants: [
         { id: "bunka-shawl-collar-j", symbol: "j", get label() { return t("note.collar-presets.note-33"); }, page: 80, availability: "available", presetId: "bunka-shawl-collar-j", note: null },
         { id: "bunka-shawl-collar-k", symbol: "k", get label() { return t("note.collar-presets.note-34"); }, page: 81, availability: "available", presetId: "bunka-shawl-collar-k", note: null }
@@ -319,25 +321,25 @@
     // 하이넥 family: P.82 판독 완료(docs/book/P082.md · P156.md · P167.md). **자료 부족이 아니라 구조가 다르다** —
     //   머리말 그대로 "몸판에 이어서 재단하는 높은 칼라"라, 셋 다 칼라 조각을 만들지 않고 몸판 외곽선을 목 위로
     //   연장한다. 재개한다면 카라 단계가 아니라 **몸판 네크라인 단계**의 확장으로 설계해야 한다(별도 승인 후).
-    { id: "high-neck", order: 11, label: "하이넥", symbol: "l", page: 82, generator: null, availability: "pending-source",
+    { id: "high-neck", order: 11, get label() { return t("note.collar-presets.name-high-neck"); }, symbol: "l", page: 82, generator: null, availability: "pending-source",
       get note() { return t("note.collar-presets.label-1"); }, variants: [
-        highNeckRefVariant("bunka-high-neck-l", "l", "l · 몸판에 이어서 세운다",
-          "뒤 중심 3 · 앞 중심 2 · 옆목 0.7·1·2 · 앞 여밈분 1.5 (전용 제도 방법 페이지 없음 — 도해만) · 몸판 연장형이라 별도 칼라 조각이 없다",
-          "몸판 외곽선을 목 위로 연장하므로 '달림선 = 몸판 목둘레' 게이트가 성립하지 않는다. 세우는 치수의 기준선(목둘레선 직각 / 어깨선 연장 직각)도 도해만으로는 미확정."),
-        highNeckRefVariant("bunka-high-neck-m", "m", "m · 목둘레 다트를 이용한다",
-          "뒤 3·3·0.7·1·4 / 앞 0.7·1.2·3·3·1·1·0.5 · 앞 여밈분 1.5 · 몸판 다트를 목둘레로 이동한 뒤 세운다",
-          "칼라가 몸판 다트를 옮기고(P.156 단계 1) 마지막에 다트를 맞대어 위 끝선을 다시 그린다(P.167). 칼라는 bodiceResult 를 읽기만 한다는 계약과 정면으로 충돌하고, 단방향 파라미터 계산으로 끝나지 않는다.",
+        highNeckRefVariant("bunka-high-neck-l", "l", function () { return t("note.collar-presets.name-high-neck-l"); },
+          function () { return t("note.collar-presets.reference-high-neck-l"); },
+          function () { return t("note.collar-presets.blocked-high-neck-l"); }),
+        highNeckRefVariant("bunka-high-neck-m", "m", function () { return t("note.collar-presets.name-high-neck-m"); },
+          function () { return t("note.collar-presets.reference-high-neck-m"); },
+          function () { return t("note.collar-presets.blocked-high-neck-m"); },
           156),
-        highNeckRefVariant("bunka-high-neck-n", "n", "n · 앞 몸판에 이어서 칼라를 그린다",
-          "SNP 1 내림 · 뒤 목둘레 치수(×)를 수직으로 잡아 4.5 눕힘 · 뒤 중심 8 · 앞 여밈분 1.5 (전용 제도 방법 페이지 없음 — 도해만)",
-          "칼라가 앞 몸판과 한 장이라 별도 조각이 아니다. 눕힘 치수 4.5 의 측정 기준(호 회전 / 수평 이동)과 뒤 중심 8 의 의미(총 높이 / 스탠드만)가 미확정.")
+        highNeckRefVariant("bunka-high-neck-n", "n", function () { return t("note.collar-presets.name-high-neck-n"); },
+          function () { return t("note.collar-presets.reference-high-neck-n"); },
+          function () { return t("note.collar-presets.blocked-high-neck-n"); })
       ] }
   ];
 
   var RECORDS = [
     {
       id: "bunka-stand-collar-A",
-      label: "교재 A 기본형",
+      get label() { return t("note.collar-presets.record-stand-collar-a"); },
       get description() { return t("note.collar-presets.description-1"); },
       get source() { return t("note.collar-presets.source-1"); },
       type: "stand-collar", baseMethod: "bunka-stand-collar-A-P146-v1",
@@ -347,7 +349,7 @@
     },
     {
       id: "bunka-stand-collar-B",
-      label: "교재 B 수평형",
+      get label() { return t("note.collar-presets.record-stand-collar-b"); },
       get description() { return t("note.collar-presets.description-2"); },
       get source() { return t("note.collar-presets.source-2"); },
       type: "stand-collar", baseMethod: "bunka-stand-collar-B-P146-v1",
@@ -357,7 +359,7 @@
     },
     {
       id: "bunka-stand-collar-C",
-      label: "교재 C 3cm 올림형",
+      get label() { return t("note.collar-presets.record-stand-collar-c"); },
       get description() { return t("note.collar-presets.description-3"); },
       get source() { return t("note.collar-presets.source-3"); },
       type: "stand-collar", baseMethod: "bunka-stand-collar-C-P146-v1",
@@ -367,7 +369,7 @@
     },
     {
       id: "bunka-stand-collar-D",
-      label: "교재 D 8.5cm 올림형",
+      get label() { return t("note.collar-presets.record-stand-collar-d"); },
       get description() { return t("note.collar-presets.description-4"); },
       get source() { return t("note.collar-presets.source-4"); },
       type: "stand-collar", baseMethod: "bunka-stand-collar-D-P146-v1",
@@ -377,7 +379,7 @@
     },
     {
       id: "bunka-stand-collar-E",
-      label: "교재 E 앞끝 연장형",
+      get label() { return t("note.collar-presets.record-stand-collar-e"); },
       get description() { return t("note.collar-presets.description-5"); },
       get source() { return t("note.collar-presets.source-5"); },
       type: "stand-collar", baseMethod: "bunka-stand-collar-E-P146-v1",
@@ -387,7 +389,7 @@
     },
     {
       id: "bunka-stand-collar-F",
-      label: "교재 F 목선 직접 제도형",
+      get label() { return t("note.collar-presets.record-stand-collar-f"); },
       get description() { return t("note.collar-presets.description-6"); },
       get source() { return t("note.collar-presets.source-6"); },
       type: "stand-collar", baseMethod: "bunka-stand-collar-F-P146-v1",
@@ -398,7 +400,7 @@
     },
     {
       id: "bunka-shirt-collar-M",
-      label: "교재 M 기본형",
+      get label() { return t("note.collar-presets.record-shirt-collar-m"); },
       get description() { return t("note.collar-presets.description-7"); },
       get source() { return t("note.collar-presets.source-7"); },
       type: "shirt-two-piece",
@@ -412,7 +414,7 @@
     },
     {
       // 교재 N(P.66) — M 과 같은 P.148 제도, 앞 중심 올림 3·간격 7·앞 수평 2.
-      id: "bunka-band-collar-N", label: "교재 N", get description() { return t("note.collar-presets.description-8"); },
+      id: "bunka-band-collar-N", get label() { return t("note.collar-presets.record-band-collar-n"); }, get description() { return t("note.collar-presets.description-8"); },
       get source() { return t("note.collar-presets.source-8"); },
       type: "shirt-two-piece", baseMethod: "bunka-band-collar-P148-v1",
       neckline: { requiredType: "shirt", enforcement: "metadata-only" }, familyId: "shirt-collar-with-band",
@@ -424,7 +426,7 @@
       //   수평선상에서 줄여둔다. 치수를 맞추는 방법은 Ⓝ과 같다."
       //   → 제도법은 M·N·P 와 같은 P.148 이고, 기초선에만 D(P.61) 방식 감산·안내점 올림을 더한다.
       //   construction 은 형상 옵션이며 stand 파라미터(밴드 폭·올림·앞 끝선)와 의미를 섞지 않는다.
-      id: "bunka-band-collar-O", label: "교재 O", get description() { return t("note.collar-presets.description-9"); },
+      id: "bunka-band-collar-O", get label() { return t("note.collar-presets.record-band-collar-o"); }, get description() { return t("note.collar-presets.description-9"); },
       get source() { return t("note.collar-presets.source-9"); },
       type: "shirt-two-piece", baseMethod: "bunka-band-collar-P148-v1",
       neckline: { requiredType: "shirt", enforcement: "metadata-only" }, familyId: "shirt-collar-with-band",
@@ -434,7 +436,7 @@
     },
     {
       // 교재 P(P.67) — 본문 "제도 방법은 N과 같다". 밴드 폭만 5.
-      id: "bunka-band-collar-P", label: "교재 P", get description() { return t("note.collar-presets.description-10"); },
+      id: "bunka-band-collar-P", get label() { return t("note.collar-presets.record-band-collar-p"); }, get description() { return t("note.collar-presets.description-10"); },
       get source() { return t("note.collar-presets.source-10"); },
       type: "shirt-two-piece", baseMethod: "bunka-band-collar-P148-v1",
       neckline: { requiredType: "shirt", enforcement: "metadata-only" }, familyId: "shirt-collar-with-band",
@@ -446,7 +448,7 @@
       //   꺾임선은 수평으로 그린다. 이어서 앞 위 끝에, 칼라 끝부분만 제도한다."
       //   밴드는 P.148 골격(달림선 = ×+⊘ · 앞 끝선 0.5 는 M~P와 같은 연장량)이고 위 칼라는 없다.
       //   칼라 끝 세 수치는 전부 수평 꺾임선과 앞 위 끝 Ⓒ 기준: 밑변 7(뒤로) · 수평 후퇴 1.5 · 앞변 4.5.
-      id: "bunka-band-collar-Q", label: "교재 Q", get description() { return t("note.collar-presets.description-11"); },
+      id: "bunka-band-collar-Q", get label() { return t("note.collar-presets.record-band-collar-q"); }, get description() { return t("note.collar-presets.description-11"); },
       get source() { return t("note.collar-presets.source-11"); },
       type: "shirt-wing-collar", baseMethod: "bunka-wing-collar-Q-v1",
       neckline: { requiredType: "shirt", enforcement: "metadata-only" }, familyId: "shirt-collar-with-band",
@@ -459,7 +461,7 @@
       //   밴드는 M·N·P 와 같은 P.148 골격이고, 밴드 윗선을 경계로 위 칼라가 한 장으로 이어진다.
       //   위 칼라: CB 3.5(수직) · 외곽 뒤 구간 = 뒤 목둘레 ×(수평·파생) · 앞 칼라 폭 6.5(Ⓒ에서 수직)
       //   · 외곽 앞 구간은 현에서 0.5 처진 완만한 곡선.
-      id: "bunka-band-collar-R", label: "교재 R", get description() { return t("note.collar-presets.description-12"); },
+      id: "bunka-band-collar-R", get label() { return t("note.collar-presets.record-band-collar-r"); }, get description() { return t("note.collar-presets.description-12"); },
       get source() { return t("note.collar-presets.source-12"); },
       type: "shirt-band-one-piece", baseMethod: "bunka-band-collar-R-v1",
       neckline: { requiredType: "shirt", enforcement: "metadata-only" }, familyId: "shirt-collar-with-band",
@@ -471,7 +473,7 @@
       //   칼라 허리가 없는 플랫 칼라. 달림선 = 몸판 목둘레선 그대로(파생), 칼라 폭 5.5(뒤 중심·어깨),
       //   칼라 끝 = 앞 중심선에 평행한 안내선(4) 위에서 FNP 로부터 6.
       //   ★ 몸판 형상은 바꾸지 않는다 — 최종 bodice geometry 를 입력으로만 읽는다.
-      id: "bunka-flat-collar-S", label: "교재 S", get description() { return t("note.collar-presets.description-13"); },
+      id: "bunka-flat-collar-S", get label() { return t("note.collar-presets.record-flat-collar-s"); }, get description() { return t("note.collar-presets.description-13"); },
       get source() { return t("note.collar-presets.source-13"); },
       type: "flat-collar", baseMethod: "bunka-flat-collar-S-v1",
       neckline: { requiredType: "shirt", enforcement: "metadata-only" }, familyId: "flat-collar",
@@ -484,7 +486,7 @@
       //   예쁘게 세울 수 있다)."
       //   겹침 3.5 = 두 어깨 끝점 사이 거리(P.149 ③). 칼라 폭 5.5(뒤 중심·어깨), 칼라 끝 6·4.
       //   ★ 몸판 형상은 바꾸지 않는다 — 최종 bodice geometry 를 입력으로만 읽는다.
-      id: "bunka-flat-collar-T", label: "교재 T", get description() { return t("note.collar-presets.description-14"); },
+      id: "bunka-flat-collar-T", get label() { return t("note.collar-presets.record-flat-collar-t"); }, get description() { return t("note.collar-presets.description-14"); },
       get source() { return t("note.collar-presets.source-14"); },
       type: "flat-collar-overlap", baseMethod: "bunka-flat-collar-T-v1",
       neckline: { requiredType: "shirt", enforcement: "metadata-only" }, familyId: "flat-collar",
@@ -497,7 +499,7 @@
       //   겹침 1.5 · 뒤 중심 올림 0.5 · 뒤 중심 폭 11 · 뒤 외곽 15.5(직각) · 어깨 폭 10 ·
       //   앞 외곽 휨 1.5 (P.150 제도 방법). V 목둘레(12·0.8)는 칼라 내부 파생.
       //   ★ 몸판 형상은 바꾸지 않는다 — 최종 bodice geometry 를 입력으로만 읽는다.
-      id: "bunka-sailor-collar-U", label: "교재 U", get description() { return t("note.collar-presets.description-15"); },
+      id: "bunka-sailor-collar-U", get label() { return t("note.collar-presets.record-sailor-collar-u"); }, get description() { return t("note.collar-presets.description-15"); },
       get source() { return t("note.collar-presets.source-15"); },
       type: "sailor-collar", baseMethod: "bunka-sailor-collar-U-v1",
       neckline: { requiredType: "shirt", enforcement: "metadata-only" }, familyId: "sailor-collar",
@@ -512,7 +514,7 @@
       //   목둘레 12·휨 0.8·겹침 1.5·뒤 중심 올림 0.5 = U 동일 / 폭 계열만 축소
       //   (뒤 중심 11→9 · 뒤 외곽 15.5→13.5 · 어깨 폭 10→7 · 앞 외곽 휨 1.5→1).
       //   ★ 몸판 형상은 바꾸지 않는다 — 최종 bodice geometry 를 입력으로만 읽는다.
-      id: "bunka-sailor-collar-V", label: "교재 V", get description() { return t("note.collar-presets.description-16"); },
+      id: "bunka-sailor-collar-V", get label() { return t("note.collar-presets.record-sailor-collar-v"); }, get description() { return t("note.collar-presets.description-16"); },
       get source() { return t("note.collar-presets.source-16"); },
       type: "sailor-collar", baseMethod: "bunka-sailor-collar-V-v1",
       neckline: { requiredType: "shirt", enforcement: "metadata-only" }, familyId: "sailor-collar",
@@ -525,7 +527,7 @@
       //   → 제도 절차(P.150)·기준점은 U 와 같고, **목둘레와 앞 외곽 휨만** 다르다:
       //   FNP 내림 12→22 · V선 휨 0.8→0.3 · 앞 외곽 휨 1.5→0.7 / 폭 계열(11·15.5·10)·겹침 1.5·올림 0.5 = U 동일.
       //   ★ 몸판 형상은 바꾸지 않는다 — V 목둘레는 칼라 안에서만 파생한다.
-      id: "bunka-sailor-collar-W", label: "교재 W", get description() { return t("note.collar-presets.description-17"); },
+      id: "bunka-sailor-collar-W", get label() { return t("note.collar-presets.record-sailor-collar-w"); }, get description() { return t("note.collar-presets.description-17"); },
       get source() { return t("note.collar-presets.source-17"); },
       type: "sailor-collar", baseMethod: "bunka-sailor-collar-W-v1",
       neckline: { requiredType: "shirt", enforcement: "metadata-only" }, familyId: "sailor-collar",
@@ -537,7 +539,7 @@
       //   떨어진 위치에 정한다. 목둘레 치수를 수평선상에 두고 제도한다. 칼라 달림 끝부터 리본의 길이는 45cm."
       //   도해: 직사각형 한 장(왼쪽 변 = 뒤 중심) · 아래 변 = (×+⊠)+45 · 칼라 폭 3.
       //   ⊠ = SNP→칼라 달림 끝, 3 = 칼라 달림 끝→앞 중심(둘 다 목둘레선을 따라 잰 값).
-      id: "bunka-bow-collar-X", label: "교재 X", get description() { return t("note.collar-presets.description-18"); },
+      id: "bunka-bow-collar-X", get label() { return t("note.collar-presets.record-bow-collar-x"); }, get description() { return t("note.collar-presets.description-18"); },
       get source() { return t("note.collar-presets.source-18"); },
       type: "bow-collar", baseMethod: "bunka-bow-collar-X-v1",
       neckline: { requiredType: "shirt", enforcement: "metadata-only" }, familyId: "bow-collar",
@@ -545,7 +547,7 @@
     },
     {
       // 교재 Y(P.71) — 본문 "칼라 폭 7cm. Ⓧ와 같이 제도한다. 칼라 달림 끝부터 리본의 길이는 60cm."
-      id: "bunka-bow-collar-Y", label: "교재 Y", get description() { return t("note.collar-presets.description-19"); },
+      id: "bunka-bow-collar-Y", get label() { return t("note.collar-presets.record-bow-collar-y"); }, get description() { return t("note.collar-presets.description-19"); },
       get source() { return t("note.collar-presets.source-19"); },
       type: "bow-collar", baseMethod: "bunka-bow-collar-Y-v1",
       neckline: { requiredType: "shirt", enforcement: "metadata-only" }, familyId: "bow-collar",
@@ -553,26 +555,26 @@
     },
     {
       // 교재 Z(P.71) — 본문 "칼라 폭 15cm. Ⓧ와 같이 제도한다. 칼라 달림 끝부터 리본의 길이는 75cm."
-      id: "bunka-bow-collar-Z", label: "교재 Z", get description() { return t("note.collar-presets.description-20"); },
+      id: "bunka-bow-collar-Z", get label() { return t("note.collar-presets.record-bow-collar-z"); }, get description() { return t("note.collar-presets.description-20"); },
       get source() { return t("note.collar-presets.source-20"); },
       type: "bow-collar", baseMethod: "bunka-bow-collar-Z-v1",
       neckline: { requiredType: "shirt", enforcement: "metadata-only" }, familyId: "bow-collar",
       bow: { collarWidthCm: 15, ribbonLengthCm: 75, attachEndFromCfCm: 3 }
     },
     {
-      id: "bunka-frill-collar-a", label: "교재 a", get description() { return t("note.collar-presets.description-21"); },
+      id: "bunka-frill-collar-a", get label() { return t("note.collar-presets.record-frill-collar-a"); }, get description() { return t("note.collar-presets.description-21"); },
       get source() { return t("note.collar-presets.source-21"); }, type: "frill-collar", baseMethod: "bunka-frill-collar-a-v1",
       neckline: { requiredType: "shirt", enforcement: "metadata-only" }, familyId: "frill-collar",
       frill: { styleCode: 0, collarWidthCm: 8, gatherRatio: 2, vDropCm: 0, vHollowCm: 0, spreadCount: 0, spreadEachCm: 0 }
     },
     {
-      id: "bunka-frill-collar-b", label: "교재 b", get description() { return t("note.collar-presets.description-22"); },
+      id: "bunka-frill-collar-b", get label() { return t("note.collar-presets.record-frill-collar-b"); }, get description() { return t("note.collar-presets.description-22"); },
       get source() { return t("note.collar-presets.source-22"); }, type: "frill-collar", baseMethod: "bunka-frill-collar-b-v1",
       neckline: { requiredType: "shirt", enforcement: "metadata-only" }, familyId: "frill-collar",
       frill: { styleCode: 1, collarWidthCm: 8, gatherRatio: 1, vDropCm: 0, vHollowCm: 0, spreadCount: 6, spreadEachCm: 3 }
     },
     {
-      id: "bunka-frill-collar-c", label: "교재 c", get description() { return t("note.collar-presets.description-23"); },
+      id: "bunka-frill-collar-c", get label() { return t("note.collar-presets.record-frill-collar-c"); }, get description() { return t("note.collar-presets.description-23"); },
       get source() { return t("note.collar-presets.source-23"); }, type: "frill-collar", baseMethod: "bunka-frill-collar-c-v1",
       neckline: { requiredType: "shirt", enforcement: "metadata-only" }, familyId: "frill-collar",
       frill: { styleCode: 2, collarWidthCm: 8, gatherRatio: 1, vDropCm: 22, vHollowCm: 1, spreadCount: 10, spreadEachCm: 3 }
@@ -583,7 +585,7 @@
       //   곡선을 그리면 완성." 제도 방법 P.151 전체가 d 기준이다.
       //   ※ 교재 괄호 치수는 **후드 치수 39 · 머리 둘레 56** 인 경우 — 폭 25 = 56/2−3, 길이 44 = 39+5.
       //   윗변 직선 8 · 뒤 위 모서리 6.5 · SNP 반원 4 는 P.151 도해 표기.
-      id: "bunka-hood-d", label: "교재 d", get description() { return t("note.collar-presets.description-24"); },
+      id: "bunka-hood-d", get label() { return t("note.collar-presets.record-hood-d"); }, get description() { return t("note.collar-presets.description-24"); },
       get source() { return t("note.collar-presets.source-24"); },
       type: "hood", baseMethod: "bunka-hood-d-v1",
       neckline: { requiredType: "shirt", enforcement: "metadata-only" }, familyId: "hood",
@@ -596,7 +598,7 @@
       //   각진 부분은 3cm, 누임 치수(★)는 2.5cm로 설정한다."
       //   목둘레 이동량 1 · 앞 목둘레선 2 · 앞 중심 올림 1 · 라펠 외형 0.5 는 P.152 도해 표기.
       //   1-❸ 표기 2.3 = 칼라 허리 3 − 어깨선 연장 0.7 (엔진이 파생 — 레코드 수치 아님).
-      id: "bunka-tailored-collar-h", label: "교재 h", get description() { return t("note.collar-presets.description-25"); },
+      id: "bunka-tailored-collar-h", get label() { return t("note.collar-presets.record-tailored-collar-h"); }, get description() { return t("note.collar-presets.description-25"); },
       get source() { return t("note.collar-presets.source-25"); },
       type: "tailored-collar", baseMethod: "bunka-tailored-collar-h-v1",
       neckline: { requiredType: "shirt", enforcement: "metadata-only" }, familyId: "tailored-collar",
@@ -607,7 +609,7 @@
       // 교재 i(P.79) — 본문 "Ⓗ와 같이 제도한다. **칼라 허리를 낮게 설정하면 칼라 외곽의 치수가 많이
       //   필요하다. 그 치수를 확보하기 위해 누임 치수를 6cm로 늘려서** 칼라를 그린다."
       //   즉 허리 1 과 누임 6 은 짝이다. 목둘레 이동량만 0.6 으로 함께 바뀐다.
-      id: "bunka-tailored-collar-i", label: "교재 i", get description() { return t("note.collar-presets.description-26"); },
+      id: "bunka-tailored-collar-i", get label() { return t("note.collar-presets.record-tailored-collar-i"); }, get description() { return t("note.collar-presets.description-26"); },
       get source() { return t("note.collar-presets.source-26"); },
       type: "tailored-collar", baseMethod: "bunka-tailored-collar-i-v1",
       neckline: { requiredType: "shirt", enforcement: "metadata-only" }, familyId: "tailored-collar",
@@ -618,7 +620,7 @@
       // 교재 j(P.80) 숄 칼라 — 본문 "숄 칼라의 기본형. 몸판의 목둘레, 라펠, 위 칼라의 순으로 제도한다.
       //   꺾임 끝은 BL과 WL 사이를 2등분한 위치로, 칼라 폭은 뒤에서 4cm, 라펠에서 6cm,
       //   누임 치수(★)는 2.5cm로 설정."  테일러드 h 와 라펠 폭(8→6)·깃아귀 유무만 다르다.
-      id: "bunka-shawl-collar-j", label: "교재 j", get description() { return t("note.collar-presets.description-27"); },
+      id: "bunka-shawl-collar-j", get label() { return t("note.collar-presets.record-shawl-collar-j"); }, get description() { return t("note.collar-presets.description-27"); },
       get source() { return t("note.collar-presets.source-27"); },
       type: "shawl-collar", baseMethod: "bunka-shawl-collar-j-v1",
       neckline: { requiredType: "shirt", enforcement: "metadata-only" }, familyId: "shawl-collar",
@@ -628,7 +630,7 @@
     {
       // 교재 k(P.81) — 본문 "Ⓙ와 같이 제도한다. 칼라 허리를 낮게 설정하면 칼라 외곽의 치수가 많이
       //   필요하다. 이 치수를 확보하기 위해 누임 치수를 6cm로 늘려서 칼라를 그린다."(테일러드 i 와 같은 인과)
-      id: "bunka-shawl-collar-k", label: "교재 k", get description() { return t("note.collar-presets.description-28"); },
+      id: "bunka-shawl-collar-k", get label() { return t("note.collar-presets.record-shawl-collar-k"); }, get description() { return t("note.collar-presets.description-28"); },
       get source() { return t("note.collar-presets.source-28"); },
       type: "shawl-collar", baseMethod: "bunka-shawl-collar-k-v1",
       neckline: { requiredType: "shirt", enforcement: "metadata-only" }, familyId: "shawl-collar",
@@ -639,7 +641,7 @@
       // 한 장 셔츠 칼라(family 2) 교재 G형. 아래 수치가 **유일한 출처**다(catalog 의 참고값과 중복 금지).
       //   제도 절차는 교재 P.147, 예시 도면은 P.63. 곡선 정리 규칙은 designCollar.ONE_PIECE_METHOD.
       id: "bunka-shirt-collar-G",
-      label: "교재 G 기본형",
+      get label() { return t("note.collar-presets.record-shirt-collar-g"); },
       get description() { return t("note.collar-presets.description-29"); },
       get source() { return t("note.collar-presets.source-29"); },
       type: "shirt-one-piece",
@@ -652,7 +654,7 @@
       // 교재 H(P.63) — G 와 같은 P.147 제도. 칼라 허리 1·올림 8·앞끝 4.5·달림선 곡률 0.3.
       //   교재 본문: 허리를 낮추면 뒤 칼라가 덜 서므로 외곽 길이를 확보하기 위해 올림 치수를 크게 한다.
       id: "bunka-shirt-collar-H",
-      label: "교재 H 기본형",
+      get label() { return t("note.collar-presets.record-shirt-collar-h"); },
       get description() { return t("note.collar-presets.description-30"); },
       get source() { return t("note.collar-presets.source-30"); },
       type: "shirt-one-piece",
@@ -665,7 +667,7 @@
       // 교재 I(P.64) — G/H 와 같은 P.147 제도. 칼라 허리 2·올림 4.5·앞끝 3.5·달림선 곡률 0.3.
       //   교재 본문: 칼라 허리가 낮은 셔츠 칼라로, 꺾임 각도와 어깨에 눕는 정도가 G/H의 중간이다.
       id: "bunka-shirt-collar-I",
-      label: "교재 I 기본형",
+      get label() { return t("note.collar-presets.record-shirt-collar-i"); },
       get description() { return t("note.collar-presets.description-31"); },
       get source() { return t("note.collar-presets.source-31"); },
       type: "shirt-one-piece",
@@ -679,7 +681,7 @@
       //   달림선은 직선에 가까운 완만한 곡선이라고 설명하지만 별도 곡률 수치는 표기하지 않는다.
       //   attachCurveCm:0 은 "교재 수치 0cm"가 아니라 별도 볼록 오프셋을 주지 않는 구현 관례다.
       id: "bunka-shirt-collar-J",
-      label: "교재 J 기본형",
+      get label() { return t("note.collar-presets.record-shirt-collar-j"); },
       get description() { return t("note.collar-presets.description-32"); },
       get source() { return t("note.collar-presets.source-32"); },
       type: "shirt-one-piece",
@@ -692,7 +694,7 @@
       // 교재 K(P.65) — I와 같은 P.147 치수에서 앞 달림선 곡률만 반대로 0.6cm 둔다.
       //   방향은 signed 값에 숨기지 않고 attachCurveDirection 으로 보존한다.
       id: "bunka-shirt-collar-K",
-      label: "교재 K 기본형",
+      get label() { return t("note.collar-presets.record-shirt-collar-k"); },
       get description() { return t("note.collar-presets.description-33"); },
       get source() { return t("note.collar-presets.source-33"); },
       type: "shirt-one-piece",
@@ -709,7 +711,7 @@
       //   · 칼라: CB 허리 3 + 뒤 폭 3.5, 앞 끝은 기초선 위 1, 앞 끝에서 4cm 직선, 외곽은 수평 직선.
       //   · 길이 책임: 달림선 실측 = ×+⊘(기초선 길이·꺾임점 들림은 파생값).
       id: "bunka-shirt-collar-L",
-      label: "교재 L 기본형",
+      get label() { return t("note.collar-presets.record-shirt-collar-l"); },
       get description() { return t("note.collar-presets.description-34"); },
       get source() { return t("note.collar-presets.source-34"); },
       type: "shirt-open-collar",
@@ -1233,7 +1235,7 @@
       var val = v.reference[f.key];
       if (typeof val === "number") rows.push({ key: f.key, label: f.label, value: val, unit: f.unit });
     });
-    if (v.reference.attachCurveDirection === "reversed") rows.push({ key: "attachCurveDirection", label: "앞 달림선 곡선", value: null, unit: null, text: "반대 방향" });
+    if (v.reference.attachCurveDirection === "reversed") rows.push({ key: "attachCurveDirection", get label() { return t("note.collar-presets.reference-attach-curve-direction"); }, value: null, unit: null, get text() { return t("note.collar-presets.reference-text-reversed"); } });
     return Object.freeze(rows);
   }
 
