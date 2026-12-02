@@ -1003,7 +1003,7 @@ function render(){
     const capAdjVal = document.getElementById("capAdjVal");
     if(capAdjVal) capAdjVal.textContent = n("inpCapAdj").toFixed(1);
     const sb = document.getElementById("sb");
-    if(sb) sb.textContent = "치수를 입력하면 패턴이 생성됩니다.";
+    if(sb) sb.textContent = t("note.render.enter-measurements");
     return;
   }
 
@@ -1074,6 +1074,7 @@ function render(){
   // 소매 offset 을 실측 봉제선 outline 기준으로 맞춘다(재렌더 없이 그룹 transform 만 보정).
   if(window.draftLayout) window.draftLayout.afterDraftRender();
   if(window.designLineQuickBar) window.designLineQuickBar.sync();   // design 밖 → 막대 숨김
+  if(window.draftI18n) window.draftI18n.apply();   // 원형 SVG·이세 카드·상태줄 글자를 지금 언어로(표시층 · 원래 한국어는 source() 로 읽는다)
 }
 
 // ══ DEBUG: 앞판/뒤판 색상 구분 (확인 후 제거) ══════════════
@@ -1118,9 +1119,9 @@ function drawDepLines(svg,f,p,dr,B,W,BL,showBase,showDart,showDep,showPattern,sh
   if(showDep){
     const dep=E("g");
     dep.appendChild(Ln(p.C,p.F,"dep"));
-    dep.appendChild(lbl({x:(p.C.x+p.F.x)/2,y:p.C.y},"C-F → ⑭옆선","txt-dep",0,14));
+    dep.appendChild(lbl({x:(p.C.x+p.F.x)/2,y:p.C.y},t("canvas.draft-svg.cf-side"),"txt-dep",0,14));
     dep.appendChild(Ln(p.D,p.E,"dep"));
-    dep.appendChild(lbl({x:(p.D.x+p.E.x)/2,y:p.D.y},"E=뒤품/2+1","txt-dep",0,-10));
+    dep.appendChild(lbl({x:(p.D.x+p.E.x)/2,y:p.D.y},t("canvas.draft-svg.e-back-width"),"txt-dep",0,-10));
     dep.appendChild(Ln(p.F,p.G,"dep"));
     dep.appendChild(lbl({x:p.F.x,y:(p.F.y+p.G.y)/2},"G depends F.x","txt-dep",6,0));
     svg.appendChild(dep);
@@ -1407,7 +1408,7 @@ function drawFrontNeck(svg,f,p,dr,B,W,BL,showPattern,showDep,showDim,gPat,cv){
 
     // 안내점 표시
     gPat.appendChild(dot(guideP, "pt-main", 4));
-    gPat.appendChild(lbl(guideP, "안내점", "txt-dark", 6, -6));
+    gPat.appendChild(lbl(guideP, t("canvas.draft-svg.guide-pt"), "txt-dark", 6, -6));
 
     // ─ 앞목선: FND → 안내점 통과 → SNP (핸들 포함) ─
     {
@@ -1621,9 +1622,9 @@ function drawBackShoulder(svg,f,p,dr,B,W,BL,showPattern,showDep,showDim,gPat,cv)
     gPat.appendChild(Ln(p.E, eOnSh, "dep"));
     gPat.appendChild(dot(eOnSh, "pt-main", 4));
     gPat.appendChild(dot(dartCenter, "pt-main", 4));
-    gPat.appendChild(lbl(dartCenter, "다트시작", "txt-dark", 4, -6));
+    gPat.appendChild(lbl(dartCenter, t("canvas.draft-svg.dart-start"), "txt-dark", 4, -6));
     gPat.appendChild(dot(dartEnd_, "pt-main", 4));
-    gPat.appendChild(lbl(dartEnd_, "다트끝", "txt-dark", 4, -6));
+    gPat.appendChild(lbl(dartEnd_, t("canvas.draft-svg.dart-end"), "txt-dark", 4, -6));
     // apex = E · leg endpoint = dartCenter·dartEnd_ · intake 는 어깨로 열린다(생산 지점 선언).
     gPat.appendChild(_tagDartMeta(_tagGeom(LnC(dartCenter, p.E,    "dart dart-struct", _DC_B), "back", "construction"),
       { id: "back-shoulder", boundary: "shoulder", apexAt: "to", attachRoot: "back/shoulder-neck", attachT: 1 }));      // dartCenter = 목쪽 어깨 끝
@@ -1841,7 +1842,7 @@ function drawArmhole(svg,f,p,dr,darts_,B,W,BL,showPattern,showDep,gPat,cv){
       // 연결 상태 표시
       const connDist = Math.hypot(rG.x-GG.x, rG.y-GG.y)*SC*viewZ;
       const info = E("text",{x:20,y:40,fill:"#3399ff","font-size":11,"font-weight":"700"});
-      info.textContent = `진동 편집 모드 | G→GG 거리: ${(connDist/SC/viewZ).toFixed(2)}cm`;
+      info.textContent = t("canvas.draft-svg.arm-edit-info", { d: (connDist/SC/viewZ).toFixed(2) });
       svg.appendChild(info);
     }
 
@@ -1985,7 +1986,7 @@ function drawArmhole(svg,f,p,dr,darts_,B,W,BL,showPattern,showDep,gPat,cv){
       svg.appendChild(gNeck);
 
       const info=E("text",{x:20,y:55,fill:nCol,"font-size":11,"font-weight":"700"});
-      info.textContent="네크라인 편집 모드 | bND → SNP(앞옆목점) 기준";
+      info.textContent=t("canvas.draft-svg.neck-edit-info");
       svg.appendChild(info);
     }
 

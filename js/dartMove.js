@@ -2134,7 +2134,7 @@ function dartStaleReason(side) {
 }
 function syncDartStaleNotice() {
   const msgs = ["front", "back"].map(dartStaleReason).filter(Boolean), idle = document.querySelector("[data-dart-idle]");
-  if (idle) { if (!idle.dataset.baseText) idle.dataset.baseText = idle.textContent; idle.textContent = msgs.length ? msgs.join(" / ") : idle.dataset.baseText; idle.classList.toggle("is-warn", msgs.length > 0); }
+  if (idle) { idle.textContent = msgs.length ? msgs.join(" / ") : t("canvas.context-strip.p-1"); idle.classList.toggle("is-warn", msgs.length > 0); }   // 기본 안내 = data-i18n 같은 키(지금 언어 · 처음 글자를 캐시하지 않는다)
 }
 
 function getFrontTargetOutline(p, f, B) {

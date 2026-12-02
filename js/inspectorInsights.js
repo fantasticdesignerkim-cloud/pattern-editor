@@ -15,6 +15,9 @@
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const num = t => { const m = String(t || "").match(/[-+]?\d+(?:\.\d+)?/); return m ? parseFloat(m[0]) : null; };
   const sg = v => (v >= 0 ? "+" : "") + v.toFixed(2);
+  // 원래 한국어 글자(js/draftI18n.js 가 en/ja 로 바꿔 보인 요소도 원래 글자로 읽는다 — 아래 정규식·라벨 계약은 그대로)
+  const src = el => (window.draftI18n ? window.draftI18n.source(el) : (el ? el.textContent : ""));
+  const T = (k, p) => t("note.inspector-insights." + k, p);
 
   function stage() { return document.documentElement.dataset.workspaceStage || "draft"; }
 
@@ -25,16 +28,16 @@
     card.querySelectorAll(".ease-card-label").forEach(l => {
       const y = l.getAttribute("y"), row = { val: null, ease: null };
       card.querySelectorAll('text[y="' + y + '"]').forEach(t => {
-        if (t.classList.contains("ease-card-val")) row.val = t.textContent;
-        if (t.classList.contains("ease-card-ease")) row.ease = t.textContent;
+        if (t.classList.contains("ease-card-val")) row.val = src(t);
+        if (t.classList.contains("ease-card-ease")) row.ease = src(t);
       });
-      out[l.textContent.trim()] = row;
+      out[src(l).trim()] = row;
     });
     return out;
   }
   // 상태줄 읽기(문자열 그대로 · 실패한 항목은 생략)
   function readStatus() {
-    const t = ($("sb") || {}).textContent || "", r = {};
+    const t = src($("sb")) || "", r = {};
     let m;
     if ((m = t.match(/뒤진동=([\d.]+)cm 앞진동=([\d.]+)cm 합계=([\d.]+)cm/))) r.ah = { back: m[1], front: m[2], sum: m[3] };
     if ((m = t.match(/앞어깨=([\d.]+)cm 뒤어깨=([\d.]+)cm/))) r.sh = { front: m[1], back: m[2] };
@@ -52,37 +55,39 @@
     const card = readEaseCard(), st = readStatus();
     let h = "";
     // ── 이세 묶음
-    h += '<div class="ax-sec-label">소매산 이세</div><div class="ax-group">';
+    h += '<div class="ax-sec-label">' + esc(T("sec-ease")) + '</div><div class="ax-group">';
     const tot = card && card["총 이세"] ? num(card["총 이세"].val) : null;
     if (tot == null) {
-      h += '<div class="ax-cell ax-muted">소매가 그려지면(모드 «전체»·«소매») 이세가 표시됩니다</div>';
+      h += '<div class="ax-cell ax-muted">' + esc(T("empty", { all: t("canvas.main.mode-all"), sleeve: t("canvas.main.mode-sleeve") })) + '</div>';
     } else {
       const back = card["뒤 암홀"] || {}, front = card["앞 암홀"] || {};
       const bE = num(back.ease), fE = num(front.ease);
       const ah = st.ah ? parseFloat(st.ah.sum) : null;
       const target = ah != null ? ah * EASE_TARGET_RATIO : null, delta = target != null ? tot - target : null;
-      let kind = "ok", label = "양호";
-      if (tot < 0 || (bE != null && bE < 0) || (fE != null && fE < 0)) { kind = "bad"; label = "부족"; }
-      else if (delta != null && Math.abs(delta) >= EASE_DELTA_WARN) { kind = "warn"; label = "확인"; }
-      h += '<div class="ax-cell ax-row"><span>총 이세</span><span class="ax-val">' + esc(card["총 이세"].val) + " " + badge(kind, label) + "</span></div>";
-      h += '<div class="ax-cell ax-row"><span>뒤 암홀 · 이세</span><span class="ax-val">' + esc(back.val || "—") + " · " + esc((back.ease || "").replace("이세 ", "")) + "</span></div>";
-      h += '<div class="ax-cell ax-row"><span>앞 암홀 · 이세</span><span class="ax-val">' + esc(front.val || "—") + " · " + esc((front.ease || "").replace("이세 ", "")) + "</span></div>";
-      if (target != null) h += '<div class="ax-cell ax-row"><span>참고 목표 (AH × ' + (EASE_TARGET_RATIO * 100) + '%)</span><span class="ax-val">' + target.toFixed(2) + " cm · 차이 " + sg(delta) + "</span></div>";
+      let kind = "ok", label = T("ok");
+      if (tot < 0 || (bE != null && bE < 0) || (fE != null && fE < 0)) { kind = "bad"; label = T("bad"); }
+      else if (delta != null && Math.abs(delta) >= EASE_DELTA_WARN) { kind = "warn"; label = T("warn"); }
+      h += '<div class="ax-cell ax-row"><span>' + esc(T("total")) + '</span><span class="ax-val">' + esc(card["총 이세"].val) + " " + badge(kind, label) + "</span></div>";
+      h += '<div class="ax-cell ax-row"><span>' + esc(T("row-back")) + '</span><span class="ax-val">' + esc(back.val || "—") + " · " + esc((back.ease || "").replace("이세 ", "")) + "</span></div>";
+      h += '<div class="ax-cell ax-row"><span>' + esc(T("row-front")) + '</span><span class="ax-val">' + esc(front.val || "—") + " · " + esc((front.ease || "").replace("이세 ", "")) + "</span></div>";
+      if (target != null) h += '<div class="ax-cell ax-row"><span>' + esc(T("target", { pct: EASE_TARGET_RATIO * 100 })) + '</span><span class="ax-val">' + esc(T("target-val", { target: target.toFixed(2), delta: sg(delta) })) + "</span></div>";
     }
-    h += '</div><div class="ax-foot">판정 기준(조정 가능 기본값): 이세 음수 = 부족(이세 카드 빨강 표시와 같은 규칙) · 총 이세가 AH×' + (EASE_TARGET_RATIO * 100) + "% 에서 " + EASE_DELTA_WARN + "cm 이상 벗어나면 확인(소매 Ⓐ 규칙을 참고로 적용 — 원형 규칙 아님)</div>";
+    // 판정 기준 안내(ko 원문): «… 확인(소매 Ⓐ 규칙을 참고로 적용 — 원형 규칙 아님)» = note.inspector-insights.foot-ease
+    h += '</div><div class="ax-foot">' + esc(T("foot-ease", { pct: EASE_TARGET_RATIO * 100, warn: EASE_DELTA_WARN })) + "</div>";
     // ── 계산 노트(상태줄 문자열 그대로)
     if (st.ah || st.cap || st.dart) {
-      h += '<div class="ax-sec-label">계산 노트</div><div class="ax-group">';
-      if (st.ah) h += '<div class="ax-cell"><div class="ax-k">진동둘레 AH</div><div class="ax-v">뒤 ' + st.ah.back + " + 앞 " + st.ah.front + " = <b>" + st.ah.sum + " cm</b></div></div>";
-      if (st.cap) h += '<div class="ax-cell"><div class="ax-k">소매산 높이</div><div class="ax-v">문화식 ' + st.cap.cul + " · 추천식 " + st.cap.rec + "<br>적용(" + esc(st.cap.mode) + ") " + st.cap.base + " " + st.cap.adj + " (보정) = <b>" + st.cap.fin + " cm</b></div></div>";
-      if (st.backT) h += '<div class="ax-cell"><div class="ax-k">뒤 소매 목표</div><div class="ax-v">뒤진동 + 1 + α(' + st.backT.alpha + ") = <b>" + st.backT.val + " cm</b></div></div>";
-      if (st.sh) h += '<div class="ax-cell"><div class="ax-k">어깨 길이</div><div class="ax-v">앞 ' + st.sh.front + " · 뒤 " + st.sh.back + " cm</div></div>";
+      h += '<div class="ax-sec-label">' + esc(T("sec-calc")) + '</div><div class="ax-group">';
+      if (st.ah) h += '<div class="ax-cell"><div class="ax-k">' + esc(T("k-ah")) + '</div><div class="ax-v">' + esc(T("v-ah", { back: st.ah.back, front: st.ah.front })) + " = <b>" + st.ah.sum + " cm</b></div></div>";
+      if (st.cap) h += '<div class="ax-cell"><div class="ax-k">' + esc(T("k-cap")) + '</div><div class="ax-v">' + esc(T("v-cap-formulas", { cul: st.cap.cul, rec: st.cap.rec })) + "<br>" +
+        esc(T("v-cap-applied", { mode: i18n.fromKo(st.cap.mode), base: st.cap.base, adj: st.cap.adj })) + " = <b>" + st.cap.fin + " cm</b></div></div>";
+      if (st.backT) h += '<div class="ax-cell"><div class="ax-k">' + esc(T("k-back-target")) + '</div><div class="ax-v">' + esc(T("v-back-target", { alpha: st.backT.alpha })) + " = <b>" + st.backT.val + " cm</b></div></div>";
+      if (st.sh) h += '<div class="ax-cell"><div class="ax-k">' + esc(T("k-shoulder")) + '</div><div class="ax-v">' + esc(T("v-shoulder", { front: st.sh.front, back: st.sh.back })) + "</div></div>";
       if (st.dart) {
         const d = st.dart;
-        h += '<div class="ax-cell"><div class="ax-k">허리 다트 총량 ' + d.total + ' cm 배분</div><div class="ax-dart">' +
+        h += '<div class="ax-cell"><div class="ax-k">' + esc(T("k-dart", { total: d.total })) + '</div><div class="ax-dart">' +
           ["a", "b", "c", "d", "e", "f"].map(k => '<div><span>' + k + "</span><b>" + d[k] + "</b></div>").join("") + "</div></div>";
       }
-      h += '</div><div class="ax-foot">하단 상태줄에 이미 계산된 값을 그대로 옮겨 적었습니다(새 계산 없음).</div>';
+      h += '</div><div class="ax-foot">' + esc(T("foot-calc")) + "</div>";
     }
     if (box.innerHTML !== h) box.innerHTML = h;
     box.hidden = false;
@@ -96,10 +101,10 @@
     if (stage() !== "draft" || tot == null) { chip.hidden = true; return; }
     const bE = num((card["뒤 암홀"] || {}).ease), fE = num((card["앞 암홀"] || {}).ease);
     const ah = st.ah ? parseFloat(st.ah.sum) : null, delta = ah != null ? tot - ah * EASE_TARGET_RATIO : null;
-    let kind = "ok", label = "양호";
-    if (tot < 0 || (bE != null && bE < 0) || (fE != null && fE < 0)) { kind = "bad"; label = "부족"; }
-    else if (delta != null && Math.abs(delta) >= EASE_DELTA_WARN) { kind = "warn"; label = "확인"; }
-    const h = "이세 " + esc(card["총 이세"].val) + " " + badge(kind, label);
+    let kind = "ok", label = T("ok");
+    if (tot < 0 || (bE != null && bE < 0) || (fE != null && fE < 0)) { kind = "bad"; label = T("bad"); }
+    else if (delta != null && Math.abs(delta) >= EASE_DELTA_WARN) { kind = "warn"; label = T("warn"); }
+    const h = esc(t("canvas.draft-svg.ease", { v: card["총 이세"].val })) + " " + badge(kind, label);
     if (chip.innerHTML !== h) chip.innerHTML = h;
     chip.hidden = false;
   }
@@ -129,18 +134,28 @@
   //    · 입력칸의 min·max 속성(index.html)이 **둘 다** 있을 때만 «입력 범위 a–b»
   //    · B 가슴둘레: js/sleeve.js getSleeveAlpha 주석의 «문화식 표 기준 77~84 … 100~104» = 뒤소매 α 표가 다루는 범위(권장 범위가 아님)
   //    · 그 밖(W·BL·소매길이·소매단둘레·다트 총량 등 범위가 코드에 없는 칸)은 아무것도 쓰지 않는다.
-  const RANGE_FROM_CODE = { inpB: "뒤소매 α 표 77–104" };
+  const RANGE_FROM_CODE = { inpB: "range-alpha-table" };   // ko «뒤소매 α 표 77–104»
   function addRangeHints() {
     document.querySelectorAll(".inspector .row input[type=number], .inspector .row input[type=range]").forEach(inp => {
       const lab = inp.parentElement && inp.parentElement.querySelector(":scope > label");
       if (!lab || lab.querySelector(".ax-range")) return;
-      let t = RANGE_FROM_CODE[inp.id] || null;
-      if (!t && inp.hasAttribute("min") && inp.hasAttribute("max")) {
+      let m = RANGE_FROM_CODE[inp.id] ? i18n.msg("note.inspector-insights." + RANGE_FROM_CODE[inp.id]) : null;
+      if (!m && inp.hasAttribute("min") && inp.hasAttribute("max")) {
         const fmt = v => String(v).replace("-", "−");
-        t = "입력 범위 " + fmt(inp.getAttribute("min")) + " ~ " + fmt(inp.getAttribute("max"));
+        m = i18n.msg("note.inspector-insights.range", { min: fmt(inp.getAttribute("min")), max: fmt(inp.getAttribute("max")) });   // ko «입력 범위 a ~ b»
       }
-      if (!t) return;
-      const sp = document.createElement("span"); sp.className = "ax-range"; sp.textContent = t;
+      if (!m) return;
+      // 라벨 글자가 data-i18n 이면 그 글자만 안쪽 span 으로 옮긴다 — 범위 span 을 붙인 뒤에도 언어 전환이 라벨을 다시 쓰게(같은 키·같은 글자).
+      if (lab.hasAttribute("data-i18n")) {
+        const txt = document.createElement("span");
+        txt.setAttribute("data-i18n", lab.getAttribute("data-i18n"));
+        txt.textContent = lab.textContent;
+        lab.removeAttribute("data-i18n");
+        lab.textContent = "";
+        lab.appendChild(txt);
+      }
+      const sp = document.createElement("span"); sp.className = "ax-range";
+      i18n.show(sp, m);
       lab.appendChild(sp);
     });
   }
@@ -153,5 +168,6 @@
   if (window.MutationObserver) new MutationObserver(schedule).observe(document.documentElement, { attributes: true, attributeFilter: ["data-workspace-stage"] });
   document.addEventListener("input", e => { if (e.target && /^inpSleeve/.test(e.target.id || "")) schedule(); });
   document.addEventListener("click", schedule, true);
+  if (window.i18n && i18n.onChange) i18n.onChange(schedule);   // 언어를 바꾸면 패널 글자를 다시 그린다(값은 그대로)
   schedule();
 })();

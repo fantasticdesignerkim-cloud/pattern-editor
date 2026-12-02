@@ -189,10 +189,10 @@
       if (busy) {
         file.open = false;
         sum.setAttribute("aria-disabled", "true");
-        sum.setAttribute("title", "작업을 종료한 뒤 사용할 수 있습니다");
+        sum.setAttribute("title", t("note.ui.file-menu-busy"));
       } else {
         sum.removeAttribute("aria-disabled");
-        sum.setAttribute("title", "파일");
+        sum.setAttribute("title", t("header.menu-file.summary-1"));
       }
     }
 

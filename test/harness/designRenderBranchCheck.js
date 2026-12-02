@@ -9,6 +9,7 @@
 //
 //   node test/harness/designRenderBranchCheck.js
 // ══════════════════════════════════════════════
+require("./i18nT").patchVm();   // render.js 의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(다른 i18n 하네스와 같은 장치)
 const vm = require("vm");
 const fs = require("fs");
 const path = require("path");

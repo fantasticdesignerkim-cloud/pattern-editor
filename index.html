@@ -19,7 +19,7 @@
     <span class="app-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M5 19c3-1 4.5-13 8-13 2.6 0 3.4 4.6 6 5"/></svg></span>
     <span class="brand">DOROBO</span>
     <!-- 앱 버전 단일 원천: 배포할 때 이 번호만 올린다 (docs/STATUS.md § 앱 버전 표시) -->
-    <span class="brand-ver" id="appVersion" title="지금 이 화면에 불러온 앱 버전입니다. 다른 컴퓨터에서 이 번호가 같으면 같은 판입니다." aria-label="앱 버전 2026.12.02.4" data-i18n-attr="title:header.main.app-version.title">v2026.12.02.4</span>
+    <span class="brand-ver" id="appVersion" title="지금 이 화면에 불러온 앱 버전입니다. 다른 컴퓨터에서 이 번호가 같으면 같은 판입니다." aria-label="앱 버전 2026.12.02.5" data-i18n-attr="title:header.main.app-version.title">v2026.12.02.5</span>
     <span class="brand-sub" data-i18n="header.main.span-1">문화식 원형</span>
   </div>
 
@@ -100,7 +100,7 @@
              실제 textContent="취소" 는 busy 판정 계약이라 그대로 둔다. -->
         <button class="tool tool-dart" id="btnDartMove" data-tool="dart" onclick="toggleDartMove()" aria-pressed="false" aria-label="다트 이동 시작" title="다트 이동 시작" data-i18n="canvas.main.btn-dart-move" data-i18n-attr="title:canvas.main.btn-dart-move.title;aria-label:canvas.main.btn-dart-move.title">다트이동 시작</button>
         <button type="button" class="tool" data-tool="curves" aria-pressed="false" aria-label="곡선 편집" title="곡선 편집" data-i18n-attr="title:canvas.main.button-4.title;aria-label:canvas.main.button-4.title">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><title>곡선 편집</title><path d="M3 18c4 0 6-12 10-12s5 6 8 6"/><circle cx="3" cy="18" r="1.5"/><circle cx="21" cy="12" r="1.5"/></svg>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><title data-i18n="canvas.main.button-4.title">곡선 편집</title><path d="M3 18c4 0 6-12 10-12s5 6 8 6"/><circle cx="3" cy="18" r="1.5"/><circle cx="21" cy="12" r="1.5"/></svg>
         </button>
       </div>
     </div>
@@ -766,13 +766,14 @@
 
 <!-- JS 파일 순서 중요: 의존성 순서대로 로드 -->
 <!-- 다국어 틀(1단계): 한국어 사전은 늘 · en/ja 는 i18n.js 가 고른 언어만 끼워 넣는다 -->
-<script src="js/locales/ko.js?v=2026120201"></script>
-<script src="js/i18n.js?v=2026120204"></script>
+<script src="js/locales/ko.js?v=2026120205"></script>
+<script src="js/i18n.js?v=2026120205"></script>
 <script src="js/state.js?v=2026070731"></script>
 <script src="js/layer.js?v=2026070731"></script>
 <script src="js/draft.js?v=2026091910"></script>
 <script src="js/handles.js?v=2026120101"></script>
-<script src="js/render.js?v=2026112901"></script>
+<script src="js/draftI18n.js?v=2026120205"></script>
+<script src="js/render.js?v=2026120205"></script>
 <script src="js/sleeve.js?v=2026080911"></script>
 <script src="js/storage.js?v=2026120102"></script>
 <script>const DEBUG_DART_MOVE = false;</script>
@@ -782,7 +783,7 @@
 <!-- 테스트 전용 read-only 곡선 fixture. 서비스 시작 전 이 줄과 js/testSeed.js 를 삭제한다.
      storage.js 이후(자동 복원·전역 함수 정의 뒤)·init.js 이전(generatePattern 전) 배치. -->
 <script src="js/testSeed.js?v=2026072306"></script>
-<script src="js/dartMove.js?v=2026120101"></script>
+<script src="js/dartMove.js?v=2026120205"></script>
 <!-- 블록마스터(원형) 데이터 캡처 1단계: captureBlockSnapshot() 만 공개. -->
 <script src="js/blockMaster.js?v=2026092501"></script>
 <!-- 원형 완료 수명주기(세션 메모리): window.blockWorkflow. UI 는 아직 연결하지 않는다. -->
@@ -908,11 +909,11 @@
 <script src="js/init.js?v=2026111105"></script>
 <!-- UI 노출 상태 중앙화 (stage/tool). 기능 함수는 호출하지 않는다. -->
 <script src="js/projectFile.js?v=2026120101"></script>
-<script src="js/ui.js?v=2026120202"></script>
+<script src="js/ui.js?v=2026120205"></script>
 <!-- 라이트 테마 크롬(UI 전용): 확대 알약 · 폰 하단 시트 · 화면 모드. 기존 전역 함수만 호출. -->
 <script src="js/appleChrome.js?v=2026111302"></script>
 <!-- 원형 이세 배지·계산 노트 · 원형/디자인 비교(읽기 전용 · UI 전용). -->
-<script src="js/inspectorInsights.js?v=2026120101"></script>
+<script src="js/inspectorInsights.js?v=2026120205"></script>
 <!-- 맞춤 길이 카드(읽기 전용 파생 표시 · UI 전용): 기존 측정 권위만 읽는다. -->
 <script src="js/seamMatch.js?v=2026120101"></script>
 <!-- 재단 준비 1단계(읽기 전용 파생 · UI 전용): designResult 권위만 읽는다. 저장 형식·stage 무변경. -->
