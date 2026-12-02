@@ -57,7 +57,7 @@
       if (!sm || !sm.ok || !r || !r.seam) { out.blockers.push(t("err.cut-print.preflight-12", { label: p.label })); return; }
       if (r.seamWhy) { out.blockers.push(t("err.cut-print.preflight-13", { label: p.label, seamWhy: r.seamWhy })); return; }
       shown++;
-      (sm.notches || []).filter(function (n) { return n.held; }).forEach(function (n) { out.attention.push(t("note.cut-print.check-notch-held", { label: p.label, name: n.name, cm: n.heldDevCm, deg: n.heldDevDeg })); });
+      (sm.notches || []).filter(function (n) { return n.held; }).forEach(function (n) { out.attention.push(t("note.cut-print.check-notch-" + (n.heldNarrow ? "narrow" : "held"), { label: p.label, name: n.name, cm: n.heldDevCm, deg: n.heldDevDeg, why: n.heldWhy })); });   // 보류 사유가 둘: 시접 3mm 이하(heldNarrow) · 다트 입구 정리(편차 cm·°)
       if (r.halfWhy) out.warnings.push(t("note.cut-print.check-back-half", { label: p.label, why: r.halfWhy }));
       if (r.foldWhy) out.warnings.push(t("note.cut-print.check-fold-half", { label: p.label, why: r.foldWhy }));
       if (r.buttonholeWhy) out.warnings.push(t("note.cut-print.check-hole-side", { why: r.buttonholeWhy }));
@@ -341,27 +341,38 @@
     document.body.appendChild(root);
     return root;
   }
+  // 화면 글자만 지금 언어로(3-5 · 2026-12-02): 조각 이름 등 모델의 한국어 값은 cutPrep.uiText 로, cutDxf 의 안내 글자(그 모듈은 t() 를 안 쓴다 · §6)는 아래 틀로 옮긴다.
+  //   인쇄 HTML(build) · DXF 바이트는 이 함수를 쓰지 않는다 — 기존 인쇄물 언어 계약 그대로.
+  function uiT(s) { var C = W().cutPrep; return C && C.uiText ? C.uiText(s) : s; }
+  function dxfText(s) {
+    if (typeof s !== "string") return s;
+    var m = /^«(.+)» (수량 미정 — Quantity 항목을 넣지 않았습니다|식서 보류 — 식서선\(레이어 7\)을 넣지 않았습니다\(임시 기본 방향을 확정된 것처럼 내보내지 않음\)|식서 없음 — 식서선\(레이어 7\)이 없습니다)$/.exec(s);
+    if (m) return t(m[2].indexOf("수량") === 0 ? "cut.print.dxf-note-qty" : m[2].indexOf("식서 보류") === 0 ? "cut.print.dxf-note-grain-held" : "cut.print.dxf-note-grain-none", { label: uiT(m[1]) });
+    var X = { "사전 점검 모듈을 불러오지 못했습니다": "cut.print.dxf-no-preflight", "내보낼 조각이 없습니다": "cut.print.dxf-no-pieces", "이 브라우저에서는 파일을 저장할 수 없습니다": "cut.print.dxf-no-save" };
+    return X[s] ? t(X[s]) : uiT(s);
+  }
+  function headHtml() { return "<b>" + esc(t("cut.print.title")) + "</b><button type=\"button\" class=\"btn\" data-cp=\"close\">" + esc(t("cut.print.close")) + "</button>"; }
   function panel() {
     var p = $("cutPrintPanel"); if (p) return p;
     var host = $("cutView"); if (!host) return null;
-    p = document.createElement("div"); p.id = "cutPrintPanel"; p.className = "cut-print"; p.hidden = true; p.setAttribute("role", "dialog"); p.setAttribute("aria-modal", "true"); p.setAttribute("aria-label", "실물 크기 인쇄");
-    p.innerHTML = "<div class=\"cut-print-card\"><div class=\"cut-print-head\"><b>실물 크기 인쇄 · A4 이어 붙이기</b><button type=\"button\" class=\"btn\" data-cp=\"close\">닫기</button></div><div class=\"cut-print-body\" id=\"cutPrintBody\"></div></div>";
+    p = document.createElement("div"); p.id = "cutPrintPanel"; p.className = "cut-print"; p.hidden = true; p.setAttribute("role", "dialog"); p.setAttribute("aria-modal", "true"); p.setAttribute("aria-label", globalThis.t("cut.print.aria"));
+    p.innerHTML = "<div class=\"cut-print-card\"><div class=\"cut-print-head\">" + headHtml() + "</div><div class=\"cut-print-body\" id=\"cutPrintBody\"></div></div>";
     host.appendChild(p);
     p.addEventListener("click", function (e) {
       var t = e.target.closest ? e.target.closest("[data-cp]") : null; if (!t || t.disabled) { if (e.target === p) closePanel(); return; }
       var k = t.getAttribute("data-cp");
       if (k === "close") closePanel();
-      else if (k === "reset") { ui.opts = { marginMm: DEF.marginMm, overlapMm: DEF.overlapMm }; ui.msg = "여백·겹침 = 기본값"; renderPanel(); }
+      else if (k === "reset") { ui.opts = { marginMm: DEF.marginMm, overlapMm: DEF.overlapMm }; ui.msg = globalThis.t("cut.print.reset-msg"); renderPanel(); }
       else if (k === "print") doPrint();
       else if ((k === "dxf" || k === "dxf-aama") && W().cutDxf) { var now = new Date(), pad = function (v) { return (v < 10 ? "0" : "") + v; };
         var r = W().cutDxf.download(null, { version: versionNow(), createdAt: now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate()) + " " + pad(now.getHours()) + ":" + pad(now.getMinutes()) }, k === "dxf-aama" ? { format: "aama" } : null);
-        ui.msg = r.ok ? "DXF 파일 내려받기를 시작했습니다 — " + r.fileName + " (브라우저의 다운로드 폴더)" + (r.notes && r.notes.length ? " · " + r.notes.join(" · ") : "") : "DXF 저장 안 함: " + r.reason; renderPanel(); }
+        ui.msg = r.ok ? globalThis.t("cut.print.dxf-started", { file: r.fileName }) + (r.notes && r.notes.length ? " · " + r.notes.map(dxfText).join(" · ") : "") : globalThis.t("cut.print.dxf-not-saved", { reason: dxfText(r.reason) }); renderPanel(); }
     });
     p.addEventListener("change", function (e) {
       var t = e.target; if (!t.matches || !t.matches("input[data-cp-opt]")) return;
       var k = t.getAttribute("data-cp-opt"), v = t.value.trim() === "" ? NaN : Number(t.value), next = { marginMm: ui.opts.marginMm, overlapMm: ui.opts.overlapMm }; next[k] = v;
       var ck = optsOf(next);
-      if (ck.ok) { ui.opts = { marginMm: ck.marginMm, overlapMm: ck.overlapMm }; ui.msg = ""; } else ui.msg = "안 바뀜: " + ck.reason;
+      if (ck.ok) { ui.opts = { marginMm: ck.marginMm, overlapMm: ck.overlapMm }; ui.msg = ""; } else ui.msg = globalThis.t("cut.print.not-changed", { reason: ck.reason });
       renderPanel();
     });
     return p;
@@ -370,44 +381,50 @@
     var body = $("cutPrintBody"); if (!body) return;
     var b = build(null, ui.opts, { version: versionNow() }), o = [], pre = b.pre || { blockers: b.blockers || [], rows: [], attention: [], warnings: [] };
     ui.last = b.ok ? { pages: b.tiles.length, cols: b.cols, rows: b.rows, blank: b.blank, resultHash: b.resultHash } : null;
-    var QK = { user: "직접 지정", "default": "기본값", none: "미정" }, GK = { user: "직접 지정", "default": "교재 기본", held: "보류", none: "미정", unfit: "표시 못함" };
+    var QK = { user: globalThis.t("cut.print.q-user"), "default": globalThis.t("cut.print.q-default"), none: globalThis.t("cut.print.q-none") }, GK = { user: globalThis.t("cut.print.q-user"), "default": globalThis.t("cut.print.g-default"), held: globalThis.t("cut.print.g-held"), none: globalThis.t("cut.print.q-none"), unfit: globalThis.t("cut.print.g-unfit") };
     if (!b.ok) {
-      o.push("<div class=\"cut-print-block\" role=\"alert\"><b>지금은 인쇄·DXF 저장을 할 수 없습니다</b> — 아래 문제를 먼저 풀어야 합니다(미완성 패턴을 완성본처럼 내보내지 않습니다).<ul>" + (pre.blockers || []).map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + "</ul></div>");
+      o.push("<div class=\"cut-print-block\" role=\"alert\"><b>" + esc(globalThis.t("cut.print.blocked")) + "</b>" + esc(globalThis.t("cut.print.blocked-tail")) + "<ul>" + (pre.blockers || []).map(function (s) { return "<li>" + esc(uiT(s)) + "</li>"; }).join("") + "</ul></div>");
     } else {
-      o.push("<div class=\"cut-print-sum\">전체 " + fmt(b.sheet.wCm) + " × " + fmt(b.sheet.hCm) + " cm · A4 세로 <b>" + b.tiles.length + "장</b> + 안내 1장 (세로 " + b.rows + "행 × 가로 " + b.cols + "열 · 빈 칸 " + b.blank + "장 제외) · 실물 크기 1:1 · 한 장 = 안내 띠 " + b.opts.bandMm + "mm + 패턴 영역 " + n4(b.opts.winWmm) + " × " + n4(b.opts.winHmm) + "mm</div>");
+      o.push("<div class=\"cut-print-sum\">" + richT("cut.print.sum", { w: fmt(b.sheet.wCm), h: fmt(b.sheet.hCm), n: b.tiles.length, rows: b.rows, cols: b.cols, blank: b.blank, band: b.opts.bandMm, ww: n4(b.opts.winWmm), wh: n4(b.opts.winHmm) }) + "</div>");
     }
-    o.push("<div class=\"cut-print-opts\"><label>프린터 여백 <input type=\"number\" inputmode=\"decimal\" min=\"" + LIM.marginMin + "\" max=\"" + LIM.marginMax + "\" step=\"1\" data-cp-opt=\"marginMm\" value=\"" + ui.opts.marginMm + "\"> mm</label><label>겹침 <input type=\"number\" inputmode=\"decimal\" min=\"" + LIM.overlapMin + "\" max=\"" + LIM.overlapMax + "\" step=\"1\" data-cp-opt=\"overlapMm\" value=\"" + ui.opts.overlapMm + "\"> mm</label><button type=\"button\" class=\"btn\" data-cp=\"reset\">기본값(10 · 10)</button></div>");
+    o.push("<div class=\"cut-print-opts\"><label>" + esc(globalThis.t("cut.print.margin")) + " <input type=\"number\" inputmode=\"decimal\" min=\"" + LIM.marginMin + "\" max=\"" + LIM.marginMax + "\" step=\"1\" data-cp-opt=\"marginMm\" value=\"" + ui.opts.marginMm + "\"> mm</label><label>" + esc(globalThis.t("cut.print.overlap")) + " <input type=\"number\" inputmode=\"decimal\" min=\"" + LIM.overlapMin + "\" max=\"" + LIM.overlapMax + "\" step=\"1\" data-cp-opt=\"overlapMm\" value=\"" + ui.opts.overlapMm + "\"> mm</label><button type=\"button\" class=\"btn\" data-cp=\"reset\">" + esc(globalThis.t("cut.print.reset")) + "</button></div>");
     if (ui.msg) o.push("<div class=\"cut-print-msg\" aria-live=\"polite\">" + esc(ui.msg) + "</div>");
     if (pre.rows && pre.rows.length) {
-      o.push("<div class=\"cut-print-h\">사전 점검 — 수량·식서가 기본값인지 직접 정한 값인지</div><table class=\"cut-print-table\"><tr><th>조각</th><th>수량</th><th>식서</th></tr>");
+      o.push("<div class=\"cut-print-h\">" + esc(globalThis.t("cut.print.pre-head")) + "</div><table class=\"cut-print-table\"><tr><th>" + esc(globalThis.t("cut.print.th-piece")) + "</th><th>" + esc(globalThis.t("cut.print.th-qty")) + "</th><th>" + esc(globalThis.t("cut.print.th-grain")) + "</th></tr>");
       pre.rows.forEach(function (r) {
-        o.push("<tr><td>" + esc(r.label) + (r.unfolded ? " <small>(골 펼친 한 장)</small>" : "") + "</td><td" + (r.qty.kind === "none" ? " class=\"is-warn\"" : "") + ">" + (r.qty.n == null ? "미정" : r.qty.n + "장 · " + QK[r.qty.kind]) + "</td><td" + (/held|none|unfit/.test(r.grain.kind) ? " class=\"is-warn\"" : "") + ">" + (r.grain.angleDeg == null ? "" : r.grain.angleDeg + "° · ") + (r.grain.kind === "default" && r.grain.basisKind === "app" ? "앱 기본" : GK[r.grain.kind]) + (r.grain.kind === "held" && r.grain.shown ? "(임시 기본을 점선으로)" : "") + "</td></tr>");
+        o.push("<tr><td>" + esc(uiT(r.label)) + (r.unfolded ? " <small>" + esc(globalThis.t("cut.print.fold-open")) + "</small>" : "") + "</td><td" + (r.qty.kind === "none" ? " class=\"is-warn\"" : "") + ">" + (r.qty.n == null ? globalThis.t("cut.print.q-none") : globalThis.t("cut.print.qty-n", { n: r.qty.n, kind: QK[r.qty.kind] })) + "</td><td" + (/held|none|unfit/.test(r.grain.kind) ? " class=\"is-warn\"" : "") + ">" + (r.grain.angleDeg == null ? "" : r.grain.angleDeg + "° · ") + (r.grain.kind === "default" && r.grain.basisKind === "app" ? globalThis.t("cut.print.g-app") : GK[r.grain.kind]) + (r.grain.kind === "held" && r.grain.shown ? globalThis.t("cut.print.temp-dashed") : "") + "</td></tr>");
       });
       o.push("</table>");
     }
     var notes = (pre.attention || []).concat(pre.warnings || []);
-    if (notes.length) o.push("<div class=\"cut-print-h is-warn\">확인할 것(인쇄는 됩니다 · 종이에도 그대로 적힙니다)</div><ul class=\"cut-print-notes\">" + notes.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + "</ul>");
-    o.push("<div class=\"cut-print-h\">인쇄 방법</div><ol class=\"cut-print-how\"><li>«인쇄 창 열기»를 누르면 <b>이 기기의 인쇄 창</b>이 열립니다. 파일을 바로 내려받는 것이 아닙니다.</li>" +
-      "<li>PDF 로 남기려면 인쇄 창에서 직접 고릅니다 — Mac Chrome: 대상 «PDF로 저장» · Mac Safari: 인쇄 창 아래 «PDF» → «PDF로 저장» · iPhone/iPad: 인쇄 미리보기를 두 손가락으로 벌린 뒤 공유 → «파일에 저장».</li>" +
-      "<li>용지 <b>A4 세로</b> · 배율 <b>100%(실제 크기)</b> · «페이지에 맞춤/용지에 맞게»는 <b>끔</b> · 여백 «기본값» · <b>머리글·바닥글(Safari: «머리말 및 꼬리말 프린트») 끔</b>.</li>" +
-      "<li>인쇄 뒤 안내 쪽의 큰 <b>검척선</b>(가로·세로 100mm)을 자로 재어 확인합니다. 각 장 위쪽 띠에도 가로 10cm 검척선이 있습니다.</li></ol>" +
-      "<div class=\"cut-print-foot\">이 기기 안에서만 만들며 패턴을 밖으로 보내지 않습니다. 원본 도형·저장값은 바뀌지 않습니다.</div>");
-    o.push("<div class=\"cut-print-actions\"><button type=\"button\" class=\"btn action-primary\" data-cp=\"print\"" + (b.ok ? "" : " disabled aria-disabled=\"true\" title=\"" + esc((pre.blockers || [])[0] || "인쇄할 수 없음") + "\"") + ">인쇄 창 열기</button><button type=\"button\" class=\"btn\" data-cp=\"close\">닫기</button></div>");
-    if (W().cutDxf) o.push("<div class=\"cut-print-h\">DXF 파일(CAD 용)</div><div class=\"cut-print-foot\">같은 사전 점검을 통과한 재단 결과를 <b>파일로 내려받습니다</b>(인쇄 창과 별개 · 여백·겹침 값과 무관). 일반 DXF R12 · 단위 mm · 1:1 · 조각마다 재단선·완성선은 닫힌 선 · 레이어 CUT / FINISHED / FOLD / NOTCH / GRAIN / GRAIN_HELD / INTERNAL / TEXT. " +
-      "곡선은 0.01mm 이내 오차의 짧은 직선으로 나눕니다. AAMA/ASTM 규격 파일이 아니며, 특정 CAD 에서 열리는지는 아직 확인하지 않았습니다. 원형 탭의 «DXF 다운로드»(원형 도안)와는 다른 파일입니다.</div>" +
-      "<div class=\"cut-print-actions\"><button type=\"button\" class=\"btn\" data-cp=\"dxf\"" + (b.ok ? "" : " disabled aria-disabled=\"true\" title=\"" + esc((pre.blockers || [])[0] || "내보낼 수 없음") + "\"") + ">DXF 파일 저장</button><button type=\"button\" class=\"btn\" data-cp=\"dxf-aama\"" + (b.ok ? "" : " disabled aria-disabled=\"true\"") + ">DXF 저장(AAMA 구조)</button></div>" +
-      "<div class=\"cut-print-foot\">«AAMA 구조» = 어패럴 CAD 교환용 구조를 따른 파일(조각마다 블록 하나 · 숫자 레이어 1 재단선 / 2·3 점 / 4 너치 / 6 대칭선 / 7 식서 / 8 안쪽 선 / 14 봉제선 · Piece Name·Quantity·Units 글자). 규격 인증을 받은 것이 아니고 CLO 등에서 열리는지는 아직 확인하지 못했습니다. 식서 보류 조각은 식서선을 넣지 않습니다.</div>");
+    if (notes.length) o.push("<div class=\"cut-print-h is-warn\">" + esc(globalThis.t("cut.print.check-head")) + "</div><ul class=\"cut-print-notes\">" + notes.map(function (s) { return "<li>" + esc(uiT(s)) + "</li>"; }).join("") + "</ul>");
+    o.push("<div class=\"cut-print-h\">" + esc(globalThis.t("cut.print.how-head")) + "</div><ol class=\"cut-print-how\"><li>" + richT("cut.print.how-1") + "</li>" +
+      "<li>" + richT("cut.print.how-2") + "</li>" +
+      "<li>" + richT("cut.print.how-3") + "</li>" +
+      "<li>" + richT("cut.print.how-4") + "</li></ol>" +
+      "<div class=\"cut-print-foot\">" + esc(globalThis.t("cut.print.foot")) + "</div>");
+    o.push("<div class=\"cut-print-actions\"><button type=\"button\" class=\"btn action-primary\" data-cp=\"print\"" + (b.ok ? "" : " disabled aria-disabled=\"true\" title=\"" + esc(uiT((pre.blockers || [])[0]) || globalThis.t("cut.print.cannot-print")) + "\"") + ">" + esc(globalThis.t("cut.print.open-print")) + "</button><button type=\"button\" class=\"btn\" data-cp=\"close\">" + esc(globalThis.t("cut.print.close")) + "</button></div>");
+    if (W().cutDxf) o.push("<div class=\"cut-print-h\">" + esc(globalThis.t("cut.print.dxf-head")) + "</div><div class=\"cut-print-foot\">" + richT("cut.print.dxf-desc") + "</div>" +
+      "<div class=\"cut-print-actions\"><button type=\"button\" class=\"btn\" data-cp=\"dxf\"" + (b.ok ? "" : " disabled aria-disabled=\"true\" title=\"" + esc(uiT((pre.blockers || [])[0]) || globalThis.t("cut.print.cannot-export")) + "\"") + ">" + esc(globalThis.t("cut.print.dxf-save")) + "</button><button type=\"button\" class=\"btn\" data-cp=\"dxf-aama\"" + (b.ok ? "" : " disabled aria-disabled=\"true\"") + ">" + esc(globalThis.t("cut.print.dxf-aama")) + "</button></div>" +
+      "<div class=\"cut-print-foot\">" + esc(globalThis.t("cut.print.aama-desc")) + "</div>");
     body.innerHTML = o.join("");
   }
+  // <b> 만 허용하는 안내 문장: 사전 값의 <b>…</b> 를 표지로 바꿔 두고(사전 값에 HTML 태그 없음 · i18nKeysCheck §2) 글자를 escape 한 뒤 되돌린다
+  function richT(k, p) { return esc(t(k, p)).replace(/\[\[b\]\]/g, "<b>").replace(/\[\[\/b\]\]/g, "</b>"); }
+  if (W().i18n && W().i18n.onChange) W().i18n.onChange(function () {   // 언어를 바꾸면 열린 패널 머리·본문을 다시 쓴다(리스너는 패널 자체에 있어 안쪽 재생성 무관)
+    var p = $("cutPrintPanel"); if (!p) return; p.setAttribute("aria-label", t("cut.print.aria"));
+    var h = p.querySelector(".cut-print-head"); if (h) h.innerHTML = headHtml();
+    if (!p.hidden) { ui.msg = ""; renderPanel(); }
+  });
   function openPanel() { var p = panel(); if (!p) return false; ui.msg = ""; renderPanel(); p.hidden = false; return true; }
   function closePanel() { var p = $("cutPrintPanel"); if (p) p.hidden = true; ui.printing = false; ui.sawPrintMedia = false; unmount(); }
   function doPrint() {
     var now = new Date(), pad = function (v) { return (v < 10 ? "0" : "") + v; };
     var b = build(null, ui.opts, { version: versionNow(), createdAt: now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate()) + " " + pad(now.getHours()) + ":" + pad(now.getMinutes()) });
-    if (!b.ok) { ui.msg = "인쇄 안 함: " + b.reason; renderPanel(); return { ok: false, reason: b.reason }; }
+    if (!b.ok) { ui.msg = globalThis.t("cut.print.not-printed", { reason: uiT(b.reason) }); renderPanel(); return { ok: false, reason: b.reason }; }
     mount(b); ui.printing = true; ui.sawPrintMedia = false;   // 새 인쇄마다 지금 사전 점검으로 새로 만든 내용
-    ui.msg = "인쇄 창을 열었습니다 — 대상·배율(100%)을 확인하세요"; renderPanel();
-    try { W().print(); } catch (e) { endPrint(); ui.msg = "이 브라우저에서 인쇄 창을 열지 못했습니다"; renderPanel(); return { ok: false, reason: "print-failed" }; }
+    ui.msg = globalThis.t("cut.print.opened"); renderPanel();
+    try { W().print(); } catch (e) { endPrint(); ui.msg = globalThis.t("cut.print.open-failed"); renderPanel(); return { ok: false, reason: "print-failed" }; }
     return { ok: true, pages: b.tiles.length };
   }
   function bind() {

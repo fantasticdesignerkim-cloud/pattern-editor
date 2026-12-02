@@ -10,6 +10,8 @@
 "use strict";
 require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 const vm = require("vm"), fs = require("fs"), path = require("path");
+// 3-5(2026-12-02): 재단 화면 문구가 사전 키로 옮겨졌다 — 문구 검사는 소스 + ko 사전 값으로 본다
+const KO_TXT = (() => { const w = {}; new Function("window", fs.readFileSync(path.join(__dirname, "..", "..", "js", "locales", "ko.js"), "utf8"))(w); return "\n" + Object.values(w.DOROBO_LOCALES.ko).join("\n"); })();
 const V = require("./versionHelper");
 let PASS = 0, FAIL = 0; const fails = [];
 function ok(c, n) { if (c) PASS++; else { FAIL++; fails.push(n); } }
@@ -361,8 +363,8 @@ const verts = e => e.verts.map(v => ({ x: Number(v.f["10"][0]), y: Number(v.f["2
       }
     }
     const SRCC = fs.readFileSync(path.join(ROOT, "js", "cutPrep.js"), "utf8"), UI = fs.readFileSync(path.join(ROOT, "js", "ui.js"), "utf8"), CSS = fs.readFileSync(path.join(ROOT, "css", "apple.css"), "utf8");
-    ok(/>＋ 너치 추가</.test(SRCC) && /insertBefore\(ne, ni\)/.test(SRCC) && /cut-notch-new/.test(SRCC) && /#cutCv \.cut-notch-new\{/.test(CSS), "9: 카드 «＋ 너치 추가» 위로 · 새 너치 강조");
-    ok(["err.cut-prep.narrow-why-1", "err.cut-prep.narrow-why-2"].every(k => SRCC.indexOf(k) >= 0 && /3mm 이하라 너치를 넣지 않습니다/.test(require("./i18nT").t(k))) && /너치 추가·위치 지정이 막힙니다/.test(SRCC), "9: 골선/시접 0 포함 3mm 이하 안내(2026-11-28 master — 추가·위치 지정 막힘)");
+    ok(/"cut\.ui\.notch-add"\) \+ "<\/button>/.test(SRCC) && /＋ 너치 추가/.test(KO_TXT) && /insertBefore\(ne, ni\)/.test(SRCC) && /cut-notch-new/.test(SRCC) && /#cutCv \.cut-notch-new\{/.test(CSS), "9: 카드 «＋ 너치 추가» 위로 · 새 너치 강조");
+    ok(["err.cut-prep.narrow-why-1", "err.cut-prep.narrow-why-2"].every(k => SRCC.indexOf(k) >= 0 && /3mm 이하라 너치를 넣지 않습니다/.test(require("./i18nT").t(k))) && /너치 추가·위치 지정이 막힙니다/.test(SRCC + KO_TXT), "9: 골선/시접 0 포함 3mm 이하 안내(2026-11-28 master — 추가·위치 지정 막힘)");
     ok(/if \(sleeveApplyRoute\(project\) === "preset"\) \{ onApplySleevePreset\(\); return; \}/.test(UI) && /return selectedSleeveFamilyId\(\) !== SLEEVE_BASE \? "preset" : "base"/.test(UI), "9: 라인 선택 중 «소매 적용» = 그 라인 적용");
   }
 })();

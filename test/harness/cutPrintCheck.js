@@ -212,6 +212,22 @@ if (!process.env.I18N_MARK) {
   ok(PR(S).buildHtml(P, null, META).html === B.html, "2b: 시험 뒤 원래 상태(같은 인쇄)");
 }
 
+// ══ §2c 시접 3mm 이하로 보류된 사용자 너치(2026-12-03 재현): «확인할 것» = 실제 보류 사유 — 다트 입구 문구·undefined 없음 ══
+{
+  const keepN = J(P.working.cutNotches === undefined ? null : P.working.cutNotches), keepS = J(P.working.cutSpec === undefined ? null : P.working.cutSpec);
+  const a = S.CUT.addNotch("front", "side-seam", 10, P), w = S.CUT.setEdge("front", "side-seam", { widthCm: 0.3 }, P);
+  const pre = PR(S).preflight(P), b = PR(S).build(P, null, META), h = PR(S).buildHtml(P, null, META);
+  const nl = pre.attention.filter(x => /맞춤 «[^»]+» 보류/.test(x));
+  ok(a.ok && w.ok && pre.ok && b.ok && nl.length === 1 && /보류 — 시접 3mm — 3mm 이하라 너치를 넣지 않습니다/.test(nl[0]) && !/다트 입구|undefined|NaN/.test(nl[0]) && /인쇄·DXF 에서 뺍니다/.test(nl[0]),
+    "2c: 시접 0.3cm 변의 사용자 너치 보류 = 알림 1건 · 사유 «시접 3mm — 3mm 이하…» · 다트 입구 문구·undefined 없음 — " + (nl[0] || "(없음)"));
+  ok(h.ok && h.html.indexOf(nl[0].replace(/«/g, "«")) > 0 && !/undefined/.test(h.html) && (b.sheetSvg.match(/class="cp-notch"/g) || []).length === (B.sheetSvg ? (B.sheetSvg.match(/class="cp-notch"/g) || []).length : -1),
+    "2c: 인쇄물 «확인할 것»에도 같은 사유 · undefined 없음 · 보류 너치는 종이에 안 그림(너치 수 = 기본 인쇄와 같음)");
+  const LS = ["en", "ja"].map(lg => fs.readFileSync(path.join(ROOT, "js/locales/" + lg + ".js"), "utf8"));
+  ok(LS.every(tx => { const m = /"note\.cut-print\.check-notch-narrow": "([^"]*)"/.exec(tx); return m && /\{why\}/.test(m[1]) && !/\{cm\}|\{deg\}|dart|ダーツ/i.test(m[1]); }), "2c: en/ja 문구도 {why} 만 쓰고 다트·편차 자리 없음");
+  const n0 = JSON.parse(keepN), s0 = JSON.parse(keepS); if (n0 === null) delete P.working.cutNotches; else P.working.cutNotches = n0; if (s0 === null) delete P.working.cutSpec; else P.working.cutSpec = s0;
+  ok(PR(S).buildHtml(P, null, META).html === B.html, "2c: 시험 뒤 원래 상태(같은 인쇄)");
+}
+
 // ══ §3 1:1 치수 · 타일 · 누락 없음 · 복제 없음 ══
 {
   const T = tilesOf(B.body), o = B.opts;
@@ -311,7 +327,7 @@ if (!process.env.I18N_MARK) {
 
 // ══ §7 화면 · 문구 ══
 {
-  const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8"), SRC0 = fs.readFileSync(path.join(ROOT, "js", "cutPrint.js"), "utf8"), css = fs.readFileSync(path.join(ROOT, "css", "apple.css"), "utf8");
+  const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8"), SRC0 = fs.readFileSync(path.join(ROOT, "js", "cutPrint.js"), "utf8") + "\n" + fs.readFileSync(path.join(ROOT, "js", "locales", "ko.js"), "utf8"), css = fs.readFileSync(path.join(ROOT, "css", "apple.css"), "utf8");
   ok(/id="btnCutPrint"[^>]*>인쇄·DXF</.test(html) && V.isToken(V.assetToken(html, "js/cutPrint.js")) && html.indexOf("js/cutPrint.js") > html.indexOf("js/cutPrep.js"), "7: 재단 화면에 «실물 인쇄» 단추 · cutPrint.js 는 cutPrep.js 다음에 불러옴");
   ok(!/PDF ?다운로드|PDF ?내려받기|PDF 저장 단추/.test(SRC0 + html) && /인쇄 창 열기/.test(SRC0) && /파일을 바로 내려받는 것이 아닙니다/.test(SRC0) && /PDF로 저장/.test(SRC0) && /100%\(실제 크기\)/.test(SRC0), "7: «PDF 다운로드»라고 쓰지 않음 · «인쇄 창 열기» + 시스템 인쇄 창에서 «PDF로 저장» 동선 안내");
   ok(/disabled aria-disabled=\\"true\\" title=/.test(SRC0) && /지금은 인쇄·DXF 저장을 할 수 없습니다/.test(SRC0) && /@media screen\{#cutPrintRoot\{display:none!important\}\}/.test(SRC0) && /body>\*:not\(#cutPrintRoot\)\{display:none!important\}/.test(SRC0), "7: 막힌 상태 = 단추 disabled + 이유 · 인쇄 내용은 화면에는 숨기고 인쇄할 때만 보임");

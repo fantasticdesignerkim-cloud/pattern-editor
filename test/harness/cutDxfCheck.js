@@ -338,7 +338,7 @@ const BN = pid => PN0(EX.m, pid).replace(/[^A-Za-z0-9]+/g, "_").toUpperCase() + 
 
 // ══ §5 화면 · 옛 원형 DXF 동선 보존 ══
 {
-  const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8"), st = fs.readFileSync(path.join(ROOT, "js", "storage.js"), "utf8"), pr = fs.readFileSync(path.join(ROOT, "js", "cutPrint.js"), "utf8");
+  const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8"), st = fs.readFileSync(path.join(ROOT, "js", "storage.js"), "utf8"), pr = fs.readFileSync(path.join(ROOT, "js", "cutPrint.js"), "utf8") + "\n" + fs.readFileSync(path.join(ROOT, "js", "locales", "ko.js"), "utf8");   // 3-5(2026-12-02): 패널 문구는 사전 키 — 소스(키·단추 속성) + ko 값으로 본다
   ok(V.isToken(V.assetToken(html, "js/cutDxf.js")) && html.indexOf("js/cutDxf.js") > html.indexOf("js/cutPrint.js") && /id="btnCutPrint"[^>]*>인쇄·DXF</.test(html), "5: cutDxf.js 는 cutPrint.js 뒤에 로드 · 재단 화면 단추 «인쇄·DXF»");
   ok(/onclick="exportDXF\(\)"[^>]*>DXF 다운로드</.test(html) && /function exportDXF\(\)\{/.test(st) && !/cutDxf/.test(st), "5: 원형 단계의 «DXF 다운로드»(exportDXF) 동선은 그대로 — 재단 DXF 와 별개");
   ok(/data-cp=\\"dxf\\"/.test(pr) && /DXF 파일 저장/.test(pr) && /AAMA\/ASTM 규격 파일이 아니며/.test(pr) && /아직 확인하지 않았습니다/.test(pr) && /disabled aria-disabled/.test(pr), "5: 사전 점검 창에 «DXF 파일 저장» · 규격·호환을 과장하지 않는 문구 · 막히면 disabled");
@@ -392,7 +392,7 @@ const BN = pid => PN0(EX.m, pid).replace(/[^A-Za-z0-9]+/g, "_").toUpperCase() + 
   const S7 = makeSession(), P7 = start(S7), a7 = DX(S7).build(P7, META, { format: "aama" });
   ok(!a7.ok && !a7.dxf && J(a7.blockers) === J(S7.W.cutPrint.preflight(P7).blockers), "6: 완료 전 = AAMA 구조 파일도 없음 · 같은 사전 점검 목록");
   ok(DX(S).build(P, META, { format: "generic" }).dxf === B.dxf && DX(S).build(P, META).dxf === B.dxf && DX(S).build(P, META, { format: "aama" }).dxf === A.dxf && hashes(P) === H0 && graph(S) === G0 && J(P.working) === W0, "6: 일반 DXF 는 그대로(형식을 주지 않으면 일반) · AAMA 구조도 같은 입력 = 같은 파일 · 원본·hash·저장 불변");
-  const pr6 = fs.readFileSync(path.join(ROOT, "js", "cutPrint.js"), "utf8");
+  const pr6 = fs.readFileSync(path.join(ROOT, "js", "cutPrint.js"), "utf8") + "\n" + fs.readFileSync(path.join(ROOT, "js", "locales", "ko.js"), "utf8");   // 3-5: 패널 문구 = 사전 키
   ok(/data-cp=\\"dxf-aama\\"/.test(pr6) && /DXF 저장\(AAMA 구조\)/.test(pr6) && /규격 인증을 받은 것이 아니고/.test(pr6) && /아직 확인하지 못했습니다/.test(pr6), "6: 화면 = «DXF 저장(AAMA 구조)» 단추 · 인증·호환을 주장하지 않는 문구");
   if (process.env.CUTDXF_OUT) fs.writeFileSync(path.join(process.env.CUTDXF_OUT, A.fileName), A.dxf);
 }

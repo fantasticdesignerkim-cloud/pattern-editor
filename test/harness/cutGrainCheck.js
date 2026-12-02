@@ -9,6 +9,9 @@
 "use strict";
 require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 const vm = require("vm"), fs = require("fs"), path = require("path");
+// 3-5(2026-12-02): 재단 화면 문구가 사전 키로 옮겨졌다 — 소스의 t("키") 옆에 ko 값을 붙여 기존 문구 검사를 그대로 쓴다
+const KO_D = (() => { const w = {}; new Function("window", fs.readFileSync(path.join(__dirname, "..", "..", "js", "locales", "ko.js"), "utf8"))(w); return w.DOROBO_LOCALES.ko; })();
+const withKo = s => String(s).replace(/(?:globalThis\.)?t\("([a-z0-9.\-]+)"/g, (m, k) => m + " /*" + (KO_D[k] || "") + "*/");
 let PASS = 0, FAIL = 0; const fails = [];
 function ok(c, n) { if (c) PASS++; else { FAIL++; fails.push(n); } }
 process.on("uncaughtException", e => { console.log("cutGrainCheck: 예외 — " + (e && e.stack || e).toString().split("\n").slice(0, 3).join(" | ")); fails.slice(0, 20).forEach(f => console.log("  ✗ " + f)); process.exit(1); });
@@ -261,7 +264,7 @@ const lineOK = (g, poly, minClear) => { let okk = true, mc = Infinity; for (let 
   // 기본 방향이 없는 조각의 보류: 자리만 저장돼 있으면 다시 쓰기 거부 문구
   ok(M.G.pieces.back.angleDeg === 80 && !M.G.pieces["collar-body"].held && M.G.pieces["collar-body"].angleDeg === 0 && !M.G.pieces["collar-body"].tempDefault, "5: 설정이 없는 조각 = 기본 방향 그대로(임시 표지 없음)");
   const SRC5 = fs.readFileSync(path.join(ROOT, "js", "cutPrep.js"), "utf8"), CSS5 = fs.readFileSync(path.join(ROOT, "css", "apple.css"), "utf8");
-  ok(/data-grain-relink/.test(SRC5) && /임시 기본 방향/.test(SRC5) && /is-held/.test(SRC5) && /\.cut-grain\.is-held/.test(CSS5), "5: 화면 = 보류 이유 · 임시 기본 표지 · «이전 설정 다시 쓰기»·«기본값» 버튼 · 보류 화살표 구분 표시");
+  ok(/data-grain-relink/.test(SRC5) && /임시 기본 방향/.test(withKo(SRC5)) && /is-held/.test(SRC5) && /\.cut-grain\.is-held/.test(CSS5), "5: 화면 = 보류 이유 · 임시 기본 표지 · «이전 설정 다시 쓰기»·«기본값» 버튼 · 보류 화살표 구분 표시");
 }
 
 // ══ §6 각도 칸 빈칸·잘못된 값 = 설정 그대로(2026-11-17 야간 리뷰 · 재현: 빈칸 Tab/Enter 가 직접 지정 30° 와 보류 설정을 지웠다) ══
@@ -269,7 +272,7 @@ const lineOK = (g, poly, minClear) => { let okk = true, mc = Infinity; for (let 
   const src = fs.readFileSync(path.join(ROOT, "js", "cutPrep.js"), "utf8"), h = (src.match(/if \(t\.matches && t\.matches\("input\[data-grain-angle\]"\)\) \{[\s\S]*?grainAngle\(gpid, gv, t\); return; \}/) || [""])[0];
   ok(h && /t\.validity && t\.validity\.badInput\) \{ grainInputError\(t, gpid, globalThis\.t\("err\.cut-prep\.bind-view-1"\)\); return; \}/.test(h) && /graw === ""\) \{ grainInputError\(t, gpid, globalThis\.t\("err\.cut-prep\.bind-view-2"\)\); return; \}/.test(h) && /!Number\.isFinite\(gv\)\) \{ grainInputError/.test(h) && !/null/.test(h) && require("./i18nT").t("err.cut-prep.bind-view-1") === "숫자로 읽을 수 없습니다" && require("./i18nT").t("err.cut-prep.bind-view-2") === "각도 칸이 비어 있습니다",
     "6: 각도 칸 처리 = 빈칸·숫자 아님은 setGrain 을 부르지 않고 이유만(빈칸을 null(기본 복귀)로 넘기지 않음)");
-  const ge = (src.match(/function grainInputError\([\s\S]*?\n  \}\n/) || [""])[0];
+  const ge = withKo((src.match(/function grainInputError\([\s\S]*?\n  \}\n/) || [""])[0]);
   ok(ge && !/setGrain|reseam|cutGrain|delete /.test(ge) && /aria-invalid/.test(ge) && /«기본값»을 누르세요/.test(ge) && /보류해 둔 저장 설정은 그대로 남습니다/.test(ge) && /일반 DXF 는 GRAIN_HELD 레이어/.test(ge) && /AAMA DXF 는 식서선을 넣지 않습니다/.test(ge), "6: 이유 표시 함수 = 저장값·다시 그리기를 건드리지 않음(칸 글자 그대로 · 고쳐 쓸 수 있음) · 지금 쓰는 값 안내(보류 = 일반 DXF 임시 점선 GRAIN_HELD / AAMA 식서선 없음 구별) · 기본 복귀는 «기본값» 단추만");
   ok(/if \(!r\.ok && input\) return grainInputError\(input, pid, r\.reason\);/.test(src), "6: 범위 밖·안 들어가는 각도도 칸을 지우지 않고 이유만(저장값 그대로)");
   // 모델: 0° 는 유효 · 빈칸에 해당하는 값으로는 아무것도 바꾸지 않는다(칸 처리에서 막힘) · «기본값»(null)만 지움

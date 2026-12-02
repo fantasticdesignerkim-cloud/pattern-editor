@@ -94,13 +94,13 @@
   function canon(segs) { return JSON.stringify(segs.map(function (s) { return segPts(s).map(function (p) { return [r4(p.x), r4(p.y)]; }); })); }
 
   // 종이 위 검사: 유한 좌표 → 기존 폐곡선 검증(designCollar.validateClosedOutline: 연속·닫힘·자기교차·면적).
-  var CHECK_TEXT = { "empty": "외곽이 비어 있습니다", "not-closed": "외곽이 끊겨 있습니다(폐곡선 아님)", "self-intersection": "외곽이 스스로 교차합니다", "degenerate-area": "면적이 없습니다" };
+  var CHECK_TEXT = { "empty": function () { return globalThis.t("cut.model.check-empty"); }, "not-closed": function () { return globalThis.t("cut.model.check-not-closed"); }, "self-intersection": function () { return globalThis.t("cut.model.check-self"); }, "degenerate-area": function () { return globalThis.t("cut.model.check-area"); } };
   function paperCheck(segs) {
     if (!allFinite(segs)) return { ok: false, reason: t("err.cut-prep.paper-check-1") };
     var DC = W().designCollar;
     if (!DC || typeof DC.validateClosedOutline !== "function") return { ok: false, reason: t("err.cut-prep.paper-check-2") };
     var v = DC.validateClosedOutline(segs);
-    if (!v.ok) { var key = String(v.reason || "").split(":")[0]; return { ok: false, reason: CHECK_TEXT[key] || (t("err.cut-prep.paper-check-3", { reason: v.reason })) }; }
+    if (!v.ok) { var key = String(v.reason || "").split(":")[0]; return { ok: false, reason: (CHECK_TEXT[key] ? CHECK_TEXT[key]() : null) || (t("err.cut-prep.paper-check-3", { reason: v.reason })) }; }
     return { ok: true };
   }
 
@@ -137,7 +137,7 @@
     var free = E.filter(function (e) { return !E.some(function (x) { return x.i !== e.i && near(x.p, e.p); }); });
     var gap = Infinity;
     for (var a = 0; a < free.length; a++) for (var b = a + 1; b < free.length; b++) gap = Math.min(gap, Math.hypot(free[a].p.x - free[b].p.x, free[a].p.y - free[b].p.y));
-    return "외곽이 끊겨 있습니다 — 열린 끝 " + free.length + "개" + (isFinite(gap) ? " · 가장 작은 틈 " + (gap < 0.01 ? gap.toExponential(1) : gap.toFixed(2)) + "cm" : "") + " (폐곡선 아님 · 메우지 않음)";
+    return globalThis.t("cut.model.open-ends", { n: free.length, gap: isFinite(gap) ? globalThis.t("cut.model.open-ends-gap", { cm: gap < 0.01 ? gap.toExponential(1) : gap.toFixed(2) }) : "" });
   }
 
   // ── 파생 몸판 읽기 어댑터(재단 표시 전용 · 완료본·hash 무변경 · 새 허용 공차 없음) ──
@@ -379,7 +379,7 @@
         add("bodice", e[0], e[1], "designResult.sleeve.derivedBodice." + e[0], a.outline,
           { note: a.notes.length ? t("note.cut-prep.piece-note-2", { notes: a.notes.join(" · ") }) : t("note.cut-prep.piece-note-1"), construction: a.construction, labelSuffix: "" });
       });
-      info.push("최종 몸판 = 소매 파생 몸판 — 원래 몸판(bodiceResult) 앞·뒤는 중복이라 조각에 넣지 않았습니다");
+      info.push(globalThis.t("cut.model.info-derived"));
       // 소매 Ⓡ~Ⓩ 엔진은 여밈 붙은 몸판을 받지 않는다(bodice-not-a) — 이 조합은 실제 엔진이 만들지 않는 경로라 합성 근거가 없다.
       if (b && b.placket) missing.push({ id: "placket", label: "앞 여밈·컷온 안단", reason: t("err.cut-prep.candidates-1") });
       if (R.buttonholes) holeWhy.push(t("note.cut-prep.why-hole-derived"));
@@ -389,9 +389,9 @@
       var modes = [yoke, sYoke, princess, peplum].filter(Boolean).length;
       var bp = function (key, label, suffix) { add("bodice", key, label, "designResult.bodice." + key, b[key] && b[key].outline, suffix == null ? { construction: b[key] && b[key].construction } : { construction: b[key] && b[key].construction, labelSuffix: suffix }); };   // suffix = 조각 이름(앞판) 뒤에 붙는 말 — 좌우 쌍 이름(오른앞판…)을 글자 분석 없이 만든다
       if (modes > 1) missing.push({ id: "bodice-mixed", label: "몸판", reason: t("err.cut-prep.candidates-2") });
-      else if (yoke) { bp("frontYoke", "앞 요크"); bp("frontBody", "앞판(요크 아래)"); bp("backYoke", "뒤 요크"); bp("backBody", "뒤판(요크 아래)"); info.push("요크로 나뉜 몸판 — 나뉘기 전 앞·뒤 전체는 중복이라 조각에 넣지 않았습니다"); }
-      else if (sYoke) { bp("shoulderYoke", "어깨 요크"); bp("frontBody", "앞판(요크 아래)"); bp("backBody", "뒤판(요크 아래)"); info.push("어깨 요크로 나뉜 몸판 — 나뉘기 전 앞·뒤 전체는 중복이라 조각에 넣지 않았습니다"); }
-      else if (princess) { bp("frontCenter", "앞 중심판"); bp("frontSide", "앞 옆판"); bp("backCenter", "뒤 중심판"); bp("backSide", "뒤 옆판"); info.push("프린세스로 나뉜 몸판 — 나뉘기 전 앞·뒤 전체는 중복이라 조각에 넣지 않았습니다"); }
+      else if (yoke) { bp("frontYoke", "앞 요크"); bp("frontBody", "앞판(요크 아래)"); bp("backYoke", "뒤 요크"); bp("backBody", "뒤판(요크 아래)"); info.push(globalThis.t("cut.model.info-yoke")); }
+      else if (sYoke) { bp("shoulderYoke", "어깨 요크"); bp("frontBody", "앞판(요크 아래)"); bp("backBody", "뒤판(요크 아래)"); info.push(globalThis.t("cut.model.info-shoulder-yoke")); }
+      else if (princess) { bp("frontCenter", "앞 중심판"); bp("frontSide", "앞 옆판"); bp("backCenter", "뒤 중심판"); bp("backSide", "뒤 옆판"); info.push(globalThis.t("cut.model.info-princess")); }
       else if (peplum) { bp("front", "앞판(허리 위)", "(허리 위)"); bp("back", "뒤판(허리 위)"); if (b.frontPeplum) bp("frontPeplum", "앞 페플럼"); if (b.backPeplum) bp("backPeplum", "뒤 페플럼"); }
       else { bp("front", "앞판", ""); bp("back", "뒤판"); }
       if (b.placket) {
@@ -418,13 +418,13 @@
       var nm = (Array.isArray(g.pieces) && g.pieces.length === 1) ? g.pieces[0] : "sleeve";
       var sRef = sleeveRefMarks(g.construction, g.outline), sPid = s.origin && s.origin.presetId;
       // 기준선이 없는 이유를 숨기지 않는다(추측해 선을 만들지 않음 · 저장본 형상 불변) — 2026-11-24
-      if (!sPid && !sRef.length) info.push("소매 중심선·EL 없음 — 원형 소매 기준(라인 미적용)으로 완료된 소매라 제도 기준선이 없습니다 · 디자인 ▸ 소매에서 «라인 적용» 후 다시 완료하면 표시");
+      if (!sPid && !sRef.length) info.push(globalThis.t("cut.model.info-no-sleeve-ref"));
       else if (sPid === "bunka-sleeve-A" && !sRef.some(function (m) { return m.kind === "sleeve-elbow"; }))
-        info.push("EL 없음 — 이 소매 Ⓐ 완료본에 EL 값이 없습니다(EL 도입 전 저장본이거나 소매길이가 EL 보다 짧아 생략) · 소매 탭에서 다시 적용하면 소매길이가 EL 보다 길 때 표시");
+        info.push(globalThis.t("cut.model.info-no-el"));
       add("sleeve", "sleeve-" + nm, SLEEVE_PIECE_LABEL[nm] || "소매", "designResult.sleeve.geometry", g.outline, { note: nm === "sleeve" && Array.isArray(g.pieces) ? t("note.cut-prep.note-2") : null, construction: g.construction,
         edgeNames: (s.origin && s.origin.presetId === "bunka-sleeve-A" && g.outline.length === 4) ? SLEEVE_A_EDGES : null,
         marks: sRef });   // 소매 Ⓐ 외곽 순서 계약 [소매산, 뒤 옆선, 앞 옆선, 소맷부리]
-    } else if (g.sleevePiece === false) info.push("소매 조각 없음 — 몸판 일체형 소매" + (sym ? "(" + sym + ")" : "") + "라 소매는 몸판 조각 안에 있습니다");
+    } else if (g.sleevePiece === false) info.push(globalThis.t("cut.model.info-no-sleeve-piece", { sym: sym ? "(" + sym + ")" : "" }));
     else missing.push({ id: "sleeve", label: "소매", reason: t("err.cut-prep.candidates-8") });
     if (s && s.cuff && s.cuff.piece) {
       add("sleeve", "cuff", "커프스", "designResult.sleeve.cuff.piece", s.cuff.piece.outline,
@@ -475,7 +475,7 @@
         var host = out.filter(function (p) { return p.id === ct.piece || (ct.piece === "sleeve" && p.group === "sleeve" && p.id !== "cuff"); })[0];
         if (host) (host.marks = host.marks || []).push({ kind: "cut", outline: ct.segments });
       });
-      missing.push({ id: "cuts", label: "절개선 " + cuts.length + "개", reason: t("err.cut-prep.candidates-16") });
+      missing.push({ id: "cuts", label: globalThis.t("cut.model.miss-cuts", { n: cuts.length }), reason: t("err.cut-prep.candidates-16") });
     }
     return { pieces: out, missing: missing, info: info, holeWhy: holeWhy };
   }
@@ -532,7 +532,7 @@
       // 같은 형상이라고 조각을 빼지 않는다(2026-11-15 야간 리뷰 #1): 용도가 다른 같은 모양 조각이 조용히 사라지면 안 된다.
       //   빼는 것은 «같은 외곽 객체를 가리키는 별칭»(위 seenRef)뿐. 형상 일치는 짧은 hash 가 아니라 정규화 원문 전체로 비교하고, 사실만 참고로 적는다.
       var cn = canon(n.segs), h = hashStr(cn);
-      if (seenHash[cn]) sameShape.push("«" + c.label + "»과 «" + seenHash[cn] + "»은 형상이 같지만 서로 다른 조각이라 둘 다 표시합니다");
+      if (seenHash[cn]) sameShape.push(globalThis.t("cut.model.same-shape", { a: c.label, b: seenHash[cn] }));
       else seenHash[cn] = c.label;
       rec.segs = n.segs; rec.hash = h; rec.check = paperCheck(n.segs);
       Object.assign(rec, measure(n.segs));
@@ -610,17 +610,17 @@
       if (lab === "center" && rec.group === "bodice" && /^back/.test(rec.id) && !foldable) e.noFoldWhy = darts.length ? t("note.cut-prep.why-nofold-dart") : !straight ? t("note.cut-prep.why-nofold-curve") : t("note.cut-prep.why-nofold-other");
       return e;
     }
-    for (i = 0; i < n; i++) if (!it[i]) return whole("변 이름을 알 수 없는 선이 있어 구간별로 나누지 않았습니다");
+    for (i = 0; i < n; i++) if (!it[i]) return whole(globalThis.t("cut.model.whole-unknown"));
     var tag = new Array(n), dartAt = {};
     for (i = 0; i < n; i++) if (!it[i].dart) tag[i] = it[i].lab;
     for (i = 0; i < n; i++) {
       if (!it[i].dart || tag[i]) continue;
       var j = (i + 1) % n, p = (i + n - 1) % n, nx = (i + 2) % n;
       if (it[p].dart) continue;   // 두 번째 다리(앞 다리에서 처리)
-      if (!(it[j].dart && it[j].dart.id === it[i].dart.id && !it[p].dart && !it[nx].dart && it[p].lab && it[p].lab === it[nx].lab)) return whole("다트 양옆 변을 한 변으로 묶을 수 없어 구간별로 나누지 않았습니다");
+      if (!(it[j].dart && it[j].dart.id === it[i].dart.id && !it[p].dart && !it[nx].dart && it[p].lab && it[p].lab === it[nx].lab)) return whole(globalThis.t("cut.model.whole-dart"));
       tag[i] = tag[j] = it[p].lab; dartAt[i] = dartOf(i);
     }
-    for (i = 0; i < n; i++) if (!tag[i]) return whole("변 이름이 없는 선이 있어 구간별로 나누지 않았습니다");
+    for (i = 0; i < n; i++) if (!tag[i]) return whole(globalThis.t("cut.model.whole-unnamed"));
     var st = -1; for (i = 0; i < n; i++) if (tag[i] !== tag[(i + n - 1) % n]) { st = i; break; }
     var runs = [];
     if (st < 0) { var ixa = [], da = []; for (i = 0; i < n; i++) { ixa.push(i); if (dartAt[i]) da.push(dartAt[i]); } runs.push({ lab: tag[0], ix: ixa, darts: da }); }
@@ -664,8 +664,8 @@
     var dw = typeof edge.defaultWidthCm === "number" ? edge.defaultWidthCm : sp.defaultCm;   // 변 자체 기본 폭(주머니 입구 접어박기 등) · 없으면 공통 기본 1cm
     var ent = sp.edges[edgeKey(piece.id, edge.id)], auto = { kind: edge.defaultKind, widthCm: edge.defaultKind === "fold" ? 0 : dw, explicit: false };
     if (!ent) return auto;
-    if (edge.positional && ent.sig !== edge.sig) return Object.assign(auto, { orphan: "변 모양이 바뀌어 같은 변인지 알 수 없습니다" });
-    if (ent.kind === "fold" && !edge.foldCapable) return Object.assign(auto, { orphan: "이 변은 지금 골선이 될 수 없습니다" });
+    if (edge.positional && ent.sig !== edge.sig) return Object.assign(auto, { orphan: globalThis.t("cut.model.orphan-shape") });
+    if (ent.kind === "fold" && !edge.foldCapable) return Object.assign(auto, { orphan: globalThis.t("cut.model.orphan-fold") });
     var kind = edge.foldCapable ? (ent.kind || edge.defaultKind) : "seam";
     return { kind: kind, widthCm: kind === "fold" ? 0 : (typeof ent.widthCm === "number" ? ent.widthCm : dw), explicit: true, keptWidthCm: typeof ent.widthCm === "number" ? ent.widthCm : null };
   }
@@ -857,38 +857,38 @@
         }
       });
     });
-    if (P("front") && P("back")) { if (!(wl.front && wl.back)) todo.push({ what: "옆선 WL", why: t("err.cut-prep.notches-of-1") }); }
-    else todo.push({ what: "몸판 WL", why: t("err.cut-prep.notches-of-2") });
-    if (wl.front && wl.back) { var dd = wl.back.fromTopCm - wl.front.fromTopCm; wl.front.pair = wl.back.pair = { a: "앞 옆선 겨드랑이~WL " + c2s(wl.front.fromTopCm), b: "뒤 옆선 겨드랑이~WL " + c2s(wl.back.fromTopCm), diffCm: r4(dd) }; }
-    var fc = E(P("front"), "center"); if (P("front") && !fc) todo.push({ what: "앞 중심 WL", why: t("err.cut-prep.notches-of-3") });
+    if (P("front") && P("back")) { if (!(wl.front && wl.back)) todo.push({ what: globalThis.t("cut.model.todo-side-wl"), why: t("err.cut-prep.notches-of-1") }); }
+    else todo.push({ what: globalThis.t("cut.model.todo-bodice-wl"), why: t("err.cut-prep.notches-of-2") });
+    if (wl.front && wl.back) { var dd = wl.back.fromTopCm - wl.front.fromTopCm; wl.front.pair = wl.back.pair = { a: globalThis.t("cut.model.pair-wl-front", { cm: c2s(wl.front.fromTopCm) }), b: globalThis.t("cut.model.pair-wl-back", { cm: c2s(wl.back.fromTopCm) }), diffCm: r4(dd) }; }
+    var fc = E(P("front"), "center"); if (P("front") && !fc) todo.push({ what: globalThis.t("cut.model.todo-cf-wl"), why: t("err.cut-prep.notches-of-3") });
     // ② 소매산점
     var sl = P("sleeve-sleeve"), cap = E(sl, "cap"), DS = W().designSleeve;
     if (sl && cap && DS && typeof DS.capPrimitives === "function") {
       var pr = null; try { pr = DS.capPrimitives(R.sleeve.geometry); } catch (x) { pr = null; }
       var s0 = pr ? arcAtVertex(edgeChain(sl, cap), pr.splitPoint) : null, AH = R.bodice && R.bodice.armholeLengths;
-      if (s0 == null) todo.push({ what: "소매산점", why: t("err.cut-prep.notches-of-4") });
+      if (s0 == null) todo.push({ what: globalThis.t("cut.model.todo-cap"), why: t("err.cut-prep.notches-of-4") });
       else add(sl, cap, s0, { id: "sleeve-cap-top", kind: "cap-top", name: "소매산점", pairId: "cap-sp", side: "소매",
         basis: t("note.cut-prep.basis-1"),
-        pair: AH && pr ? { a: "몸판 어깨선 끝(SP · 모서리라 몸판에는 표시 안 함)", b: "소매산 뒤 " + c2s(r4(pr.lengths.back)) + " / 앞 " + c2s(r4(pr.lengths.front)) + " · 몸판 진동 뒤 " + c2s(AH.back) + " / 앞 " + c2s(AH.front), diffCm: r4(pr.lengths.total - AH.front - AH.back), diffText: "이세 합계" } : null });
-    } else if (R.sleeve && R.sleeve.geometry) todo.push({ what: "소매산점", why: t("err.cut-prep.notches-of-5") });
+        pair: AH && pr ? { a: globalThis.t("cut.model.pair-cap-a"), b: globalThis.t("cut.model.pair-cap-b", { cb: c2s(r4(pr.lengths.back)), cf: c2s(r4(pr.lengths.front)), ab: c2s(AH.back), af: c2s(AH.front) }), diffCm: r4(pr.lengths.total - AH.front - AH.back), diffText: globalThis.t("cut.model.diff-ease-total") } : null });
+    } else if (R.sleeve && R.sleeve.geometry) todo.push({ what: globalThis.t("cut.model.todo-cap"), why: t("err.cut-prep.notches-of-5") });
     // ③ 밴드 SNP
     var st = P("collar-stand"), ns = E(st, "neck-seam"), cb = E(st, "cb-fold"), back = R.bodice && R.bodice.necklineLengths && R.bodice.necklineLengths.back;
     if (st && ns && cb && typeof back === "number") {
       var ch = edgeChain(st, ns), L = chainLen(ch), cbPts = edgeChain(st, cb), cbEnds = [cbPts[0].from, cbPts[cbPts.length - 1].to];
       var startAtCB = cbEnds.some(function (q) { return Math.hypot(q.x - ch[0].from.x, q.y - ch[0].from.y) <= NOTCH_JOIN; }), endAtCB = cbEnds.some(function (q) { return Math.hypot(q.x - ch[ch.length - 1].to.x, q.y - ch[ch.length - 1].to.y) <= NOTCH_JOIN; });
-      if (!(startAtCB || endAtCB) || !(back > 0 && back < L)) todo.push({ what: "밴드 SNP", why: t("err.cut-prep.notches-of-6") });
+      if (!(startAtCB || endAtCB) || !(back > 0 && back < L)) todo.push({ what: globalThis.t("cut.model.todo-band-snp"), why: t("err.cut-prep.notches-of-6") });
       else add(st, ns, startAtCB ? back : L - back, { id: "collar-stand-snp", kind: "snp", name: "SNP", pairId: "neck-snp", side: "밴드",
         basis: t("note.cut-prep.basis-5", { cm: c2s(back) }),
-        pair: { a: "몸판 SNP(어깨선과 목둘레 모서리 — 몸판에는 표시 안 함)", b: "밴드 달림선 " + c2s(r4(L)) + " · 몸판 목둘레 반 " + c2s(R.bodice.necklineLengths.half), diffCm: r4(L - R.bodice.necklineLengths.half), diffText: "달림선 − 목둘레" } });
-    } else if (R.collar) todo.push({ what: "밴드 SNP", why: t("err.cut-prep.notches-of-7") });
-    if (P("collar-body")) todo.push({ what: "위 칼라 SNP", why: t("err.cut-prep.notches-of-8") });
+        pair: { a: globalThis.t("cut.model.pair-snp-a"), b: globalThis.t("cut.model.pair-snp-b", { len: c2s(r4(L)), half: c2s(R.bodice.necklineLengths.half) }), diffCm: r4(L - R.bodice.necklineLengths.half), diffText: globalThis.t("cut.model.diff-snp") } });
+    } else if (R.collar) todo.push({ what: globalThis.t("cut.model.todo-band-snp"), why: t("err.cut-prep.notches-of-7") });
+    if (P("collar-body")) todo.push({ what: globalThis.t("cut.model.todo-collar-snp"), why: t("err.cut-prep.notches-of-8") });
     // ④ 진동 둘레 · 소매산 너치([패턴학교] P.165 · 김님 확정 2026-11-15 «몸판이 먼저고 그걸 가지고 소매에 적용»)
     //   몸판(현재 완료 몸판 · 다트를 닫은 봉제 진동 = 다트 다리는 길이에 넣지 않음): 위 = 어깨점(SP)에서 6 · 아래 = 진동 아랫점(옆선 끝)에서 뒤 6.5 / 앞 5.
     //   소매(위 몸판 위치에서 파생): 위 = 소매산점에서 6 + 그 구간 이즈 · 아래 = 소매 아랫점에서 6.5 + 그 구간 이즈(뒤) / 5 + 그 구간 이즈(앞).
     //   이즈 = 전체 이즈(소매산 − 몸판 봉제 진동) × 구간 비율 — 구간별 비율(합 100): 뒤 아래 6 · 뒤 가운데 18 · 뒤 위 35 · 앞 위 32 · 앞 가운데 9 · 앞 아래 0.
     //   각 구간 이즈는 책대로 소수 둘째 자리에서 반올림(0.1 단위). 가운데 구간은 너치를 두지 않으므로 나머지(실제 앞/뒤 이즈 − 위 − 아래)를 그대로 흡수한다.
     var sp = split || EASE_BOOK, sl2 = P("sleeve-sleeve"), cap2 = E(sl2, "cap"), AH2 = R.bodice && R.bodice.armholeLengths, DS2 = W().designSleeve;
-    var ahWhy = !(P("front") && P("back")) ? "나뉘지 않은 앞판·뒤판일 때만 1차 지원" : !(sl2 && cap2) ? "소매 Ⓐ(변 이름이 있는 소매)만 1차 지원" : !(AH2 && AH2.front > 0 && AH2.back > 0) ? "완료 몸판의 봉제 진동 길이 기록이 없음" : null;
+    var ahWhy = !(P("front") && P("back")) ? globalThis.t("cut.model.ah-why-split") : !(sl2 && cap2) ? globalThis.t("cut.model.ah-why-sleeve") : !(AH2 && AH2.front > 0 && AH2.back > 0) ? globalThis.t("cut.model.ah-why-len") : null;
     var pr2 = null; if (!ahWhy) { try { pr2 = DS2.capPrimitives(R.sleeve.geometry); } catch (x) { pr2 = null; } if (!pr2) ahWhy = t("err.cut-prep.notches-of-9"); }
     var ah = { ok: false, split: sp, book: sp === EASE_BOOK };
     if (!ahWhy) {
@@ -921,22 +921,22 @@
           var sUp = (k === "back") === backFirst ? s0c - sUpFromTop : s0c + sUpFromTop, sLow = (k === "back") === backFirst ? sLowFromU : capL - sLowFromU;
           var midBody = AH2[k] - BOD[k].up - BOD[k].low, midSleeve = capLenSide[k] - sUpFromTop - sLowFromU;
           ah.sides[k] = { bodyCm: r4(AH2[k]), capCm: r4(capLenSide[k]), sideEaseCm: r4(sideEase), ease: ez, midEaseCm: r4(midRest), midBodyCm: r4(midBody), midSleeveCm: r4(midSleeve) };
-          if (!(midBody > 0) || !(midSleeve > 0)) { todo.push({ what: kn + " 진동·소매산 너치", why: t("err.cut-prep.notches-of-16", { midBody: c2s(r4(midBody)), midSleeve: c2s(r4(midSleeve)) }) }); return; }
+          if (!(midBody > 0) || !(midSleeve > 0)) { todo.push({ what: globalThis.t(k === "back" ? "cut.model.todo-ah-back" : "cut.model.todo-ah-front"), why: t("err.cut-prep.notches-of-16", { midBody: c2s(r4(midBody)), midSleeve: c2s(r4(midSleeve)) }) }); return; }
           var pct = k === "back" ? { up: sp.back[2], low: sp.back[0] } : { up: sp.front[0], low: sp.front[2] };
           var note = " · " + (midRest < -0.005 ? t("note.cut-prep.mid-ease-2", { cm: c2s(r4(midRest)) }) : t("note.cut-prep.mid-ease-1", { cm: c2s(r4(midRest)) }));
-          var src = "[패턴학교] P.165 «진동 둘레·소매산» — 몸판 = 현재 완료 몸판 봉제 진동(다트 닫음) · 소매 = 그 몸판 위치 + 구간 이즈(전체 이즈 " + c2s(r4(tot)) + " × 비율, 0.1 반올림)";
-          add(sd.p, sd.e, bUp, { id: k + "-ah-up", kind: "ah", name: kn + " 진동 위", pairId: k + "-ah-up", side: kn + "판", basis: src, ref: "어깨점(SP)에서 봉제 진동 " + c2s(BOD[k].up),
-            pair: { a: "몸판 SP 에서 " + c2s(BOD[k].up), b: "소매산점에서 " + c2s(BOD[k].up) + " + 이즈 " + c2s(ez.up) + " (" + pct.up + "%) = " + c2s(r4(sUpFromTop)), diffCm: ez.up, diffText: "이즈" } });
-          add(sd.p, sd.e, bLow, { id: k + "-ah-low", kind: "ah", name: kn + " 진동 아래", pairId: k + "-ah-low", side: kn + "판", basis: src, ref: "진동 아랫점(옆선 끝)에서 봉제 진동 " + c2s(BOD[k].low),
-            pair: { a: "몸판 진동 아랫점에서 " + c2s(BOD[k].low), b: "소매 아랫점에서 " + c2s(BOD[k].low) + " + 이즈 " + c2s(ez.low) + " (" + pct.low + "%) = " + c2s(r4(sLowFromU)), diffCm: ez.low, diffText: "이즈" } });
-          add(sl2, cap2, sUp, { id: "sleeve-" + k + "-up", kind: "cap", name: kn + " 소매산 위", pairId: k + "-ah-up", side: "소매", basis: src + note, ref: "소매산점에서 " + c2s(r4(sUpFromTop)) + "(" + kn + "쪽)",
-            pair: { a: "몸판 SP 에서 " + c2s(BOD[k].up), b: "소매산점에서 " + c2s(r4(sUpFromTop)), diffCm: ez.up, diffText: "이즈" } });
-          add(sl2, cap2, sLow, { id: "sleeve-" + k + "-low", kind: "cap", name: kn + " 소매산 아래", pairId: k + "-ah-low", side: "소매", basis: src + note, ref: "소매 아랫점에서 " + c2s(r4(sLowFromU)) + "(" + kn + "쪽)",
-            pair: { a: "몸판 진동 아랫점에서 " + c2s(BOD[k].low), b: "소매 아랫점에서 " + c2s(r4(sLowFromU)), diffCm: ez.low, diffText: "이즈" } });
+          var src = globalThis.t("cut.model.ah-src", { tot: c2s(r4(tot)) });
+          add(sd.p, sd.e, bUp, { id: k + "-ah-up", kind: "ah", name: kn + " 진동 위", pairId: k + "-ah-up", side: kn + "판", basis: src, ref: globalThis.t("cut.model.ref-ah-up", { cm: c2s(BOD[k].up) }),
+            pair: { a: globalThis.t("cut.model.pair-from-sp", { cm: c2s(BOD[k].up) }), b: globalThis.t("cut.model.pair-cap-ease", { cm: c2s(BOD[k].up), ez: c2s(ez.up), pct: pct.up, res: c2s(r4(sUpFromTop)) }), diffCm: ez.up, diffText: globalThis.t("cut.model.diff-ease") } });
+          add(sd.p, sd.e, bLow, { id: k + "-ah-low", kind: "ah", name: kn + " 진동 아래", pairId: k + "-ah-low", side: kn + "판", basis: src, ref: globalThis.t("cut.model.ref-ah-low", { cm: c2s(BOD[k].low) }),
+            pair: { a: globalThis.t("cut.model.pair-from-ah-low", { cm: c2s(BOD[k].low) }), b: globalThis.t("cut.model.pair-low-ease", { cm: c2s(BOD[k].low), ez: c2s(ez.low), pct: pct.low, res: c2s(r4(sLowFromU)) }), diffCm: ez.low, diffText: globalThis.t("cut.model.diff-ease") } });
+          add(sl2, cap2, sUp, { id: "sleeve-" + k + "-up", kind: "cap", name: kn + " 소매산 위", pairId: k + "-ah-up", side: "소매", basis: src + note, ref: globalThis.t(k === "back" ? "cut.model.ref-cap-up-back" : "cut.model.ref-cap-up-front", { cm: c2s(r4(sUpFromTop)) }),
+            pair: { a: globalThis.t("cut.model.pair-from-sp", { cm: c2s(BOD[k].up) }), b: globalThis.t("cut.model.pair-cap-from", { cm: c2s(r4(sUpFromTop)) }), diffCm: ez.up, diffText: globalThis.t("cut.model.diff-ease") } });
+          add(sl2, cap2, sLow, { id: "sleeve-" + k + "-low", kind: "cap", name: kn + " 소매산 아래", pairId: k + "-ah-low", side: "소매", basis: src + note, ref: globalThis.t(k === "back" ? "cut.model.ref-low-back" : "cut.model.ref-low-front", { cm: c2s(r4(sLowFromU)) }),
+            pair: { a: globalThis.t("cut.model.pair-from-ah-low", { cm: c2s(BOD[k].low) }), b: globalThis.t("cut.model.pair-low-from", { cm: c2s(r4(sLowFromU)) }), diffCm: ez.low, diffText: globalThis.t("cut.model.diff-ease") } });
         });
       }
     }
-    if (ahWhy) todo.push({ what: "진동 둘레·소매산 너치", why: ahWhy });
+    if (ahWhy) todo.push({ what: globalThis.t("cut.model.todo-ah"), why: ahWhy });
     todo.push({ what: t("err.cut-prep.notches-of-17"), why: t("err.cut-prep.notches-of-18") });
     return { list: list, todo: todo, armhole: ah };
   }
@@ -1086,15 +1086,15 @@
   function userNotchesOf(d, sp) {
     var list = [], orphans = [];
     Object.keys(sp.notches).sort(function (a, b) { return Number(a.slice(1)) - Number(b.slice(1)); }).forEach(function (id) {
-      var n = sp.notches[id], f = findEdge(d, n.piece, n.edge), why = !f ? (d.pieces.some(function (p) { return p.id === n.piece; }) ? "이 변이 지금 조각에 없습니다" : "이 조각이 지금 재단 조각에 없습니다")
-        : f.e.sig !== n.sig ? "변 모양이 바뀌었습니다 — 위치를 다시 확인하고 «다시 연결»" : n.atCm > f.L + 1e-9 ? "변이 짧아져 위치(" + c2s(n.atCm) + ")가 변 길이(" + c2s(r4(f.L)) + ")를 넘습니다" : null;
+      var n = sp.notches[id], f = findEdge(d, n.piece, n.edge), why = !f ? (d.pieces.some(function (p) { return p.id === n.piece; }) ? globalThis.t("cut.model.un-edge-gone") : globalThis.t("cut.model.un-piece-gone"))
+        : f.e.sig !== n.sig ? globalThis.t("cut.model.un-shape") : n.atCm > f.L + 1e-9 ? globalThis.t("cut.model.un-short", { at: c2s(n.atCm), len: c2s(r4(f.L)) }) : null;
       if (why) { orphans.push({ id: id, label: n.label, atCm: n.atCm, pair: n.pair || null, why: why, canReconnect: !!f && n.atCm <= f.L + 1e-9 }); return; }
       list.push({ id: id, pieceId: n.piece, edgeId: n.edge, atCm: n.atCm, edgeLenCm: f.L, sig: n.sig, user: true, name: "맞춤 " + id.slice(1), pairId: n.pair || null, side: f.p.label, basis: t("note.cut-prep.basis-6", { cm: c2s(n.atCm) }), ref: t("note.cut-prep.ref-1", { cm: c2s(n.atCm) }) });
     });
     // 짝 설명(서로의 위치를 양 끝에서) — 자동 이즈 판단은 하지 않는다
     list.forEach(function (n) {
       if (!n.pairId) return; var o = list.filter(function (x) { return x.id === n.pairId; })[0];
-      n.pair = o ? { a: n.side + " · 시작에서 " + c2s(n.atCm) + " / 끝에서 " + c2s(r4(n.edgeLenCm - n.atCm)), b: o.side + " · 시작에서 " + c2s(o.atCm) + " / 끝에서 " + c2s(r4(o.edgeLenCm - o.atCm)), diffCm: null } : { a: n.side, b: "짝(" + n.pairId + ")이 연결 끊김 상태", diffCm: null };
+      n.pair = o ? { a: globalThis.t("cut.model.pair-user", { side: n.side, a: c2s(n.atCm), b: c2s(r4(n.edgeLenCm - n.atCm)) }), b: globalThis.t("cut.model.pair-user", { side: o.side, a: c2s(o.atCm), b: c2s(r4(o.edgeLenCm - o.atCm)) }), diffCm: null } : { a: n.side, b: globalThis.t("cut.model.pair-broken", { id: n.pairId }), diffCm: null };
     });
     return { list: list, orphans: orphans };
   }
@@ -1485,7 +1485,7 @@
   //   각도 = 조각 좌표의 가로축 기준(가로 0° · 세로 90° · 0 ≤ 각도 < 180). 위치 = 화살표 가운데(조각 좌표 cm). 길이는 저장하지 않는다 —
   //   가운데에서 양쪽으로 «처음 만나는 외곽»까지만 재서 여백을 두고 그리므로 오목한 조각에서도 조각 밖으로 나가지 않는다. 골을 펼친 조각에도 하나만.
   //   사용자가 고친 값만 저장. 엄격 검증(모르는 키·판·범위 밖 = 읽지 않음 · 잠금). 원본 조각·완료 hash·시접·너치·수량 무변경.
-  var GRAIN_CAP_CM = 10, GRAIN_MARGIN_CM = 0.5, GRAIN_SIDE_CM = 0.3, GRAIN_MIN_CM = 1.2, GRAIN_P169 = "[패턴학교] P.169 완성 예";
+  var GRAIN_CAP_CM = 10, GRAIN_MARGIN_CM = 0.5, GRAIN_SIDE_CM = 0.3, GRAIN_MIN_CM = 1.2;   // 근거 글자 = 사전 cut.model.grain-ref «[패턴학교] P.169 완성 예»(책 이름·쪽은 그대로)
   var GRAIN_AT_CACHE = {};
   function normAngle(a) { a = ((a % 180) + 180) % 180; a = Math.round(a * 1e4) / 1e4; return a >= 180 ? 0 : a; }
   function angleOfDir(dx, dy) { return normAngle(Math.atan2(dy, dx) * 180 / Math.PI); }
@@ -1519,15 +1519,15 @@
   function edgeDir(p, e) { var a = p.segs[e.segs[0]].from, b = p.segs[e.segs[e.segs.length - 1]].to; return { dx: b.x - a.x, dy: b.y - a.y }; }
   function defaultGrain(p) {
     var id = p.id, E = function (re) { return (p.edges || []).filter(function (e) { return re.test(e.id); })[0]; }, no = function (w) { return { angleDeg: null, why: w }; };
-    if (id === "front" || id === "back") return { angleDeg: 90, basis: t("err.cut-prep.default-grain-1", { ref: GRAIN_P169 }) };
-    if (id === "sleeve-sleeve") return { angleDeg: 90, basis: t("note.cut-prep.grain-basis-1", { ref: GRAIN_P169 }) };
+    if (id === "front" || id === "back") return { angleDeg: 90, basis: t("err.cut-prep.default-grain-1", { ref: globalThis.t("cut.model.grain-ref") }) };
+    if (id === "sleeve-sleeve") return { angleDeg: 90, basis: t("note.cut-prep.grain-basis-1", { ref: globalThis.t("cut.model.grain-ref") }) };
     if (id === "pocket") return { angleDeg: 90, basis: t("note.cut-prep.basis-2"), basisKind: "app" };
-    if (id === "cuff") { var ce = E(/^attach-edge$/); if (!ce) return no(t("err.cut-prep.default-grain-2")); var cd = edgeDir(p, ce); return { angleDeg: angleOfDir(cd.dx, cd.dy), basis: t("note.cut-prep.grain-basis-2", { ref: GRAIN_P169 }) }; }
+    if (id === "cuff") { var ce = E(/^attach-edge$/); if (!ce) return no(t("err.cut-prep.default-grain-2")); var cd = edgeDir(p, ce); return { angleDeg: angleOfDir(cd.dx, cd.dy), basis: t("note.cut-prep.grain-basis-2", { ref: globalThis.t("cut.model.grain-ref") }) }; }
     if (id === "collar-stand" || id === "collar-body") { var cb = E(/^cb(-|$)/); if (!cb) return no(t("err.cut-prep.default-grain-3")); var d = edgeDir(p, cb); if (Math.hypot(d.dx, d.dy) < 1e-6) return no(t("err.cut-prep.default-grain-4"));
-      return { angleDeg: angleOfDir(-d.dy, d.dx), basis: t("note.cut-prep.grain-basis-3", { ref: GRAIN_P169 }) }; }
+      return { angleDeg: angleOfDir(-d.dy, d.dx), basis: t("note.cut-prep.grain-basis-3", { ref: globalThis.t("cut.model.grain-ref") }) }; }
     if (id === "vent-placket" || id === "vent-bias") { var fm = (p.marks || []).filter(function (m) { return m.kind === "fold"; })[0], g = fm && fm.segs && fm.segs[0]; if (!g) return no(t("err.cut-prep.default-grain-5"));
       var fa = angleOfDir(g.to.x - g.from.x, g.to.y - g.from.y);
-      return id === "vent-placket" ? { angleDeg: fa, basis: t("note.cut-prep.grain-basis-4", { ref: GRAIN_P169 }) } : { angleDeg: normAngle(fa - 45), basis: t("note.cut-prep.basis-3") }; }
+      return id === "vent-placket" ? { angleDeg: fa, basis: t("note.cut-prep.grain-basis-4", { ref: globalThis.t("cut.model.grain-ref") }) } : { angleDeg: normAngle(fa - 45), basis: t("note.cut-prep.basis-3") }; }
     return no(t("err.cut-prep.default-grain-6"));
   }
   function polyOf(segs) { var o = sample(segs, 24); return o; }
@@ -1742,6 +1742,12 @@
     view.cam = { x: cx - (cx - c.x) * k, y: cy - (cy - c.y) * k, w: nw, h: c.h * k }; applyCam();
   }
 
+  // 3-5(2026-12-02): en/ja 조각 이름은 한국어보다 길어 이웃 조각을 덮는다 — ko 가 아닐 때만, 조각 폭을 넘으면 글자를 줄인다(최소 55%). ko 화면은 그대로.
+  function fitPieceLabel(t, w, fs) {
+    var I = window.i18n; if (!t || !(w > 0) || !I || !I.lang || I.lang() === "ko" || !t.getComputedTextLength) return;
+    var L = 0; try { L = t.getComputedTextLength(); } catch (e) { return; }
+    if (L > w * 0.96) t.setAttribute("font-size", Math.max(fs * 0.55, fs * w * 0.96 / L));
+  }
   function drawCanvas() {
     var svg = $("cutCv"); if (!svg) return;
     while (svg.firstChild) svg.removeChild(svg.firstChild);
@@ -1764,28 +1770,28 @@
         if (!m.label || m.mirrored || (m.kind !== "pocket-fold" && m.kind !== "pocket-attach")) return;
         var xs = [], ys = []; m.segs.forEach(function (g) { xs.push(g.from.x, g.to.x); ys.push(g.from.y, g.to.y); });
         var mx = (Math.min.apply(null, xs) + Math.max.apply(null, xs)) / 2, my = m.kind === "pocket-fold" ? Math.min.apply(null, ys) - 0.35 : (Math.min.apply(null, ys) + Math.max.apply(null, ys)) / 2;
-        g.appendChild(el("text", { "class": "cut-mark-label cut-mark-label-" + m.kind, x: mx, y: my, "text-anchor": "middle", "font-size": LABEL_CM, "data-cap": LABEL_CAP_CM }, m.label));
+        g.appendChild(el("text", { "class": "cut-mark-label cut-mark-label-" + m.kind, x: mx, y: my, "text-anchor": "middle", "font-size": LABEL_CM, "data-cap": LABEL_CAP_CM }, uiText(m.label)));
       });
       r.marks.forEach(function (m) {   // 세로 기준선 이름(반사 쪽은 이름 생략 — 같은 선)
         if (!m.label || m.mirrored || m.kind === "pocket-fold" || m.kind === "pocket-attach") return; var s0 = m.segs[0], ly = s0.from.y + (s0.to.y - s0.from.y) * (m.kind === "cf" ? 0.3 : 0.62), lx = s0.from.x - 0.22 * sgn;
         var cap =m.kind === "fold" ? (p.placket ? p.placket.overlapCm : p.vent ? p.vent.finishedWidthCm : 0) : 0;
-        g.appendChild(el("text", { "class": "cut-mark-label cut-mark-label-" + m.kind, x: lx, y: ly, "font-size": LABEL_CM, "data-cap": cap > 0 ? Math.max(LABEL_CM, cap * 0.8) : LABEL_CAP_CM, transform: "rotate(-90 " + lx + " " + ly + ")" }, m.label));
+        g.appendChild(el("text", { "class": "cut-mark-label cut-mark-label-" + m.kind, x: lx, y: ly, "font-size": LABEL_CM, "data-cap": cap > 0 ? Math.max(LABEL_CM, cap * 0.8) : LABEL_CAP_CM, transform: "rotate(-90 " + lx + " " + ly + ")" }, uiText(m.label)));
       });
       if (p.placket && p.placket.facingWidthCm > 0) { var ex = (r.instMirrored ? -p.placket.cutX : p.placket.cutX) + 0.75 * sgn, ey =p.placket.topY + (p.placket.botY - p.placket.topY) * 0.46;
-        g.appendChild(el("text", { "class": "cut-mark-label", x: ex, y: ey, "font-size": 0.78, transform: "rotate(-90 " + ex + " " + ey + ")" }, "안단 끝(외곽)")); }
+        g.appendChild(el("text", { "class": "cut-mark-label", x: ex, y: ey, "font-size": 0.78, transform: "rotate(-90 " + ex + " " + ey + ")" }, globalThis.t("cut.ui.facing-edge-outline"))); }
       (r.guides || []).forEach(function (gd) {   // 기본 표시선(자르지 않음): C.F · C.B · 가슴선 · 허리선 — 글자 위치는 인쇄·DXF 와 같은 모델 값
         if (gd.line) g.appendChild(el("path", { "class": "cut-guide cut-guide-" + gd.kind, "data-guide": gd.kind, d: "M" + gd.a.x + " " + gd.a.y + " L" + gd.b.x + " " + gd.b.y }));
-        g.appendChild(el("text", { "class": "cut-guide-label cut-guide-label-" + gd.kind, "data-guide-label": gd.kind, x: gd.tx, y: gd.ty, "text-anchor": "middle", "font-size": gd.th }, gd.kind === "bust" || gd.kind === "waist" ? gd.ko : gd.text));
+        g.appendChild(el("text", { "class": "cut-guide-label cut-guide-label-" + gd.kind, "data-guide-label": gd.kind, x: gd.tx, y: gd.ty, "text-anchor": "middle", "font-size": gd.th }, gd.kind === "bust" || gd.kind === "waist" ? uiText(gd.ko) : gd.text));
       });
       var bb = r.bbox, cx = (bb.minX + bb.maxX) / 2, cy = (bb.minY + bb.maxY) / 2, fs = Math.max(1.2, Math.min(2.4, (bb.maxX - bb.minX) / 9)), qq = (Q.inst && Q.inst[pid]) || Q.pieces[pid];
-      g.appendChild(el("text", { "class": "cut-piece-label", x: cx, y: cy, "font-size": fs }, plabel + (qq && qq.qty ? " ×" + qq.qty : "")));
-      g.appendChild(el("text", { "class": "cut-piece-size", x: cx, y: cy + fs * 1.15, "font-size": fs * 0.72 }, fmt(p.widthCm) + " × " + fmt(p.heightCm) + " cm" + (r.unfolded ? " (반쪽 · 펼침 " + fmt(bb.maxX - bb.minX) + " 시접 포함)" : "")));
+      var plEl = el("text", { "class": "cut-piece-label", x: cx, y: cy, "font-size": fs }, uiText(plabel) + (qq && qq.qty ? " ×" + qq.qty : "")); g.appendChild(plEl);
+      g.appendChild(el("text", { "class": "cut-piece-size", x: cx, y: cy + fs * 1.15, "font-size": fs * 0.72 }, fmt(p.widthCm) + " × " + fmt(p.heightCm) + " cm" + (r.unfolded ? globalThis.t("cut.ui.size-half", { w: fmt(bb.maxX - bb.minX) }) : "")));
       r.notches.forEach(function (n) {
         if (n.to) g.appendChild(el("path", { "class": "cut-notch", "data-notch": n.id, d: "M" + n.from.x + " " + n.from.y + " L" + n.to.x + " " + n.to.y }));
         else if (n.from) g.appendChild(el("circle", { "class": "cut-notch-dot", "data-notch": n.id, cx: n.from.x, cy: n.from.y, r: 0.25 }));
         if (view.newNotch && n.id === view.newNotch && n.from) g.appendChild(el("circle", { "class": "cut-notch-new", "data-notch-new": n.id, cx: n.from.x, cy: n.from.y, r: 0.9 }));   // 방금 추가한 너치(표시 전용 · 2026-11-24)
       });
-      (r.heldNotches || []).forEach(function (n) { if (!n.at) return; var hc = el("circle", { "class": "cut-notch-held", "data-notch-held": n.id, cx: n.at.x, cy: n.at.y, r: 0.35 }); hc.appendChild(el("title", {}, "보류 — " + n.why)); g.appendChild(hc); });
+      (r.heldNotches || []).forEach(function (n) { if (!n.at) return; var hc = el("circle", { "class": "cut-notch-held", "data-notch-held": n.id, cx: n.at.x, cy: n.at.y, r: 0.35 }); hc.appendChild(el("title", {}, globalThis.t("cut.ui.held-title", { why: n.why }))); g.appendChild(hc); });
       var gr = view.grain && view.grain.pieces[pid];
       if (gr && gr.ok) {   // 식서: 양끝 화살표 하나(펼친 조각에도 하나) · 끌어서 옮김
         var gattrs = { "class": "cut-grain" + (gr.explicitAngle || gr.explicitAt ? " is-explicit" : "") + (gr.held ? " is-held" : "") }; if (!r.instMirrored) gattrs["data-grain"] = p.id;   // 거울 쪽은 표시만(끌기는 원본 쪽 — 같은 설정이 반사되어 따라온다)
@@ -1801,21 +1807,21 @@
           var ed = pathD(segs);
           if (se && se.kind === "fold") { g.appendChild(el("path", { "class": "cut-edge-fold" + (r.unfolded ? " is-inner" : ""), d: ed }));
             var a = segs[0].from, z = segs[segs.length - 1].to, mx = (a.x + z.x) / 2, my = (a.y + z.y) / 2, vert = Math.abs(a.x - z.x) < Math.abs(a.y - z.y);
-            g.appendChild(el("text", { "class": "cut-mark-label cut-edge-fold-label", x: mx, y: my, "font-size": LABEL_CM, "data-cap": LABEL_CAP_CM, transform: vert ? "rotate(-90 " + mx + " " + my + ") translate(0 -0.3)" : "translate(0 -0.3)" }, r.unfolded ? "골(펼침 중심)" : "골선")); }
+            g.appendChild(el("text", { "class": "cut-mark-label cut-edge-fold-label", x: mx, y: my, "font-size": LABEL_CM, "data-cap": LABEL_CAP_CM, transform: vert ? "rotate(-90 " + mx + " " + my + ") translate(0 -0.3)" : "translate(0 -0.3)" }, r.unfolded ? globalThis.t("cut.ui.fold-open-center") : globalThis.t("cut.ui.fold-line"))); }
           if (on) g.appendChild(el("path", { "class": "cut-edge-sel", d: ed }));
           var hitAttrs = { "class": "cut-edge-hit", "data-edge": e.id, d: ed }; if (pi === 1 || r.instMirrored) hitAttrs["data-mirrored"] = "1";   // 반사 쪽 경로 표시(원래 쪽 판별은 이것으로만)
           g.appendChild(el("path", hitAttrs));
           if (view.showWidths && se) {   // ⑤ 구간별 실제 적용 시접을 한꺼번에: 골선 0 · 직접 지정 값에는 * · 나머지 = 기본값
             var wch = segs.filter(function (s) { return s.kind === "cubic" || Math.hypot(s.to.x - s.from.x, s.to.y - s.from.y) > 1e-9; }), wlen = chainLen(wch), wm = wlen > 0 ? pointAtArc(wch, wlen / 2) : null;
-            if (wm) g.appendChild(el("text", { "class": "cut-width-label" + (se.kind === "fold" ? " is-fold" : se.explicit ? " is-explicit" : ""), x: wm.pt.x, y: wm.pt.y, "font-size": LABEL_CM, "data-cap": LABEL_CAP_CM, "data-edge-w": e.id }, (se.kind === "fold" ? "골 0" : c2s(se.widthCm)) + (se.explicit && se.kind !== "fold" ? "*" : "")));
+            if (wm) g.appendChild(el("text", { "class": "cut-width-label" + (se.kind === "fold" ? " is-fold" : se.explicit ? " is-explicit" : ""), x: wm.pt.x, y: wm.pt.y, "font-size": LABEL_CM, "data-cap": LABEL_CAP_CM, "data-edge-w": e.id }, (se.kind === "fold" ? globalThis.t("cut.ui.fold-zero") : c2s(se.widthCm)) + (se.explicit && se.kind !== "fold" ? "*" : "")));
           }
         });
       });
-      svg.appendChild(g);
+      svg.appendChild(g); fitPieceLabel(plEl, bb.maxX - bb.minX, fs);
     });
     var by = view.layout.height + 6, sb = el("g", { "class": "cut-scale" });
     sb.appendChild(el("path", { d: "M0 " + by + " L10 " + by + " M0 " + (by - 0.6) + " L0 " + (by + 0.6) + " M10 " + (by - 0.6) + " L10 " + (by + 0.6) }));
-    sb.appendChild(el("text", { x: 11, y: by + 0.5, "font-size": 1.6 }, "10 cm · 실물 치수(축소·확대는 화면 보기만)" + (view.layout.blAligned ? " · 앞·뒤판 = 가슴선(BL) 높이 맞춤" : "")));
+    sb.appendChild(el("text", { x: 11, y: by + 0.5, "font-size": 1.6 }, globalThis.t("cut.ui.scale") + (view.layout.blAligned ? globalThis.t("cut.ui.scale-bl") : "")));
     svg.appendChild(sb);
     sizeLabels();
   }
@@ -1830,51 +1836,69 @@
   // 각도 칸에서 고칠 수 없는 값(빈칸 · 숫자 아님 · 범위 밖 · 그 각도로 안 들어감) = 저장 설정·자리·hash 를 건드리지 않고 칸 옆에 이유를 적는다.
   //   칸에 친 글자는 그대로 둔다(고쳐 쓸 수 있게) — 저장·화면·인쇄·DXF 는 지금 값을 계속 쓴다는 것을 함께 적는다. 기본으로 돌리기는 «기본값» 단추만.
   function grainInputError(input, pid, reason) {
-    var gq = view.grain && view.grain.pieces[pid], tail = " 고쳐 쓰거나, 기본으로 돌리려면 «기본값»을 누르세요";
-    var now = !gq ? "저장 설정은 그대로입니다." : gq.held ? "보류해 둔 저장 설정은 그대로 남습니다. 화면·인쇄·일반 DXF 는 지금처럼 " + (gq.tempDefault && gq.angleDeg != null ? "임시 기본 " + gq.angleDeg + "°(점선 · 일반 DXF 는 GRAIN_HELD 레이어)" : "식서선 없이") + " 쓰고, AAMA DXF 는 식서선을 넣지 않습니다(글자 GRAIN HELD)."
-      : gq.angleDeg == null ? "저장 설정은 그대로이고 방향은 계속 미정입니다." : "저장·화면·인쇄·DXF 는 지금 값 " + gq.angleDeg + "°(" + (gq.explicitAngle ? "직접 지정" : "기본값") + ")를 그대로 씁니다.";
-    var msg = "식서 안 바뀜: " + reason + " — " + now + tail;
+    var gq = view.grain && view.grain.pieces[pid], tail = globalThis.t("cut.ui.grain-err-tail");
+    var now = !gq ? globalThis.t("cut.ui.grain-err-now-none") : gq.held ? globalThis.t("cut.ui.grain-err-now-held", { how: gq.tempDefault && gq.angleDeg != null ? globalThis.t("cut.ui.grain-err-temp", { deg: gq.angleDeg }) : globalThis.t("cut.ui.grain-err-noline") })
+      : gq.angleDeg == null ? globalThis.t("cut.ui.grain-err-now-undecided") : globalThis.t("cut.ui.grain-err-now-keep", { deg: gq.angleDeg, kind: gq.explicitAngle ? globalThis.t("cut.ui.set-by-user") : globalThis.t("cut.ui.default") });
+    var msg = globalThis.t("cut.ui.grain-err", { reason: reason, now: now, tail: tail });
     if (input) { input.setAttribute("aria-invalid", "true"); var row = input.closest(".ci-grain"), sp = row && row.querySelector(".ci-grain-err");
       if (row && !sp) { sp = document.createElement("span"); sp.className = "ci-grain-err"; sp.setAttribute("role", "alert"); row.appendChild(sp); }
       if (sp) sp.textContent = msg; }
-    setNote("식서: " + msg);
+    setNote(globalThis.t("cut.ui.grain-note", { msg: msg }));
     return { ok: false, reason: reason };
   }
   function grainAngle(pid, v, input) {
     var r = setGrain(pid, { angleDeg: v }, view.proj), moved = false;
     if (!r.ok && v !== null && typeof v === "number" && Number.isFinite(v) && view.grain && view.grain.pieces[pid] && view.grain.pieces[pid].explicitAt) { var r2 = setGrain(pid, { angleDeg: v, at: null }, view.proj); if (r2.ok) { r = r2; moved = true; } }
     if (!r.ok && input) return grainInputError(input, pid, r.reason);   // 칸에서 친 값이 안 맞으면 칸을 그대로 두고 이유만(다시 그려 지우지 않음)
-    grainMsg(r, "식서 각도 바뀜" + (r.replacedHeld ? " — 보류 중이던 예전 설정은 이 값으로 바뀜" : "") + (moved ? " — 옮겨 둔 자리에는 이 각도로 들어가지 않아 기본 자리로 옮김" : "") + " · 프로젝트를 저장해야 파일에 남습니다");
+    grainMsg(r, globalThis.t("cut.ui.grain-angle-changed") + (r.replacedHeld ? globalThis.t("cut.ui.grain-replaced-held") : "") + (moved ? globalThis.t("cut.ui.grain-moved-default") : "") + globalThis.t("cut.ui.save-tail"));
     return r;
   }
   function li(cls, html) { var e = document.createElement("li"); if (cls) e.className = cls; e.innerHTML = html; return e; }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  // 화면 표시 전용 이름 번역(2026-12-02 · 다국어 3-5): 조각·변·표시선·너치 이름과 수량 설명은 DXF·인쇄·저장(시접/너치 설정 label)과 같은
+  //   한국어 값이라 모델에서는 그대로 둔다. 화면에 그릴 때만 사전 «cut.term.*» 의 ko 값을 지금 언어 값으로 바꾼다(통째로 같으면 그 값 ·
+  //   아니면 두 글자 이상 이름을 긴 것부터 바꿔 «오른앞판(여밈·안단 포함)» 같은 조합도 옮긴다). ko 이거나 한국어가 없으면 그대로.
+  var termCache = { lang: null, exact: null, list: null };
+  function uiText(s) {
+    var I = window.i18n, lang = I && I.lang ? I.lang() : "ko";
+    if (lang === "ko" || typeof s !== "string" || !/[\uAC00-\uD7A3]/.test(s)) return s;
+    if (termCache.lang !== lang) {
+      var ko = (window.DOROBO_LOCALES || {}).ko || {}, exact = Object.create(null), list = [];
+      for (var k in ko) if (k.indexOf("cut.term.") === 0 && typeof ko[k] === "string") { var v = I.t(k); if (v === ko[k]) continue; exact[ko[k]] = v; if (ko[k].length >= 2) list.push([ko[k], v]); }
+      list.sort(function (a, b) { return b[0].length - a[0].length; });
+      termCache = { lang: lang, exact: exact, list: list };
+    }
+    if (s === "카라") s = "칼라";   // 묶음·탭 이름의 옛 표기(ko 화면 글자는 그대로) — 사전에는 옛 표기를 두지 않는다(i18nKeysCheck §5)
+    if (termCache.exact[s] != null) return termCache.exact[s];
+    for (var i = 0; i < termCache.list.length && /[\uAC00-\uD7A3]/.test(s); i++) if (s.indexOf(termCache.list[i][0]) >= 0) s = s.split(termCache.list[i][0]).join(termCache.list[i][1]);
+    return s;
+  }
   var GROUP_LABEL = { bodice: "몸판", sleeve: "소매·커프스", collar: "카라", detail: "디테일" };
 
   // 합친 앞판 설명: 폭 전후 · 세 기준선 · 접힘 검산(숫자 그대로) · 목둘레 길이와 무관함
   function placketHtml(p) {
     var q = p.placket, f = q.fold, c2 = function (v) { return (Math.round(v * 100) / 100).toString(); }, t = "";
-    t += "<span class=\"ci-pl\">여밈 " + c2(q.overlapCm) + " + 안단 " + c2(q.facingWidthCm) + " cm 를 앞중심 밖으로 붙임 · 폭 " + fmt(q.widthBeforeCm) + " → " + fmt(p.widthCm) + " cm</span>";
-    t += "<span class=\"ci-legend\"><span class=\"lg-i\"><i class=\"lg lg-cf\"></i>앞중심(단추선)</span>" + (q.overlapCm > 0 && q.facingWidthCm > 0 ? "<span class=\"lg-i\"><i class=\"lg lg-fold\"></i>완성 앞단 = 접는선</span>" : "") + "<span class=\"lg-i\"><i class=\"lg lg-edge\"></i>" + (q.facingWidthCm > 0 ? "안단 끝 = 외곽" : "완성 앞단 = 외곽") + "</span></span>";
-    if (!f.applies) t += "<span class=\"ci-note\">안단 0 — 접는선 없음(앞단 처리는 이 조각에 없습니다)</span>";
-    else if (!f.ok) t += "<span class=\"ci-bad\">접힘 미검증 — " + esc(f.reason || "잴 수 없음") + "</span>";
-    else if (!f.trimmed) t += "<span class=\"ci-ok\">접힘 실측: 접는선에서 접은 안단 윗끝·아랫끝 ↔ 목·밑단 외곽 최대 편차 " + c2(f.maxDevCm) + "cm (" + f.checked + "점)</span>";
-    else t += "<span class=\"ci-ok\">안단이 여밈분보다 " + c2(f.insideCm) + "cm 넓음 → 접은 상태에서 목선·밑단에 맞춰 자른 모양 · 접힘 실측 최대 편차 " + c2(f.maxDevCm) + "cm (" + f.checked + "점)</span>";
-    t += "<span class=\"ci-note\">여밈 윗변은 목둘레 봉제 길이에 들어가지 않습니다(목둘레는 앞중심까지 — 맞춤 길이 카드 값 그대로)</span>";
+    t += "<span class=\"ci-pl\">" + globalThis.t("cut.ui.placket-desc", { o: c2(q.overlapCm), f: c2(q.facingWidthCm), w0: fmt(q.widthBeforeCm), w1: fmt(p.widthCm) }) + "</span>";
+    t += "<span class=\"ci-legend\"><span class=\"lg-i\"><i class=\"lg lg-cf\"></i>" + globalThis.t("cut.ui.lg-cf") + "</span>" + (q.overlapCm > 0 && q.facingWidthCm > 0 ? "<span class=\"lg-i\"><i class=\"lg lg-fold\"></i>" + globalThis.t("cut.ui.lg-fold-edge") + "</span>" : "") + "<span class=\"lg-i\"><i class=\"lg lg-edge\"></i>" + (q.facingWidthCm > 0 ? globalThis.t("cut.ui.lg-facing-outline") : globalThis.t("cut.ui.lg-front-outline")) + "</span></span>";
+    if (!f.applies) t += "<span class=\"ci-note\">" + globalThis.t("cut.ui.no-facing") + "</span>";
+    else if (!f.ok) t += "<span class=\"ci-bad\">" + globalThis.t("cut.ui.fold-unverified", { reason: esc(f.reason || globalThis.t("cut.ui.cannot-measure")) }) + "</span>";
+    else if (!f.trimmed) t += "<span class=\"ci-ok\">" + globalThis.t("cut.ui.fold-measured", { dev: c2(f.maxDevCm), n: f.checked }) + "</span>";
+    else t += "<span class=\"ci-ok\">" + globalThis.t("cut.ui.fold-trimmed", { in: c2(f.insideCm), dev: c2(f.maxDevCm), n: f.checked }) + "</span>";
+    t += "<span class=\"ci-note\">" + globalThis.t("cut.ui.placket-top-note") + "</span>";
     return t;
   }
 
   function ventHtml(p) {
     var q = p.vent, t = "";
     if (q.kind === "placket") {
-      t += "<span class=\"ci-pl\">완성 폭 " + c2s(q.finishedWidthCm) + " × 길이 " + c2s(q.lengthCm) + "(끝 " + c2s(q.tipCm) + ") 을 접는선에서 펼친 한 장 · 펼친 폭 " + c2s(q.openWidthCm) + " cm</span>";
-      t += "<span class=\"ci-legend\"><span class=\"lg-i\"><i class=\"lg lg-fold\"></i>접는선</span><span class=\"lg-i\"><i class=\"lg lg-edge\"></i>외곽 = 완성선</span></span>";
-      t += "<span class=\"ci-ok\">접힘 검산: 접으면 겉·안이 완성 덧단 윤곽과 일치(양쪽 뾰족)</span>";
-      t += "<span class=\"ci-note\">가위집 " + c2s(q.slitCm) + " = 길이 − 끝 − 박음 칸 " + c2s(q.boxCm) + "(P.91 ④ · 김님 확정) · 소매 한 쪽당 1장</span>";
+      t += "<span class=\"ci-pl\">" + globalThis.t("cut.ui.vent-placket-desc", { w: c2s(q.finishedWidthCm), l: c2s(q.lengthCm), tip: c2s(q.tipCm), ow: c2s(q.openWidthCm) }) + "</span>";
+      t += "<span class=\"ci-legend\"><span class=\"lg-i\"><i class=\"lg lg-fold\"></i>" + globalThis.t("cut.term.fold-line") + "</span><span class=\"lg-i\"><i class=\"lg lg-edge\"></i>" + globalThis.t("cut.ui.lg-outline-finished") + "</span></span>";
+      t += "<span class=\"ci-ok\">" + globalThis.t("cut.ui.vent-fold-check") + "</span>";
+      t += "<span class=\"ci-note\">" + globalThis.t("cut.ui.vent-slit-note", { slit: c2s(q.slitCm), box: c2s(q.boxCm) }) + "</span>";
     } else {
-      t += "<span class=\"ci-pl\">완성 폭 " + c2s(q.finishedWidthCm) + " 을 접어 감싸는 한 장 · 펼친 폭 " + c2s(q.openWidthCm) + " × 가위집 길이 " + c2s(q.lengthCm) + " cm</span>";
-      t += "<span class=\"ci-legend\"><span class=\"lg-i\"><i class=\"lg lg-fold\"></i>접는선</span><span class=\"lg-i\"><i class=\"lg lg-edge\"></i>외곽 = 완성선</span></span>";
-      t += "<span class=\"ci-note\">바이어스 방향으로 재단(식서 45°) · 소매 한 쪽당 1장</span>";
+      t += "<span class=\"ci-pl\">" + globalThis.t("cut.ui.vent-bias-desc", { w: c2s(q.finishedWidthCm), ow: c2s(q.openWidthCm), l: c2s(q.lengthCm) }) + "</span>";
+      t += "<span class=\"ci-legend\"><span class=\"lg-i\"><i class=\"lg lg-fold\"></i>" + globalThis.t("cut.term.fold-line") + "</span><span class=\"lg-i\"><i class=\"lg lg-edge\"></i>" + globalThis.t("cut.ui.lg-outline-finished") + "</span></span>";
+      t += "<span class=\"ci-note\">" + globalThis.t("cut.ui.vent-bias-note") + "</span>";
     }
     return t;
   }
@@ -1882,114 +1906,114 @@
   function seamHtml(p) {
     var sm = view.seam && view.seam.pieces[p.id]; if (!sm) return "";
     var ex = sm.edges.filter(function (e) { return e.explicit; }).length, t = "";
-    if (sm.ok) t += "<span class=\"ci-ok\">시접 완료 · " + (ex ? "직접 지정 " + ex + "곳" : "기본값(1cm · 골선 0)") + "</span>";
-    else t += "<span class=\"ci-bad\">시접 미완 — " + esc(sm.refusals.map(function (r) { var nm = r.edgeIds.map(function (id) { var e = sm.edges.filter(function (x) { return x.id === id; })[0]; return e ? e.name : id; }).join("·"); return (nm ? nm + ": " : "") + r.reason; }).join(" / ")) + "</span>";
-    if (sm.edges.length === 1 && sm.edges[0].whole) t += "<span class=\"ci-note\">" + esc(sm.edges[0].wholeReason) + " — 조각 전체 한 값</span>";
-    if (sm.notches && sm.notches.length) t += "<span class=\"ci-notch\">맞춤 표시 " + sm.notches.length + " — " + esc(sm.notches.map(function (n) { return n.name + (n.held ? "(보류)" : n.to ? "" : "(재단선 없음)"); }).join(" · ")) + "</span>";
-    sm.notches.filter(function (n) { return n.held; }).forEach(function (n) { t += "<span class=\"ci-bad\">맞춤 «" + esc(n.name) + "» 보류 — " + esc(n.heldWhy) + "</span>"; });
+    if (sm.ok) t += "<span class=\"ci-ok\">" + globalThis.t("cut.ui.seam-done", { how: ex ? globalThis.t("cut.ui.seam-done-user", { n: ex }) : globalThis.t("cut.ui.seam-done-default") }) + "</span>";
+    else t += "<span class=\"ci-bad\">" + globalThis.t("cut.ui.seam-incomplete") + esc(sm.refusals.map(function (r) { var nm = r.edgeIds.map(function (id) { var e = sm.edges.filter(function (x) { return x.id === id; })[0]; return e ? uiText(e.name) : id; }).join("·"); return (nm ? nm + ": " : "") + r.reason; }).join(" / ")) + "</span>";
+    if (sm.edges.length === 1 && sm.edges[0].whole) t += "<span class=\"ci-note\">" + esc(sm.edges[0].wholeReason) + globalThis.t("cut.ui.whole-one-value") + "</span>";
+    if (sm.notches && sm.notches.length) t += "<span class=\"ci-notch\">" + globalThis.t("cut.ui.notch-count", { n: sm.notches.length }) + esc(sm.notches.map(function (n) { return uiText(n.name) + (n.held ? globalThis.t("cut.ui.held-paren") : n.to ? "" : globalThis.t("cut.ui.no-cut-line")); }).join(" · ")) + "</span>";
+    sm.notches.filter(function (n) { return n.held; }).forEach(function (n) { t += "<span class=\"ci-bad\">" + esc(globalThis.t("cut.ui.notch-held", { name: uiText(n.name), why: n.heldWhy })) + "</span>"; });
     // 실제 출력 너치(화면·인쇄·DXF 가 읽는 같은 표시 모델) 수·길이 + 막힌 이유 — 2026-11-28
     var dp = (view.disp && view.disp[p.id]) || (view.data ? displayOf(view.data, view.seam)[p.id] : null);
     if (dp) {
       var outN = (dp.notches || []).filter(function (n) { return !n.mirrored && n.to; }), dotN = (dp.notches || []).filter(function (n) { return !n.mirrored && !n.to && n.from; }).length, dN = outN.filter(function (n) { return n.dart; });
       var lens = {}; outN.forEach(function (n) { var L = c2s(r4(Math.hypot(n.to.x - n.from.x, n.to.y - n.from.y) * 10)) + "mm"; lens[L] = (lens[L] || 0) + 1; });
-      t += "<span class=\"ci-notch\" data-notch-out=\"" + outN.length + "\">출력 너치 " + outN.length + "개" + (outN.length ? "(I자 " + Object.keys(lens).map(function (k) { return k + " × " + lens[k]; }).join(" · ") + ")" : "") + (dotN ? " · 점 표시 " + dotN : "") + (dp.unfolded ? " · 반쪽 기준(펼친 한 장은 반대쪽 반사 포함)" : "") + "</span>";
-      if (dp.finalTrued) t += dN.length ? "<span class=\"ci-notch\" data-dart-notch=\"" + dN.length + "\">뒤 어깨 다트 너치 " + dN.length + "개 — 다리 연장선 × 재단선에서 안으로 " + dN.map(function (n) { return c2s(r4(n.lenCm * 10)) + "mm"; }).join(" · ") + "</span>" : "";
+      t += "<span class=\"ci-notch\" data-notch-out=\"" + outN.length + "\">" + globalThis.t("cut.ui.out-notches", { n: outN.length }) + (outN.length ? globalThis.t("cut.ui.out-notches-i") + Object.keys(lens).map(function (k) { return k + " × " + lens[k]; }).join(" · ") + ")" : "") + (dotN ? globalThis.t("cut.ui.dot-marks", { n: dotN }) : "") + (dp.unfolded ? globalThis.t("cut.ui.half-basis") : "") + "</span>";
+      if (dp.finalTrued) t += dN.length ? "<span class=\"ci-notch\" data-dart-notch=\"" + dN.length + "\">" + globalThis.t("cut.ui.dart-notches", { n: dN.length }) + dN.map(function (n) { return c2s(r4(n.lenCm * 10)) + "mm"; }).join(" · ") + "</span>" : "";
       (dp.dartWhy || []).forEach(function (w) { t += "<span class=\"ci-bad\" data-dart-notch-why=\"1\">" + esc(w) + "</span>"; });
     }
     var lockD = view.seam && view.seam.dartSpec && view.seam.dartSpec.state === "invalid";
     (sm.dartPlans || []).forEach(function (pl) {
       var tq = (sm.trued ? sm.trued.darts : []).filter(function (q) { return q.legs && pl.kind && q.edgeId === pl.edgeId; }), lq = sm.darts.filter(function (q) { return q.edgeId === pl.edgeId; })[0];
-      if (!pl.kind) { t += "<span class=\"ci-note\">다트 시접: " + (pl.boundary === "armhole" ? "아래(허리) 쪽으로 눕혀" : "중심 쪽 겹이 위로 오게") + " 접은 모양(이 다트는 입구 정리 방식을 고를 수 없음 — 지원: 앞판 진동 다트 · 뒤판 어깨 다트)</span>"; return; }
-      var opts = DART_MODES[pl.kind].map(function (m) { return "<option value=\"" + m + "\"" + (m === pl.mode ? " selected" : "") + ">" + esc(DART_MODE_LABEL[m]) + "</option>"; }).join("");
-      t += "<span class=\"ci-note ci-dart\"><label>" + (pl.kind === "ah" ? "진동 다트" : "어깨 다트") + " 입구 정리 <select data-dart-mode=\"" + esc(p.id) + "\" data-dart-id=\"" + esc(pl.id) + "\"" + (lockD ? " disabled" : "") + ">" + opts + "</select></label>" +
-        (pl.legacyProject ? " <em>이전에 만든 프로젝트 — 예전 방식 유지(바꾸면 이 프로젝트에 저장)</em>" : pl.explicit ? " <em>직접 고름</em>" : " <em>기본</em>") +
-        (pl.method === "extend-lower" ? " · 긴 V(다트 봉제선)는 그대로 두고, 정리한 완성 외곽과 그 바깥 재단선을 따로 만듭니다" : "") + (pl.method === "chord" ? (function () { var tq0 = (sm.trued ? sm.trued.darts : []).filter(function (q) { return q.edgeId === pl.edgeId && q.method === "chord"; })[0]; return " · 정리한 외곽이 최종 완성선(수정 전 어깨선은 그리지 않음) · 다트 봉제선 = 꼭짓점에서 새 입구점 두 곳까지" + (tq0 && tq0.mouthShiftCm > 0.0005 ? "(입구가 다리 연장선 위로 " + c2s(r4(tq0.mouthShiftCm)) + "cm 이동)" : "") + " · 다리 연장선이 재단선과 만나는 곳에 I자 3mm 너치 2개"; })() : "") + (pl.why ? " · " + esc(pl.why) : "") +
-        (lq && lq.legMismatchCm > 0.005 ? " · 다트 두 다리 길이 차 " + c2s(lq.legMismatchCm) + "cm 는 고치지 않음(맞춤 = 패턴 확정 단계)" : "") + "</span>";
+      if (!pl.kind) { t += "<span class=\"ci-note\">" + globalThis.t(pl.boundary === "armhole" ? "cut.ui.dart-fixed-down" : "cut.ui.dart-fixed-center") + "</span>"; return; }
+      var opts = DART_MODES[pl.kind].map(function (m) { return "<option value=\"" + m + "\"" + (m === pl.mode ? " selected" : "") + ">" + esc(globalThis.t("cut.ui.dart-mode-" + m)) + "</option>"; }).join("");
+      t += "<span class=\"ci-note ci-dart\"><label>" + globalThis.t(pl.kind === "ah" ? "cut.ui.dart-ah-finish" : "cut.ui.dart-sh-finish") + " <select data-dart-mode=\"" + esc(p.id) + "\" data-dart-id=\"" + esc(pl.id) + "\"" + (lockD ? " disabled" : "") + ">" + opts + "</select></label>" +
+        (pl.legacyProject ? " <em>" + globalThis.t("cut.ui.dart-legacy") + "</em>" : pl.explicit ? " <em>" + globalThis.t("cut.ui.dart-explicit") + "</em>" : " <em>" + globalThis.t("cut.ui.dart-default") + "</em>") +
+        (pl.method === "extend-lower" ? globalThis.t("cut.ui.dart-extend-note") : "") + (pl.method === "chord" ? (function () { var tq0 = (sm.trued ? sm.trued.darts : []).filter(function (q) { return q.edgeId === pl.edgeId && q.method === "chord"; })[0]; return globalThis.t("cut.ui.dart-chord-note-1") + (tq0 && tq0.mouthShiftCm > 0.0005 ? globalThis.t("cut.ui.dart-chord-shift", { cm: c2s(r4(tq0.mouthShiftCm)) }) : "") + globalThis.t("cut.ui.dart-chord-note-2"); })() : "") + (pl.why ? " · " + esc(pl.why) : "") +
+        (lq && lq.legMismatchCm > 0.005 ? globalThis.t("cut.ui.dart-leg-mismatch", { cm: c2s(lq.legMismatchCm) }) : "") + "</span>";
     });
-    if (lockD) t += "<span class=\"ci-bad\">저장된 다트 정리 설정을 읽을 수 없습니다 — " + esc(view.seam.dartSpec.reason) + "</span>";
+    if (lockD) t += "<span class=\"ci-bad\">" + globalThis.t("cut.ui.dart-spec-bad") + esc(view.seam.dartSpec.reason) + "</span>";
     return t;
   }
   function drawList() {
     var box = $("cutList"), st = $("cutStatus"), msg = $("cutBlocked"), d = view.data; if (!box || !d) return;
     box.innerHTML = "";
     if (d.state !== "ready") {
-      if (st) { st.textContent = d.state === "changed" ? "변경됨 · 사용 불가" : "재단 준비 전"; st.dataset.state = "blocked"; }
+      if (st) { st.textContent = globalThis.t(d.state === "changed" ? "cut.ui.status-changed" : "cut.ui.status-not-ready"); st.dataset.state = "blocked"; }
       if (msg) {
         msg.hidden = false;
         $("cutBlockedText").textContent = d.reason + (view.notice ? " · " + view.notice : "");
         var b = $("btnCutReturnTo");
-        if (b) { b.hidden = !d.returnTab; b.textContent = d.returnTab ? "디자인 ▸ " + TAB_LABEL[d.returnTab] + "(으)로" : ""; }
+        if (b) { b.hidden = !d.returnTab; b.textContent = d.returnTab ? globalThis.t("cut.ui.return-to", { tab: uiText(TAB_LABEL[d.returnTab]) }) : ""; }
       }
       return;
     }
     if (msg) msg.hidden = true;
-    if (st) { st.textContent = d.failedPieces ? "검사 실패 " + d.failedPieces + "개" : "도안 " + (view.disp ? Object.keys(view.disp).length : d.pieces.length) + "개" + (view.seam && view.seam.state === "ready" ? " · 시접 " + view.seam.done + "/" + view.seam.total + "종" : "");
+    if (st) { st.textContent = d.failedPieces ? globalThis.t("cut.ui.status-failed", { n: d.failedPieces }) : globalThis.t("cut.ui.status-pieces", { n: view.disp ? Object.keys(view.disp).length : d.pieces.length }) + (view.seam && view.seam.state === "ready" ? globalThis.t("cut.ui.status-seams", { done: view.seam.done, total: view.seam.total }) : "");
       // 도안 = 화면에 보이는 조각(앞판 좌우 포함) · 시접 N/M종 = 검사 단위(저장 조각 종류)
       st.dataset.state = d.failedPieces || (view.seam && view.seam.done < view.seam.total) ? "warn" : "ok";
     }
     if (st) view.baseStatus = st.textContent;
     ["bodice", "sleeve", "collar", "detail"].forEach(function (gk) {
       var ps = orderOf(d.pieces.filter(function (p) { return p.group === gk; })); if (!ps.length) return;
-      var h = document.createElement("li"); h.className = "cut-list-h"; h.textContent = GROUP_LABEL[gk]; box.appendChild(h);
+      var h = document.createElement("li"); h.className = "cut-list-h"; h.textContent = uiText(GROUP_LABEL[gk]); box.appendChild(h);
       ps.forEach(function (p) {
         var item = li("cut-item", "");
         var btn = document.createElement("button"); btn.type = "button"; btn.className = "cut-item-btn"; btn.dataset.piece = p.id;
         btn.setAttribute("aria-pressed", String(view.sel === p.id));
-        btn.innerHTML = "<span class=\"ci-name\">" + esc(p.label) + "</span>" +
-          (p.check.ok ? "<span class=\"ci-size\">" + fmt(p.widthCm) + " × " + fmt(p.heightCm) + " cm · 둘레 " + fmt(p.perimeterCm) + "</span>" +
-            "<span class=\"ci-ok\">폐곡선 · 교차 없음</span>"
-            : "<span class=\"ci-bad\">표시 보류 — " + esc(p.check.reason) + "</span>") +
+        btn.innerHTML = "<span class=\"ci-name\">" + esc(uiText(p.label)) + "</span>" +
+          (p.check.ok ? "<span class=\"ci-size\">" + fmt(p.widthCm) + " × " + fmt(p.heightCm) + globalThis.t("cut.ui.perimeter", { cm: fmt(p.perimeterCm) }) + "</span>" +
+            "<span class=\"ci-ok\">" + globalThis.t("cut.ui.check-ok") + "</span>"
+            : "<span class=\"ci-bad\">" + globalThis.t("cut.ui.display-held") + esc(p.check.reason) + "</span>") +
           (p.note ? "<span class=\"ci-note\">" + esc(p.note) + "</span>" : "") + (p.check.ok && p.placket ? placketHtml(p) : "") + (p.check.ok && p.vent ? ventHtml(p) : "") + (p.check.ok ? seamHtml(p) : "");
         if (!p.check.ok) btn.disabled = true;
         item.appendChild(btn);
         var qq = view.qty && view.qty.pieces[p.id];
         if (qq) {   // 재단 수량(버튼 밖 · 입력은 목록 위임 리스너가 받는다)
           var qd = document.createElement("div"); qd.className = "ci-qty";
-          qd.innerHTML = "<label>재단 <input type=\"number\" inputmode=\"numeric\" min=\"1\" max=\"99\" step=\"1\" data-qty=\"" + esc(p.id) + "\" value=\"" + (qq.qty == null ? "" : qq.qty) + "\"" + (view.qty.state === "invalid" ? " disabled" : "") + "> 장</label>" +
-            "<span class=\"ci-qty-how\">" + esc(qq.how || "") + (qq.explicit ? " · 직접 지정(기본 " + (qq.def == null ? "없음" : qq.def) + ")" : qq.def == null ? " · 기본값 없음 — 직접 입력" : " · 기본값") + "</span>" +
-            (qq.explicit ? "<button type=\"button\" class=\"btn ci-qty-reset\" data-qty-reset=\"" + esc(p.id) + "\">기본값</button>" : "");
+          qd.innerHTML = "<label>" + globalThis.t("cut.ui.qty-label") + " <input type=\"number\" inputmode=\"numeric\" min=\"1\" max=\"99\" step=\"1\" data-qty=\"" + esc(p.id) + "\" value=\"" + (qq.qty == null ? "" : qq.qty) + "\"" + (view.qty.state === "invalid" ? " disabled" : "") + "> " + globalThis.t("cut.ui.qty-unit") + "</label>" +
+            "<span class=\"ci-qty-how\">" + esc(uiText(qq.how || "")) + (qq.explicit ? globalThis.t("cut.ui.qty-explicit", { def: qq.def == null ? globalThis.t("cut.ui.none") : qq.def }) : qq.def == null ? globalThis.t("cut.ui.qty-no-default") : globalThis.t("cut.ui.qty-is-default")) + "</span>" +
+            (qq.explicit ? "<button type=\"button\" class=\"btn ci-qty-reset\" data-qty-reset=\"" + esc(p.id) + "\">" + globalThis.t("cut.ui.default-btn") + "</button>" : "");
           item.appendChild(qd);
         }
         var gq = view.grain && view.grain.pieces[p.id];
         if (gq) {   // 식서(올 방향) — 각도는 여기서, 자리는 화면의 화살표를 끌어서
           var glock = view.grain.state === "invalid" ? " disabled" : "", gd = document.createElement("div"); gd.className = "ci-qty ci-grain";
-          var gheld = gq.held ? "보류 — " + gq.heldWhy + " · 저장해 둔 식서(" + (gq.heldAngleDeg == null ? "" : "각도 " + gq.heldAngleDeg + "°") + (gq.heldAngleDeg != null && gq.heldAt ? " · " : "") + (gq.heldAt ? "옮긴 자리" : "") + ")는 적용하지 않고 남겨 둠 · " + (gq.tempDefault ? "지금 화살표는 임시 기본 방향 · " : "") : "";
-          var gst = gheld + (gq.angleDeg == null ? "방향 미정 — " + (gq.why || "직접 지정") : !gq.ok ? "표시 안 됨 — " + (gq.why || "") : (gq.explicitAngle ? "직접 지정(기본 " + (gq.defAngleDeg == null ? "없음" : gq.defAngleDeg + "°") + ")" : "기본값 · " + (gq.basis || "")) + (gq.explicitAt ? " · 자리 옮김" : "") + (gq.atStale ? " · 옮겨 둔 자리가 지금 모양 밖이라 기본 자리에 표시" : "") + (gq.unfolded ? " · 펼친 한 장에 하나" : ""));
-          gd.innerHTML = "<label>식서 <input type=\"number\" inputmode=\"decimal\" min=\"0\" max=\"180\" step=\"1\" data-grain-angle=\"" + esc(p.id) + "\" value=\"" + (gq.angleDeg == null ? "" : gq.angleDeg) + "\"" + glock + "> °</label>" +
-            "<button type=\"button\" class=\"btn\" data-grain-set=\"90\" data-pid=\"" + esc(p.id) + "\"" + glock + ">세로</button><button type=\"button\" class=\"btn\" data-grain-set=\"0\" data-pid=\"" + esc(p.id) + "\"" + glock + ">가로</button><button type=\"button\" class=\"btn\" data-grain-set=\"45\" data-pid=\"" + esc(p.id) + "\"" + glock + ">바이어스</button>" +
-            (gq.held ? "<button type=\"button\" class=\"btn\" data-grain-relink=\"" + esc(p.id) + "\"" + glock + ">이전 설정 다시 쓰기</button>" : "") +
-            (gq.held || gq.explicitAngle || gq.explicitAt ? "<button type=\"button\" class=\"btn ci-qty-reset\" data-grain-reset=\"" + esc(p.id) + "\"" + glock + ">기본값</button>" : "") +
-            "<span class=\"ci-qty-how\">" + esc(gst) + (gq.ok ? " · 자리는 화면의 화살표를 끌어 옮김" : "") + "</span>";
+          var gheld = gq.held ? globalThis.t("cut.ui.grain-held", { why: gq.heldWhy, what: (gq.heldAngleDeg == null ? "" : globalThis.t("cut.ui.grain-held-angle", { deg: gq.heldAngleDeg })) + (gq.heldAngleDeg != null && gq.heldAt ? " · " : "") + (gq.heldAt ? globalThis.t("cut.ui.grain-held-at") : "") }) + (gq.tempDefault ? globalThis.t("cut.ui.grain-temp") : "") : "";
+          var gst = gheld + (gq.angleDeg == null ? globalThis.t("cut.ui.grain-undecided", { why: gq.why || globalThis.t("cut.ui.set-by-user") }) : !gq.ok ? globalThis.t("cut.ui.grain-not-shown", { why: gq.why || "" }) : (gq.explicitAngle ? globalThis.t("cut.ui.grain-explicit", { def: gq.defAngleDeg == null ? globalThis.t("cut.ui.none") : gq.defAngleDeg + "°" }) : globalThis.t("cut.ui.grain-default-basis", { basis: uiText(gq.basis || "") })) + (gq.explicitAt ? globalThis.t("cut.ui.grain-at-moved") : "") + (gq.atStale ? globalThis.t("cut.ui.grain-at-stale") : "") + (gq.unfolded ? globalThis.t("cut.ui.grain-one-per-open") : ""));
+          gd.innerHTML = "<label>" + globalThis.t("cut.ui.grain-label") + " <input type=\"number\" inputmode=\"decimal\" min=\"0\" max=\"180\" step=\"1\" data-grain-angle=\"" + esc(p.id) + "\" value=\"" + (gq.angleDeg == null ? "" : gq.angleDeg) + "\"" + glock + "> °</label>" +
+            "<button type=\"button\" class=\"btn\" data-grain-set=\"90\" data-pid=\"" + esc(p.id) + "\"" + glock + ">" + globalThis.t("cut.ui.grain-vertical") + "</button><button type=\"button\" class=\"btn\" data-grain-set=\"0\" data-pid=\"" + esc(p.id) + "\"" + glock + ">" + globalThis.t("cut.ui.grain-horizontal") + "</button><button type=\"button\" class=\"btn\" data-grain-set=\"45\" data-pid=\"" + esc(p.id) + "\"" + glock + ">" + globalThis.t("cut.ui.grain-bias") + "</button>" +
+            (gq.held ? "<button type=\"button\" class=\"btn\" data-grain-relink=\"" + esc(p.id) + "\"" + glock + ">" + globalThis.t("cut.ui.grain-relink-btn") + "</button>" : "") +
+            (gq.held || gq.explicitAngle || gq.explicitAt ? "<button type=\"button\" class=\"btn ci-qty-reset\" data-grain-reset=\"" + esc(p.id) + "\"" + glock + ">" + globalThis.t("cut.ui.default-btn") + "</button>" : "") +
+            "<span class=\"ci-qty-how\">" + esc(gst) + (gq.ok ? globalThis.t("cut.ui.grain-drag-hint") : "") + "</span>";
           item.appendChild(gd);
         }
         box.appendChild(item);
       });
     });
     if (d.missing.length) {
-      box.appendChild(li("cut-list-h", "아직 재단 조각 아님"));
-      d.missing.forEach(function (m) { box.appendChild(li("cut-miss", "<b>" + esc(m.label) + "</b> " + esc(m.reason))); });
+      box.appendChild(li("cut-list-h", globalThis.t("cut.ui.not-pieces")));
+      d.missing.forEach(function (m) { box.appendChild(li("cut-miss", "<b>" + esc(uiText(m.label)) + "</b> " + esc(m.reason))); });
     }
     var sv = view.seam;
-    if (sv && sv.spec.state === "invalid") box.appendChild(li("cut-miss", "<b>저장된 시접 설정을 읽을 수 없습니다</b> " + esc(sv.spec.reason) + " — 기본값으로 표시하고, 저장된 값은 고치지 않았습니다(수정 잠김)"));
+    if (sv && sv.spec.state === "invalid") box.appendChild(li("cut-miss", "<b>" + globalThis.t("cut.ui.seam-spec-bad") + "</b> " + esc(sv.spec.reason) + globalThis.t("cut.ui.seam-spec-bad-tail")));
     if (sv && sv.orphans.length) {
-      box.appendChild(li("cut-list-h", "연결이 끊긴 시접 설정 " + sv.orphans.length + "개"));
-      sv.orphans.forEach(function (o) { box.appendChild(li("cut-miss", "<b>" + esc(o.label) + "</b> " + (o.kind === "fold" ? "골선" : (o.widthCm != null ? c2s(o.widthCm) + "cm" : "")) + " — " + esc(o.why) + " · 다른 변에 자동으로 옮기지 않았습니다(해당 선을 눌러 다시 지정)")); });
-      var ob = li("cut-item", ""), bb = document.createElement("button"); bb.type = "button"; bb.className = "btn"; bb.dataset.act = "clear-orphans"; bb.textContent = "끊긴 설정 지우기"; ob.appendChild(bb); box.appendChild(ob);
+      box.appendChild(li("cut-list-h", globalThis.t("cut.ui.seam-orphans", { n: sv.orphans.length })));
+      sv.orphans.forEach(function (o) { box.appendChild(li("cut-miss", "<b>" + esc(uiText(o.label)) + "</b> " + (o.kind === "fold" ? globalThis.t("cut.ui.fold-line") : (o.widthCm != null ? c2s(o.widthCm) + "cm" : "")) + " — " + esc(o.why) + globalThis.t("cut.ui.seam-orphan-tail"))); });
+      var ob = li("cut-item", ""), bb = document.createElement("button"); bb.type = "button"; bb.className = "btn"; bb.dataset.act = "clear-orphans"; bb.textContent = globalThis.t("cut.ui.clear-orphans"); ob.appendChild(bb); box.appendChild(ob);
     }
-    if (view.qty && view.qty.state === "invalid") box.appendChild(li("cut-miss", "<b>저장된 재단 수량을 읽을 수 없습니다</b> " + esc(view.qty.reason) + " — 기본값으로 표시하고 저장된 값은 고치지 않았습니다(수정 잠김)"));
-    if (view.qty && view.qty.stale.length) box.appendChild(li("cut-info", "지금 없는 조각의 재단 수량 설정 " + view.qty.stale.length + "개는 지우지 않고 보관합니다(" + esc(view.qty.stale.join(", ")) + ")"));
-    if (sv && sv.notchSpec && sv.notchSpec.state === "invalid") box.appendChild(li("cut-miss", "<b>저장된 맞춤 표시 설정을 읽을 수 없습니다</b> " + esc(sv.notchSpec.reason) + " — 기본 표시만 보이고 저장된 값은 고치지 않았습니다(수정 잠김)"));
+    if (view.qty && view.qty.state === "invalid") box.appendChild(li("cut-miss", "<b>" + globalThis.t("cut.ui.qty-spec-bad") + "</b> " + esc(view.qty.reason) + globalThis.t("cut.ui.qty-spec-bad-tail")));
+    if (view.qty && view.qty.stale.length) box.appendChild(li("cut-info", globalThis.t("cut.ui.qty-stale", { n: view.qty.stale.length, ids: esc(view.qty.stale.join(", ")) })));
+    if (sv && sv.notchSpec && sv.notchSpec.state === "invalid") box.appendChild(li("cut-miss", "<b>" + globalThis.t("cut.ui.notch-spec-bad") + "</b> " + esc(sv.notchSpec.reason) + globalThis.t("cut.ui.notch-spec-bad-tail")));
     if (sv && sv.notchOrphans && sv.notchOrphans.length) {
-      box.appendChild(li("cut-list-h", "연결이 끊긴 맞춤 표시 " + sv.notchOrphans.length + "개"));
-      sv.notchOrphans.forEach(function (o) { var it2 = li("cut-miss", "<b>" + esc(o.label) + " · 맞춤 " + esc(o.id.slice(1)) + "</b> 시작에서 " + c2s(o.atCm) + "cm — " + esc(o.why) + " · 다른 변으로 옮기지 않았습니다 ");
-        if (o.canReconnect) { var rb = document.createElement("button"); rb.type = "button"; rb.className = "btn"; rb.dataset.act = "nrecon"; rb.dataset.id = o.id; rb.textContent = "이 위치로 다시 연결"; it2.appendChild(rb); }
-        var db = document.createElement("button"); db.type = "button"; db.className = "btn"; db.dataset.act = "norph-del"; db.dataset.id = o.id; db.textContent = "지우기"; it2.appendChild(db); box.appendChild(it2); });
+      box.appendChild(li("cut-list-h", globalThis.t("cut.ui.notch-orphans", { n: sv.notchOrphans.length })));
+      sv.notchOrphans.forEach(function (o) { var it2 = li("cut-miss", "<b>" + esc(uiText(o.label)) + " · " + esc(globalThis.t("cut.ui.notch-user-name", { n: o.id.slice(1) })) + "</b> " + globalThis.t("cut.ui.notch-orphan-at", { cm: c2s(o.atCm) }) + esc(o.why) + globalThis.t("cut.ui.notch-orphan-tail"));
+        if (o.canReconnect) { var rb = document.createElement("button"); rb.type = "button"; rb.className = "btn"; rb.dataset.act = "nrecon"; rb.dataset.id = o.id; rb.textContent = globalThis.t("cut.ui.reconnect"); it2.appendChild(rb); }
+        var db = document.createElement("button"); db.type = "button"; db.className = "btn"; db.dataset.act = "norph-del"; db.dataset.id = o.id; db.textContent = globalThis.t("cut.ui.erase"); it2.appendChild(db); box.appendChild(it2); });
     }
     if (d.notches && d.notches.todo.length) {
-      box.appendChild(li("cut-list-h", "맞춤 표시 — 아직 만들지 않은 것"));
+      box.appendChild(li("cut-list-h", globalThis.t("cut.ui.todo-head")));
       d.notches.todo.forEach(function (t) { box.appendChild(li("cut-miss", "<b>" + esc(t.what) + "</b> " + esc(t.why))); });
     }
-    var notes = d.info.concat(d.excluded.map(function (x) { return x.label + ": " + x.reason; }));
+    var notes = d.info.concat(d.excluded.map(function (x) { return uiText(x.label) + ": " + x.reason; }));
     if (sv && sv.pairing && sv.pairing.all) {
       var pall = sv.pairing.all, act = Object.keys(pall).filter(function (k) { return pall[k].active; });
       if (act.length) notes.push(t("note.cut-prep.info-1", { kinds: act.map(pairKindName).join("·") }));
@@ -2003,9 +2027,9 @@
     });
     (d.holeWhy || []).forEach(function (t) { notes.push(globalThis.t("note.cut-prep.hole-skipped", { reason: t })); });
     if (d.previewPartsIgnored) notes.push(t("note.cut-prep.note-4"));
-    if (notes.length) { box.appendChild(li("cut-list-h", "참고")); notes.forEach(function (t) { box.appendChild(li("cut-info", esc(t))); }); }
+    if (notes.length) { box.appendChild(li("cut-list-h", globalThis.t("cut.ui.notes"))); notes.forEach(function (t) { box.appendChild(li("cut-info", esc(uiText(t)))); }); }
     var src = $("cutSource");
-    if (src) src.textContent = "Design 완료본 #" + d.resultHash + (d.sourceBlock.version != null ? " · 원형 v" + d.sourceBlock.version : "") + " · 시접 설정은 프로젝트 파일을 저장할 때 함께 저장됩니다(자동 저장 아님 · 파일은 디자인 단계로 열림)";
+    if (src) src.textContent = globalThis.t("cut.ui.source", { hash: d.resultHash }) + (d.sourceBlock.version != null ? globalThis.t("cut.ui.source-block", { v: d.sourceBlock.version }) : "") + globalThis.t("cut.ui.source-tail");
   }
 
   function select(id) {
@@ -2027,22 +2051,22 @@
     var c = curEdge(); if (!c) { card.hidden = true; view.edge = null; return; }
     card.hidden = false;
     var e = c.e, kw = $("cutSeamKindWrap"), ks = $("cutSeamKind"), wi = $("cutSeamWidth"), ap = $("btnCutSeamApply"), locked = view.seam.spec.state === "invalid";
-    $("cutSeamName").textContent = c.piece.label + " · " + e.name;
+    $("cutSeamName").textContent = uiText(c.piece.label) + " · " + uiText(e.name);
     kw.hidden = !e.foldCapable; ks.value = e.kind;
     wi.value = e.kind === "fold" ? "0" : String(e.widthCm); wi.disabled = e.kind === "fold" || locked; ks.disabled = locked; ap.disabled = locked;
     card.dataset.kept = e.keptWidthCm != null ? String(e.keptWidthCm) : String(SEAM_DEFAULT_CM);
     var why = c.sm.refusals.filter(function (r) { return !r.edgeIds.length || r.edgeIds.indexOf(e.id) >= 0; }).map(function (r) { return r.reason; });
-    var parts = [e.explicit ? "직접 지정한 값" : (e.kind === "fold" ? "기본값(골선 0)" : "기본값(" + c2s(e.widthCm) + "cm)")];
+    var parts = [e.explicit ? globalThis.t("cut.ui.seam-explicit") : (e.kind === "fold" ? globalThis.t("cut.ui.seam-default-fold") : globalThis.t("cut.ui.seam-default-cm", { cm: c2s(e.widthCm) }))];
     if (e.whole) parts.push(e.wholeReason);
-    if (why.length) parts.push("시접 미완: " + why.join(" / "));
-    if (locked) parts.push("저장된 시접 설정을 읽을 수 없어 수정이 잠겼습니다");
+    if (why.length) parts.push(globalThis.t("cut.ui.seam-incomplete-why", { why: why.join(" / ") }));
+    if (locked) parts.push(globalThis.t("cut.ui.seam-locked"));
     if (view.cardMsg) parts.push(view.cardMsg);
     $("cutSeamMsg").textContent = parts.join(" · ");
     var ni = $("cutNotchInfo"), all = (c.sm.notches || []).filter(function (n) { return n.edgeId === e.id; }), defs = all.filter(function (n) { return !n.user; }), users = all.filter(function (n) { return n.user; });
-    var pe = c.piece.edges, k0 = pe.map(function (x) { return x.id; }).indexOf(e.id), endA = pe[(k0 - 1 + pe.length) % pe.length].name, endB = pe[(k0 + 1) % pe.length].name;
+    var pe = c.piece.edges, k0 = pe.map(function (x) { return x.id; }).indexOf(e.id), endA = uiText(pe[(k0 - 1 + pe.length) % pe.length].name), endB = uiText(pe[(k0 + 1) % pe.length].name);
     if (ni) { ni.hidden = !defs.length; ni.textContent = defs.map(function (n) {
-      return "기본 «" + n.name + "» — " + (n.ref || "변 시작에서 " + c2s(n.atCm)) + " (" + "«" + endA + "» 쪽 끝에서 " + c2s(n.atCm) + " / «" + endB + "» 쪽 끝에서 " + c2s(n.edgeLenCm - n.atCm) + ")" + (n.to ? " · 재단선에서 안으로 " + c2s(n.lenCm) + "cm" + (n.narrow ? "(시접이 좁아 봉제선에서 멈춤)" : "") : " · " + n.why) +
-        (n.pair ? " · 짝: " + n.pair.a + " ↔ " + n.pair.b + (n.pair.diffCm != null ? " (" + (n.pair.diffText || "차이") + " " + c2s(n.pair.diffCm) + ")" : "") : " · 짝 없음(위치 표시)") + " · 근거: " + n.basis;
+      return globalThis.t("cut.ui.notch-default", { name: uiText(n.name), ref: uiText(n.ref) || globalThis.t("cut.ui.from-edge-start", { cm: c2s(n.atCm) }), a: endA, at: c2s(n.atCm), b: endB, bt: c2s(n.edgeLenCm - n.atCm) }) + (n.to ? globalThis.t("cut.ui.notch-inward", { cm: c2s(n.lenCm) }) + (n.narrow ? globalThis.t("cut.ui.notch-narrow-stop") : "") : " · " + n.why) +
+        (n.pair ? globalThis.t("cut.ui.pair-prefix") + uiText(n.pair.a) + " ↔ " + uiText(n.pair.b) + (n.pair.diffCm != null ? " (" + (n.pair.diffText || globalThis.t("cut.ui.diff")) + " " + c2s(n.pair.diffCm) + ")" : "") : globalThis.t("cut.ui.no-pair")) + globalThis.t("cut.ui.basis-prefix") + uiText(n.basis);
     }).join("\n"); }
     var ne = $("cutNotchEdit");
     if (ne && ni && ne.parentNode === ni.parentNode && ne.nextElementSibling !== ni) ni.parentNode.insertBefore(ne, ni);   // «너치 추가»를 긴 기본 너치 설명보다 먼저 보이게(2026-11-24)
@@ -2050,23 +2074,23 @@
       var nlock = view.seam.notchSpec.state === "invalid", L = c.sm.edges && (function () { var f = c.piece.edges.filter(function (x) { return x.id === e.id; })[0]; return chainLen(sewnChain(c.piece, f)); })();
       var others = []; Object.keys(view.seam.pieces).forEach(function (pid) { (view.seam.pieces[pid].notches || []).forEach(function (n) { if (n.user) others.push(n); }); });
       var narrow = seamNarrow(e.widthCm), nTip = narrow ? narrowWhy(e.widthCm, e.kind) : "";   // 이 변의 좁은 시접 판정 — 한 번만 계산
-      var h = "<div class=\"cne-head\"><b>사용자 맞춤 표시(너치)</b><button type=\"button\" class=\"btn\" data-act=\"nadd\" title=\"" + (narrow ? esc(nTip) : "이 변에서 마지막으로 누른 자리에 추가(누른 자리가 없으면 변 가운데) · 위치는 추가 뒤 cm 로 고침") + "\"" + (nlock || narrow ? " disabled aria-disabled=\"true\"" : "") + ">＋ 너치 추가</button></div>";
-      if (narrow) h += "<p class=\"cne-note\" data-notch-narrow=\"1\">" + esc(nTip) + " — 너치 추가·위치 지정이 막힙니다. 이 변에 저장된 너치는 지우지 않고 보류(인쇄·DXF 에 안 나감) · 삭제와 짝 해제는 됩니다.</p><p class=\"cne-note\" data-notch-scope=\"1\">3mm 제한 적용 대상 = 사용자 너치 · 뒤 어깨 자동 다트 너치뿐 — WL·진동 등 기본 맞춤점은 그대로 유지됩니다.</p>";
-      if (nlock) h += "<p class=\"cne-note\">저장된 맞춤 표시 설정을 읽을 수 없어 수정이 잠겼습니다 — " + esc(view.seam.notchSpec.reason) + "</p>";
+      var h = "<div class=\"cne-head\"><b>" + globalThis.t("cut.ui.user-notches") + "</b><button type=\"button\" class=\"btn\" data-act=\"nadd\" title=\"" + (narrow ? esc(nTip) : globalThis.t("cut.ui.notch-add-title")) + "\"" + (nlock || narrow ? " disabled aria-disabled=\"true\"" : "") + ">" + globalThis.t("cut.ui.notch-add") + "</button></div>";
+      if (narrow) h += "<p class=\"cne-note\" data-notch-narrow=\"1\">" + esc(nTip) + globalThis.t("cut.ui.notch-narrow-block") + "</p><p class=\"cne-note\" data-notch-scope=\"1\">" + globalThis.t("cut.ui.notch-narrow-scope") + "</p>";
+      if (nlock) h += "<p class=\"cne-note\">" + globalThis.t("cut.ui.notch-locked") + esc(view.seam.notchSpec.reason) + "</p>";
       users.forEach(function (n) {
-        var opts = "<option value=\"\">짝 없음</option>" + others.filter(function (o) { return o.id !== n.id && !(o.pieceId === n.pieceId && o.edgeId === n.edgeId); }).map(function (o) { return "<option value=\"" + o.id + "\"" + (n.pairId === o.id ? " selected" : "") + ">" + esc(o.name + " · " + o.side) + "</option>"; }).join("");
-        h += "<div class=\"cne-row\" data-id=\"" + n.id + "\"><b>" + esc(n.name) + "</b><label>«" + esc(endA) + "» 쪽 끝에서 <input type=\"number\" inputmode=\"decimal\" step=\"0.1\" min=\"0\" max=\"" + r4(L) + "\" value=\"" + n.atCm + "\" data-act=\"nmove\"" + (nlock || narrow ? " disabled aria-disabled=\"true\"" + (narrow ? " title=\"" + esc(nTip) + "\"" : "") : "") + "> cm</label>" +
-          "<span class=\"cne-note\">«" + esc(endB) + "» 쪽 끝에서 " + c2s(r4(L - n.atCm)) + " · " + (n.to ? "재단선에서 안으로 " + c2s(n.lenCm) + "cm" + (n.narrow ? "(시접이 좁아 봉제선에서 멈춤)" : "") : esc(n.why || "")) + "</span>" +
-          "<label>짝 <select data-act=\"npair\"" + (nlock ? " disabled" : "") + ">" + opts + "</select></label><button type=\"button\" class=\"btn\" data-act=\"ndel\"" + (nlock ? " disabled" : "") + ">삭제</button>" +
-          (n.pair ? "<span class=\"cne-note\">짝: " + esc(n.pair.a + " ↔ " + n.pair.b) + " (자동 이즈 판단 없음 — 위치는 각각 직접 지정)</span>" : "") + "</div>";
+        var opts = "<option value=\"\">" + globalThis.t("cut.ui.pair-none") + "</option>" + others.filter(function (o) { return o.id !== n.id && !(o.pieceId === n.pieceId && o.edgeId === n.edgeId); }).map(function (o) { return "<option value=\"" + o.id + "\"" + (n.pairId === o.id ? " selected" : "") + ">" + esc(uiText(o.name) + " · " + uiText(o.side)) + "</option>"; }).join("");
+        h += "<div class=\"cne-row\" data-id=\"" + n.id + "\"><b>" + esc(uiText(n.name)) + "</b><label>" + globalThis.t("cut.ui.from-end", { end: esc(endA) }) + " <input type=\"number\" inputmode=\"decimal\" step=\"0.1\" min=\"0\" max=\"" + r4(L) + "\" value=\"" + n.atCm + "\" data-act=\"nmove\"" + (nlock || narrow ? " disabled aria-disabled=\"true\"" + (narrow ? " title=\"" + esc(nTip) + "\"" : "") : "") + "> cm</label>" +
+          "<span class=\"cne-note\">" + globalThis.t("cut.ui.from-end", { end: esc(endB) }) + " " + c2s(r4(L - n.atCm)) + " · " + (n.to ? globalThis.t("cut.ui.inward", { cm: c2s(n.lenCm) }) + (n.narrow ? globalThis.t("cut.ui.notch-narrow-stop") : "") : esc(n.why || "")) + "</span>" +
+          "<label>" + globalThis.t("cut.ui.pair") + " <select data-act=\"npair\"" + (nlock ? " disabled" : "") + ">" + opts + "</select></label><button type=\"button\" class=\"btn\" data-act=\"ndel\"" + (nlock ? " disabled" : "") + ">" + globalThis.t("cut.ui.delete") + "</button>" +
+          (n.pair ? "<span class=\"cne-note\">" + globalThis.t("cut.ui.pair-user-note", { a: esc(uiText(n.pair.a)), b: esc(uiText(n.pair.b)) }) + "</span>" : "") + "</div>";
       });
       var A = view.seam.armhole;
       if (A && A.ok && (e.id === "armhole" || e.id === "cap")) {
         var sp = A.split, inp = function (key, v, lab) { return "<label>" + lab + " <input type=\"number\" inputmode=\"decimal\" step=\"1\" min=\"0\" max=\"100\" value=\"" + v + "\" data-ek=\"" + key + "\"" + (nlock ? " disabled" : "") + ">%</label>"; };
-        h += "<div class=\"cne-ease\"><b>진동·소매산 이즈 배분(구간별 % · 여섯 칸 합 100)</b> " + (A.book ? "책 기본값" : "사용자 수정값") + " · 전체 이즈 " + c2s(A.totalEaseCm) + "cm<br>" +
-          inp("b0", sp.back[0], "뒤 아래") + inp("b1", sp.back[1], "뒤 가운데") + inp("b2", sp.back[2], "뒤 위") + inp("f0", sp.front[0], "앞 위") + inp("f1", sp.front[1], "앞 가운데") + inp("f2", sp.front[2], "앞 아래") +
-          "<button type=\"button\" class=\"btn\" data-act=\"esave\"" + (nlock ? " disabled" : "") + ">배분 적용</button><button type=\"button\" class=\"btn\" data-act=\"ebook\"" + (nlock || A.book ? " disabled" : "") + ">책 기본값</button>" +
-          "<span class=\"cne-note\">너치는 위·아래에만 둔다 — 가운데 구간은 실제 이즈의 나머지를 흡수(뒤 " + c2s(A.sides.back.midEaseCm) + " · 앞 " + c2s(A.sides.front.midEaseCm) + "cm). 배분을 바꾸면 소매 쪽 너치만 움직이고 몸판 너치·소매 형상·시접선은 그대로.</span></div>";
+        h += "<div class=\"cne-ease\"><b>" + globalThis.t("cut.ui.ease-title") + "</b> " + globalThis.t(A.book ? "cut.ui.ease-book" : "cut.ui.ease-user") + globalThis.t("cut.ui.ease-total", { cm: c2s(A.totalEaseCm) }) + "<br>" +
+          inp("b0", sp.back[0], globalThis.t("cut.ui.ease-b0")) + inp("b1", sp.back[1], globalThis.t("cut.ui.ease-b1")) + inp("b2", sp.back[2], globalThis.t("cut.ui.ease-b2")) + inp("f0", sp.front[0], globalThis.t("cut.ui.ease-f0")) + inp("f1", sp.front[1], globalThis.t("cut.ui.ease-f1")) + inp("f2", sp.front[2], globalThis.t("cut.ui.ease-f2")) +
+          "<button type=\"button\" class=\"btn\" data-act=\"esave\"" + (nlock ? " disabled" : "") + ">" + globalThis.t("cut.ui.ease-apply") + "</button><button type=\"button\" class=\"btn\" data-act=\"ebook\"" + (nlock || A.book ? " disabled" : "") + ">" + globalThis.t("cut.ui.ease-book") + "</button>" +
+          "<span class=\"cne-note\">" + globalThis.t("cut.ui.ease-note", { b: c2s(A.sides.back.midEaseCm), f: c2s(A.sides.front.midEaseCm) }) + "</span></div>";
       }
       ne.innerHTML = h; ne.hidden = false;
     }
@@ -2079,17 +2103,17 @@
       var ca = view.clickAt, at = ca && ca.piece === c.piece.id && ca.edge === c.e.id && ca.at != null ? ca.at : null;
       if (at == null) { var f = c.piece.edges.filter(function (x) { return x.id === c.e.id; })[0]; at = chainLen(sewnChain(c.piece, f)) / 2; }
       r = addNotch(c.piece.id, c.e.id, at, view.proj); view.newNotch = r.ok ? r.id : null;
-      var pe0 = c.piece.edges, k1 = pe0.map(function (x) { return x.id; }).indexOf(c.e.id), endA0 = k1 >= 0 ? pe0[(k1 - 1 + pe0.length) % pe0.length].name : "";
-      reseam(r.ok ? "너치 추가됨 — «" + endA0 + "» 쪽 끝에서 " + c2s(r4(at)) + "cm" + (ca && ca.at != null && ca.piece === c.piece.id && ca.edge === c.e.id ? "(누른 자리)" : "(누른 자리 없음 → 변 가운데)") + " · 보라 원으로 표시 · 위치는 아래 칸에서 cm 로 고칠 수 있습니다 · 프로젝트를 저장해야 파일에 남습니다" : "추가 안 됨: " + r.reason); return;
+      var pe0 = c.piece.edges, k1 = pe0.map(function (x) { return x.id; }).indexOf(c.e.id), endA0 = k1 >= 0 ? uiText(pe0[(k1 - 1 + pe0.length) % pe0.length].name) : "";
+      reseam(r.ok ? globalThis.t("cut.ui.notch-added", { end: endA0, cm: c2s(r4(at)), where: globalThis.t(ca && ca.at != null && ca.piece === c.piece.id && ca.edge === c.e.id ? "cut.ui.notch-at-pressed" : "cut.ui.notch-at-middle") }) : globalThis.t("cut.ui.notch-not-added", { reason: r.reason })); return;
     }
-    if (act === "ndel") { r = removeNotch(id, view.proj); reseam(r.ok ? "맞춤 표시 삭제됨" : "삭제 안 됨: " + r.reason); return; }
-    if (act === "nmove") { var v = t.value === "" ? NaN : Number(t.value); r = moveNotch(id, v, view.proj); reseam(r.ok ? "위치 바뀜 — 재단선 표시도 다시 그림" : "위치 안 바뀜: " + r.reason); return; }
-    if (act === "npair") { r = pairNotches(id, t.value || null, view.proj); reseam(r.ok ? (t.value ? "짝 연결됨(양쪽 위치는 각각 직접 정한 값)" : "짝 해제됨") : "짝 안 바뀜: " + r.reason); return; }
-    if (act === "ebook") { r = setEaseSplit(null, view.proj); reseam(r.ok ? "이즈 배분 = 책 기본값 — 소매 쪽 너치 다시 계산" : "안 바뀜: " + r.reason); return; }
+    if (act === "ndel") { r = removeNotch(id, view.proj); reseam(r.ok ? globalThis.t("cut.ui.notch-deleted") : globalThis.t("cut.ui.notch-not-deleted", { reason: r.reason })); return; }
+    if (act === "nmove") { var v = t.value === "" ? NaN : Number(t.value); r = moveNotch(id, v, view.proj); reseam(r.ok ? globalThis.t("cut.ui.notch-moved") : globalThis.t("cut.ui.notch-not-moved", { reason: r.reason })); return; }
+    if (act === "npair") { r = pairNotches(id, t.value || null, view.proj); reseam(r.ok ? (t.value ? globalThis.t("cut.ui.paired") : globalThis.t("cut.ui.unpaired")) : globalThis.t("cut.ui.pair-not-changed", { reason: r.reason })); return; }
+    if (act === "ebook") { r = setEaseSplit(null, view.proj); reseam(r.ok ? globalThis.t("cut.ui.ease-booked") : globalThis.t("cut.ui.not-changed", { reason: r.reason })); return; }
     if (act === "esave") {
       var box = t.closest(".cne-ease"), val = function (k) { var x = box.querySelector("[data-ek=\"" + k + "\"]").value; return x === "" ? NaN : Number(x); };
       r = setEaseSplit({ back: [val("b0"), val("b1"), val("b2")], front: [val("f0"), val("f1"), val("f2")] }, view.proj);
-      reseam(r.ok ? "이즈 배분 바뀜 — 소매 쪽 너치 위치 = 소매산점/아랫점에서 (몸판 거리 + 새 구간 이즈). 몸판 너치·형상·시접은 그대로" : "배분 안 바뀜: " + r.reason); return;
+      reseam(r.ok ? globalThis.t("cut.ui.ease-changed") : globalThis.t("cut.ui.ease-not-changed", { reason: r.reason })); return;
     }
   }
   function selectEdge(pid, eid) {
@@ -2117,18 +2141,18 @@
   }
   function syncFitSel() {
     var b = $("btnCutFitSel"); if (!b) return;
-    var d = view.data, p = view.sel && d && d.pieces ? d.pieces.filter(function (x) { return x.id === view.sel; })[0] : null, why = !view.sel ? t("err.cut-prep.sync-fit-sel-1") : !p ? t("err.cut-prep.sync-fit-sel-2") : !p.check.ok ? "«" + p.label + "» 외곽 검사 실패 — 화면에 그릴 수 없어 확대할 수 없습니다" : null;
+    var d = view.data, p = view.sel && d && d.pieces ? d.pieces.filter(function (x) { return x.id === view.sel; })[0] : null, why = !view.sel ? t("err.cut-prep.sync-fit-sel-1") : !p ? t("err.cut-prep.sync-fit-sel-2") : !p.check.ok ? globalThis.t("cut.ui.fit-check-failed", { label: uiText(p.label) }) : null;
     b.disabled = !!why; if (why) b.setAttribute("aria-disabled", "true"); else b.removeAttribute("aria-disabled");
-    b.title = why || t("note.cut-prep.fit-sel-title", { label: p.label });
-    b.setAttribute("aria-label", why ? t("note.cut-prep.fit-sel-aria-1", { why: why }) : t("note.cut-prep.fit-sel-aria-2", { label: p.label }));
+    b.title = why || t("note.cut-prep.fit-sel-title", { label: uiText(p.label) });
+    b.setAttribute("aria-label", why ? t("note.cut-prep.fit-sel-aria-1", { why: why }) : t("note.cut-prep.fit-sel-aria-2", { label: uiText(p.label) }));
   }
   function fitSel() {
     var d = view.data, p = view.sel && d && d.pieces ? d.pieces.filter(function (x) { return x.id === view.sel; })[0] : null;
-    if (!p) { view.fitMsg = "조각을 먼저 고르세요"; return { ok: false, reason: view.fitMsg }; }
-    if (!p.check.ok) { view.fitMsg = t("err.cut-prep.fit-sel-1", { label: p.label }); return { ok: false, reason: view.fitMsg }; }
-    var a = visArea(), box = selBox(p.id); if (!a || !box) { view.fitMsg = "작업 영역을 아직 그리지 않았습니다"; return { ok: false, reason: view.fitMsg }; }
+    if (!p) { view.fitMsg = globalThis.t("cut.ui.fit-pick-first"); return { ok: false, reason: view.fitMsg }; }
+    if (!p.check.ok) { view.fitMsg = t("err.cut-prep.fit-sel-1", { label: uiText(p.label) }); return { ok: false, reason: view.fitMsg }; }
+    var a = visArea(), box = selBox(p.id); if (!a || !box) { view.fitMsg = globalThis.t("cut.ui.fit-no-area"); return { ok: false, reason: view.fitMsg }; }
     var r = pieceCam(box, a.rect, a.vis, { padPx: 16, minWcm: 8 }); if (r.why) { view.fitMsg = r.why; return { ok: false, reason: r.why }; }
-    view.cam = r.cam; view.manual = true; applyCam(); view.fitMsg = "«" + p.label + "» 보기" + (r.limited ? "(최대 확대)" : "") + " — 돌아가려면 «전체 보기»";
+    view.cam = r.cam; view.manual = true; applyCam(); view.fitMsg = globalThis.t("cut.ui.fit-msg", { label: uiText(p.label), max: r.limited ? globalThis.t("cut.ui.fit-max") : "" });
     var st = $("cutStatus"); if (st) st.textContent = view.fitMsg;
     return { ok: true, piece: p.id, limited: r.limited, cmPerPx: r.cmPerPx };
   }
@@ -2162,8 +2186,8 @@
     var c = curEdge(); if (!c) return;
     var kind = c.e.foldCapable ? $("cutSeamKind").value : "seam", raw = $("cutSeamWidth").value, w = raw === "" ? NaN : Number(raw);
     var r = setEdge(view.edge.piece, view.edge.id, { kind: kind, widthCm: w }, view.proj);
-    if (!r.ok) { view.cardMsg = "적용 안 됨: " + r.reason; syncCard(); cardChanged(); return; }
-    reseam("적용됨 — 프로젝트 파일을 저장해야 파일에 남습니다");
+    if (!r.ok) { view.cardMsg = globalThis.t("cut.ui.not-applied", { reason: r.reason }); syncCard(); cardChanged(); return; }
+    reseam(globalThis.t("cut.ui.applied"));
   }
   function setOpenAttr(on) { if (on) document.documentElement.setAttribute("data-cut-view", "open"); else document.documentElement.removeAttribute("data-cut-view"); }
   function syncTabs() {
@@ -2203,14 +2227,19 @@
   // 탭·안내 상태 갱신(디자인 갱신 신호마다 · trailing 150ms). 열린 재단 화면은 다시 파생해 즉시 무효화한다.
   var timer = null;
   function schedule() { if (timer) return; timer = setTimeout(tick, 150); }
-  if (window.i18n && window.i18n.onChange) window.i18n.onChange(schedule);   // 언어를 바꾸면 재단 준비 안내 줄을 다시 쓴다
+  if (window.i18n && window.i18n.onChange) window.i18n.onChange(function () { relang(); schedule(); });   // 언어를 바꾸면 재단 준비 안내 줄과 열린 재단 화면을 다시 쓴다
+  function relang() {   // 3-5(2026-12-02): 파생 결과의 안내 글자도 언어를 따르므로 같은 완료본을 다시 파생해 그린다 — 선택·카메라·저장값 그대로 · 일회성 안내(cardMsg·fitMsg)는 지운다
+    if (!view.open || !view.proj) return;
+    var nd = derive(view.proj, true); if (nd.state === "ready" && view.data && nd.resultHash === view.data.resultHash) view.data = nd;
+    view.seam = seamOf(view.data, view.proj); view.cardMsg = ""; view.fitMsg = ""; refreshDisp(); drawList(); drawCanvas(); syncCard(); syncFitSel();
+  }
   function tick() {
     timer = null;
     var DLT = window.designLineTool;
     if (DLT && DLT.isEditDragging && DLT.isEditDragging()) { timer = setTimeout(tick, 150); return; }
     var p = project(), t = $("stageCut");
     if (view.open && p !== view.proj) {   // 프로젝트 열기·교체 → 재단 화면은 저장되지 않으므로 닫고 알린다
-      closeView(); view.notice = "프로젝트를 다시 열어 재단 화면을 닫았습니다 — «재단»을 다시 누르세요";
+      closeView(); view.notice = globalThis.t("cut.ui.reopened");
     }
     var d = p ? peek(p) : null;   // 탭·안내는 상태만 본다 — 조각 계산은 화면을 열 때와 열린 화면의 완료본이 바뀔 때만
     var ready = !!(d && d.state === "ready");
@@ -2246,10 +2275,10 @@
     var list = $("cutList");
     if (list) list.addEventListener("click", function (e) {
       var o = e.target.closest("[data-act=\"clear-orphans\"]"); if (o) { var cr = clearOrphans(view.proj); reseam(cr.ok ? "" : ""); return; }
-      var qr = e.target.closest("[data-qty-reset]"); if (qr) { var rq = setQty(qr.getAttribute("data-qty-reset"), null, view.proj); reseam(rq.ok ? "재단 수량 = 기본값" : rq.reason); return; }
+      var qr = e.target.closest("[data-qty-reset]"); if (qr) { var rq = setQty(qr.getAttribute("data-qty-reset"), null, view.proj); reseam(rq.ok ? globalThis.t("cut.ui.qty-default") : rq.reason); return; }
       var gs = e.target.closest("[data-grain-set]"); if (gs && !gs.disabled) { grainAngle(gs.getAttribute("data-pid"), Number(gs.getAttribute("data-grain-set"))); return; }
-      var gl0 = e.target.closest("[data-grain-relink]"); if (gl0 && !gl0.disabled) { grainMsg(relinkGrain(gl0.getAttribute("data-grain-relink"), view.proj), "보류한 식서를 지금 조각에 다시 연결 · 프로젝트를 저장해야 파일에 남습니다"); return; }
-      var gx = e.target.closest("[data-grain-reset]"); if (gx && !gx.disabled) { grainMsg(setGrain(gx.getAttribute("data-grain-reset"), { angleDeg: null, at: null }, view.proj), "식서 = 기본값"); return; }
+      var gl0 = e.target.closest("[data-grain-relink]"); if (gl0 && !gl0.disabled) { grainMsg(relinkGrain(gl0.getAttribute("data-grain-relink"), view.proj), globalThis.t("cut.ui.grain-relinked") + globalThis.t("cut.ui.save-tail")); return; }
+      var gx = e.target.closest("[data-grain-reset]"); if (gx && !gx.disabled) { grainMsg(setGrain(gx.getAttribute("data-grain-reset"), { angleDeg: null, at: null }, view.proj), globalThis.t("cut.ui.grain-default")); return; }
       if (e.target.closest(".ci-qty")) return;   // 수량 칸을 누른 것은 조각 선택이 아님
       var nr = e.target.closest("[data-act=\"nrecon\"],[data-act=\"norph-del\"]");
       if (nr) { var rr = nr.dataset.act === "nrecon" ? reconnectNotch(nr.dataset.id, view.proj) : removeNotch(nr.dataset.id, view.proj); reseam(rr.ok ? "" : rr.reason); return; }
@@ -2266,7 +2295,7 @@
         if (!Number.isFinite(gv)) { grainInputError(t, gpid, globalThis.t("err.cut-prep.bind-view-1")); return; }
         grainAngle(gpid, gv, t); return; }
       if (!t.matches || !t.matches("input[data-qty]")) return;
-      var v = t.value.trim() === "" ? NaN : Number(t.value), r = setQty(t.getAttribute("data-qty"), v, view.proj); reseam(r.ok ? "재단 수량 바뀜 — 프로젝트를 저장해야 파일에 남습니다" : "수량 안 바뀜: " + r.reason);
+      var v = t.value.trim() === "" ? NaN : Number(t.value), r = setQty(t.getAttribute("data-qty"), v, view.proj); reseam(r.ok ? globalThis.t("cut.ui.qty-changed") : globalThis.t("cut.ui.qty-not-changed", { reason: r.reason }));
       if (!r.ok) setNote(i18n.msg("note.cut-prep.set-note-6", { reason: r.reason })); });
     var nedit = $("cutNotchEdit");
     if (nedit) {
@@ -2320,7 +2349,7 @@
     var end = function (e) {
       delete pts[e.pointerId]; if (pinch) { pinch = null; drag = null; gdrag = null; return; }
       if (gdrag) { var gd0 = gdrag; gdrag = null; if (e.pointerId !== gd0.id) return;
-        if (gd0.moved && gd0.at) { var gsr = setGrain(gd0.pid, { at: gd0.at }, view.proj); grainMsg(gsr, "식서 자리 옮김" + (gsr.replacedHeld ? " — 보류 중이던 예전 설정은 이 값으로 바뀜" : "") + " · 프로젝트를 저장해야 파일에 남습니다"); } else if (gd0.moved) drawCanvas(); else { clearEdge(); select(gd0.pid); }
+        if (gd0.moved && gd0.at) { var gsr = setGrain(gd0.pid, { at: gd0.at }, view.proj); grainMsg(gsr, globalThis.t("cut.ui.grain-moved") + (gsr.replacedHeld ? globalThis.t("cut.ui.grain-replaced-held") : "") + globalThis.t("cut.ui.save-tail")); } else if (gd0.moved) drawCanvas(); else { clearEdge(); select(gd0.pid); }
         return; }
       if (!drag) return;
       if (!drag.moved) {
@@ -2371,6 +2400,7 @@
   }
 
   W().cutPrep = Object.freeze(Object.assign({}, model, {
+    uiText: uiText,
     isOpen: function () { return view.open; },
     open: function () { return typeof document !== "undefined" && document.querySelector ? openView() : false; },
     close: function () { if (typeof document !== "undefined" && document.querySelector) closeView(); },

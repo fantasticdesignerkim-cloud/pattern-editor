@@ -11,6 +11,8 @@
 "use strict";
 require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 const vm = require("vm"), fs = require("fs"), path = require("path");
+// 3-5(2026-12-02): 재단 화면 문구가 사전 키로 옮겨졌다 — 문구 검사는 소스 + ko 사전 값으로 본다
+const KO_TXT = (() => { const w = {}; new Function("window", fs.readFileSync(path.join(__dirname, "..", "..", "js", "locales", "ko.js"), "utf8"))(w); return "\n" + Object.values(w.DOROBO_LOCALES.ko).join("\n"); })();
 let PASS = 0, FAIL = 0; const fails = [];
 function ok(c, n) { if (c) PASS++; else { FAIL++; fails.push(n); } if (process.env.CDT_SHOW && new RegExp(process.env.CDT_SHOW).test(n)) console.log((c ? "  ✓ " : "  ✗ ") + n); }
 process.on("uncaughtException", e => { console.log("cutDartTrueCheck: 예외 — " + (e && e.stack || e).toString().split("\n").slice(0, 3).join(" | ")); fails.slice(0, 20).forEach(f => console.log("  ✗ " + f)); process.exit(1); });
@@ -329,7 +331,7 @@ const legsInDxf = (gx, B) => { const Ls = B.dartLegs.map(l => d2(l.a, l.b) * 10)
   const L5 = buildP(), P5 = L5.P; delete P5.working.cutDart; const g5 = L5.S.W.cutDxf.build(P5, META), p5 = L5.S.W.cutPrint.build(P5, null, META);
   ok(g5.ok && !g5.stats.layers.FINISHED_TRUED && !/cp-trued/.test(p5.sheetSvg) && !/FINISHED_TRUED\r\n66/.test(g5.dxf), "5: 이전 프로젝트 = 인쇄·DXF 에 정리 외곽 없음(예전 출력 그대로)");
   const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8"), css = fs.readFileSync(path.join(ROOT, "css", "apple.css"), "utf8");
-  ok(/select data-dart-mode/.test(SRC["cutPrep.js"]) && /\.cut-trued\{/.test(css) && /이전에 만든 프로젝트 — 예전 방식 유지/.test(SRC["cutPrep.js"]), "5: 재단 화면 = 다트별 방식 선택 · 정리 외곽 선 · 이전 프로젝트 표시");
+  ok(/select data-dart-mode/.test(SRC["cutPrep.js"]) && /\.cut-trued\{/.test(css) && /이전에 만든 프로젝트 — 예전 방식 유지/.test(SRC["cutPrep.js"] + KO_TXT), "5: 재단 화면 = 다트별 방식 선택 · 정리 외곽 선 · 이전 프로젝트 표시");
 }
 
 // ══ §6 너치 — 정리로 바뀐 자리의 너치는 보류(출력 제외 · 위치·저장값 그대로) · 영향 없는 너치는 그대로 ══
@@ -366,6 +368,7 @@ const legsInDxf = (gx, B) => { const Ls = B.dartLegs.map(l => d2(l.a, l.b) * 10)
   ok(pre.ok && pre.attention.filter(x => /맞춤 «맞춤 \d+» 보류/.test(x)).length === 2 && nPrint === nShow && nDxfAll === nShow + innerN && nAama === lineN + innerLineN && /맞춤 «맞춤 \d+» 보류/.test(pr.body.split("cp-pg")[0]),
     "6: 사전 점검 = 막지 않고 알림 2건(안내 쪽에도) · 인쇄 너치 " + nPrint + " = DXF 너치 " + nDxfAll + " = 표시 모델(보류 제외) + 안 조각 " + innerN + " · AAMA 너치 점 " + nAama + " = 선 있는 너치 + 안 조각 " + innerLineN);
   const heldPts = hb.map(n => n.at), pos = V6.d.pieces ? null : null;
+  ok(pre.attention.filter(x => /맞춤 «맞춤 \d+» 보류/.test(x)).every(x => /다트 입구 정리로 그 자리 완성선이 바뀜\(어긋남 -?[\d.]+cm · 기울기 -?[\d.]+°\)/.test(x) && !/undefined|NaN/.test(x)), "6: 다트 정리 보류 알림 = 다트 입구 문구 + 실제 편차 수치(cm·°) 유지");
   ok(!heldPts.some(q => [...pr.sheetSvg.matchAll(/class="cp-notch"[^>]* d="M(-?[\d.]+) (-?[\d.]+) /g)].some(m => Math.hypot(+m[1] - q.x, +m[2] - q.y) < 1e-3)), "6: 보류 너치의 옛 자리는 인쇄 너치에 없음");
   // 방향 전환 · 시접 폭 · 되돌리기
   const bdart = S6.CUT.dartsOf(V6.d, P6).list.find(x => x.pieceId === "back");
@@ -380,7 +383,7 @@ const legsInDxf = (gx, B) => { const Ls = B.dartLegs.map(l => d2(l.a, l.b) * 10)
   const bd = V7.D6.back, bt = V7.m.pieces.back.trued.darts[0];
   const legSeg = PIECE(V7.d, "back").segs[bt.legs[0]];
   ok(bt.mouthShiftCm > 0.05 && legSeg.kind === "line" && d2(legSeg.from, bt.mouthA) < 1e-9 && bd.finalTrued && !bd.outline.some(g => J(g) === J(legSeg)) && bd.dartLegs.some(l => d2(l.b, bt.newMouthA) < 1e-12) && bd.dartLegs.some(l => d2(l.b, bt.newMouthB) < 1e-12), "6: 뒤 어깨 입구가 " + (bt.mouthShiftCm * 10).toFixed(2) + "mm 늘어난 새 입구점까지 다리 봉제선 · 원래 다리(디자인 원본)는 조각 데이터에 그대로");
-  ok(/다트 봉제선 = 꼭짓점에서 새 입구점 두 곳까지/.test(SRC["cutPrep.js"]) && !/긴 V 는 원래 입구까지만 그립니다/.test(SRC["cutPrep.js"]), "6: 재단 목록 안내 = 최종 모델(예전 «연장 미확정» 문구 제거)");
+  ok(/다트 봉제선 = 꼭짓점에서 새 입구점 두 곳까지/.test(SRC["cutPrep.js"] + KO_TXT) && !/긴 V 는 원래 입구까지만 그립니다/.test(SRC["cutPrep.js"]), "6: 재단 목록 안내 = 최종 모델(예전 «연장 미확정» 문구 제거)");
   { const held = bd.heldNotches.filter(n => !n.mirrored); ok(held.length >= 1 && bd.notches.every(n => !held.some(h => h.id === n.id)), "6: 뒤 어깨 사용자 너치 = 계속 보류(출력에 안 나감 · " + held.length + "개) — 다트 너치와 별개"); }
   const cp = SRC["cutPrep.js"];
   ok(/e\.pointerType && e\.pointerType !== "mouse"\) ghostGuard = \{ x: e\.clientX, y: e\.clientY, until: Date\.now\(\) \+ 700 \}/.test(cp) && /tg\.closest\("#cutSeamCard"\)/.test(cp) && /> 24\) return;/.test(cp), "6: 손가락으로 변을 고르면 바로 뜬 카드에 떨어지는 뒤따르는 클릭 한 번만 삼킨다(실측 390: 그 클릭이 «적용»을 눌러 시접 폭을 «직접 지정»으로 저장하던 문제) — 마우스·나중의 일부러 누름은 그대로");
@@ -432,8 +435,8 @@ const legsInDxf = (gx, B) => { const Ls = B.dartLegs.map(l => d2(l.a, l.b) * 10)
     ok(!!N && (src.match(/seamNarrow\(e\.widthCm\)/g) || []).length === 1, "7: 재단 카드 — 좁은 시접 판정은 seamNarrow 한 번 · 사유는 narrowWhy(" + (N || "없음") + ")");
     ok(!!N && nadd.includes("(nlock || " + N + ' ? " disabled aria-disabled=\\"true\\""') && nadd.includes("title=") && nadd.includes("(" + N + " ? esc(" + T + ")"), "7: 재단 카드 — ＋너치 추가 버튼 = 좁은 시접에서 disabled+aria-disabled+이유 tooltip");
     ok(!!N && nmove.includes("(nlock || " + N + ' ? " disabled aria-disabled=\\"true\\""') && nmove.includes("title=") && nmove.includes("esc(" + T + ")"), "7: 재단 카드 — 위치(cm) 입력 = 좁은 시접에서 disabled+aria-disabled+이유 tooltip");
-    ok(/data-notch-scope=[^>]*>3mm 제한 적용 대상 = 사용자 너치 · 뒤 어깨 자동 다트 너치뿐 — WL·진동 등 기본 맞춤점은 그대로 유지/.test(src), "7: 재단 카드 — 3mm 제한 적용 대상·기본 맞춤점 유지 안내");
-    ok(/출력 너치 /.test(src) && /data-notch-out=/.test(src), "7: 재단 목록 — 실제 출력 너치 수·길이 표시");
+    ok(/data-notch-scope=[^>]*>" \+ globalThis\.t\("cut\.ui\.notch-narrow-scope"\)/.test(src) && /3mm 제한 적용 대상 = 사용자 너치 · 뒤 어깨 자동 다트 너치뿐 — WL·진동 등 기본 맞춤점은 그대로 유지/.test(KO_TXT), "7: 재단 카드 — 3mm 제한 적용 대상·기본 맞춤점 유지 안내");
+    ok(/출력 너치 /.test(src + KO_TXT) && /data-notch-out=/.test(src), "7: 재단 목록 — 실제 출력 너치 수·길이 표시");
   }
   // 2026-11-29 리뷰 보완: 좌표 없는 보류 너치(at0 없음) — 저장·보류 사유는 유지, 표시 원·범위·좌우 반사만 건너뜀
   {
