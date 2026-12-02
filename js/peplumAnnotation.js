@@ -132,6 +132,8 @@
   // 프리셋 identity 는 프로젝트에 저장되지 않으므로 **적용된 body 파라미터**로만 식별한다
   // (hemExtensionBelowWaistCm=20 외에 다른 키가 없고 hemSideOffsetCm 이 0/미지정=Ⓐ, 1=Ⓑ). 다른 편집이 섞이면 null.
   var BOXY = { A: "기본 박시", B: "밑단 +1cm" };
+  // 화면 글자(지금 언어) — ko 는 아래 표·리터럴과 같다(2026-12-02 다국어). 표시 전용 모델이라 저장·hash 와 무관.
+  function L(k, p) { return globalThis.t("note.peplum-annotation." + k, p); }
   function identifyBoxy(body) {
     if (!body || typeof body !== "object" || body.hemExtensionBelowWaistCm !== 20) return null;
     var ok = Object.keys(body).every(function (k) {
@@ -159,7 +161,7 @@
   // 다트 표시명: 허리 다트는 기호(a·b·c·d·e·f), 가슴·뒤어깨 다트는 이름
   function dartName(id) {
     var m = /-([a-f])$/.exec(id); if (m) return m[1];
-    return id === "front-bust" ? "가슴" : id === "back-shoulder" ? "뒤어깨" : id;
+    return id === "front-bust" ? L("dart-bust") : id === "back-shoulder" ? L("dart-back-shoulder") : id;
   }
   function buildBoxySide(key, label, cfName, piece, variant) {
     if (!piece || !Array.isArray(piece.outline)) return null;
@@ -179,11 +181,11 @@
     var lines = [];
     var add = function (id, at, dx, dy, anchor, text, cls) { lines.push({ id: id, at: P(at), px: { dx: dx, dy: dy }, anchor: anchor, text: text, cls: cls }); };
     add("title", below, 0, 40, "middle", label, "title");
-    add("variant", below, 0, 54, "middle", (BOXY[variant] || SHAPED[variant]), "note");
+    add("variant", below, 0, 54, "middle", (BOXY[variant] || SHAPED[variant]) ? L("variant-" + String(variant).toLowerCase()) : undefined, "note");
     add("center", cm, -u.x * 8, 3, -u.x >= 0 ? "start" : "end", cfName, "edge");
-    add("side", sm, u.x * 8, 3, u.x >= 0 ? "start" : "end", "옆선", "edge");
-    add("waist", wSide, u.x * 8, 3, u.x >= 0 ? "start" : "end", "허리선(WL)", "edge");
-    add("hem", hm, -up.x * 13, -up.y * 13 + 4, "middle", "밑단선", "edge");
+    add("side", sm, u.x * 8, 3, u.x >= 0 ? "start" : "end", L("side"), "edge");
+    add("waist", wSide, u.x * 8, 3, u.x >= 0 ? "start" : "end", L("waist"), "edge");
+    add("hem", hm, -up.x * 13, -up.y * 13 + 4, "middle", L("hem"), "edge");
     // 가슴선(BL): 옆선 상단점 = 진동 끝점 C(draft.js ⑤, y=yBL). 이 점을 지나는 수평선을 앞/뒤중심 직선 변까지 긋는다(새 치수·추측 없음).
     var legs = [], sTop = null;
     sides.forEach(function (sd) { var e = ends(sd); [e.from, e.to].forEach(function (q) { if (!sTop || q.y < sTop.y) sTop = q; }); });
@@ -192,7 +194,7 @@
       var ce = ends(cSeg), tt = (sTop.y - ce.from.y) / (ce.to.y - ce.from.y);
       var cPt = { x: ce.from.x + (ce.to.x - ce.from.x) * tt, y: sTop.y };
       legs.push({ id: "bl", from: P(cPt), to: P(sTop) });
-      add("bl", cPt, -u.x * 8, -8, -u.x >= 0 ? "start" : "end", "가슴선(BL)", "edge");   // 앞뒤 옆선 사이 간격이 좁아 라벨은 중심선 쪽에 둔다
+      add("bl", cPt, -u.x * 8, -8, -u.x >= 0 ? "start" : "end", L("bl"), "edge");   // 앞뒤 옆선 사이 간격이 좁아 라벨은 중심선 쪽에 둔다
     }
     // 다트: id 별로 다리를 모아 입구(허리/외곽 쪽 끝) 두 점 사이 거리 = 다트 분량. 접어 재단(onFold)은 한쪽 다리뿐이라 접힘선까지 거리(반쪽).
     var byId = {}, order = [];
@@ -207,7 +209,7 @@
       var at = legs.length === 2 ? { x: (mouths[0].x + mouths[1].x) / 2, y: (mouths[0].y + mouths[1].y) / 2 } : mouths[0];
       var nm = dartName(id), boundary = legs[0].dart.boundary;
       var isHalfD = variant === "D" && nm === "d";   // 교재 «d 는 반으로»: 실측 소수 둘째 자리까지 + (½)
-      var txt = nm + " " + (isHalfD ? (Math.round(amt * 100) / 100).toFixed(2) : fmt1(amt)) + "cm" + (half ? "(접힘 반쪽)" : "") + (isHalfD ? "(½)" : "");
+      var txt = nm + " " + (isHalfD ? (Math.round(amt * 100) / 100).toFixed(2) : fmt1(amt)) + "cm" + (half ? L("fold-half") : "") + (isHalfD ? "(½)" : "");
       if (boundary === "waist") add("dart-" + id, at, 0, 12, "middle", txt, "cut");
       else if (boundary === "shoulder") add("dart-" + id, at, 0, -8, "middle", txt, "cut");
       else add("dart-" + id, at, u.x * 8, 3, u.x >= 0 ? "start" : "end", txt, "cut");
@@ -388,7 +390,7 @@
     if (g && !ws) {
       var v = identifyBoxy(body) || identifyShaped(body);
       if (!v) return { front: null, back: null };
-      return { front: buildBoxySide("front", "앞몸판", "앞중심(CF)", g.front, v), back: buildBoxySide("back", "뒤몸판", "뒤중심(CB)", g.back, v) };
+      return { front: buildBoxySide("front", L("front-body"), L("cf"), g.front, v), back: buildBoxySide("back", L("back-body"), L("cb"), g.back, v) };
     }
     if (!g || !ws) return { front: null, back: null };
     var m = {

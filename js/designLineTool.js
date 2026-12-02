@@ -765,15 +765,15 @@
     if (mode !== "draw" || !draft || draft.anchors.length < 2) return false;
     return !lineDegenerate(segmentsFromAnchors(draft.anchors));
   }
-  const FINISH_OFF_TIP = t("note.design-line-tool.finish-off-tip-1");
+  const FINISH_OFF_TIP = i18n.msg("note.design-line-tool.finish-off-tip-1");   // 그릴 때 지금 언어(불러올 때 고정하지 않음)
   function syncFinishButton() {
     const bf = document.getElementById("btnDesignFinish"); if (!bf) return;
     const on = draftFinishable();
     bf.disabled = !on; bf.setAttribute("aria-disabled", on ? "false" : "true");
-    if (on) bf.removeAttribute("title"); else bf.setAttribute("title", FINISH_OFF_TIP);
+    if (on) bf.removeAttribute("title"); else bf.setAttribute("title", String(FINISH_OFF_TIP));
   }
-  const DRAW_NOTE = t("note.design-line-tool.draw-note-1");
-  const SELECT_NOTE = t("note.design-line-tool.select-note-1");
+  const DRAW_NOTE = i18n.msg("note.design-line-tool.draw-note-1");
+  const SELECT_NOTE = i18n.msg("note.design-line-tool.select-note-1");
 
   // ── 모드 전환(그리기/선택 상호배타) ──
   function setMode(m) {
@@ -1527,17 +1527,33 @@
   //   직선 높이·끝점 거리로 대신하지 않는다. 측정 불가 = 0 이 아니라 «확인 필요 + 사유». 소매 파생 몸판·다조각 몸판은 원래 몸판 값을
   //   다른 조각에 붙이지 않도록 값 없이 사유만. 편집 드래그 중(이미 외곽에 반영된 선)은 같은 길이 함수의 실시간 값. 형상·완료 hash 무관(읽기 전용).
   //   at = 라벨을 붙일 옆선 위 점(표시 위치 전용 — 길이 계산에 쓰지 않음) · out = 피스 바깥 방향(+1 오른쪽 / −1 왼쪽).
+  // 옆선 라벨 자리 계산 전용(2026-12-02): effectiveOutline 은 designBodice 의 geometry primitive 를 그대로 줄 수 있다 —
+  //   밑단 연장 + 옆선 곡선화면 옆선이 {kind:"path", commands:[M, C…]} 이다. flattenSegment 계약은 line|cubic({from,…,to}) 뿐이라
+  //   path 를 명령 단위 line/cubic 으로 풀어 넘긴다(geomToPatternSegments 와 같은 해석 · L 도 받음). 형상·계측(measureSideSeam) 무관.
+  function seamPrimsToSegs(arr) {
+    const out = [];
+    (arr || []).forEach(s => {
+      if (s && s.kind === "path" && Array.isArray(s.commands)) {
+        let cur = null;
+        s.commands.forEach(c => { const q = (c && c.points) || [];
+          if (c.type === "M") cur = q[0] || null;
+          else if (c.type === "L" && cur && q[0]) { out.push({ kind: "line", from: cur, to: q[0] }); cur = q[0]; }
+          else if (c.type === "C" && cur && q.length >= 3) { out.push({ kind: "cubic", from: cur, c1: q[0], c2: q[1], to: q[2] }); cur = q[2]; } });
+      } else if (s && s.from && s.to) out.push(s);
+    });
+    return out;
+  }
   function sideSeamLabels(p) {
     p = p || project(); const BC = window.bodiceCheckpoint;
     if (!p || !p.working || !p.working.geometry || !BC || !BC.measureSideSeam || !BC.effectiveOutline) return null;
     const g = p.working.geometry;
     // 2026-11-09: 파생 여부 = **실제 화면에 그려진** 파생 몸판(displayedDerivedPiece — hit·snap 과 같은 권위). 차단·미완성으로 그려지지 않은
     //   소매 상태 키만 남았다고 원래 몸판 값을 숨기지 않는다(그려진 것 = 원래 몸판 → 그 값). 편집 지원 게이트(isOriginalBodiceContext)는 그대로.
-    const multi = seamMulti(g) ? "여러 조각 몸판 — 조각별 옆선 길이는 아직 표시 안 함" : null;
+    const multi = seamMulti(g) ? globalThis.t("note.design-line-tool.side-multi") : null;
     const out = {};
     ["front", "back"].forEach(pc => {
-      const scope = displayedDerivedPiece(p, pc) ? "소매 파생 몸판 — 옆선은 소매 완료본에서 확인" : multi;
-      const name = pc === "front" ? "앞" : "뒤";
+      const scope = displayedDerivedPiece(p, pc) ? globalThis.t("note.design-line-tool.side-derived") : multi;
+      const name = globalThis.t(pc === "front" ? "note.design-line-tool.side-front" : "note.design-line-tool.side-back");
       const outl = BC.effectiveOutline(p, pc) || [];
       let pos = outl.filter(sg => sg && sg.edge === "side-seam");
       if (!pos.length) pos = ((g[pc] && g[pc].outline) || []).filter(sg => sg && sg.edge === "side-seam");
@@ -1553,7 +1569,7 @@
         if (len != null && seamLive && editDrag && seamLive.piece === pc && seamLive.composed) { len = seamLive.len; live = true; }
       }
       // 표시 위치: 옆선 꺾은선 길이의 가운데 점(위치 전용 근사) · 바깥 방향 = 피스 bbox 중심의 반대쪽
-      const fl = flattenLine(pos); let at = null;
+      const fl = flattenLine(seamPrimsToSegs(pos)); let at = null;
       if (fl.length) {
         const tot = fl.reduce((a, ab) => a + Math.hypot(ab[1].x - ab[0].x, ab[1].y - ab[0].y), 0); let acc = 0;
         for (const ab of fl) { const d = Math.hypot(ab[1].x - ab[0].x, ab[1].y - ab[0].y); if (acc + d >= tot / 2 && d > 0) { const t = (tot / 2 - acc) / d; at = { x: ab[0].x + (ab[1].x - ab[0].x) * t, y: ab[0].y + (ab[1].y - ab[0].y) * t }; break; } acc += d; }
@@ -1563,7 +1579,7 @@
       const outDir = (at && bb) ? (at.x >= (bb.minX + bb.maxX) / 2 ? 1 : -1) : 1;
       if (!at && bb) at = { x: outDir > 0 ? bb.maxX : bb.minX, y: (bb.minY + bb.maxY) / 2 };
       out[pc] = { piece: pc, length: len, live: live, reason: len == null ? reason : null, at: at, out: outDir,
-        text: len != null ? globalThis.t("err.design-line-tool.side-seam-labels-4", { name: name, len: fmt2(len) }) : name + " 옆선 길이 확인 필요 · " + reason };
+        text: len != null ? globalThis.t("err.design-line-tool.side-seam-labels-4", { name: name, len: fmt2(len) }) : globalThis.t("note.design-line-tool.side-check", { name: name, reason: reason }) };
     });
     return out;
   }

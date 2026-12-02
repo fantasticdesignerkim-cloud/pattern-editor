@@ -224,7 +224,7 @@
     dismissBtn.hidden = vm.kind !== "select";        // 그리기 중엔 접기 없음(완료·취소만 명시적으로)
     if (vm.kind === "draw") {
       finishBtn.disabled = !vm.canFinish; finishBtn.setAttribute("aria-disabled", vm.canFinish ? "false" : "true");
-      if (vm.canFinish) finishBtn.removeAttribute("title"); else finishBtn.setAttribute("title", "서로 다른 점을 2개 이상 찍으면(또는 곡선을 드래그하면) 누를 수 있습니다");
+      if (vm.canFinish) finishBtn.removeAttribute("title"); else finishBtn.setAttribute("title", globalThis.t("note.design-line-tool.finish-off-tip-1"));
       if (drawHintEl) { const T = tool(); drawHintEl.textContent = (T && T.getDrawHint && T.getDrawHint()) || ""; }
     } else {
       const sp = vm.split;

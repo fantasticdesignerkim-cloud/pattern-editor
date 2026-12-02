@@ -129,7 +129,7 @@ const mk = () => { const S = makeSession(); S.DW.startFromBlock(S.BW.complete())
   { const ui = fs.readFileSync(path.join(ROOT, "js", "ui.js"), "utf8");
     const a = ui.slice(ui.indexOf("function syncSleeveApplyTarget"), ui.indexOf("function syncSleeveButtons")), b = ui.slice(ui.indexOf("function onApplySleeve()"), ui.indexOf("function onApplySleeve()") + 1400);
     ok(/function sleeveApplyRoute\(project\)/.test(ui) && /sleeveApplyRoute\(project\)/.test(a) && /sleeveApplyRoute\(project\) === "preset"/.test(b), "5: 안내와 실제 «소매 적용» 이 같은 분기 함수(sleeveApplyRoute)를 쓴다");
-    ok(/sleevePresets\.resolve\(fid, vid\)\.ok\) t = "«소매 적용»: 위에서 고른 라인을 적용합니다/.test(a) && /아직 제도할 수 없어 적용되지 않습니다/.test(a), "5: «적용합니다» 안내는 resolve().ok 일 때만 — 준비 중·보류 라인은 «적용되지 않습니다»"); }
+    ok(/sleevePresets\.resolve\(fid, vid\)\.ok\) t = i18n\.t\("note\.ui\.sleeve-target-preset"/.test(a) && /else t = i18n\.t\("note\.ui\.sleeve-target-preset-blocked"/.test(a), "5: «적용합니다» 안내는 resolve().ok 일 때만 — 준비 중·보류 라인은 «적용되지 않습니다»"); }
   console.log("projectUnsavedCheck: " + PASS + " pass, " + FAIL + " fail");
   if (FAIL) { fails.forEach(f => console.log(" FAIL " + f)); process.exit(1); }
 })();

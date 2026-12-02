@@ -115,17 +115,17 @@
     const project = stage() === "design" && dw && dw.current ? dw.current() : null;
     const ref = project && ds && ds.referenceSilhouette ? ds.referenceSilhouette(project.referenceGeometry && project.referenceGeometry.sleeve) : null;
     if (!ref) { box.hidden = true; return; }
-    const rows = [["소매길이", ref.sleeveLengthCm, "inpSleeveLength"], ["소매부리 둘레", ref.cuffCircumferenceCm, "inpSleeveCuff"],
-                  ["위팔 둘레", ref.bicepCm, "inpSleeveBicep"], ["소매산 높이", ref.capHeightCm, "inpSleeveCapHeight"]];
-    let h = '<div class="ax-sec-label">원형 vs 디자인</div><div class="ax-group"><div class="ax-cell ax-tri ax-head"><span></span><span>원형</span><span>디자인</span></div>';
+    const rows = [[t("inspector.insp.label-9"), ref.sleeveLengthCm, "inpSleeveLength"], [T("cmp-cuff"), ref.cuffCircumferenceCm, "inpSleeveCuff"],
+                  [t("note.sleeve-presets.input-upper-arm-cm"), ref.bicepCm, "inpSleeveBicep"], [T("k-cap"), ref.capHeightCm, "inpSleeveCapHeight"]];
+    let h = '<div class="ax-sec-label">' + esc(T("cmp-title")) + '</div><div class="ax-group"><div class="ax-cell ax-tri ax-head"><span></span><span>' + esc(t("header.stage-bar.button-1")) + "</span><span>" + esc(t("header.stage-bar.button-2")) + "</span></div>";
     rows.forEach(([l, b, id]) => {
       const el = $(id), raw = el ? String(el.value).trim() : "", d = raw === "" ? null : Number(raw);
       // 입력칸은 ui.js fmtL 로 0.1cm 반올림해 채워지므로 같은 자릿수로 비교(반올림 차이를 «다름»으로 보이지 않게)
       const diff = d != null && isFinite(d) && b != null && Math.abs(d - Math.round(b * 10) / 10) > 1e-9;
-      h += '<div class="ax-cell ax-tri"><span>' + l + "</span><span>" + (b != null ? b.toFixed(2) : "—") + "</span><span>" +
+      h += '<div class="ax-cell ax-tri"><span>' + esc(l) + "</span><span>" + (b != null ? b.toFixed(2) : "—") + "</span><span>" +
         (d != null && isFinite(d) ? d.toFixed(2) : "—") + (diff ? " " + badge("warn", t("err.inspector-insights.render-sleeve-compare-1")) : "") + "</span></div>";
     });
-    h += '</div><div class="ax-foot">원형 = 완료 원형 소매에서 파생한 기준값(«원형 소매로» 버튼과 같은 값) · 디자인 = 위 입력칸 값(적용 전 입력 포함) · 입력칸이 0.1cm 단위라 0.1cm 반올림으로 비교</div>';
+    h += '</div><div class="ax-foot">' + esc(T("cmp-foot")) + "</div>";
     if (box.innerHTML !== h) box.innerHTML = h;
     box.hidden = false;
   }

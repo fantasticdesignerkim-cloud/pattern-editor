@@ -552,6 +552,7 @@
     if (has) { btn.removeAttribute("aria-disabled"); btn.setAttribute("title", t("note.project-file.save-title")); }
     else { btn.setAttribute("aria-disabled", "true"); btn.setAttribute("title", t("note.project-file.save-title-off")); }
   }
+  if (window.i18n && window.i18n.onChange) window.i18n.onChange(sync);   // 언어를 바꾸면 저장 버튼 툴팁도 지금 언어로
   function bindMenu() {
     var menu = (typeof document.querySelector === "function") ? document.querySelector('details[data-menu="file"]') : null;
     if (menu) menu.addEventListener("toggle", function () { if (menu.open) sync(); });

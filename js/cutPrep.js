@@ -41,6 +41,8 @@
     get "buttons-invalid"() { return t("err.cut-prep.buttons-invalid"); }
   };
   var TAB_LABEL = { body: "몸판", sleeve: "소매", collar: "카라", detail: "디테일" };
+  // 화면 표시용 탭 이름(지금 언어) — ko 는 TAB_LABEL 과 같다.
+  function tabLabel(k) { var K = { body: "canvas.main.mode-body", sleeve: "canvas.main.mode-sleeve", collar: "note.cut-prep.tab-collar", detail: "inspector.design-subtabs.button-3" }; return K[k] ? globalThis.t(K[k]) : String(k); }
   function returnTabOf(fail) {
     if (!fail) return "collar";
     if (fail === "pocket-invalid") return "detail";
@@ -2201,6 +2203,7 @@
   // 탭·안내 상태 갱신(디자인 갱신 신호마다 · trailing 150ms). 열린 재단 화면은 다시 파생해 즉시 무효화한다.
   var timer = null;
   function schedule() { if (timer) return; timer = setTimeout(tick, 150); }
+  if (window.i18n && window.i18n.onChange) window.i18n.onChange(schedule);   // 언어를 바꾸면 재단 준비 안내 줄을 다시 쓴다
   function tick() {
     timer = null;
     var DLT = window.designLineTool;
@@ -2216,7 +2219,7 @@
       t.title = ready ? globalThis.t("note.cut-prep.stage-cut-title") : (d ? d.reason : globalThis.t("err.cut-prep.tick-1"));
     }
     if (p) setNote(ready ? globalThis.t("err.cut-prep.tick-2", { v: view.notice ? " · " + view.notice : "" })
-      : "재단 준비 불가: " + d.reason + (d.returnTab ? " (디자인 ▸ " + TAB_LABEL[d.returnTab] + ")" : ""));
+      : globalThis.t("note.cut-prep.set-note-4", { reason: d.reason + (d.returnTab ? globalThis.t("note.cut-prep.return-tab", { tab: tabLabel(d.returnTab) }) : "") }));
     if (view.open) {
       var cur = view.data;
       if (!d || d.state !== "ready" || !cur || cur.resultHash !== d.resultHash) {

@@ -104,7 +104,7 @@
       { key: "bandTopNeck", label: "밴드 윗선 ⒸⒹ 실측", value: val(sm.upperNeckSegmentLenCm) },
       { key: "upperSeam", label: "위칼라 이음선 실제 길이", value: val(bm.upperCollarSeamLenCm) },
       { key: "seamDiff", label: "이음선 길이차", value: diff, status: diff == null ? null : (Math.abs(diff) <= SEAM_MATCH_TOL ? "match" : "mismatch") },
-      { key: "cbCorrection", label: "CB 길이 보정", value: corr, text: corr == null ? null : (corr >= 0 ? "앞쪽 " : "뒤쪽 ") + Math.abs(corr).toFixed(2) },
+      { key: "cbCorrection", label: "CB 길이 보정", value: corr, text: corr == null ? null : globalThis.t(corr >= 0 ? "note.collar-annotation.cb-front-side" : "note.collar-annotation.cb-back-side", { v: Math.abs(corr).toFixed(2) }) },
       { key: "derivedVertical", label: "파생 세로성분 √(사선²−돌출²)", value: val(bm.frontWidthCm) },
       { key: "actualCbWidth", label: "실제 CB 폭", value: val(bm.cbWidthCm) },
       { key: "actualProjection", label: "실제 수평 돌출", value: val(bm.frontProjectionCm) },

@@ -128,6 +128,21 @@ function indArc(q, t0, t1) { let L = 0, pv = bez(q, t0); for (let i = 1; i <= 40
   PROJECT.working.geometry = Object.assign({}, PROJECT.working.geometry, { frontPeplum: PROJECT.working.geometry.front });
   const lb4 = DLT.sideSeamLabels(PROJECT);
   ok(lb4.front.length === null && lb4.back.length === null && /여러 조각/.test(lb4.front.text), "1: 다조각 몸판 = 값 없이 사유만 (" + lb4.front.text + ")");
+  // 재현(2026-12-02): 밑단 연장 + 옆선 곡선화 0.5 → 옆선이 geometry path({kind:"path",commands}) 로 온다 — 라벨 자리 계산이 TypeError 로 죽던 경로
+  projectOn("A");
+  { const body = Object.assign({}, PROJECT.working.parameters.body, { sideSeamCurve: 0.5 });
+    PROJECT.working.parameters.body = body; PROJECT.working.geometry = DB.computeGeometry(REF, { body }); DLy.ensureLayout(PROJECT); }
+  const sidePrims = pc => effO(pc).filter(s => s && s.edge === "side-seam");
+  ok(["front", "back"].every(pc => sidePrims(pc).some(s => s.kind === "path")), "1: 재현 조건 = 곡선화 옆선이 path primitive");
+  const before5 = J(PROJECT); let lb5 = null, err5 = null;
+  try { lb5 = DLT.sideSeamLabels(PROJECT); } catch (e) { err5 = e; }
+  ok(!err5 && lb5, "1: 곡선화 옆선(path) 라벨 계산 = 예외 없음" + (err5 ? " (" + err5.message + ")" : ""));
+  ok(J(PROJECT) === before5, "1: 곡선화 라벨 계산도 읽기 전용(프로젝트 불변)");
+  const c5 = BC.check(PROJECT).sideSeam;
+  ok(lb5 && lb5.front.length === c5.front && lb5.back.length === c5.back && lb5.front.text === "앞 옆선 " + c5.front.toFixed(2) + "cm", "1: 곡선화 값 = 권위 계측 그대로 (" + (lb5 && lb5.front.text) + ")");
+  ["front", "back"].forEach(pc => { const bb = DLy.bboxOf(PROJECT.working.geometry, pc), l = lb5 && lb5[pc];
+    const ys = []; sidePrims(pc).forEach(s => s.commands.forEach(c => c.points.forEach(q => ys.push(q.y))));
+    ok(l && l.at && isFinite(l.at.x) && isFinite(l.at.y) && l.at.y > Math.min(...ys) && l.at.y < Math.max(...ys) && l.out === (l.at.x >= (bb.minX + bb.maxX) / 2 ? 1 : -1), "1: 곡선화 " + pc + " 라벨 자리 = 옆선 곡선 위(위·아래 끝 사이) · 바깥 방향"); });
 }
 
 // ══ §2 그리기 거리 안내: 직선 · 가로/세로 · 이 곡선 따라 · 시작점부터 누적 ══
