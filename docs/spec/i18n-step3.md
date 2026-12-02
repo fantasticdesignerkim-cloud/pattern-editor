@@ -960,3 +960,11 @@ en 130/133 · ja 78/133. en: `sleeve-presets.input-drop-cm-2` 12→39 · `collar
 - 바이트: `b89d372` 와 같음 — 인쇄 HTML 6 · DXF 3종 × none/ko/en/ja · 저장 덤프 ko(기본) · 실제 ko/en/ja.
 - 검사: `i18nKeysCheck` 75 · `i18nMsgCheck` 38 · `i18nSavedBytesCheck` 29 · `i18nErrCheck` 33 · `i18nLogicTextCheck` 19 · `i18nPresetCheck` 34 · `appleUiCheck` 39 · `seamAllowanceCheck` 44 · `cutPrintCheck` 73 · `cutPrepIntegrationCheck` 64 · `designLineToolCheck` 165 · `sideSeamMagnetCheck` 102 · `collarPresetsCheck` 532 · `seamMatchCheck` 55 · `projectFileCheck` 113 · `cutDxfCheck` 52 × none/ko/en/ja. 전체 runAll 은 돌리지 않음.
 - 용어집(커밋하지 않음): K 절 승인 33줄 · 보류 2줄(올림형 · 위칼라).
+
+## 3-4d 올림형 · 몸판 중앙 버튼 (2026-12-02)
+
+- 기준 `063b334`. 앱 v2026.12.02.4 · `i18n.js ?v=`·`LOCALE_VER` 2026120204. `ko.js`·보호 파일·css·요소 id·핸들러 무변경.
+- 형건님 결정: 올림형 = en **front rise type** · ja **前上がり形** (`note.collar-presets.record-stand-collar-c/d` · 예전 rise type / 上げ形). 용어집 K 절 보류 → 승인으로 옮김(커밋하지 않음 · 보류는 위칼라 1줄).
+- `inspector.insp.btn-layout-center-body` en Bodice mid → **Center**. 브라우저(격리 `127.0.0.1:8420`, localStorage 시작 0 · 끝 0, 원형 완료 → 디자인): 글자 39.1/66px · scrollWidth = clientWidth = 78 · 나머지 4개도 그대로 안 잘림 · 콘솔 오류 0. C/D 이름이 en/ja 에서 새 글자, ko 는 그대로.
+- 바이트: `063b334` 와 같음 — 인쇄 HTML 6 · DXF 3종 × none/ko/en/ja · 저장 덤프 ko(기본) · 실제 ko/en/ja.
+- 전체 runAll(모든 수정 뒤 한 번 · 배경 실행): **169 suite 전부 통과** · 실패 줄 0 · 골든 파일 변경 없음.
