@@ -3585,5 +3585,26 @@
   "cut.cut-view.cut-cv.aria": "재단 조각(완성선과 시접)",
   "cut.model.grain-ref": "[패턴학교] P.169 완성 예",
   // print note: notch held by narrow seam
-  "note.cut-print.check-notch-narrow": "«{label}» 맞춤 «{name}» 보류 — {why} · 인쇄·DXF 에서 뺍니다(위치를 옮기지 않음 · 저장값 그대로)"
+  "note.cut-print.check-notch-narrow": "«{label}» 맞춤 «{name}» 보류 — {why} · 인쇄·DXF 에서 뺍니다(위치를 옮기지 않음 · 저장값 그대로)",
+  // UI pilot 1 (2026-12-03): getting-started stepper (js/onboardingStepper.js)
+  "onb.aria": "시작 단계",
+  "onb.step1": "치수 입력",
+  "onb.step2": "원형 생성",
+  "onb.step3": "디자인",
+  "onb.step4": "출력",
+  "onb.step.done": "끝남",
+  "onb.step.current": "지금 단계",
+  "onb.step.locked": "앞 단계를 먼저 끝내 주세요",
+  "onb.hint.step1": "샘플 치수로 원형이 먼저 그려져 있어요. 내 치수를 넣어 보세요.",
+  "onb.hint.dirty": "치수를 바꿨어요. 원형을 다시 만들어요.",
+  "onb.hint.step2": "패턴이 만들어졌어요. 괜찮으면 «원형 완료»를 눌러 디자인으로 넘어가요.",
+  "onb.hint.step3": "디자인에서 몸판·소매·칼라를 정하고 «Design 형상 완료»를 눌러요.",
+  "onb.hint.step4": "재단 화면에서 인쇄와 DXF 저장을 할 수 있어요.",
+  "onb.cta.start": "치수 넣고 원형 만들기",
+  "onb.cta.generate": "원형 만들기",
+  "onb.cta.complete": "원형 완료",
+  "onb.cta.design": "디자인 시작",
+  "onb.close": "닫기",
+  "onb.hide": "시작 단계 숨기기",
+  "onb.reopen": "시작 안내 다시 보기"
 };

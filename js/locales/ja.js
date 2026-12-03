@@ -3575,5 +3575,26 @@
   "cut.cut-view.cut-cv.aria": "裁断パーツ(出来上がり線と縫い代)",
   "cut.model.grain-ref": "[패턴학교] P.169 完成例",
   // print note: notch held by narrow seam
-  "note.cut-print.check-notch-narrow": "«{label}» ノッチ «{name}» 保留 — {why} · 印刷・DXF から外します(位置は動かさない · 保存値のまま)"
+  "note.cut-print.check-notch-narrow": "«{label}» ノッチ «{name}» 保留 — {why} · 印刷・DXF から外します(位置は動かさない · 保存値のまま)",
+  // UI pilot 1 (2026-12-03): getting-started stepper (js/onboardingStepper.js)
+  "onb.aria": "はじめの手順",
+  "onb.step1": "寸法入力",
+  "onb.step2": "原型作成",
+  "onb.step3": "デザイン",
+  "onb.step4": "出力",
+  "onb.step.done": "完了",
+  "onb.step.current": "現在の手順",
+  "onb.step.locked": "先に前の手順を終えてください",
+  "onb.hint.step1": "サンプル寸法で原型が先に描かれています。ご自身の寸法を入れてみましょう。",
+  "onb.hint.dirty": "寸法を変更しました。原型を作り直しましょう。",
+  "onb.hint.step2": "パターンができました。よければ「原型を完了」を押してデザインへ進みます。",
+  "onb.hint.step3": "デザインで身頃・袖・衿を決め、「デザイン形状を完了」を押します。",
+  "onb.hint.step4": "裁断画面から印刷とDXF保存ができます。",
+  "onb.cta.start": "寸法を入れて原型を作る",
+  "onb.cta.generate": "原型を作る",
+  "onb.cta.complete": "原型を完了",
+  "onb.cta.design": "デザイン開始",
+  "onb.close": "閉じる",
+  "onb.hide": "手順を隠す",
+  "onb.reopen": "はじめのガイドをもう一度表示"
 };

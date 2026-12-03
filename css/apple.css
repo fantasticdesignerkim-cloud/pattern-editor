@@ -353,7 +353,7 @@ html[data-lang]:not([data-lang="ko"]):not([data-i18n-ready]) [data-i18n]{visibil
 @keyframes ax-i18n-show{to{visibility:visible}}
 [data-theme="dark"]{--ax-canvas:#D6D6DB;color-scheme:light}
 [data-theme="dark"] body{background:#1C1C1E}
-[data-theme="dark"] :is(.app-header,.inspector,.statusbar,.canvas-toolbar,.zoom-pill,.line-quickbar,.context-host){color-scheme:dark;
+[data-theme="dark"] :is(.app-header,.inspector,.statusbar,.canvas-toolbar,.zoom-pill,.line-quickbar,.context-host,.onb){color-scheme:dark;
   --ax-accent:#0A84FF;--ax-accent-press:#409CFF;--ax-accent-soft:rgba(10,132,255,.24);--ax-accent-soft2:rgba(10,132,255,.34);
   --ax-text:#F5F5F7;--ax-text2:rgba(235,235,245,.62);--ax-text3:rgba(235,235,245,.40);
   --ax-toolbar:rgba(38,38,41,.92);--ax-inspector:#1C1C1E;--ax-group:#2C2C2E;
@@ -687,3 +687,38 @@ html[data-cut-view="open"] .workspace > .canvas-wrap,html[data-cut-view="open"] 
 [data-theme="dark"] .cut-print .is-warn,[data-theme="dark"] .cut-print-msg{color:#FFB37A}
 [data-theme="dark"] .cut-print-block{color:#FF8A80}
 @media (max-width:640px){.cut-print{padding:0;align-items:flex-end}.cut-print-card{border-radius:14px 14px 0 0;max-height:92%}.cut-print .btn{min-height:44px}.cut-print-opts input{min-height:44px;font-size:16px}}
+
+/* ── 시작 안내 스테퍼(UI 파일럿 1 · js/onboardingStepper.js · 2026-12-03) ── 시작
+   캔버스 위 가운데에 뜨는 카드. 바깥(.onb)은 pointer-events:none — 카드·버튼만 눌린다(#cv 드래그·Space 이동·핀치를 막지 않음).
+   색은 기존 --ax-* 토큰만(새 변수·색 리터럴 없음) · 다크는 위 [data-theme="dark"] :is(…,.onb) 범위가 토큰을 바꾼다. */
+.onb{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:12;pointer-events:none;max-width:calc(100% - 24px)}
+.onb[hidden]{display:none}
+.onb-card{pointer-events:auto;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:6px 8px;border-radius:14px;
+  background:var(--ax-toolbar);box-shadow:var(--ax-shadow-float);color:var(--ax-text);font-size:12px;
+  -webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
+.onb-steps{display:flex;flex-wrap:wrap;gap:2px;margin:0;padding:0;list-style:none;order:1}
+.onb-step{display:flex;align-items:center;gap:5px;height:28px;padding:0 8px;border:0;border-radius:8px;background:transparent;
+  color:var(--ax-text3);font:inherit;white-space:nowrap;cursor:pointer}
+.onb-step[data-state="done"]{color:var(--ax-text2)}
+.onb-step[data-state="current"]{background:var(--ax-accent-soft);color:var(--ax-text);font-weight:600}
+.onb-step[aria-disabled="true"]{cursor:default}
+.onb-step:not([aria-disabled="true"]):not([data-state="current"]):hover{background:var(--ax-fill-hover)}
+.onb-num{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;
+  background:var(--ax-fill);font-size:11px;font-weight:600}
+.onb-step[data-state="current"] .onb-num{background:var(--ax-accent);color:var(--ax-group)}
+.onb-step[data-state="done"] .onb-num{background:transparent;color:var(--ax-green)}
+.onb-close{order:3;width:24px;height:24px;padding:0;border:0;border-radius:50%;background:var(--ax-fill);color:var(--ax-text2);
+  font:inherit;font-size:14px;line-height:24px;cursor:pointer}
+.onb-close:hover{background:var(--ax-fill-hover)}
+.onb-hint{order:4;flex:1 0 100%;margin:0 4px;color:var(--ax-text2);line-height:1.4}
+.onb-cta{order:2;margin-left:auto}
+.onb[data-mode="full"] .onb-cta{order:5;margin-left:4px}
+.onb[data-mode="full"] .onb-close{margin-left:auto}
+.pop-body .onb-reopen-row{border-top:1px solid var(--ax-sep);padding-top:8px;margin-top:4px}
+.pop-body .onb-reopen-row .btn{width:100%}
+@media (max-width:615px){
+  .onb{top:8px}
+  .onb-step:not([data-state="current"]) .onb-name{display:none}
+  .onb-step{padding:0 6px}
+}
+/* ── 시작 안내 스테퍼 ── 끝 */

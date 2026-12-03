@@ -47,7 +47,7 @@ function makeEnv(opt) {
   els.btnOnbReopen.menu = els.viewMenu;
   els.inspectorGrabber.attrs["aria-expanded"] = opt.sheet || "true";
   ["blockStatusNote", "dirtyState", "designResultStatusNote", "designResultCheckNote", "btnStartDesign", "btnCompleteDraft"].forEach(id => { els[id].observed = true; });
-  const rootEl = { attrs: {}, observed: true, setAttribute(k, v) { if (!appWriting) foreign.push("html:" + k); this.attrs[k] = v; }, getAttribute(k) { return this.attrs[k]; } };
+  const rootEl = { attrs: {}, observed: true, setAttribute(k, v) { if (!appWriting && /^data-(workspace-stage|cut-view)$/.test(k)) foreign.push("html:" + k); this.attrs[k] = v; }, getAttribute(k) { return this.attrs[k]; } };
   const doc = {
     readyState: "complete", documentElement: rootEl, active: null, L: {},
     getElementById: id => (id.startsWith("onbNum") || id === "stageDraft" || id === "stageDesign" || id === "measPanel" || id === "viewMenu") ? null : (els[id] || null),
@@ -92,7 +92,7 @@ function makeEnv(opt) {
     document: doc, MutationObserver: MO,
     setTimeout: (f, ms) => { timers.push({ f, ms }); return timers.length; }, clearTimeout() {},
     matchMedia: q => ({ matches: /max-width:615px/.test(q) && (opt.width || 1280) <= 615 }),
-    t: (k, p) => "«" + k + (p ? JSON.stringify(p) : "") + "»",
+    t: (k, p) => "«" + k + (p ? JSON.stringify(p) : "") + "»", navigator: { languages: ["ko-KR"] },
     generatePattern: () => { spy.generatePattern++; },
     blockWorkflow: { hasCompleted: () => st.block, complete: () => { spy.complete++; } },
     designWorkflow: { hasProject: () => st.project, current: () => (st.project ? { id: "p" } : null), startFromBlock: () => { spy.startFromBlock++; } },
@@ -104,6 +104,10 @@ function makeEnv(opt) {
   vm.createContext(sb);
   vm.runInContext("var isMeasureDirty = false;", sb);
   Object.defineProperty(sb, "isMeasureDirty", { get: () => st.dirty, set: v => { st.dirty = !!v; }, configurable: true });
+  if (opt.withI18n) {   // 실제 js/i18n.js(사전 3개 미리 적재) — 전역 t 는 i18n.js 가 정한다
+    delete sb.t; sb.DOROBO_LOCALES = { ko: opt.withI18n.ko, en: opt.withI18n.en, ja: opt.withI18n.ja };
+    vm.runInContext(read("js/i18n.js"), sb, { filename: "i18n.js" });
+  }
   vm.runInContext(SRC, sb, { filename: "onboardingStepper.js" });
   function flush() { let n = 0; while (timers.length && n++ < 50) timers.shift().f(); }
   const S = () => sb.window.onboardingStepper.state();
@@ -235,6 +239,144 @@ function makeEnv(opt) {
   // 디바운스: 신호가 연달아 와도 다시 그리기 예약은 하나
   const I = makeEnv(); I.flush(); for (let k = 0; k < 20; k++) I.els.inpB.fire("input");
   ok(I.timers.length === 1 && I.timers[0].ms === 150, "표시: 신호 20개 → 150ms 예약 1개");
+}
+
+// ═══ §4 동등 분할(언어) — onb.* 키 ko/en/ja · 지시서 7절 표 그대로 · 언어를 바꾸면 다시 그림 ═══
+const ONB = {
+  "onb.aria": ["시작 단계", "Getting started steps", "はじめの手順"],
+  "onb.step1": ["치수 입력", "Enter measurements", "寸法入力"],
+  "onb.step2": ["원형 생성", "Create block", "原型作成"],
+  "onb.step3": ["디자인", "Design", "デザイン"],
+  "onb.step4": ["출력", "Output", "出力"],
+  "onb.step.done": ["끝남", "done", "完了"],
+  "onb.step.current": ["지금 단계", "current step", "現在の手順"],
+  "onb.step.locked": ["앞 단계를 먼저 끝내 주세요", "Finish the earlier steps first", "先に前の手順を終えてください"],
+  "onb.hint.step1": ["샘플 치수로 원형이 먼저 그려져 있어요. 내 치수를 넣어 보세요.", "A sample block is already drawn. Try entering your own measurements.", "サンプル寸法で原型が先に描かれています。ご自身の寸法を入れてみましょう。"],
+  "onb.hint.dirty": ["치수를 바꿨어요. 원형을 다시 만들어요.", "You changed the measurements. Create the block again.", "寸法を変更しました。原型を作り直しましょう。"],
+  "onb.hint.step2": ["패턴이 만들어졌어요. 괜찮으면 «원형 완료»를 눌러 디자인으로 넘어가요.", "The pattern is ready. If it looks right, press “Complete block” to move on to design.", "パターンができました。よければ「原型を完了」を押してデザインへ進みます。"],
+  "onb.hint.step3": ["디자인에서 몸판·소매·칼라를 정하고 «Design 형상 완료»를 눌러요.", "In Design, set the bodice, sleeve and collar, then press “Complete design shape”.", "デザインで身頃・袖・衿を決め、「デザイン形状を完了」を押します。"],
+  "onb.hint.step4": ["재단 화면에서 인쇄와 DXF 저장을 할 수 있어요.", "Print or save DXF from the cutting view.", "裁断画面から印刷とDXF保存ができます。"],
+  "onb.cta.start": ["치수 넣고 원형 만들기", "Enter measurements and create the block", "寸法を入れて原型を作る"],
+  "onb.cta.generate": ["원형 만들기", "Create the block", "原型を作る"],
+  "onb.cta.complete": ["원형 완료", "Complete block", "原型を完了"],
+  "onb.cta.design": ["디자인 시작", "Start design", "デザイン開始"],
+  "onb.close": ["닫기", "Close", "閉じる"],
+  "onb.hide": ["시작 단계 숨기기", "Hide the steps", "手順を隠す"],
+  "onb.reopen": ["시작 안내 다시 보기", "Show the getting-started guide again", "はじめのガイドをもう一度表示"],
+};
+{
+  const LC = {}; ["ko", "en", "ja"].forEach(l => { const sb = { window: {} }; vm.createContext(sb); vm.runInContext(read("js/locales/" + l + ".js"), sb); LC[l] = sb.window.DOROBO_LOCALES[l]; });
+  const keys = Object.keys(ONB), ph = s => (s.match(/\{[A-Za-z0-9_]+\}/g) || []).sort().join();
+  ["ko", "en", "ja"].forEach((l, i) => {
+    ok(keys.every(k => typeof LC[l][k] === "string"), "언어: " + l + " 에 onb.* 키 " + keys.length + "개 모두 있음");
+    ok(keys.every(k => LC[l][k] === ONB[k][i]), "언어: " + l + " 값 = 지시서 7절 표(바이트)");
+    ok(keys.every(k => ph(LC[l][k]) === ph(LC.ko[k])), "언어: " + l + " 자리표시자 = ko");
+  });
+  ok(["en", "ja"].every(l => keys.every(k => !/[가-힣]/.test(LC[l][k]))), "언어: en/ja 값에 한글 0");
+  ok(Object.keys(LC.ko).filter(k => /^onb\./.test(k)).sort().join() === keys.slice().sort().join(), "언어: ko 의 onb.* = 표의 키(빠짐·남음 없음)");
+  const used = [...new Set((SRC.match(/"onb\.[a-z0-9.\-]+"/g) || []).map(x => x.slice(1, -1)))];
+  ok(used.length >= 18 && used.every(k => k in LC.ko), "언어: 모듈이 쓰는 onb.* 키(" + used.length + "개)는 모두 사전에 있음");
+  // 실제 i18n.js 를 같은 가짜 DOM 에 올려 언어 전환 → 다시 그림
+  const E = makeEnv({ withI18n: LC });
+  const before = E.els.onbHint.textContent;
+  E.sb.window.i18n.setLang("en", false);
+  const en = { hint: E.els.onbHint.textContent, cta: E.els.onbCta.textContent, close: E.els.onbClose.getAttribute("aria-label"), chip: E.els.onbStep1.getAttribute("aria-label") };
+  E.sb.window.i18n.setLang("ja", false);
+  const ja = E.els.onbHint.textContent;
+  ok(before === ONB["onb.hint.step1"][0] && en.hint === ONB["onb.hint.step1"][1] && ja === ONB["onb.hint.step1"][2], "언어: ko → en → ja 로 바꾸면 힌트가 바로 다시 그려짐");
+  ok(en.cta === ONB["onb.cta.start"][1] && en.close === ONB["onb.close"][1] && en.chip === "Enter measurements · current step", "언어: 시작 버튼·닫기 이름·칸 이름도 en 으로");
+  ok(E.foreign.length === 0, "언어: 언어 전환 중에도 관찰 노드 무기록");
+}
+
+// ═══ §5 회귀(정적) — 기존 id·inline 핸들러 보존 · 새 CSS 블록 토큰만 · style.css·보호 파일 무변경 · ?v= 토큰 ═══
+const BASE_IDS = "appVersion axEaseChip axInsightsDraft axLang axSleeveCompare axTheme blockStatusNote btnApplyBodicePreset btnApplyBodyLength btnApplyButtons btnApplyCap btnApplyCollar btnApplyCollarBody btnApplyPlacket btnApplyPocket btnApplySleeve btnApplySleevePreset btnArmEdit btnCancelOpenProject btnClearButtons btnClearPlacket btnClearPocket btnCollarBodyManual btnCollarBodyRevert btnCompleteBodice btnCompleteCollar btnCompleteDesign btnCompleteDraft btnCompleteSleeve btnConfirmOpenProject btnCutBack btnCutFit btnCutFitSel btnCutPrint btnCutReturnTo btnCutSeamApply btnCutSeamClose btnCutWidths btnCutZoomIn btnCutZoomOut btnDartApply btnDartMove btnDartSideBack btnDartSideFront btnDesignBoundary btnDesignBoundaryApply btnDesignCompose btnDesignFinish btnDesignLine btnDesignSelect btnDesignSplit btnGenerate btnLayoutCenterBody btnLayoutReset btnLayoutSleeveRight btnNeckEdit btnNeckManual btnNeckRevert btnOpenProject btnPocketBook btnResetBodyLength btnResetCollar btnResetCollarBody btnResetSleeve btnRoleBoundary btnRoleCut btnRoleGuide btnSaveProject btnSleeveCapManual btnSleeveCapRevert btnSleeveEdit btnSleeveEditUndo btnSleeveReset btnStartDesign capAdjVal chkBase chkButtonNoHole chkCollarDraftDims chkDartWaist chkDep chkDim chkGuide chkPattern chkPeplumInfo chkSleeveCuff chkSleeveHPieces chkSleeveHRef chkSleeveInfo chkSleeveRef collarDraftInputs collarDraftModeNote collarDraftResults cutBlocked cutBlockedText cutCv cutDefaults cutList cutNotchEdit cutNotchInfo cutPrepNote cutSeamCard cutSeamKind cutSeamKindWrap cutSeamMsg cutSeamName cutSeamWidth cutSource cutStatus cutView cv dartMoveHint dartPropBudget dartPropNewNote dartPropRange dartPropRotation dartPropSide dartPropSource dartPropSourceRow dartPropStep dartSideRow designBodiceCheckNote designBodiceLineNote designBodiceStatusNote designBodyNote designBoundaryNote designBoundaryStatus designButtonsNote designCollarBodyNote designCollarCatalogNote designCollarCheckNote designCollarNote designCollarStatusNote designComposeNote designCutStatus designDartScaleNote designGirthNote designLineNote designNeckLenNote designNeckModeNote designPlacketNote designResultCheckNote designResultStatusNote designSideLenNote designSleeveAInfo designSleeveCheckNote designSleeveEaseNote designSleeveLineNote designSleeveNote designSleeveStatusNote designSplitNote designSubtabs dirtyState inpB inpBL inpBodyBustEase inpBodyHemExtension inpBodyHemOffset inpBodySideCurve inpBodyWaistDartTotal inpBodyWaistOffset inpBodyWaistTarget inpButtonCount inpButtonDiameter inpButtonEnd inpButtonHole inpButtonStart inpCapAdj inpCollarBodyBow inpCollarBodyFrontWidth inpCollarBodyProjection inpCollarBodyWidth inpCollarFrontRise inpCollarStandHeight inpCuffEase inpCuffOverlap inpCuffPlacketWidth inpCuffTip inpCuffVentLength inpCuffWidth inpCuffWrist inpDart inpHem inpHoodHead inpHoodMeasure inpImportData inpNeckBackDepth inpNeckCornerRadius inpNeckCurveAmount inpNeckFrontDepth inpNeckSquareWidth inpNeckVDepth inpNeckWidth inpOpenProject inpPlacketFacing inpPlacketOverlap inpPocketCx inpPocketFold inpPocketH inpPocketTip inpPocketTop inpPocketW inpSL inpSleeveBicep inpSleeveCapHeight inpSleeveCuff inpSleeveDrop inpSleeveElbow inpSleeveHPalm inpSleeveLength inpSleeveNCenter inpSleeveNCut inpSleeveNSide inpSleeveNStitch inpSleeveOInner inpSleeveOSpacing inpSleeveOSpread inpSleeveOStitch inpSleevePFlare inpSleevePalm inpSleeveQRatio inpSleeveR_armholeHandle inpSleeveR_backSideEaseCm inpSleeveR_capHandle inpSleeveR_capHeightCm inpSleeveR_cuffAddCm inpSleeveR_elbowGirthCm inpSleeveR_frontSideEaseCm inpSleeveR_hemDropCm inpSleeveR_shoulderExtCm inpSleeveR_sleeveLengthCm inpSleeveRise inpSleeveS_capGatherSideCm inpSleeveS_spreadCm inpSleeveStar inpSleeveT_backSlopeDropCm inpSleeveT_backStar inpSleeveT_capHeightRatio inpSleeveT_capOutCm inpSleeveT_cuffRatio inpSleeveT_frontCapInCm inpSleeveT_frontSlopeDropCm inpSleeveT_frontStar1 inpSleeveT_frontStar2 inpSleeveT_sideDartDropCm inpSleeveT_slopeRunCm inpSleeveTuck inpSleeveU_backSlopeDropCm inpSleeveU_backStar inpSleeveU_capHeightRatio inpSleeveU_capOutCm inpSleeveU_cuffRatio inpSleeveU_frontCapInCm inpSleeveU_frontSlopeDropCm inpSleeveU_frontStar1 inpSleeveU_frontStar2 inpSleeveU_sideDartDropCm inpSleeveU_slopeRunCm inpSleeveUpperArm inpSleeveV_backLowerJoinCm inpSleeveV_backSlopeDropCm inpSleeveV_backStarAboveMCm inpSleeveV_backUnderHandleRatio inpSleeveV_backUnderarmWidthCm inpSleeveV_capHeightRatio inpSleeveV_cuffFairCm inpSleeveV_cuffRatio inpSleeveV_frontBulgeCm inpSleeveV_frontLowerJoinCm inpSleeveV_frontSlopeDropCm inpSleeveV_frontStarAboveMCm inpSleeveV_frontUnderHandleRatio inpSleeveV_frontUnderarmWidthCm inpSleeveV_lowerHandleRatio inpSleeveV_releaseBeyondApCm inpSleeveV_releaseHandleRatio inpSleeveV_shoulderFairCm inpSleeveV_sideDartDropCm inpSleeveV_slopeRunCm inpSleeveV_spFairCm inpSleeveW_backLowerJoinCm inpSleeveW_backSlopeDropCm inpSleeveW_backStarAboveMCm inpSleeveW_backUnderHandleRatio inpSleeveW_backUnderarmWidthCm inpSleeveW_capHeightRatio inpSleeveW_cuffFairCm inpSleeveW_cuffRatio inpSleeveW_frontBulgeCm inpSleeveW_frontLowerJoinCm inpSleeveW_frontSlopeDropCm inpSleeveW_frontStarAboveMCm inpSleeveW_frontUnderHandleRatio inpSleeveW_frontUnderarmWidthCm inpSleeveW_lowerHandleRatio inpSleeveW_releaseBeyondApCm inpSleeveW_releaseHandleRatio inpSleeveW_shoulderFairCm inpSleeveW_sideDartDropCm inpSleeveW_slopeRunCm inpSleeveX_backSlopeDropCm inpSleeveX_cuffRatio inpSleeveX_frontSlopeDropCm inpSleeveX_neckDartRatio inpSleeveX_slopeRunCm inpSleeveX_spFairCm inpSleeveY_dropCm inpSleeveY_joinFromBottomCm inpSleeveY_sideDartDropCm inpSleeveZ_bulgeBackCm inpSleeveZ_bulgeFrontCm inpSleeveZ_chordLegCm inpSleeveZ_sideDartDropCm inpSleeveZ_sideLegCm inpW inspectorGrabber lineQuickBar lineQuickBodiceFails lineQuickBodiceFailsDetail lineQuickBoundary lineQuickBoundaryApply lineQuickBoundaryReason lineQuickBoundaryUndo lineQuickCancel lineQuickCompactText lineQuickCompleteBodice lineQuickCurveReason lineQuickDismiss lineQuickDrawHint lineQuickExpand lineQuickFinish lineQuickMore lineQuickReflect lineQuickReflectReason lineQuickRoleBoundary lineQuickRoleCut lineQuickRoleGuide lineQuickSeamText lineQuickSplit lineQuickSplitReason lineQuickTitle lineQuickToCurve modeAll modeBody modeSleeve necklineCards pocketBookNote pocketNote pocketStatusNote projectFileNote projectOpenConfirm projectOpenConfirmText rowPeplumInfo rowSleeveCuff rowSleeveCuffInputs rowSleeveDrop rowSleeveElbow rowSleeveHPalm rowSleeveHPieces rowSleeveHRef rowSleeveInfo rowSleeveNCenter rowSleeveNCut rowSleeveNSide rowSleeveNStitch rowSleeveOInner rowSleeveOSpacing rowSleeveOSpread rowSleeveOStitch rowSleevePFlare rowSleevePalm rowSleeveQRatio rowSleeveR rowSleeveRef rowSleeveRise rowSleeveS rowSleeveStar rowSleeveT rowSleeveTuck rowSleeveU rowSleeveUpperArm rowSleeveV rowSleeveW rowSleeveX rowSleeveY rowSleeveZ saveCount sb seamMatchBody seamMatchCard seamMatchSummary selBodiceFamily selBodicePreset selCapFormula selCollarFamily selCollarPreset selPocketSide selSleeveFamily selSleevePreset selSleeveSide sleeveApplyTarget stageCut zoomFit zoomIn zoomOut zoomPct".split(" ");
+const BASE_HANDLERS = ["(no-id:button)\tonclick=undoEdit()",
+  "(no-id:button)\tonclick=redoEdit()",
+  "(no-id:button)\tonclick=resetView()",
+  "chkBase\tonchange=toggleLayer('layer-base',this.checked)",
+  "chkDartWaist\tonchange=applyLayerVisibility()",
+  "chkDim\tonchange=toggleLayer('layer-dim',this.checked)",
+  "chkPattern\tonchange=toggleLayer('layer-pattern',this.checked)",
+  "chkGuide\tonchange=toggleLayer('layer-points',this.checked)",
+  "chkDep\tonchange=toggleLayer('layer-dep',this.checked)",
+  "(no-id:button)\tonclick=saveCurveData()",
+  "(no-id:button)\tonclick=loadSavedCurveForCurrentMeasurements(true)",
+  "(no-id:button)\tonclick=exportData()",
+  "inpImportData\tonchange=importDataFromFile(this)",
+  "(no-id:button)\tonclick=document.getElementById('inpImportData').click()",
+  "btnSaveProject\tonclick=projectFile.onSave()",
+  "inpOpenProject\tonchange=projectFile.onOpenFile(this)",
+  "btnOpenProject\tonclick=document.getElementById('inpOpenProject').click()",
+  "btnConfirmOpenProject\tonclick=projectFile.onConfirmOpen()",
+  "btnCancelOpenProject\tonclick=projectFile.onCancelOpen()",
+  "(no-id:button)\tonclick=exportDXF()",
+  "modeAll\tonclick=setWorkMode('all')",
+  "modeBody\tonclick=setWorkMode('body')",
+  "modeSleeve\tonclick=setWorkMode('sleeve')",
+  "btnDartMove\tonclick=toggleDartMove()",
+  "btnArmEdit\tonclick=toggleArmEdit()",
+  "btnNeckEdit\tonclick=toggleNeckEdit()",
+  "btnSleeveEdit\tonclick=toggleSleeveEdit()",
+  "btnSleeveReset\tonclick=resetSleeveAnchors()",
+  "(no-id:button)\tonclick=resetCurveHandles();render()",
+  "btnDartSideFront\tonclick=selectDartSide('front')",
+  "btnDartSideBack\tonclick=selectDartSide('back')",
+  "(no-id:button)\tonclick=resetDartMove()",
+  "btnDartApply\tonclick=applyDartMove()",
+  "inpB\toninput=markDirty(event)",
+  "inpW\toninput=markDirty(event)",
+  "inpBL\toninput=markDirty(event)",
+  "inpSL\toninput=markDirty(event)",
+  "inpHem\toninput=markDirty(event)",
+  "selCapFormula\tonchange=if(!isMeasureDirty) render()",
+  "inpCapAdj\toninput=if(!isMeasureDirty) render()",
+  "inpDart\toninput=render()",
+  "btnGenerate\tonclick=generatePattern()",
+  "btnDesignLine\tonclick=designLineTool.toggle()",
+  "btnDesignFinish\tonclick=designLineTool.finishDraw()",
+  "btnDesignSelect\tonclick=designLineTool.toggleSelect()",
+  "btnRoleCut\tonclick=designLineTool.setRole('cut')",
+  "btnRoleBoundary\tonclick=designLineTool.setRole('boundary')",
+  "btnRoleGuide\tonclick=designLineTool.setRole('guide')",
+  "btnDesignSplit\tonclick=designLineTool.doSplit()",
+  "btnDesignBoundary\tonclick=designLineTool.doBoundaryPreview()",
+  "btnDesignBoundaryApply\tonclick=designLineTool.doBoundaryApply()",
+  "btnSleeveEditUndo\tonclick=designLineTool.doSleeveEditUndo()",
+  "btnDesignCompose\tonclick=designLineTool.doComposeDesignOutline()"];
+{
+  const V = require("./versionHelper"), crypto = require("crypto");
+  const html = read("index.html"), css = read("css/apple.css");
+  const NEW_IDS = ["onbStepper", "onbStep1", "onbStep2", "onbStep3", "onbStep4", "onbHint", "onbCta", "onbClose", "btnOnbReopen"];
+  const ids = (html.match(/ id="[^"]*"/g) || []).map(x => x.slice(5, -1));
+  const missing = BASE_IDS.filter(id => ids.indexOf(id) < 0);
+  ok(missing.length === 0, "회귀: 기준선(4bd9699) id " + BASE_IDS.length + "개가 모두 그대로" + (missing.length ? " — 없음: " + missing.slice(0, 5).join(", ") : ""));
+  ok(new Set(ids).size === ids.length, "회귀: index.html id 중복 없음");
+  ok(NEW_IDS.every(id => ids.filter(x => x === id).length === 1 && BASE_IDS.indexOf(id) < 0), "회귀: 새 id " + NEW_IDS.length + "개는 새 것이고 한 번씩");
+  const hs = [];
+  for (const m of html.matchAll(/<([a-z0-9]+)\b([^>]*)>/gi)) {
+    const a = m[2], h = [...a.matchAll(/\s(on[a-z]+)="([^"]*)"/g)]; if (!h.length) continue;
+    const id = (/\sid="([^"]*)"/.exec(a) || [])[1] || "";
+    hs.push((id || "(no-id:" + m[1] + ")") + "\t" + h.map(x => x[1] + "=" + x[2]).join("\t"));
+  }
+  ok(hs.join("\n") === BASE_HANDLERS.join("\n"), "회귀: inline 핸들러 " + BASE_HANDLERS.length + "개가 순서·값까지 그대로(새 요소에는 inline 핸들러 없음)");
+  const a = css.indexOf("/* ── 시작 안내 스테퍼"), b = css.indexOf("/* ── 시작 안내 스테퍼 ── 끝 */");
+  const blk = a >= 0 && b > a ? css.slice(a, b).replace(/\/\*[\s\S]*?\*\//g, "") : "";
+  const ALLOWED = ["--ax-accent", "--ax-accent-soft", "--ax-green", "--ax-text", "--ax-text2", "--ax-text3", "--ax-toolbar", "--ax-hair", "--ax-shadow-float", "--ax-red", "--ax-group", "--ax-orange", "--ax-fill", "--ax-fill-hover", "--ax-sep"];
+  const vars = [...new Set((blk.match(/var\((--[a-z0-9-]+)\)/g) || []).map(x => x.slice(4, -1)))];
+  ok(blk.length > 200 && b === css.lastIndexOf("/* ── 시작 안내 스테퍼 ── 끝 */") && css.trimEnd().endsWith("/* ── 시작 안내 스테퍼 ── 끝 */"), "회귀: 새 스타일은 apple.css 맨 끝 한 블록");
+  ok(!/(^|[;{\s])--[a-z0-9-]+\s*:/.test(blk), "회귀: 새 CSS 블록에 --변수 정의 0개");
+  ok(!/#[0-9a-fA-F]{3,8}\b/.test(blk) && !/\b(rgba?|hsla?)\(/.test(blk), "회귀: 새 CSS 블록에 hex·rgb 색 리터럴 0개");
+  ok(vars.length > 0 && vars.every(v => ALLOWED.indexOf(v) >= 0), "회귀: 새 CSS 블록의 var(--ax-…) 는 지시서 5절 토큰만 (" + vars.join(" ") + ")");
+  ok(/\[data-theme="dark"\] :is\(\.app-header,\.inspector,\.statusbar,\.canvas-toolbar,\.zoom-pill,\.line-quickbar,\.context-host,\.onb\)\{color-scheme:dark;/.test(css), "회귀: 다크 토큰 범위에 .onb 한 토큰만 더함");
+  ok(/\.onb\{[^}]*pointer-events:none/.test(blk) && /\.onb-card\{[^}]*pointer-events:auto/.test(blk), "회귀: 바깥 pointer-events:none · 카드만 auto(캔버스 조작 통과)");
+  const blob = f => crypto.createHash("sha1").update(Buffer.concat([Buffer.from("blob " + fs.statSync(path.join(ROOT, f)).size + "\0"), fs.readFileSync(path.join(ROOT, f))])).digest("hex");
+  ok(blob("css/style.css") === "e23995f3554de06f8db59e6257967c7e13caa626", "회귀: css/style.css git 해시 = 기준선(4bd9699)");
+  ok(blob("js/sleeve.js") === "f40919092238bb83578da34bed3a00cc5130f18a", "회귀: 보호 파일(소매 공식) git 해시 = 기준선(4bd9699) — 파일럿 기간 잠금");
+  const i1 = V.pos(html, "cutDxf.js"), i2 = V.pos(html, "onboardingStepper.js");
+  ok(V.tokenOk(html, "onboardingStepper.js") && i2 > i1 && i1 > V.pos(html, "cutPrint.js") && i1 > V.pos(html, "ui.js"), "회귀: 새 <script> ?v= 토큰 유효 · cutDxf.js 뒤(ui.js·cutPrep·cutPrint 다음)");
+  ok(V.tokenOk(html, "css/apple.css") && V.tokenOk(html, "js/locales/ko.js") && V.tokenOk(html, "i18n.js") && /var LOCALE_VER = "(\d{10})"/.test(read("js/i18n.js")) && V.isToken(/var LOCALE_VER = "(\d{10})"/.exec(read("js/i18n.js"))[1]), "회귀: apple.css · ko.js · i18n.js · LOCALE_VER 토큰 유효");
+  ok(/<div class="onb" id="onbStepper" role="region" hidden>/.test(html) && html.indexOf('id="onbStepper"') > html.indexOf('class="context-host"') && html.indexOf('id="onbStepper"') < html.indexOf('<svg id="cv"'), "회귀: 스테퍼 마크업 = .context-host 뒤 · #cv 앞 · 처음엔 hidden");
+  ok(/<details class="pop pop-right" data-menu="view">[\s\S]*?id="btnOnbReopen"[\s\S]*?<\/details>/.test(html.slice(0, html.indexOf('data-menu="file"'))), "회귀: «시작 안내 다시 보기»는 보기 메뉴 안");
 }
 
 // 문법

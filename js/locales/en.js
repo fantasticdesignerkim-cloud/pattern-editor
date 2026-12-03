@@ -3576,5 +3576,26 @@
   "cut.cut-view.cut-cv.aria": "Cutting pieces (finished lines and seam allowances)",
   "cut.model.grain-ref": "[패턴학교] P.169 finished example",
   // print note: notch held by narrow seam
-  "note.cut-print.check-notch-narrow": "«{label}» notch «{name}» on hold — {why} · left out of print · DXF (not moved · saved value kept)"
+  "note.cut-print.check-notch-narrow": "«{label}» notch «{name}» on hold — {why} · left out of print · DXF (not moved · saved value kept)",
+  // UI pilot 1 (2026-12-03): getting-started stepper (js/onboardingStepper.js)
+  "onb.aria": "Getting started steps",
+  "onb.step1": "Enter measurements",
+  "onb.step2": "Create block",
+  "onb.step3": "Design",
+  "onb.step4": "Output",
+  "onb.step.done": "done",
+  "onb.step.current": "current step",
+  "onb.step.locked": "Finish the earlier steps first",
+  "onb.hint.step1": "A sample block is already drawn. Try entering your own measurements.",
+  "onb.hint.dirty": "You changed the measurements. Create the block again.",
+  "onb.hint.step2": "The pattern is ready. If it looks right, press “Complete block” to move on to design.",
+  "onb.hint.step3": "In Design, set the bodice, sleeve and collar, then press “Complete design shape”.",
+  "onb.hint.step4": "Print or save DXF from the cutting view.",
+  "onb.cta.start": "Enter measurements and create the block",
+  "onb.cta.generate": "Create the block",
+  "onb.cta.complete": "Complete block",
+  "onb.cta.design": "Start design",
+  "onb.close": "Close",
+  "onb.hide": "Hide the steps",
+  "onb.reopen": "Show the getting-started guide again"
 };
