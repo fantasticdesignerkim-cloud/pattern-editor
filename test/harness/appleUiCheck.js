@@ -74,7 +74,10 @@ const ui = read("js/ui.js");
 {
   ok(/class="zp-hint-draft"><kbd>Space<\/kbd>(?:<span data-i18n="[^"]*">)?\+ 드래그 · 두 손가락으로 이동</.test(html) && /class="zp-hint-design"[^>]*>빈 곳 드래그 · 두 손가락으로 이동</.test(html), "6: 확대 알약 이동 안내(원형/디자인/터치)");
   ok(/@media \(max-width:615px\)\{[^@]*\.brand-ver\{display:block/.test(css) && !/\.brand-ver\{display:none/.test(css), "6: 폰 머리줄에서 버전 숨기지 않음");
-  ok(/@media \(max-width:360px\)\{[^@]*\.stage-bar\{order:3;flex:1 0 100%\}/.test(css), "6: 360px 이하 = 단계 줄을 둘째 줄로");
+  // 2026-12-03: 390px en «Block/Design/Cutting/Output» 이 한 줄에서 붙었다(칸 162px < 글자 187px) → 세로 폰 전체(≤440px)로 확대
+  ok(/@media \(max-width:440px\)\{[^@]*\.stage-bar\{order:3;flex:1 0 100%\}/.test(css), "6: 440px 이하 = 단계 줄을 둘째 줄로");
+  // 아이콘 32px 규칙은 머리줄 직계 버튼만 — «파일» 팝오버 안 저장·열기·JSON·DXF 버튼까지 32px 로 묶이면 글자가 밖으로 나온다
+  ok(/\.header-actions > \.btn\{width:32px/.test(css) && !/\.header-actions \.btn\{width:32px/.test(css), "6b: 32px 아이콘 폭은 직계 버튼에만(팝오버 버튼 제외)");
   ok(/\[data-workspace-stage="design"\] \[data-menu="view"\]\{display:block\}/.test(css), "6: 디자인 단계에서도 화면 모드 접근(보기 메뉴)");
   ok(/\.canvas-wrap:has\(#lineQuickBar:not\(\[hidden\]\)\) \.zoom-pill\{top:10px;bottom:auto;left:auto;right:14px;transform:none\}/.test(css), "6: 빠른 도구가 뜨면 확대 알약은 오른쪽 위로");
 }

@@ -303,7 +303,9 @@ button,input,select{font-family:inherit}
   .stage{flex:1 1 0;min-width:0;height:28px;line-height:28px;padding:0 4px;font-size:13px}
   .header-actions{flex-wrap:nowrap;gap:0;margin-left:0;flex-shrink:0}
   .header-actions .btn[onclick="resetView()"]{display:none}
-  .header-actions .edit-history,.header-actions .btn{width:32px;min-height:36px;height:36px;padding:0}
+  /* 아이콘 크기(32px)는 머리줄의 직계 버튼(실행취소·다시실행)에만. 자손 선택자였을 때 «파일» 팝오버 안의
+     저장·열기·JSON·DXF 버튼까지 32px 로 묶여 글자가 버튼 밖으로 나왔다(실측 390px en «Open file» 32/52px, ja 32/73px). */
+  .header-actions > .edit-history,.header-actions > .btn{width:32px;min-height:36px;height:36px;padding:0}
   .pop>summary{min-height:36px;height:36px;width:36px;padding:0;justify-content:center;font-size:0}
   .pop>summary::after{display:none}
   .pop[data-menu="view"]>summary::before{margin:0;width:18px;height:18px}
@@ -474,9 +476,10 @@ html[data-lang]:not([data-lang="ko"]):not([data-i18n-ready]) [data-i18n]{visibil
   .app-mark svg{width:12px;height:12px}
 }
 
-/* ④-2 아주 좁은 폰(≤360px): 한 줄에 단계 4칸이 안 들어간다(실측 320px: 칸 폭 20px · 글자 잘림) → 단계 줄을 둘째 줄로 내린다
-      (DOM 순서 그대로 · order 만). 첫 줄 = 아이콘·버전 | 실행취소·보기·파일. */
-@media (max-width:360px){
+/* ④-2 세로 폰(≤440px): 한 줄에 단계 4칸이 안 들어간다(실측 320px: 칸 폭 20px · 글자 잘림 / 390px en: 칸 162px 에 글자 187px 필요 →
+      «Block/Design/Cutting/Output» 이 서로 붙음) → 단계 줄을 둘째 줄 전체 폭으로 내린다
+      (DOM 순서 그대로 · order 만). 첫 줄 = 아이콘·버전 | 실행취소·보기·파일. 441–615px 는 한 줄 유지. */
+@media (max-width:440px){
   .app-header{flex-wrap:wrap;height:auto;padding:4px 8px;row-gap:4px}
   .header-actions{margin-left:auto}
   .stage-bar{order:3;flex:1 0 100%}
