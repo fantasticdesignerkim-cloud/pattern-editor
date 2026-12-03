@@ -1,0 +1,246 @@
+// ══════════════════════════════════════════════
+// onboardingStepperCheck.js — 시작 안내 스테퍼(js/onboardingStepper.js · UI 파일럿 1 · 2026-12-03).
+//   표시 전용 모듈이 ① 단계·표시 모드·시작 버튼을 표대로 정하고 ② 기존 버튼의 click() 만 거치며(엔진 직접 호출 0)
+//   ③ 관찰하는 노드에 쓰지 않고 ④ 저장소 키 하나만 쓰는지 본다. 실제 파일을 가짜 DOM 의 vm 에 올린다(실제 localStorage 무접촉).
+//   node test/harness/onboardingStepperCheck.js
+// ══════════════════════════════════════════════
+"use strict";
+const fs = require("fs"), path = require("path"), vm = require("vm");
+const ROOT = path.join(__dirname, "..", "..");
+const read = f => fs.readFileSync(path.join(ROOT, f), "utf8");
+let PASS = 0, FAIL = 0; const fails = [];
+function ok(c, n) { if (c) PASS++; else { FAIL++; fails.push(n); } }
+const SRC = read("js/onboardingStepper.js");
+
+// ── 순수 함수만 쓰는 sandbox(DOM 없음) ──
+function pure() { const sb = { window: {} }; sb.globalThis = sb; vm.createContext(sb); vm.runInContext(SRC, sb, { filename: "onboardingStepper.js" }); return sb.window.onboardingStepper; }
+const O = pure();
+
+// ── 가짜 DOM ──
+function makeEnv(opt) {
+  opt = opt || {};
+  const st = { dirty: false, block: false, project: false, design: false, peekCalls: 0 };
+  const spy = { generatePattern: 0, complete: 0, startFromBlock: 0 };
+  const foreign = [];          // 관찰 대상 노드에 앱 바깥(=이 모듈)이 쓴 기록
+  let appWriting = false;
+  const observers = [];
+  const els = {};
+  function mk(id, extra) {
+    const e = { id, attrs: {}, hidden: false, disabled: false, open: false, clicks: 0, L: {}, _text: "", observed: false,
+      get textContent() { return this._text; },
+      set textContent(v) { if (this.observed && !appWriting) foreign.push(id + ":text"); this._text = String(v); },
+      getAttribute(k) { return Object.prototype.hasOwnProperty.call(this.attrs, k) ? this.attrs[k] : null; },
+      setAttribute(k, v) { if (this.observed && !appWriting) foreign.push(id + ":" + k); this.attrs[k] = String(v); },
+      removeAttribute(k) { if (this.observed && !appWriting && k in this.attrs) foreign.push(id + ":-" + k); delete this.attrs[k]; },
+      addEventListener(t, f) { (this.L[t] = this.L[t] || []).push(f); },
+      fire(t, ev) { (this.L[t] || []).forEach(f => f(ev || {})); },
+      click() { this.clicks++; this.fire("click", { detail: 0 }); },
+      focus() { doc.active = this; },
+      querySelector(sel) { return sel === ".onb-num" ? (this.num || null) : null; },
+      closest(sel) { return sel === "details" ? (this.menu || null) : null; } };
+    Object.assign(e, extra || {});
+    els[id] = e; return e;
+  }
+  ["onbStepper", "onbHint", "onbCta", "onbClose", "btnOnbReopen", "btnGenerate", "btnCompleteDraft", "btnStartDesign", "stageCut", "inspectorGrabber", "inpB", "inpW",
+   "blockStatusNote", "dirtyState", "designResultStatusNote", "designResultCheckNote", "stageDraft", "stageDesign", "measPanel", "viewMenu"].forEach(id => mk(id));
+  for (let i = 1; i <= 4; i++) { const c = mk("onbStep" + i); c.num = mk("onbNum" + i); }
+  els.btnOnbReopen.menu = els.viewMenu;
+  els.inspectorGrabber.attrs["aria-expanded"] = opt.sheet || "true";
+  ["blockStatusNote", "dirtyState", "designResultStatusNote", "designResultCheckNote", "btnStartDesign", "btnCompleteDraft"].forEach(id => { els[id].observed = true; });
+  const rootEl = { attrs: {}, observed: true, setAttribute(k, v) { if (!appWriting) foreign.push("html:" + k); this.attrs[k] = v; }, getAttribute(k) { return this.attrs[k]; } };
+  const doc = {
+    readyState: "complete", documentElement: rootEl, active: null, L: {},
+    getElementById: id => (id.startsWith("onbNum") || id === "stageDraft" || id === "stageDesign" || id === "measPanel" || id === "viewMenu") ? null : (els[id] || null),
+    querySelector(sel) {
+      if (sel === '[data-stage="draft"]') return els.stageDraft;
+      if (sel === '[data-stage="design"]') return els.stageDesign;
+      if (sel === '.inspector details[data-panel="measurements"]') return els.measPanel;
+      return null;
+    },
+    querySelectorAll(sel) { return /data-panel="measurements"/.test(sel) ? [els.inpB, els.inpW] : []; },
+    addEventListener(t, f) { (this.L[t] = this.L[t] || []).push(f); },
+  };
+  // 앱 쪽(ui.js 흉내): 버튼 리스너가 먼저 붙는다(index.html 에서 ui.js 가 앞)
+  function appSet(fn) { appWriting = true; try { fn(); } finally { appWriting = false; } observers.forEach(o => o.cb([])); }
+  function appRefresh() {
+    appSet(() => {
+      els.btnCompleteDraft.disabled = st.dirty;
+      els.btnCompleteDraft.setAttribute("title", st.dirty ? "dirty" : "ok");
+      els.btnStartDesign.disabled = !st.block;
+      els.btnStartDesign.textContent = st.project ? "continue" : "start";
+      els.blockStatusNote.textContent = st.dirty ? "d" : st.block ? "kept" : "none";
+      els.designResultStatusNote.textContent = st.design ? "done" : "not";
+    });
+  }
+  els.btnGenerate.addEventListener("click", () => { st.dirty = false; appRefresh(); });
+  els.btnCompleteDraft.addEventListener("click", () => { if (!els.btnCompleteDraft.disabled) { st.block = true; appRefresh(); } });
+  els.btnStartDesign.addEventListener("click", () => { if (!els.btnStartDesign.disabled) { st.project = true; appSet(() => rootEl.setAttribute("data-workspace-stage", "design")); appRefresh(); } });
+  els.stageDraft.addEventListener("click", () => appSet(() => rootEl.setAttribute("data-workspace-stage", "draft")));
+  els.stageDesign.addEventListener("click", () => appSet(() => rootEl.setAttribute("data-workspace-stage", "design")));
+  appRefresh();
+
+  const timers = [];
+  const store = opt.store === undefined ? {} : opt.store;
+  const lsWrites = [];
+  const ls = opt.noStorage ? undefined : {
+    getItem(k) { if (opt.readThrows) throw new Error("SecurityError"); return Object.prototype.hasOwnProperty.call(store, k) ? store[k] : null; },
+    setItem(k, v) { if (opt.writeThrows) throw new Error("QuotaExceededError"); lsWrites.push(k); store[k] = String(v); },
+    removeItem(k) { if (opt.writeThrows) throw new Error("SecurityError"); lsWrites.push(k); delete store[k]; },
+  };
+  class MO { constructor(cb) { this.cb = cb; this.targets = []; observers.push(this); } observe(n, o) { this.targets.push([n, o]); } disconnect() {} }
+  const sb = {
+    document: doc, MutationObserver: MO,
+    setTimeout: (f, ms) => { timers.push({ f, ms }); return timers.length; }, clearTimeout() {},
+    matchMedia: q => ({ matches: /max-width:615px/.test(q) && (opt.width || 1280) <= 615 }),
+    t: (k, p) => "«" + k + (p ? JSON.stringify(p) : "") + "»",
+    generatePattern: () => { spy.generatePattern++; },
+    blockWorkflow: { hasCompleted: () => st.block, complete: () => { spy.complete++; } },
+    designWorkflow: { hasProject: () => st.project, current: () => (st.project ? { id: "p" } : null), startFromBlock: () => { spy.startFromBlock++; } },
+    cutPrep: { peek: p => { st.peekCalls++; return { state: st.design ? "ready" : "incomplete" }; } },
+  };
+  if (!opt.noStorage) sb.localStorage = ls;
+  if (opt.storageGetterThrows) Object.defineProperty(sb, "localStorage", { get() { throw new Error("SecurityError"); } });
+  sb.window = sb; sb.globalThis = sb;
+  vm.createContext(sb);
+  vm.runInContext("var isMeasureDirty = false;", sb);
+  Object.defineProperty(sb, "isMeasureDirty", { get: () => st.dirty, set: v => { st.dirty = !!v; }, configurable: true });
+  vm.runInContext(SRC, sb, { filename: "onboardingStepper.js" });
+  function flush() { let n = 0; while (timers.length && n++ < 50) timers.shift().f(); }
+  const S = () => sb.window.onboardingStepper.state();
+  return { sb, st, spy, els, doc, rootEl, store, lsWrites, timers, flush, S, appSet, appRefresh, foreign, observers, api: sb.window.onboardingStepper };
+}
+
+// ═══ §1 결정 테이블 — 표시 모드(저장값 3 × 단계 4) + 저장소 읽기·쓰기 예외 2행 ═══
+{
+  const want = { "null": ["full", "full", "strip", "strip"], seen: ["strip", "strip", "strip", "strip"], hidden: ["hidden", "hidden", "hidden", "hidden"] };
+  let rows = 0;
+  [null, "seen", "hidden"].forEach(sv => [1, 2, 3, 4].forEach(step => { rows++; ok(O.modeOf(sv, step) === want[String(sv)][step - 1], "결정 테이블 1: 저장값 " + sv + " · 단계 " + step + " → " + want[String(sv)][step - 1]); }));
+  ok(rows === 12, "결정 테이블 1: 12행");
+  ok(O.modeOf("garbage", 1) === "full" && O.modeOf(undefined, 3) === "strip", "결정 테이블 1: 모르는 저장값 = 없음 취급");
+  // 읽기 예외 → 없음 취급(단계 1 = full)
+  const r = makeEnv({ readThrows: true, store: { "dorobo.ui.onboarding": "hidden" } });
+  ok(O.readStore({ getItem() { throw new Error("x"); } }) === null && r.S() && r.S().mode === "full", "결정 테이블 1: 저장소 읽기 예외 → 없음 취급(full) · 앱 계속");
+  // 쓰기 예외 → 무시하고 이번 세션 메모리만(× 가 그래도 줄어든다)
+  const w = makeEnv({ writeThrows: true });
+  ok(O.writeStore({ setItem() { throw new Error("x"); } }, "seen") === false, "결정 테이블 1: writeStore 예외 → false(던지지 않음)");
+  w.els.onbClose.click(); ok(w.S().mode === "strip", "결정 테이블 1: 저장소 쓰기 예외 → 세션 메모리로 full→strip");
+  w.els.onbClose.click(); ok(w.S().mode === "hidden" && w.els.onbStepper.hidden === true, "결정 테이블 1: 저장소 쓰기 예외 → 세션 메모리로 strip→hidden");
+}
+// ═══ §1 결정 테이블 — 시작 버튼 ═══
+{
+  const c = (step, s, mode) => { const x = O.ctaOf(step, s, mode || "full"); return x ? x.key + "/" + x.act : null; };
+  ok(c(1, { dirty: false }) === "onb.cta.start/focus", "결정 테이블 2: 단계 1 · !dirty → 치수 넣고 원형 만들기(포커스)");
+  ok(c(1, { dirty: true }) === "onb.cta.generate/generate", "결정 테이블 2: 단계 1 · dirty → 원형 만들기(#btnGenerate)");
+  ok(c(2, {}) === "onb.cta.complete/complete", "결정 테이블 2: 단계 2 → 원형 완료(#btnCompleteDraft)");
+  ok(c(3, { hasProject: false }, "strip") === "onb.cta.design/design", "결정 테이블 2: 단계 3 · project 없음 → 디자인 시작(#btnStartDesign)");
+  ok(c(3, { hasProject: true }, "strip") === null, "결정 테이블 2: 단계 3 · project 있음 → 버튼 없음");
+  ok(c(4, { hasProject: true }, "strip") === null, "결정 테이블 2: 단계 4 → 버튼 없음");
+  ok([1, 2, 3, 4].every(s => O.ctaOf(s, { dirty: true }, "hidden") === null), "결정 테이블 2: 모드 hidden → 버튼 없음");
+  // 단계 칸
+  const ch = (i, step, s) => { const x = O.chipOf(i, step, s || {}); return x.state + "/" + x.go; };
+  ok(ch(1, 3) === "done/draft" && ch(2, 3) === "done/draft" && ch(3, 3, { hasProject: false }) === "current/start" && ch(4, 3) === "todo/null", "결정 테이블 2: 칸 — 끝남·지금은 이동, 앞 칸은 잠김");
+  ok(ch(3, 4, { hasProject: true }) === "done/design" && ch(4, 4) === "current/cut", "결정 테이블 2: 칸 3(project 있음) = 디자인 탭 · 칸 4 = 재단 화면");
+  ok(O.closeTo("full") === "seen" && O.closeTo("strip") === "hidden" && O.closeTo("hidden") === null, "결정 테이블 2: × — full→seen · strip→hidden");
+}
+
+// ═══ §2 상태 전이 — 신호 시퀀스 → 단계열 1,1,2,1,2,3,3,4,3,4,4 ═══
+{
+  const E = makeEnv();
+  const seq = [], modes = [];
+  const rec = () => { E.flush(); seq.push(E.S().step); modes.push(E.S().mode); };
+  rec();                                                                          // 신선
+  E.st.dirty = true; E.els.inpB.fire("input"); rec();                            // 치수 입력
+  E.els.btnGenerate.click(); rec();                                              // 생성
+  E.st.dirty = true; E.els.inpB.fire("input"); rec();                            // 다시 입력
+  E.els.onbCta.click(); rec();                                                   // 생성(시작 버튼 = #btnGenerate)
+  E.els.onbCta.click(); rec();                                                   // 원형 완료(시작 버튼 = #btnCompleteDraft)
+  E.els.onbCta.click(); rec();                                                   // 디자인 시작(시작 버튼 = #btnStartDesign)
+  E.st.design = true; E.appRefresh(); rec();                                     // Design 완료
+  E.st.design = false; E.appRefresh(); rec();                                    // 디자인 수정(changed)
+  E.st.design = true; E.appRefresh(); rec();                                     // 다시 완료
+  E.st.dirty = true; E.els.inpB.fire("input"); E.appRefresh(); rec();            // 완료본 있는 채 치수 수정
+  ok(seq.join(",") === "1,1,2,1,2,3,3,4,3,4,4", "상태 전이: 단계열 = 1,1,2,1,2,3,3,4,3,4,4 (실제 " + seq.join(",") + ")");
+  ok(modes.slice(0, 5).every(m => m === "full") && modes.slice(5).every(m => m === "strip"), "상태 전이: 첫 방문 full → 3단계 도달 뒤 strip (" + modes.join(",") + ")");
+  ok(E.store["dorobo.ui.onboarding"] === "seen", "상태 전이: 처음 3단계 도달 → 저장값 seen");
+  ok(E.els.btnGenerate.clicks === 2 && E.els.btnCompleteDraft.clicks === 1 && E.els.btnStartDesign.clicks === 1, "배선: 시작 버튼이 기존 버튼의 click() 을 거쳤다");
+  ok(E.spy.generatePattern === 0 && E.spy.complete === 0 && E.spy.startFromBlock === 0, "배선: generatePattern · blockWorkflow.complete · designWorkflow.startFromBlock 직접 호출 0");
+  ok(E.foreign.length === 0, "배선: 관찰하는 노드(상태 문구·버튼·<html> 속성)에 쓰지 않는다" + (E.foreign.length ? " — " + E.foreign.slice(0, 5).join(", ") : ""));
+  ok(E.lsWrites.every(k => k === "dorobo.ui.onboarding") && E.lsWrites.length > 0, "배선: localStorage 키는 dorobo.ui.onboarding 하나만");
+  ok(!/uiState|projectFile|saveCurveData|autoSaveCurveData|\.working\b|sessionStorage/.test(SRC.replace(/^\s*\/\/.*$/gm, "")), "배선: uiState·프로젝트 working·저장 파일·곡선 저장을 건드리지 않는다(소스)");
+  // 관찰 대상 = 좁은 목록(문구 4 · 버튼 2 · <html> 속성 2)
+  const tg = E.observers.flatMap(o => o.targets);
+  const ids = tg.map(([n]) => n.id || "html").sort().join(",");
+  ok(ids === "blockStatusNote,btnCompleteDraft,btnStartDesign,designResultCheckNote,designResultStatusNote,dirtyState,html", "배선: MutationObserver 대상 = 좁은 목록 (" + ids + ")");
+  const h = tg.find(([n]) => n === E.rootEl);
+  ok(h && h[1].attributes && !h[1].childList && !h[1].subtree && h[1].attributeFilter.join() === "data-workspace-stage,data-cut-view", "배선: <html> 은 속성 2개만(document 전역 Observer 아님)");
+  ok(!/requestAnimationFrame|setInterval/.test(SRC), "배선: polling·rAF 없음");
+}
+// 모순·불가능 입력
+{
+  ok(O.stepOf({ designDone: true, hasProject: true, blockDone: false, touched: true }) === 2, "상태 전이: 모순(designDone 인데 blockDone 거짓) → ① 건너뜀(2)");
+  ok(O.stepOf({ designDone: true, hasProject: false, blockDone: true }) === 3, "상태 전이: 모순(designDone 인데 project 없음) → 3");
+  ok(O.stepOf({ designDone: true, hasProject: true, dirty: true, touched: true }) === 1, "상태 전이: 모순(designDone · dirty · 원형 미완료) → 1");
+  let threw = false; let r = [];
+  try { r = [O.stepOf(null), O.stepOf(undefined), O.stepOf({}), O.stepOf({ dirty: true, touched: false }), O.stepOf("x")]; } catch (e) { threw = true; }
+  ok(!threw && r.every(x => x === 1), "상태 전이: 불가능·빈 입력 → 예외 없이 1");
+  // 디자인 project 가 없으면 peek 을 부르지 않는다(비용)
+  const E = makeEnv(); E.flush();
+  ok(E.st.peekCalls === 0, "상태 전이: project 없음 → cutPrep.peek 호출 0");
+}
+
+// ═══ §3 경계값 ═══
+{
+  ok(O.stepOf({ touched: true, dirty: true }) === 1 && O.stepOf({ touched: true, dirty: false }) === 2, "경계값: dirty 참→거짓 = 1↔2");
+  ok(O.stepOf({ touched: true, blockDone: false }) === 2 && O.stepOf({ touched: true, blockDone: true }) === 3, "경계값: blockDone 거짓→참 = 2↔3");
+  ok(O.stepOf({ touched: true, blockDone: true, dirty: true }) === 3 && O.stepOf({ blockDone: true, dirty: true, hasProject: true, designDone: true }) === 4, "경계값: 원형 완료 뒤 치수 수정(dirty)은 3·4 를 되돌리지 않는다");
+  ok(O.stepOf({ blockDone: true, hasProject: true, designDone: false }) === 3 && O.stepOf({ blockDone: true, hasProject: true, designDone: true }) === 4, "경계값: designDone 거짓→참 = 3↔4");
+  ok(O.reachTo(null, 2) === null && O.reachTo(null, 3) === "seen" && O.reachTo("hidden", 4) === "hidden" && O.reachTo("seen", 1) === "seen", "경계값: 첫 방문 키 — 단계 2 그대로 · 단계 3 처음 도달 → seen");
+  // 좁은 화면 615/616 — 시트가 접혀 있을 때만 그래버를 누른다
+  const at = (width, sheet) => { const E = makeEnv({ width, sheet }); E.els.onbCta.click(); return E; };
+  const a = at(615, "false"), b = at(616, "false"), c = at(615, "true");
+  ok(a.els.inspectorGrabber.clicks === 1 && a.doc.active === a.els.inpB && a.els.measPanel.open === true, "경계값: 615px · 시트 접힘 → 그래버 펼침 + 패널 열기 + #inpB 포커스");
+  ok(b.els.inspectorGrabber.clicks === 0 && b.doc.active === b.els.inpB, "경계값: 616px → 그래버 누르지 않음(#inpB 포커스만)");
+  ok(c.els.inspectorGrabber.clicks === 0, "경계값: 615px · 시트 펼침 → 그래버 누르지 않음");
+  // localStorage 가 없는 환경 · 접근 자체가 던지는 환경
+  let ok1 = false, ok2 = false;
+  try { const E = makeEnv({ noStorage: true }); E.els.onbClose.click(); ok1 = E.S().mode === "strip"; } catch (e) { ok1 = false; }
+  try { const E = makeEnv({ storageGetterThrows: true }); ok2 = E.S().mode === "full"; E.els.onbClose.click(); ok2 = ok2 && E.S().mode === "strip"; } catch (e) { ok2 = false; }
+  ok(ok1, "경계값: localStorage 없음 → 초기화 정상 · × 는 세션 메모리");
+  ok(ok2, "경계값: localStorage 접근이 SecurityError → 초기화 정상 · × 는 세션 메모리");
+}
+// 저장값 전이·다시 보기
+{
+  const E = makeEnv();
+  ok(E.S().mode === "full" && E.els.onbHint.hidden === false && E.els.onbCta.hidden === false, "표시: 첫 방문 단계 1 → full(힌트·시작 버튼)");
+  E.els.onbClose.click(); ok(E.store["dorobo.ui.onboarding"] === "seen" && E.S().mode === "strip" && E.els.onbHint.hidden === true, "표시: full × → seen · strip(힌트 숨김)");
+  E.els.onbClose.click(); ok(E.store["dorobo.ui.onboarding"] === "hidden" && E.els.onbStepper.hidden === true, "표시: strip × → hidden");
+  E.els.viewMenu.open = true; E.els.btnOnbReopen.click();
+  ok(!("dorobo.ui.onboarding" in E.store) && E.S().mode === "full" && E.els.onbStepper.hidden === false && E.els.viewMenu.open === false, "표시: 다시 보기 → 저장값 삭제 · full · 보기 메뉴 닫힘");
+  const F = makeEnv({ store: { "dorobo.ui.onboarding": "hidden" } });
+  ok(F.els.onbStepper.hidden === true && F.S().cta === null, "표시: hidden 저장값 → 아무것도 안 그림");
+  // 칸 누르기: 잠긴 칸은 아무 일 없음 · 끝난 칸은 기존 탭
+  const G = makeEnv(); G.flush();
+  G.els.onbStep4.click(); ok(G.els.stageCut.clicks === 0 && G.els.onbStep4.getAttribute("aria-disabled") === "true" && G.els.onbStep4.getAttribute("title") === "«onb.step.locked»", "표시: 잠긴 칸 → 이동 없음 · aria-disabled · 이유 title");
+  ok(G.els.onbStep1.getAttribute("aria-current") === "step" && G.els.onbNum1.textContent === "1", "표시: 지금 칸 aria-current=step");
+  G.st.block = true; G.st.project = true; G.st.design = true; G.appRefresh(); G.flush();
+  ok(G.S().step === 4 && G.els.onbNum1.textContent === "✓" && G.els.onbStep4.getAttribute("aria-disabled") === null, "표시: 끝난 칸 ✓ · 4칸 열림");
+  G.els.onbStep1.click(); ok(G.els.stageDraft.clicks === 1, "표시: 칸 1 → 원형 탭 click()");
+  G.els.onbStep3.click(); ok(G.els.stageDesign.clicks === 1, "표시: 칸 3(project 있음) → 디자인 탭 click()");
+  G.els.onbStep4.click(); ok(G.els.stageCut.clicks === 1, "표시: 칸 4 → 재단(#stageCut) click() — 인쇄·DXF 자동 시작 없음");
+  G.els.stageCut.disabled = true; G.els.onbStep4.click(); ok(G.els.stageCut.clicks === 1, "표시: #stageCut 비활성이면 누르지 않음");
+  // 원형 완료 버튼이 비활성이면 시작 버튼도 비활성 + 같은 이유
+  const H = makeEnv(); H.els.btnGenerate.click(); H.flush(); H.appSet(() => { H.els.btnCompleteDraft.disabled = true; H.els.btnCompleteDraft.setAttribute("title", "busy-reason"); }); H.flush();
+  ok(H.S().step === 2 && H.els.onbCta.disabled === true && H.els.onbCta.getAttribute("title") === "busy-reason", "표시: #btnCompleteDraft 비활성 → 시작 버튼 비활성 + 같은 title");
+  H.els.onbCta.click(); ok(H.els.btnCompleteDraft.clicks === 0, "표시: 비활성 시작 버튼은 아무것도 누르지 않음");
+  // 디바운스: 신호가 연달아 와도 다시 그리기 예약은 하나
+  const I = makeEnv(); I.flush(); for (let k = 0; k < 20; k++) I.els.inpB.fire("input");
+  ok(I.timers.length === 1 && I.timers[0].ms === 150, "표시: 신호 20개 → 150ms 예약 1개");
+}
+
+// 문법
+{ let good = true; try { new vm.Script(SRC, { filename: "onboardingStepper.js" }); } catch (e) { good = false; } ok(good, "문법: js/onboardingStepper.js"); }
+
+console.log("══════════════════════════════════════════════");
+if (FAIL) { console.log("실패 목록:"); fails.forEach(f => console.log("  ✗ " + f)); }
+console.log(`결과: ${PASS} PASS / ${FAIL} FAIL`);
+if (FAIL) process.exitCode = 1;
