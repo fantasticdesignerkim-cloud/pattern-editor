@@ -245,6 +245,7 @@ const suites = [
   { file: "i18nSavedBytesCheck.js", golden: false },   // 저장 JSON·지문·완료 hash 가 언어와 무관(en 표지 · 기준 372b994)
   // UI 파일럿 1(2026-12-03): 시작 안내 스테퍼 — 단계·표시 모드·시작 버튼 표 · 기존 버튼 click() 만 · 관찰 노드 무기록 · 저장 키 하나
   { file: "onboardingStepperCheck.js", golden: false },
+  { file: "checkBadgeCheck.js", golden: false },
 ];
 
 const tailLines = (buf, n) => (buf || "").toString().trim().split("\n").slice(-n).join("\n");

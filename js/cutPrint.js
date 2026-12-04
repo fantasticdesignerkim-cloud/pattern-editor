@@ -35,32 +35,36 @@
 
   // ── 사전 점검: 막는 문제(blockers) / 알림(warnings) / 조각별 수량·식서 상태(rows) ──
   function preflight(proj) {
-    var C = W().cutPrep, out = { ok: false, blockers: [], warnings: [], rows: [], attention: [] };
-    if (!C) { out.blockers.push(t("err.cut-print.preflight-1")); return out; }
+    var C = W().cutPrep, out = { ok: false, blockers: [], warnings: [], rows: [], attention: [], meta: [] };
+    // meta(UI 파일럿 2 · 2026-12-04): 항목마다 { list, index, kind, pieceId, inst?, notchName? } — 화면 배지가 «어느 조각»인지 알도록. 문자열·순서는 그대로, 읽기 전용 부가 정보.
+    //   tag 는 직전 tag 뒤에 실제로 늘어난 항목만 적는다(조건부 push 가 건너뛰면 아무것도 안 적음). 인쇄·DXF 는 meta 를 읽지 않는다.
+    var seen = { blockers: 0, attention: 0, warnings: 0 };
+    function tag(list, kind, pid, x) { while (seen[list] < out[list].length) { out.meta.push(Object.assign({ list: list, index: seen[list], kind: kind, pieceId: pid || null }, x || {})); seen[list]++; } }
+    if (!C) { out.blockers.push(t("err.cut-print.preflight-1")); tag("blockers", "preflight-1"); return out; }
     proj = proj || (W().designWorkflow && W().designWorkflow.current && W().designWorkflow.current()) || null;
     var d = C.derive(proj, true);
-    if (d.state !== "ready") { out.blockers.push(d.reason || t("err.cut-print.preflight-2")); return out; }
+    if (d.state !== "ready") { out.blockers.push(d.reason || t("err.cut-print.preflight-2")); tag("blockers", "preflight-2"); return out; }
     var m = C.seam(d, proj), D = C.displayOf(d, m), L = C.layoutOf(d.pieces, D), Q = C.qtyOf(d, D, proj), G = C.grainOf(d, D, proj);
     out.d = d; out.m = m; out.D = D; out.L = L; out.Q = Q; out.G = G; out.resultHash = d.resultHash;
-    if (m.state !== "ready") out.blockers.push(t("err.cut-print.preflight-3", { state: m.state }));
-    if (m.spec && m.spec.state === "invalid") out.blockers.push(t("err.cut-print.preflight-4", { reason: m.spec.reason }));
-    if (m.notchSpec && m.notchSpec.state === "invalid") out.blockers.push(t("err.cut-print.preflight-5", { reason: m.notchSpec.reason }));
-    if (Q.state === "invalid") out.blockers.push(t("err.cut-print.preflight-6", { reason: Q.reason }));
-    if (G.state === "invalid") out.blockers.push(t("err.cut-print.preflight-7", { reason: G.reason }));
-    if (m.dartSpec && m.dartSpec.state === "invalid") out.blockers.push(t("err.cut-print.preflight-8", { reason: m.dartSpec.reason }));
-    (d.missing || []).forEach(function (x) { out.blockers.push(t("err.cut-print.preflight-9", { label: x.label, reason: x.reason })); });
-    (d.holeWhy || []).forEach(function (why) { out.warnings.push(t("note.cut-print.check-hole-skipped", { why: why })); });
+    if (m.state !== "ready") out.blockers.push(t("err.cut-print.preflight-3", { state: m.state })); tag("blockers", "preflight-3");
+    if (m.spec && m.spec.state === "invalid") out.blockers.push(t("err.cut-print.preflight-4", { reason: m.spec.reason })); tag("blockers", "preflight-4");
+    if (m.notchSpec && m.notchSpec.state === "invalid") out.blockers.push(t("err.cut-print.preflight-5", { reason: m.notchSpec.reason })); tag("blockers", "preflight-5");
+    if (Q.state === "invalid") out.blockers.push(t("err.cut-print.preflight-6", { reason: Q.reason })); tag("blockers", "preflight-6");
+    if (G.state === "invalid") out.blockers.push(t("err.cut-print.preflight-7", { reason: G.reason })); tag("blockers", "preflight-7");
+    if (m.dartSpec && m.dartSpec.state === "invalid") out.blockers.push(t("err.cut-print.preflight-8", { reason: m.dartSpec.reason })); tag("blockers", "preflight-8");
+    (d.missing || []).forEach(function (x) { out.blockers.push(t("err.cut-print.preflight-9", { label: x.label, reason: x.reason })); tag("blockers", "preflight-9"); });
+    (d.holeWhy || []).forEach(function (why) { out.warnings.push(t("note.cut-print.check-hole-skipped", { why: why })); tag("warnings", "hole-skipped"); });
     var shown = 0;
     d.pieces.forEach(function (p) {
-      if (!p.check.ok) { out.blockers.push(t("err.cut-print.preflight-11", { label: p.label, reason: p.check.reason || t("err.cut-print.preflight-10") })); return; }
+      if (!p.check.ok) { out.blockers.push(t("err.cut-print.preflight-11", { label: p.label, reason: p.check.reason || t("err.cut-print.preflight-10") })); tag("blockers", "preflight-11", p.id); return; }
       var sm = m.pieces ? m.pieces[p.id] : null, r = D[p.id];
-      if (!sm || !sm.ok || !r || !r.seam) { out.blockers.push(t("err.cut-print.preflight-12", { label: p.label })); return; }
-      if (r.seamWhy) { out.blockers.push(t("err.cut-print.preflight-13", { label: p.label, seamWhy: r.seamWhy })); return; }
+      if (!sm || !sm.ok || !r || !r.seam) { out.blockers.push(t("err.cut-print.preflight-12", { label: p.label })); tag("blockers", "preflight-12", p.id); return; }
+      if (r.seamWhy) { out.blockers.push(t("err.cut-print.preflight-13", { label: p.label, seamWhy: r.seamWhy })); tag("blockers", "preflight-13", p.id); return; }
       shown++;
-      (sm.notches || []).filter(function (n) { return n.held; }).forEach(function (n) { out.attention.push(t("note.cut-print.check-notch-" + (n.heldNarrow ? "narrow" : "held"), { label: p.label, name: n.name, cm: n.heldDevCm, deg: n.heldDevDeg, why: n.heldWhy })); });   // 보류 사유가 둘: 시접 3mm 이하(heldNarrow) · 다트 입구 정리(편차 cm·°)
-      if (r.halfWhy) out.warnings.push(t("note.cut-print.check-back-half", { label: p.label, why: r.halfWhy }));
-      if (r.foldWhy) out.warnings.push(t("note.cut-print.check-fold-half", { label: p.label, why: r.foldWhy }));
-      if (r.buttonholeWhy) out.warnings.push(t("note.cut-print.check-hole-side", { why: r.buttonholeWhy }));
+      (sm.notches || []).filter(function (n) { return n.held; }).forEach(function (n) { out.attention.push(t("note.cut-print.check-notch-" + (n.heldNarrow ? "narrow" : "held"), { label: p.label, name: n.name, cm: n.heldDevCm, deg: n.heldDevDeg, why: n.heldWhy })); tag("attention", "notch-" + (n.heldNarrow ? "narrow" : "held"), p.id, { notchName: n.name }); });   // 보류 사유가 둘: 시접 3mm 이하(heldNarrow) · 다트 입구 정리(편차 cm·°)
+      if (r.halfWhy) out.warnings.push(t("note.cut-print.check-back-half", { label: p.label, why: r.halfWhy })); tag("warnings", "back-half", p.id);
+      if (r.foldWhy) out.warnings.push(t("note.cut-print.check-fold-half", { label: p.label, why: r.foldWhy })); tag("warnings", "fold-half", p.id);
+      if (r.buttonholeWhy) out.warnings.push(t("note.cut-print.check-hole-side", { why: r.buttonholeWhy })); tag("warnings", "hole-side");   // 문장이 조각이 아니라 «착용자 오른앞판» 전체 → 위치 없음
       // ⑦ 앞판 좌우 한 쌍: 보이는 조각마다 한 줄(각 1장 · 같은 설정을 반사). 쌍이 아닐 때는 예전과 같은 한 줄.
       var insts = r.pair && D[r.pair.mirrorId] ? [p.id, r.pair.mirrorId] : [p.id];
       insts.forEach(function (iid) {
@@ -69,18 +73,18 @@
           qty: { n: q.qty == null ? null : q.qty, kind: q.qty == null ? "none" : q.explicit ? "user" : "default", how: q.how || "" },
           grain: { kind: g.held ? "held" : g.angleDeg == null ? "none" : !g.ok ? "unfit" : (g.explicitAngle || g.explicitAt) ? "user" : "default", angleDeg: g.angleDeg == null ? null : g.angleDeg, shown: !!g.ok, basis: g.basis || null, basisKind: g.basisKind || null, why: g.why || g.heldWhy || null } };
         out.rows.push(row);
-        if (row.qty.kind === "none") out.attention.push(t("note.cut-print.check-qty-none", { label: lab }));
-        if (row.grain.kind === "held") out.attention.push(row.grain.shown ? t("note.cut-print.check-grain-held-dashed", { label: lab }) : t("note.cut-print.check-grain-held", { label: lab }));
-        if (row.grain.kind === "none") out.attention.push(t("note.cut-print.check-grain-none", { label: lab }));
-        if (row.grain.kind === "unfit") out.attention.push(t("note.cut-print.check-grain-unfit", { label: lab }));
+        if (row.qty.kind === "none") out.attention.push(t("note.cut-print.check-qty-none", { label: lab })); tag("attention", "qty-none", p.id, { inst: iid });
+        if (row.grain.kind === "held") out.attention.push(row.grain.shown ? t("note.cut-print.check-grain-held-dashed", { label: lab }) : t("note.cut-print.check-grain-held", { label: lab })); tag("attention", row.grain.shown ? "grain-held-dashed" : "grain-held", p.id, { inst: iid });
+        if (row.grain.kind === "none") out.attention.push(t("note.cut-print.check-grain-none", { label: lab })); tag("attention", "grain-none", p.id, { inst: iid });
+        if (row.grain.kind === "unfit") out.attention.push(t("note.cut-print.check-grain-unfit", { label: lab })); tag("attention", "grain-unfit", p.id, { inst: iid });
       });
     });
     out.pairing = m.pairing || null;   // ⑦ 쌍으로 펼치지 않은 사유(reason)는 경고가 아니라 참고 — 기존 수량·표시 그대로이므로 화면 «참고»에서만 알린다
-    if (!shown && !out.blockers.length) out.blockers.push(t("err.cut-print.preflight-14"));
-    if (m.orphans && m.orphans.length) out.warnings.push(t("note.cut-print.check-seam-orphans", { n: m.orphans.length }));
-    if (m.notchOrphans && m.notchOrphans.length) out.warnings.push(t("note.cut-print.check-notch-orphans", { n: m.notchOrphans.length }));
-    if (Q.stale && Q.stale.length) out.warnings.push(t("note.cut-print.check-qty-stale", { n: Q.stale.length }));
-    if (G.stale && G.stale.length) out.warnings.push(t("note.cut-print.check-grain-stale", { n: G.stale.length }));
+    if (!shown && !out.blockers.length) out.blockers.push(t("err.cut-print.preflight-14")); tag("blockers", "preflight-14");
+    if (m.orphans && m.orphans.length) out.warnings.push(t("note.cut-print.check-seam-orphans", { n: m.orphans.length })); tag("warnings", "seam-orphans");
+    if (m.notchOrphans && m.notchOrphans.length) out.warnings.push(t("note.cut-print.check-notch-orphans", { n: m.notchOrphans.length })); tag("warnings", "notch-orphans");
+    if (Q.stale && Q.stale.length) out.warnings.push(t("note.cut-print.check-qty-stale", { n: Q.stale.length })); tag("warnings", "qty-stale");
+    if (G.stale && G.stale.length) out.warnings.push(t("note.cut-print.check-grain-stale", { n: G.stale.length })); tag("warnings", "grain-stale");
     out.ok = out.blockers.length === 0;
     return out;
   }

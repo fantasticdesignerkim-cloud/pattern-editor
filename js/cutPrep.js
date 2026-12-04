@@ -2222,6 +2222,22 @@
     var b = tab && document.querySelector('[data-subtab-btn="' + tab + '"]');
     if (b && !b.disabled) b.click();
   }
+  // 조각 하나로 확대(UI 파일럿 2 · 2026-12-04 · 검사 결과 배지가 부른다) — 기존 «선택 조각 보기»와 같은 동작을 밖에서 한 번에.
+  //   닫혀 있으면 openView(거부되면 {ok:false, reason}) → 그 조각이 이미 선택돼 있지 않을 때만 select(같은 id 를 다시 부르면 해제되는 토글 함정)
+  //   → 기존 «조각 보기» 단추를 누른다(확대는 그 단추 한 길로만 — cutLayoutCheck §6) → 단추가 받은 결과 그대로.
+  //   읽기·화면 이동만: 저장·hash·완료본을 바꾸지 않는다. 쌍 조각(~m)은 기본 id 로(selBox 가 쌍을 함께 잡는다).
+  function focusPiece(pid) {
+    if (pid == null || pid === "") return { ok: false, reason: t("err.cut-prep.sync-fit-sel-2") };
+    var id = baseOf(pid);
+    if (!view.open && !openView()) { var nt = $("cutPrepNote"); return { ok: false, reason: (nt && nt.textContent) || t("err.cut-prep.sync-fit-sel-2") }; }
+    var d = view.data, has = d && d.pieces ? d.pieces.some(function (x) { return x.id === id; }) : false;
+    if (!has) return { ok: false, reason: t("err.cut-prep.sync-fit-sel-2") };
+    if (view.sel !== id) select(id);
+    var b = $("btnCutFitSel"); if (!b) return { ok: false, reason: t("err.cut-prep.sync-fit-sel-2") };
+    if (b.disabled) return { ok: false, reason: b.title || t("err.cut-prep.sync-fit-sel-2") };
+    view.lastFit = null; b.click();
+    return view.lastFit || { ok: false, reason: view.fitMsg || "" };
+  }
   function setNote(t) { i18n.show($("cutPrepNote"), t); }
 
   // 탭·안내 상태 갱신(디자인 갱신 신호마다 · trailing 150ms). 열린 재단 화면은 다시 파생해 즉시 무효화한다.
@@ -2266,7 +2282,7 @@
     on("btnCutBack", function () { returnTo(null); });
     on("btnCutReturnTo", function () { returnTo(view.data && view.data.returnTab); });
     on("btnCutFit", function () { view.manual = true; fit(); var st = $("cutStatus"); if (st && view.fitMsg && view.baseStatus != null) st.textContent = view.baseStatus; view.fitMsg = ""; });
-    on("btnCutFitSel", function () { var r = fitSel(); if (!r.ok) { var st = $("cutStatus"); if (st) st.textContent = r.reason; } });
+    on("btnCutFitSel", function () { var r = fitSel(); view.lastFit = r; if (!r.ok) { var st = $("cutStatus"); if (st) st.textContent = r.reason; } });
     on("btnCutWidths", function () {   // ⑤ 시접 폭 보기 전환(화면 표시만 — 저장·계산 없음)
       view.showWidths = !view.showWidths; var wb = $("btnCutWidths"); if (wb) { wb.setAttribute("aria-pressed", String(view.showWidths)); wb.classList.toggle("is-on", view.showWidths); }
       drawCanvas(); });
@@ -2402,6 +2418,8 @@
   W().cutPrep = Object.freeze(Object.assign({}, model, {
     uiText: uiText,
     isOpen: function () { return view.open; },
+    focusPiece: function (pid) { return typeof document !== "undefined" && document.querySelector ? focusPiece(pid) : { ok: false, reason: "" }; },   // UI 파일럿 2(배지): 조각 확대
+    returnTabOf: returnTabOf, tabLabel: tabLabel,   // UI 파일럿 2(배지): 디자인 fail → 돌아갈 탭 · 번역된 탭 이름(읽기 전용)
     open: function () { return typeof document !== "undefined" && document.querySelector ? openView() : false; },
     close: function () { if (typeof document !== "undefined" && document.querySelector) closeView(); },
     viewState: function () { return { manual: !!view.manual, lastReveal: view.lastReveal || null, cam: view.cam ? Object.assign({}, view.cam) : null, open: view.open, sel: view.sel, edge: view.edge ? view.edge.piece + "|" + view.edge.id : null, seam: view.seam ? view.seam.done + "/" + view.seam.total : null, state: view.data && view.data.state, resultHash: view.data && view.data.resultHash, pieces: view.data && view.data.pieces ? view.data.pieces.map(function (p) { return p.id; }) : [] }; }
