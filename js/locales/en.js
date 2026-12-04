@@ -3597,5 +3597,18 @@
   "onb.cta.design": "Start design",
   "onb.close": "Close",
   "onb.hide": "Hide the steps",
-  "onb.reopen": "Show the getting-started guide again"
+  "onb.reopen": "Show the getting-started guide again",
+  // UI pilot 2 (2026-12-04): check badge (js/checkBadge.js)
+  "chk.badge.aria": "{count} things to check",
+  "chk.badge.aria_one": "{count} thing to check",
+  "chk.group.blockers": "Problems that block printing",
+  "chk.group.notes": "Printing works, but check these",
+  "chk.group.design": "To recheck in the design step",
+  "chk.empty": "Nothing to check",
+  "chk.state.pending": "Complete the design shape to start the cutting and print checks",
+  "chk.item.nopos": "no location",
+  "chk.item.opencut": "Open cutting view",
+  "chk.item.go": "Go to this item",
+  "chk.zoom.fail": "Could not zoom: {reason}",
+  "chk.busy": "Checking…"
 };

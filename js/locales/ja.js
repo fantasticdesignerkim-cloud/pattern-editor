@@ -3596,5 +3596,17 @@
   "onb.cta.design": "デザイン開始",
   "onb.close": "閉じる",
   "onb.hide": "手順を隠す",
-  "onb.reopen": "はじめのガイドをもう一度表示"
+  "onb.reopen": "はじめのガイドをもう一度表示",
+  // UI pilot 2 (2026-12-04): check badge (js/checkBadge.js)
+  "chk.badge.aria": "確認すること {count}件",
+  "chk.group.blockers": "印刷を妨げる問題",
+  "chk.group.notes": "印刷はできますが確認すること",
+  "chk.group.design": "デザイン工程で再確認すること",
+  "chk.empty": "確認することはありません",
+  "chk.state.pending": "デザイン形状を完了すると、裁断・印刷の確認が始まります",
+  "chk.item.nopos": "位置情報なし",
+  "chk.item.opencut": "裁断画面を開く",
+  "chk.item.go": "この項目へ移動",
+  "chk.zoom.fail": "拡大できませんでした: {reason}",
+  "chk.busy": "確認中…"
 };

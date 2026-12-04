@@ -688,6 +688,30 @@ html[data-cut-view="open"] .workspace > .canvas-wrap,html[data-cut-view="open"] 
 [data-theme="dark"] .cut-print-block{color:#FF8A80}
 @media (max-width:640px){.cut-print{padding:0;align-items:flex-end}.cut-print-card{border-radius:14px 14px 0 0;max-height:92%}.cut-print .btn{min-height:44px}.cut-print-opts input{min-height:44px;font-size:16px}}
 
+/* ── 검사 결과 배지(UI 파일럿 2 · js/checkBadge.js · 2026-12-04) ── 시작
+   헤더 «확인할 것» 팝오버(기존 .pop 패턴 그대로) + 빨간 숫자. 색은 기존 --ax-* 토큰만(새 변수·색 리터럴 없음) · 헤더 안이라 다크 범위(.app-header)가 토큰을 바꾼다.
+   좁은 화면(≤615): 기존 규칙이 요약 글자를 숨긴다(font-size:0) → 숫자만, 숫자가 없으면 ✓ 한 글자. */
+.chk-pop>summary{gap:6px}
+.chk-count{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--ax-red);color:var(--ax-group);
+  font-size:11px;font-weight:600;line-height:18px;font-variant-numeric:tabular-nums}
+.chk-count[hidden],.chk-foot[hidden]{display:none}
+.chk-live{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.chk-pop .pop-body{width:320px;max-height:min(70vh,480px);overflow:auto}
+.chk-group{padding:6px 8px 2px;font-size:11.5px;font-weight:600;color:var(--ax-text2)}
+.chk-group.is-blockers{color:var(--ax-red)}
+.chk-group.is-notes{color:var(--ax-orange)}
+.chk-item{display:block;width:100%;padding:5px 8px;border:0;border-radius:6px;background:transparent;color:var(--ax-text);font:inherit;font-size:12.5px;line-height:1.4;text-align:left;cursor:pointer}
+.chk-item:not(.is-static):hover{background:var(--ax-fill-hover)}
+.chk-item.is-static{cursor:default}
+.chk-tail{display:block;font-size:11px;color:var(--ax-text3)}
+.chk-empty{padding:6px 8px;font-size:12.5px;color:var(--ax-text2)}
+.chk-foot{padding:6px 8px;font-size:12px;color:var(--ax-red)}
+@media (max-width:615px){
+  .chk-pop>summary:has(.chk-count[hidden])::before{content:"\2713";font-size:16px;line-height:1}
+  .chk-pop .pop-body{width:auto}
+}
+/* ── 검사 결과 배지 ── 끝 */
+
 /* ── 시작 안내 스테퍼(UI 파일럿 1 · js/onboardingStepper.js · 2026-12-03) ── 시작
    캔버스 위 가운데에 뜨는 카드. 바깥(.onb)은 pointer-events:none — 카드·버튼만 눌린다(#cv 드래그·Space 이동·핀치를 막지 않음).
    색은 기존 --ax-* 토큰만(새 변수·색 리터럴 없음) · 다크는 위 [data-theme="dark"] :is(…,.onb) 범위가 토큰을 바꾼다. */

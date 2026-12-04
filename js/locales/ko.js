@@ -3606,5 +3606,17 @@
   "onb.cta.design": "디자인 시작",
   "onb.close": "닫기",
   "onb.hide": "시작 단계 숨기기",
-  "onb.reopen": "시작 안내 다시 보기"
+  "onb.reopen": "시작 안내 다시 보기",
+  // UI pilot 2 (2026-12-04): check badge (js/checkBadge.js)
+  "chk.badge.aria": "확인할 것 {count}건",
+  "chk.group.blockers": "인쇄를 막는 문제",
+  "chk.group.notes": "인쇄는 되지만 확인할 것",
+  "chk.group.design": "디자인 단계에서 다시 볼 것",
+  "chk.empty": "확인할 것이 없어요",
+  "chk.state.pending": "Design 형상을 완료하면 재단·인쇄 점검이 시작돼요",
+  "chk.item.nopos": "위치 정보 없음",
+  "chk.item.opencut": "재단 화면 열기",
+  "chk.item.go": "이 항목으로 이동",
+  "chk.zoom.fail": "확대하지 못했어요: {reason}",
+  "chk.busy": "확인 중…"
 };

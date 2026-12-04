@@ -6,7 +6,7 @@
 <title data-i18n="head.main.title">DOROBO — 문화식 원형 에디터</title>
 <link rel="stylesheet" href="css/style.css?v=2026112101">
 <!-- 라이트 테마 덮어쓰기(apple-light-ui · 2026-11-13 통합): style.css 원문은 그대로, 표시만 바꾼다. -->
-<link rel="stylesheet" href="css/apple.css?v=2026120402">
+<link rel="stylesheet" href="css/apple.css?v=2026120403">
 <!-- 화면 모드(시스템/밝게/어둡게): 첫 그리기 전에 data-theme 을 정해 깜빡임을 막는다. 저장 키 dorobo.ui.theme · 연결은 js/appleChrome.js -->
 <script>try{var t=localStorage.getItem('dorobo.ui.theme');var d=t==='dark'||(t!=='light'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.setAttribute('data-theme',d?'dark':'light')}catch(e){}</script>
 <!-- 언어(다국어 1단계): 첫 그리기 전에 html[lang]·data-lang 을 정한다. 저장 키 dorobo.ui.lang(메뉴에서 고를 때만 저장) · 없으면 브라우저 언어 ko*→ko · ja*→ja · 그 밖→en · 연결은 js/i18n.js -->
@@ -33,6 +33,11 @@
   <div class="header-actions">
     <!-- undo/redo 의 실제 범위는 곡선 핸들 편집이다(pushUndoSnapshot 이 편집모드에서만 호출됨).
          .edit-history 클래스는 design stage 에서 그룹 숨김용 선택자다(기능·onclick 무변경). -->
+    <!-- 검사 결과 배지(UI 파일럿 2 · js/checkBadge.js · 2026-12-04): 디자인 프로젝트가 있을 때만 보임. 숫자·목록은 스크립트가 채운다(인쇄 패널 «확인할 것»과 같은 원천). -->
+    <details class="pop pop-right chk-pop" data-menu="check" id="chkMenu" hidden>
+      <summary id="chkSummary"><span class="chk-label" data-i18n="note.cut-print.check-title">확인할 것</span><span class="chk-count" id="chkCount" hidden></span><span class="chk-live" aria-live="polite"></span></summary>
+      <div class="pop-body"><div class="chk-list" id="chkList"></div><div class="chk-foot" id="chkFoot" role="status" hidden></div></div>
+    </details>
     <button class="btn edit-history" onclick="undoEdit()" aria-label="곡선 편집 실행취소" title="곡선 편집 실행취소" data-i18n="header.main.button-1" data-i18n-attr="title:header.main.button-1.title;aria-label:header.main.button-1.title">실행취소</button>
     <button class="btn edit-history" onclick="redoEdit()" aria-label="곡선 편집 다시실행" title="곡선 편집 다시실행" data-i18n="header.main.button-2" data-i18n-attr="title:header.main.button-2.title;aria-label:header.main.button-2.title">다시실행</button>
     <!-- 화면 초기화(뷰 리셋)를 좌측 rail·캔버스 툴바가 아니라 header 우측으로 이동(복제 아님, resetView onclick 보존) -->
@@ -784,8 +789,8 @@
 
 <!-- JS 파일 순서 중요: 의존성 순서대로 로드 -->
 <!-- 다국어 틀(1단계): 한국어 사전은 늘 · en/ja 는 i18n.js 가 고른 언어만 끼워 넣는다 -->
-<script src="js/locales/ko.js?v=2026120301"></script>
-<script src="js/i18n.js?v=2026120301"></script>
+<script src="js/locales/ko.js?v=2026120402"></script>
+<script src="js/i18n.js?v=2026120402"></script>
 <script src="js/state.js?v=2026070731"></script>
 <script src="js/layer.js?v=2026070731"></script>
 <script src="js/draft.js?v=2026091910"></script>
@@ -941,6 +946,7 @@
 <script src="js/cutDxf.js?v=2026112901"></script>
 <!-- 시작 안내 스테퍼(UI 파일럿 1 · 표시 전용): 단계 판정은 기존 권위(isMeasureDirty · blockWorkflow · designWorkflow · cutPrep.peek)만 읽는다. -->
 <script src="js/onboardingStepper.js?v=2026120301"></script>
+<script src="js/checkBadge.js?v=2026120402"></script>
 
 </body>
 </html>
