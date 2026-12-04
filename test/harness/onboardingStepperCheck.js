@@ -369,6 +369,11 @@ const BASE_HANDLERS = ["(no-id:button)\tonclick=undoEdit()",
   ok(vars.length > 0 && vars.every(v => ALLOWED.indexOf(v) >= 0), "회귀: 새 CSS 블록의 var(--ax-…) 는 지시서 5절 토큰만 (" + vars.join(" ") + ")");
   ok(/\[data-theme="dark"\] :is\(\.app-header,\.inspector,\.statusbar,\.canvas-toolbar,\.zoom-pill,\.line-quickbar,\.context-host,\.onb\)\{color-scheme:dark;/.test(css), "회귀: 다크 토큰 범위에 .onb 한 토큰만 더함");
   ok(/\.onb\{[^}]*pointer-events:none/.test(blk) && /\.onb-card\{[^}]*pointer-events:auto/.test(blk), "회귀: 바깥 pointer-events:none · 카드만 auto(캔버스 조작 통과)");
+  // 2026-12-04 실측(360·390px): 카드가 팔레트 줄을 덮어 소매·다트 이동·곡선 편집 중앙 클릭이 막혔다 → 860px 이하에서는 팔레트 줄 아래.
+  const mq = (q) => { const i = blk.indexOf("@media " + q + "{"); if (i < 0) return ""; let d = 0, j = blk.indexOf("{", i); for (let k = j; k < blk.length; k++) { if (blk[k] === "{") d++; else if (blk[k] === "}" && --d === 0) return blk.slice(j, k + 1); } return ""; };
+  const mid = mq("(max-width:860px) and (min-width:616px)"), nar = mq("(max-width:615px)");
+  ok(/\.canvas-toolbar\{top:10px;left:10px;transform:none;flex-direction:row/.test(css) && /(^|\s)\.onb\{top:58px\}/.test(mid) && /\[data-workspace-stage="design"\] \.onb\{top:12px\}/.test(mid), "회귀: 616–860px 카드는 가로 팔레트(top 10 + 40) 아래 58px · 디자인(팔레트 숨김)은 12px");
+  ok(/\.canvas-toolbar\{position:static;/.test(css) && /(^|\s)\.onb\{top:56px\}/.test(nar) && /\[data-workspace-stage="design"\] \.onb\{top:8px\}/.test(nar), "회귀: ≤615px 카드는 흐름 안 팔레트 줄(48px) 아래 56px · 디자인(팔레트 숨김)은 8px");
   const blob = f => crypto.createHash("sha1").update(Buffer.concat([Buffer.from("blob " + fs.statSync(path.join(ROOT, f)).size + "\0"), fs.readFileSync(path.join(ROOT, f))])).digest("hex");
   ok(blob("css/style.css") === "e23995f3554de06f8db59e6257967c7e13caa626", "회귀: css/style.css git 해시 = 기준선(4bd9699)");
   ok(blob("js/sleeve.js") === "f40919092238bb83578da34bed3a00cc5130f18a", "회귀: 보호 파일(소매 공식) git 해시 = 기준선(4bd9699) — 파일럿 기간 잠금");

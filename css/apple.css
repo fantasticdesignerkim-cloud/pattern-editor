@@ -716,8 +716,17 @@ html[data-cut-view="open"] .workspace > .canvas-wrap,html[data-cut-view="open"] 
 .onb[data-mode="full"] .onb-close{margin-left:auto}
 .pop-body .onb-reopen-row{border-top:1px solid var(--ax-sep);padding-top:8px;margin-top:4px}
 .pop-body .onb-reopen-row .btn{width:100%}
+/* 860px 이하에서는 도구 팔레트가 캔버스 맨 위 가로 줄이 된다 → 카드를 그 줄 아래에 둔다(팔레트 버튼 가림 방지 · 2026-12-04 실측 360/390px).
+   616–860: 팔레트 absolute top 10px + 높이 40px(32px 칸 + 위아래 4px) → 58px.
+   ≤615: 팔레트가 흐름 안(static) 48px 줄이고 .onb 기준(.canvas-wrap)은 그 줄 위에서 시작 → 48 + 8 = 56px.
+   디자인 stage 는 팔레트가 display:none(style.css «design stage chrome 숨김») → 원래 자리로. */
+@media (max-width:860px) and (min-width:616px){
+  .onb{top:58px}
+  [data-workspace-stage="design"] .onb{top:12px}
+}
 @media (max-width:615px){
-  .onb{top:8px}
+  .onb{top:56px}
+  [data-workspace-stage="design"] .onb{top:8px}
   .onb-step:not([data-state="current"]) .onb-name{display:none}
   .onb-step{padding:0 6px}
 }
