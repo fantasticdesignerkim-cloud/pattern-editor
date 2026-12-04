@@ -607,6 +607,31 @@ const curved = (x, y, hx, hy) => ({ p: { x, y }, h: { x: hx, y: hy } });
   }
 }
 
+// 21. 옆선 자석 안전 판정(리뷰 B+C 2026-12-04): 되접힘·공선 겹침 거부 · 정상 연결점·정상 옆선 허용
+{
+  const P = (x, y) => ({ x, y }), L = (a, b) => ({ kind: "line", from: a, to: b });
+  const poly = pts => pts.slice(1).map((q, i) => L(pts[i], q));
+  // 이웃 변: 진동 쪽(0,0)→(−3,−4) · 허리 쪽(10,0)→(13,−4) — 옆선 끝점 E0·E1 에서 한 점으로만 닿는다
+  const ctx = { E0: P(0, 0), E1: P(10, 0), keptFlat: T.flattenLine([L(P(-3, -4), P(0, 0)), L(P(10, 0), P(13, -4))]) };
+  const ctxLine = { E0: P(0, 0), E1: P(10, 0), keptFlat: T.flattenLine([L(P(-5, 0), P(0, 0)), L(P(10, 0), P(15, 0))]) };   // 이웃 변이 같은 직선 위로 이어짐
+  ok(T.seamValid(ctx, poly([P(0, 0), P(5, 1), P(10, 0)])).ok, "21: 정상 옆선(꺾인 두 변) 허용");
+  ok(T.seamValid(ctx, poly([P(0, 0), P(4, 0), P(10, 0)])).ok, "21: 같은 방향 공선 이웃 변(한 점 연결) 허용");
+  ok(T.seamValid(ctxLine, poly([P(0, 0), P(5, 0), P(10, 0)])).ok, "21: 이웃 외곽과 같은 직선으로 이어지는 공통 끝점 허용");
+  ok(T.seamValid(ctx, [{ kind: "cubic", from: P(0, 0), c1: P(3, 2), c2: P(7, 2), to: P(10, 0) }]).ok, "21: 정상 곡선 옆선 허용");
+  const fold = T.seamValid(ctx, poly([P(0, 0), P(5, 0), P(0, 0), P(10, 0)]));
+  ok(!fold.ok && fold.reason === "self-cross", "21: A→B→A 되접힘 거부");
+  const fold2 = T.seamValid(ctx, poly([P(0, 0), P(8, 0), P(3, 0), P(10, 0)]));
+  ok(!fold2.ok, "21: 부분 되접힘(이웃 두 변 반대 방향 겹침) 거부");
+  ok(T.segCross(P(0, 0), P(5, 0), P(5, 0), P(0, 0)) === null, "21: segCross 기존 의미(공선 = null) 유지");
+  const kOver = T.seamValid(ctxLine, poly([P(0, 0), P(-3, 0), P(10, 0)]));
+  ok(!kOver.ok, "21: 남은 외곽 변과 같은 직선 위 길이 겹침 거부");
+  ok(T.collinearOverlapLen(P(0, 0), P(6, 0), P(8, 0), P(2, 0)) > 3.99 && T.collinearOverlapLen(P(0, 0), P(6, 0), P(8, 0), P(2, 0)) < 4.01, "21: 비인접 공선 겹침 길이 = 4");
+  ok(T.collinearOverlapLen(P(0, 0), P(6, 0), P(6, 0), P(9, 0)) === 0, "21: 공선 한 점 접촉 = 0");
+  ok(T.collinearOverlapLen(P(0, 0), P(6, 0), P(7, 0), P(9, 0)) === 0, "21: 공선 분리 = 0");
+  ok(T.collinearOverlapLen(P(0, 0), P(6, 0), P(0, 0.01), P(6, 0.01)) === 0, "21: 평행(공선 아님) = 0");
+  ok(T.collinearOverlapLen(P(0, 0), P(6, 0), P(3, 0), P(3, 0)) === 0, "21: 길이 0 변 = 0");
+}
+
 console.log("══════════════════════════════════════════════");
 if (FAIL) { console.log("실패 목록:"); fails.forEach(f => console.log("  ✗ " + f)); }
 console.log(`결과: ${PASS} PASS / ${FAIL} FAIL`);

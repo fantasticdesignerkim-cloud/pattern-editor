@@ -10,8 +10,10 @@
 //    easeCm 범위 0 < e ≤ MAX_EASE_CM(10) — **UI 입력 상한(책 공식 아님)**: 옆선 셔링·이세로 현실적인 범위 밖 입력 거부.
 //
 // ② 자석(편집 중 한 점·한 핸들의 2 자유도 안에서만)
-//    f(Q) = 옆선 봉제 길이(그 점/핸들이 Q 일 때). 목표 T 의 등위선 {f = T} 위에서 커서에 가장 가까운 점을
-//    Newton 사영(Q ← Q − (f−T)∇f/|∇f|²)으로 찾고, 커서와의 화면 거리가 문턱 안이면 그 점에 «정확히» 붙인다.
+//    f(Q) = 옆선 봉제 길이(그 점/핸들이 Q 일 때). 커서에서 출발해 Newton 사영(Q ← Q − (f−T)∇f/|∇f|²)을 반복해
+//    목표 T 의 등위선 {f = T} 위 점 하나를 얻는다. 이 점은 커서에 가까운 등위선 점의 «근사»다 — 반복 방향이 매번
+//    바뀌므로 커서에서 등위선까지의 정확한 최단점을 보장하지 않는다(정확한 것은 길이 f = T 뿐 · SOLVE_TOL).
+//    그 점과 커서의 화면 거리가 문턱 안이면 그 점에 붙인다. 배율(pxToCm)이 유한한 양수가 아니면 붙이지 않는다.
 //    문턱(px) = UI 설정값(책 공식 아님): 획득 ACQUIRE_PX · 해제 RELEASE_PX(히스테리시스 — 붙은 뒤엔 조금 더 멀어져야 떨어짐).
 //    스냅 이동량 ≤ 문턱이므로 실루엣 변형은 커서 근처 몇 px 로 한정된다. 다른 점(진동점·허리점·밑단·기준판)은 건드리지 않는다.
 // ══════════════════════════════════════════════
@@ -58,7 +60,7 @@
     var fy1 = f({ x: q.x, y: q.y + h }), fy0 = f({ x: q.x, y: q.y - h });
     return { x: (fx1 - fx0) / (2 * h), y: (fy1 - fy0) / (2 * h) };
   }
-  // 등위선 {f = T} 위 커서 근처 점. {ok, point, value, reason}
+  // 등위선 {f = T} 위 커서 근처 점(최단점의 근사 — 위 ② 참고). {ok, point, value, reason}
   function projectToLevel(f, T, cursor) {
     var q = { x: cursor.x, y: cursor.y };
     for (var i = 0; i < NEWTON_MAX; i++) {
@@ -78,10 +80,13 @@
   function decide(ctx) {
     var cur = ctx.f(ctx.cursor), remain = cur - ctx.T;
     var out = { snapped: false, value: cur, remain: remain, locked: false };
+    // 배율이 없거나 0 이하·NaN·무한이면 화면 거리를 잴 수 없다 → 새 스냅 없음(locked 도 풀린다).
+    var s = ctx.pxToCm;
+    if (typeof s !== "number" || !isFinite(s) || !(s > 0)) { out.reason = "bad-scale"; return out; }
     if (typeof ctx.minLen === "number" && ctx.T < ctx.minLen - 1e-9) { out.reason = "too-short"; return out; }
     var pr = projectToLevel(ctx.f, ctx.T, ctx.cursor);
     if (!pr.ok) { out.reason = pr.reason; return out; }
-    var dPx = Math.hypot(pr.point.x - ctx.cursor.x, pr.point.y - ctx.cursor.y) / ctx.pxToCm;
+    var dPx = Math.hypot(pr.point.x - ctx.cursor.x, pr.point.y - ctx.cursor.y) / s;
     var thr = ctx.locked ? RELEASE_PX : ACQUIRE_PX;
     if (dPx > thr) { out.reason = "far"; out.distancePx = dPx; return out; }
     if (ctx.valid) { var vv = ctx.valid(pr.point); if (!vv || !vv.ok) { out.reason = (vv && vv.reason) || "invalid-shape"; return out; } }

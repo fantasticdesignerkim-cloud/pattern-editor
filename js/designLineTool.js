@@ -1470,10 +1470,27 @@
     cl[0].from = _pt(c.E0); cl[cl.length - 1].to = _pt(c.E1);
     return cl.reduce((a, sg) => a + BC.sideSeamSegLen(sg), 0);
   }
+  // 두 선분이 같은 직선 위에서 «길이를 갖고» 겹치는 길이(cm). 공선이 아니거나 한 점에서만 닿으면 0.
+  //   segCross 는 평행·공선을 null 로 넘기므로(기존 호출부 의미 유지) 옆선 판정에서만 이것을 따로 쓴다.
+  //   A→B→A 되접힘(이웃 두 변이 반대 방향으로 겹침)과 비이웃 공선 겹침을 잡는다. 이웃 변의 정상 연결점(한 점 접촉)은 0.
+  const COLLINEAR_TOL = 1e-6, OVERLAP_MIN = 1e-6;
+  function collinearOverlapLen(a, b, c, d) {
+    const rx = b.x - a.x, ry = b.y - a.y, L = Math.hypot(rx, ry); if (!(L > 1e-12)) return 0;
+    if (!(Math.hypot(d.x - c.x, d.y - c.y) > 1e-12)) return 0;
+    const ux = rx / L, uy = ry / L;
+    const off = q => Math.abs((q.x - a.x) * uy - (q.y - a.y) * ux);   // a→b 직선까지의 거리
+    if (off(c) > COLLINEAR_TOL || off(d) > COLLINEAR_TOL) return 0;
+    const tc = (c.x - a.x) * ux + (c.y - a.y) * uy, td = (d.x - a.x) * ux + (d.y - a.y) * uy;
+    return Math.max(0, Math.min(L, Math.max(tc, td)) - Math.max(0, Math.min(tc, td)));
+  }
   function _seamValid(c, segs) {
     const f = flattenLine(segs);
     for (let i = 0; i < f.length; i++) for (let j = i + 2; j < f.length; j++) if (segCross(f[i][0], f[i][1], f[j][0], f[j][1])) return { ok: false, reason: "self-cross" };
-    for (const kb of c.keptFlat) for (const bs of f) { const q = segCross(bs[0], bs[1], kb[0], kb[1]); if (q && !nearAny(q, [c.E0, c.E1], 0.05)) return { ok: false, reason: "kept-cross" }; }
+    for (let i = 0; i < f.length; i++) for (let j = i + 1; j < f.length; j++) if (collinearOverlapLen(f[i][0], f[i][1], f[j][0], f[j][1]) > OVERLAP_MIN) return { ok: false, reason: "self-cross" };
+    for (const kb of c.keptFlat) for (const bs of f) {
+      const q = segCross(bs[0], bs[1], kb[0], kb[1]); if (q && !nearAny(q, [c.E0, c.E1], 0.05)) return { ok: false, reason: "kept-cross" };
+      if (collinearOverlapLen(bs[0], bs[1], kb[0], kb[1]) > OVERLAP_MIN) return { ok: false, reason: "kept-cross" };
+    }
     return { ok: true };
   }
   // 한 프레임: build(Q) = 점/핸들이 Q 일 때 이 선의 세그먼트. 반환 {snapped, point?} — seamLive 갱신.
@@ -1587,7 +1604,7 @@
   // ── 옆선 «길이 맞춤»(2026-11-07 김님 «자석 순간을 눈대중으로 찾아야만 완료» 해소) ──
   // 선택한 옆선 대체선에서 명시 클릭 한 번 → 이 선의 **중간 점·곡선 핸들 하나**를 움직여 목표 길이에 정확히 닿는 후보를 계산.
   //   · 계측 = 자석과 같은 길이 함수(seamInfoFor 의 K + _forcedLen = bodiceCheckpoint 옆선 봉제 길이) · 해법 = 자석과 같은 sideSeamMagnet.projectToLevel
-  //     (현재 위치에서 등위선으로 사영 = 그 자유도에서 원래 위치에 가장 가까운 해) · 유효성 = 자석과 같은 _seamValid(자기 교차·남은 외곽 교차 금지).
+  //     (현재 위치에서 등위선으로 Newton 사영 = 원래 위치 근처의 해 · 정확한 최단 해는 보장하지 않음) · 유효성 = 자석과 같은 _seamValid(자기 교차·남은 외곽 교차 금지).
   //   · 후보 여럿 = 움직임(cm)이 가장 작은 유효 후보(원래 형상에 가장 가까운 것).
   //   · 끝점(진동점·허리점·밑단 연결점)은 움직이지 않는다 · 점·곡선을 새로 만들지 않는다 · 이세·셔링 자동 추가 없음.
   //   · 미리보기 = 형상 불변(seamFit 은 UI 상태) · «반영» = 원자적(재합성·권위 옆선 판정 실패 시 선·외곽·파트·미리보기 전부 이전 그대로) · «취소» = 버림.
@@ -1611,7 +1628,7 @@
     if (dofCount === 0) return no(t("err.design-line-tool.seam-fit-plan-10"),
       t("err.design-line-tool.seam-fit-plan-11"), base);
     const M = window.sideSeamMagnet, cands = [];
-    // 사영 시작점: 현재 위치(그 자유도에서 가장 가까운 해). 점이 양옆 점을 잇는 직선 위에 있으면 길이 기울기가 0(어느 쪽으로 밀어도 길어짐)
+    // 사영 시작점: 현재 위치(근처 해를 얻는다 — 최단 해의 근사). 점이 양옆 점을 잇는 직선 위에 있으면 길이 기울기가 0(어느 쪽으로 밀어도 길어짐)
     //   → 그 직선의 양쪽(수직 ±0.5cm)에서도 시작해 두 쪽 해를 모두 후보로 둔다(어느 쪽으로 휠지는 사용자가 «다른 후보»로 고른다 — 임의 판단 없음).
     const tryDof = (label, start, build, chordA, chordB) => {
       const starts = [start];
@@ -2231,7 +2248,7 @@
     buildPieceRing,   // 재단 준비(js/cutPrep.js)가 읽기 전용으로 쓰는 열린 다트 입구 → 다트 다리 폐곡선 구성(순수 · 동작 무변경)
     convertNecklineToBoundary, revertNecklineToParametric, recomposeDesignOutline, necklineBoundaryLen, isNeckAutoLine, isSleeveCapLine, isCollarBodyLine, findLine: (id) => findLine(id),
     getDraft, getSelectedId, getSelectionOverlay, resolveSelectPiece, getSnapHint, deleteSelected, setRole,
-    validateSelectedCut, getSplitState, revalidate, validateCut, gatherValidCuts, flattenLine, segCross, distPtToSegs,
+    validateSelectedCut, getSplitState, revalidate, validateCut, gatherValidCuts, flattenLine, segCross, collinearOverlapLen, seamValid: _seamValid, distPtToSegs,
     // 편집 기준 몸판(최종 몸판 정합) — 판정·snap·파트 분리 경계
     editBodiceRef, cutStatusOf, cutStatusText, snapForCursor, isOriginalBodiceContext, displayedDerivedPiece, syncCutStatus: () => syncCutStatus(),
     doSplit, invalidateParts, visibleParts, pruneStaleSleeveParts, doBoundaryPreview, doBoundaryApply, doSleeveEditUndo, validateSelectedBoundary, doComposeDesignOutline,

@@ -129,6 +129,12 @@ const SX = 23.053125;   // 몸판 Ⓐ 앞·뒤 옆선 x(형상 cm) · y 20.617 �
   ok(M.decide({ f: () => 3, T: 5, cursor: { x: 0, y: 0 }, pxToCm: 0.1 }).reason === "degenerate", "1: 길이가 안 변하는 자유도 = degenerate(스냅 없음)");
   ok(M.decide({ f: f, T: 5, cursor: { x: 0, y: 5.5 }, pxToCm: 0.1, valid: () => ({ ok: false, reason: "self-cross" }) }).reason === "self-cross", "1: 무효 형상 = 스냅 없음 + 사유");
   ok(M.reasonText("too-short") && M.reasonText("kept-cross") && M.reasonText("no-converge"), "1: 사유 문구");
+  // 잘못된 배율(pxToCm 누락·0·음수·NaN·무한) = 새 스냅 없음(붙어 있던 상태도 풀림) · 정상 배율은 그대로 붙음(리뷰 B+C 2026-12-04)
+  [undefined, 0, -0.1, NaN, Infinity, -Infinity, "0.1"].forEach(bad => {
+    const r0 = M.decide({ f: f, T: 5, cursor: { x: 0, y: 5.05 }, pxToCm: bad, locked: false }), r1 = M.decide({ f: f, T: 5, cursor: { x: 0, y: 5.05 }, pxToCm: bad, locked: true });
+    ok(!r0.snapped && !r0.locked && r0.reason === "bad-scale" && !r1.snapped && !r1.locked && !r0.point, "1: 잘못된 배율 " + String(bad) + " = 스냅 없음");
+  });
+  ok(M.decide({ f: f, T: 5, cursor: { x: 0, y: 5.05 }, pxToCm: 0.1 }).snapped, "1: 정상 배율 = 스냅 유지");
 }
 
 // §2 실제 경로 · 의미 승계 · 독립 호 길이
