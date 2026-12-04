@@ -3688,5 +3688,10 @@
   "inspector.insp.pocket-drag-hint": "図面でポケットを押して動かすと位置(前中心・バストライン基準)、ハンドルで幅(脇)・高さ(左下)・底点の深さ(底点)を変えます。離すと «ポケットを適用» と同じく一度反映 · Esc で取り消し",
   "note.design-pocket-edit.invalid-live": "この位置はかかります — {reason} · 離すと最後に適用した値に戻ります",
   "note.design-pocket-edit.rejected": "動かした形は適用しませんでした — {reason} · 最後に適用した値を保ちます",
-  "note.design-pocket-edit.cancelled": "ポケットの移動を取り消しました · 最後に適用した値を保ちます"
+  "note.design-pocket-edit.cancelled": "ポケットの移動を取り消しました · 最後に適用した値を保ちます",
+  "inspector.insp.btn-pocket-revert-inputs": "入力を戻す",
+  "note.ui.pocket-inputs-reverted": "入力欄を最後に適用した値に戻しました · 図面と適用済みのポケットは変わりません",
+  "note.ui.pocket-field-side": "左右",
+  "note.ui.unfinished-pocket": "ディテールの前ポケットの入力欄に «ポケットを適用» していない値があります — {fields}",
+  "note.design-pocket-edit.inputs-unapplied": "先に入力値を適用するか戻してください — {fields} · «ポケットを適用» または «入力を戻す»"
 };

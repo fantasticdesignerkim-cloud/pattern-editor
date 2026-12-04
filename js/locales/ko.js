@@ -3698,5 +3698,10 @@
   "inspector.insp.pocket-drag-hint": "도면에서 주머니를 눌러 끌면 위치(앞중심·가슴선 기준), 손잡이로 폭(옆)·높이(왼 아래)·밑점 깊이(밑점)를 바꿉니다. 놓으면 «주머니 적용»과 같이 한 번 반영 · Esc 취소",
   "note.design-pocket-edit.invalid-live": "이 자리는 걸립니다 — {reason} · 놓으면 마지막 적용값으로 돌아갑니다",
   "note.design-pocket-edit.rejected": "끈 모양을 적용하지 않았습니다 — {reason} · 마지막 적용값을 유지합니다",
-  "note.design-pocket-edit.cancelled": "주머니 끌기를 취소했습니다 · 마지막 적용값을 유지합니다"
+  "note.design-pocket-edit.cancelled": "주머니 끌기를 취소했습니다 · 마지막 적용값을 유지합니다",
+  "inspector.insp.btn-pocket-revert-inputs": "입력 되돌리기",
+  "note.ui.pocket-inputs-reverted": "입력칸을 마지막 적용값으로 되돌렸습니다 · 도면·적용본은 그대로입니다",
+  "note.ui.pocket-field-side": "좌우",
+  "note.ui.unfinished-pocket": "디테일 앞 주머니 입력칸에 «주머니 적용»하지 않은 값이 있습니다 — {fields}",
+  "note.design-pocket-edit.inputs-unapplied": "입력값을 먼저 적용하거나 되돌리세요 — {fields} · «주머니 적용» 또는 «입력 되돌리기»"
 };

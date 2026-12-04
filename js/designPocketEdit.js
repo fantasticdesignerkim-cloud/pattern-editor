@@ -7,6 +7,7 @@
 //     대칭 오각형 유지 — 폭은 가운데 고정 좌우 대칭, 밑점은 가운데 고정.
 //   · 놓을 때 유효하면 **숫자 적용과 같은 onApplyPocket 한 번**(window.designPocketUI.applyFromDrag) — 두 번째 적용 경로 없음.
 //     걸리면 사유만 보이고 마지막 적용값을 그대로 둔다(자동 이동 없음).
+//   · 입력칸에 미적용 값(좌우·치수 · 빈칸/잘못된 값 포함)이 있으면 끌기를 시작하지 않고, 놓기 직전에도 다시 본다 — «입력 적용 또는 되돌리기» 안내.
 //   · 켜지는 조건: 디자인 stage · 디테일 탭 · 패턴선 도구 off · 적용된 주머니가 지금 몸판 위에서 유효.
 //     Space(화면 이동)·두 손가락(핀치)·Esc·pointercancel·도구/탭 전환 = 취소(마지막 적용값 유지).
 //   · 모양은 SVG style 속성으로만 준다(css/style.css 는 UI 파일럿 기준선 해시로 고정 — onboardingStepperCheck·checkBadgeCheck).
@@ -59,6 +60,12 @@
   function check(p, spec) {
     const D = DP(), ev = D.evaluate(spec, D.contextOf(p));
     return ev.ok ? { ok: true } : { ok: false, reason: ev.reason };
+  }
+
+  function unappliedNow() { const u = UI(); return (u && u.unapplied) ? (u.unapplied() || []) : []; }
+  function blockedNote() {
+    const u = UI(); if (!u) return;
+    u.note(i18n.msg("note.design-pocket-edit.inputs-unapplied", { fields: i18n.lazy(() => unappliedNow().join("·")) }));
   }
 
   function cancel(why) {
@@ -116,6 +123,8 @@
     const el = e.target && e.target.closest && e.target.closest("[data-pocket-edit]");
     if (!el) { if (selected && !drag) { selected = false; requestAnimationFrame(rerender); } return; }
     const p = project(); if (!editable(p)) return;
+    // 입력칸에 «주머니 적용»하지 않은 값(빈칸·잘못된 값 포함)이 있으면 끌기를 시작하지 않는다 — 놓을 때 입력칸을 덮게 되므로.
+    if (unappliedNow().length) { blockedNote(); e.stopPropagation(); e.preventDefault(); return; }
     if (!hooked && cp && cp.onMultiTouch) { hooked = true; cp.onMultiTouch(() => cancel()); }
     const D = DP(), spec0 = JSON.parse(JSON.stringify(D.get(p))), pl = D.place(spec0, D.contextOf(p));
     if (!pl.ok) return;
@@ -145,6 +154,7 @@
     try { svg.releasePointerCapture(e.pointerId); } catch (_) {}
     drag = null;
     if (!d.moved || same(d.spec, d.spec0) || !p) { rerender(); return; }
+    if (unappliedNow().length) { blockedNote(); rerender(); return; }   // 끄는 중 입력칸을 고쳤으면 놓아도 적용하지 않는다(입력·적용본 보호)
     const c = check(p, d.spec);   // 놓는 순간 다시 검사(끄는 사이 몸판이 바뀌었을 수 있음)
     if (!c.ok) {
       if (UI()) UI().note(i18n.msg("note.design-pocket-edit.rejected", { reason: i18n.lazy(() => { const q = check(p, d.spec); return q.ok ? c.reason : q.reason; }) }));

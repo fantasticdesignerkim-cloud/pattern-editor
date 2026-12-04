@@ -3697,5 +3697,10 @@
   "inspector.insp.pocket-drag-hint": "On the drawing, press and drag the pocket to move it (from centre front · bust line); drag the handles for width (side) · height (lower left) · bottom point depth (bottom point). Releasing applies it once, like «Apply pocket» · Esc cancels",
   "note.design-pocket-edit.invalid-live": "This position collides — {reason} · releasing returns to the last applied values",
   "note.design-pocket-edit.rejected": "The dragged shape was not applied — {reason} · the last applied values are kept",
-  "note.design-pocket-edit.cancelled": "Pocket drag cancelled · the last applied values are kept"
+  "note.design-pocket-edit.cancelled": "Pocket drag cancelled · the last applied values are kept",
+  "inspector.insp.btn-pocket-revert-inputs": "Revert inputs",
+  "note.ui.pocket-inputs-reverted": "Inputs reverted to the last applied values · the drawing and the applied pocket are unchanged",
+  "note.ui.pocket-field-side": "Side",
+  "note.ui.unfinished-pocket": "The detail front pocket inputs have values not yet applied with «Apply pocket» — {fields}",
+  "note.design-pocket-edit.inputs-unapplied": "Apply or revert the inputs first — {fields} · «Apply pocket» or «Revert inputs»"
 };

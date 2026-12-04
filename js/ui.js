@@ -4003,9 +4003,24 @@
   function pocketInputsUnapplied(project) {
     const DP = window.designPocket, cur = DP && project ? DP.get(project) : null; if (!cur) return [];
     const { raw } = readPocketInputs(), diff = [];
-    if (raw.side !== cur.side) diff.push("좌우");
+    if (raw.side !== cur.side) diff.push(t("note.ui.pocket-field-side"));   // 필드명은 지금 언어(나머지 칸 이름 DP.LABEL 과 같은 규칙)
     POCKET_INPUTS.forEach(([, key]) => { if (!(Math.abs(raw[key] - cur[key]) < 1e-9)) diff.push(DP.LABEL[key]); });
     return diff;
+  }
+  // 저장·재단 진입 경고 한 줄(지금 언어) · 미적용 값이 없으면 null.
+  function pocketUnappliedLine(project) {
+    const pu = pocketInputsUnapplied(project);
+    return pu.length ? t("note.ui.unfinished-pocket", { fields: pu.join("·") }) : null;
+  }
+  // «입력 되돌리기»: 적용한 주머니가 있고 입력칸이 그와 다를 때만 보인다(도면·적용본·완료본 무변경 — 입력칸만).
+  function syncPocketRevert(project) {
+    const b = document.getElementById("btnPocketRevertInputs"); if (!b) return;
+    b.hidden = !(project && pocketInputsUnapplied(project).length);
+  }
+  function onPocketRevertInputs() {
+    const project = designProjectNow(), DP = window.designPocket, cur = DP && project ? DP.get(project) : null; if (!cur) return;
+    fillPocketInputs(cur); syncPocketRevert(project);
+    setPocketNote(i18n.msg("note.ui.pocket-inputs-reverted"));
   }
   function updatePocketPanel(project) {
     const DP = window.designPocket; if (!DP) return;
@@ -4017,6 +4032,7 @@
     if (pocketShown.proj !== project || pocketShown.json !== json) { fillPocketInputs(applied || DP.defaultSpec()); pocketShown = { proj: project, json: json }; }
     const clr = document.getElementById("btnClearPocket"); if (clr) clr.disabled = !applied;
     const apl = document.getElementById("btnApplyPocket"); if (apl) apl.disabled = !ok;
+    syncPocketRevert(project);
     const st = document.getElementById("pocketStatusNote"); if (!st) return;
     if (!applied) { i18n.show(st, ok ? i18n.msg("note.ui.pocket-status-none", { note: i18n.msg("note.design-pocket.app-note-1") }) : i18n.msg("note.ui.pocket-status-locked")); return; }
     const pv = DP.previewFor(project);
@@ -4053,12 +4069,15 @@
   window.designPocketUI = Object.freeze({
     applyFromDrag(spec) {
       const project = designProjectNow(), DP = window.designPocket; if (!project || !DP || !spec) return { ok: false };
+      if (pocketInputsUnapplied(project).length) return { ok: false, blocked: true };   // 입력칸에 미적용 값 = 덮지 않는다(입력·적용본 보호)
       fillPocketInputs(spec); onApplyPocket();
       const cur = DP.get(project), ok = !!cur && JSON.stringify(cur) === JSON.stringify(DP.normalizeSpec(spec).spec || null);
       if (!ok && cur) fillPocketInputs(cur);
       return { ok };
     },
     note(msg) { setPocketNote(msg); },
+    // 끌기 시작·놓기 직전 검사(designPocketEdit): 적용한 주머니와 다른 입력칸 이름 목록(빈칸·잘못된 값 포함 · 지금 언어)
+    unapplied() { return pocketInputsUnapplied(designProjectNow()); },
     detailActive() { return currentDesignSubtab() === "detail"; }
   });
   // 언어를 바꾸면 주머니 상태·Design 완료 안내(걸림 사유 포함)를 지금 언어로 다시 쓴다(값·판정 무변경).
@@ -4418,7 +4437,12 @@
     POCKET_INPUTS.forEach(([id]) => {
       const el = document.getElementById(id); if (!el) return;
       el.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); onApplyPocket(); } });
+      el.addEventListener("input", () => syncPocketRevert(designProjectNow()));
     });
+    const sidePocket = document.getElementById("selPocketSide");
+    if (sidePocket) sidePocket.addEventListener("change", () => syncPocketRevert(designProjectNow()));
+    const revertPocket = document.getElementById("btnPocketRevertInputs");
+    if (revertPocket) revertPocket.addEventListener("click", onPocketRevertInputs);
     // 카라 제도 치수 표시 토글(세션 UI): 오버레이만 다시 그린다.
     const chkDims = document.getElementById("chkCollarDraftDims");
     if (chkDims) chkDims.addEventListener("change", () => { if (typeof render === "function") render(); });
@@ -4626,8 +4650,8 @@
     const dw = window.designWorkflow, p = dw && dw.current();
     const un = bodyInputsUnappliedList(p);
     if (un.length) out.push("몸판 수치·네크라인·여밈 입력칸에 «적용»하지 않은 값이 있습니다 — " + un.map(u => u.label + " 칸 «" + (u.shown === "" ? "빈칸" : u.shown) + "» · 적용값 " + (u.applied == null ? "없음" : (typeof u.applied === "number" ? String(Math.round(u.applied * 100) / 100) : u.applied)) + " (" + u.button + ")").join(" / "));
-    const pu = pocketInputsUnapplied(p);
-    if (pu.length) out.push("디테일 앞 주머니 입력칸에 «주머니 적용»하지 않은 값이 있습니다 — " + pu.join("·"));
+    const pl = pocketUnappliedLine(p);
+    if (pl) out.push(pl);
     return out;
   }
 

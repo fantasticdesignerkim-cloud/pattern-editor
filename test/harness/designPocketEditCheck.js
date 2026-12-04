@@ -7,6 +7,7 @@
 //   §4 무효 놓기 = 적용 안 함 · 사유 안내 · 마지막 적용값 유지 / Esc · pointercancel · 핀치 취소
 //   §5 게이트: Space · 패턴선 도구 · 디테일 탭 밖 · 주머니 없음 = 편집층 없음
 //   §6 좌우(side)·확대(SC*viewZ)·배치 offset: 같은 화면 끌기 → 같은 cm 이동
+//   §8 입력칸 미적용 값(좌우·치수·빈칸) = 끌기 시작 안 함 + 안내 · 끄는 중 생기면 놓아도 적용 안 함 · 적용/되돌린 뒤 정상 끌기
 //   node test/harness/designPocketEditCheck.js
 // ══════════════════════════════════════════════
 "use strict";
@@ -37,9 +38,9 @@ function withEdit(S, opts) {
   sb.SC = opts.SC || 10; sb.viewZ = opts.viewZ || 1;
   let renders = 0; sb.render = () => { renders++; };
   const drawn = []; sb.E = (tag, a) => { const n = { tag, a: a || {}, kids: [], appendChild(c) { this.kids.push(c); } }; drawn.push(n); return n; };
-  const st = { tab: "detail", mode: "off" };
+  const st = { tab: "detail", mode: "off", unapplied: [] };
   sb.window.designLineTool = Object.assign({}, sb.window.designLineTool, { getMode: () => st.mode });
-  sb.window.designPocketUI = { detailActive: () => st.tab === "detail", note: m => notes.push(m == null ? "" : String(m)),
+  sb.window.designPocketUI = { detailActive: () => st.tab === "detail", note: m => notes.push(m == null ? "" : String(m)), unapplied: () => st.unapplied.slice(),
     applyFromDrag: spec => { applied.push(JSON.parse(JSON.stringify(spec))); const r = S.DP.apply(S.P(), spec); return { ok: r.ok }; } };
   vm.runInContext(EDIT_SRC, sb, { filename: "designPocketEdit.js" });
   const PE = sb.window.designPocketEdit;
@@ -130,6 +131,23 @@ function withEdit(S, opts) {
     ok(!PE._state().dragging && JSON.stringify(DP.get(P)) === keep, "4: 끄는 중 도구 전환 = 취소"); H.st.mode = "off";
     H.down("body", 0, 0); H.move(20, 0); PE.onContextChange(); ok(!PE._state().dragging && !PE._state().selected, "4: 탭 전환 = 취소·선택 해제");
     H.up(20, 0); ok(H.applied.length === n, "4: 취소 뒤 적용 없음");
+  }
+  // §8 입력칸 미적용 값 보호
+  {
+    const keep = JSON.stringify(DP.get(P)), n = H.applied.length; H.notes.length = 0;
+    H.st.unapplied = ["폭"];
+    const e = H.down("body", 0, 0);
+    ok(e.stopped && !PE._state().dragging, "8: 미적용 값 있음 → 끌기 시작 안 함(누름은 삼켜 배치·팬으로 안 감)");
+    ok(H.notes.length && /폭/.test(H.notes[H.notes.length - 1]) && /적용|되돌/.test(H.notes[H.notes.length - 1]), "8: «입력값을 먼저 적용하거나 되돌리세요» + 칸 이름");
+    H.move(30, 0); H.up(30, 0); ok(H.applied.length === n && JSON.stringify(DP.get(P)) === keep, "8: 이어진 이동·놓기 = 아무 일 없음");
+    H.st.unapplied = ["좌우", "높이"]; H.down("w", 0, 0); ok(!PE._state().dragging, "8: 손잡이도 같은 검사(좌우·빈칸 포함)");
+    H.st.unapplied = [];
+    H.down("body", 0, 0); H.move(-20, 0); H.st.unapplied = ["폭"]; H.up(-20, 0);
+    ok(H.applied.length === n && JSON.stringify(DP.get(P)) === keep, "8: 끄는 중 입력칸을 고치면 놓아도 적용 안 함(입력·적용본 보호)");
+    ok(/폭/.test(H.notes[H.notes.length - 1]), "8: 놓기 거부 안내");
+    H.st.unapplied = [];   // = «주머니 적용» 또는 «입력 되돌리기» 뒤
+    H.down("body", 0, 0); H.move(-20, 0); H.up(-20, 0);
+    ok(H.applied.length === n + 1 && JSON.stringify(DP.get(P)) !== keep, "8: 적용/되돌린 뒤 정상 끌기 = 적용 한 번");
   }
   // §6 좌우·확대·배치 offset
   {
