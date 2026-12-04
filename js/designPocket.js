@@ -27,13 +27,17 @@
 
   var KIND = "shirt-patch-pentagon";
   // 교재 도해 치수(P.100 ③) — 읽기 전용 상수
-  var BOOK = Object.freeze({ widthCm: 15, heightCm: 16, tipDepthCm: 3, source: t("note.design-pocket.source-1") });
+  // source 는 읽을 때마다 지금 언어(화면 표시 전용 · 저장·결과에 들어가지 않는다) — 새로 고침 없이 언어를 바꿔도 따라온다.
+  var BOOK = Object.freeze({ widthCm: 15, heightCm: 16, tipDepthCm: 3, get source() { return t("note.design-pocket.source-1"); } });
   // 앱 초깃값 — 폭·높이·밑각은 도해 값. 나머지 셋은 교재 수치가 아니다.
   var APP = Object.freeze({ side: "left", widthCm: BOOK.widthCm, heightCm: BOOK.heightCm, tipDepthCm: BOOK.tipDepthCm,
     cxFromCfCm: 11, topBelowBustCm: 2, mouthFoldCm: 3 });
   var APP_NOTE = t("note.design-pocket.app-note-1");
   var LIMITS = Object.freeze({ widthCm: [5, 30], heightCm: [5, 30], tipDepthCm: [0.5, 10], cxFromCfCm: [0, 40], topBelowBustCm: [-10, 40], mouthFoldCm: [0.5, 8] });
-  var LABEL = { widthCm: "폭", heightCm: "높이", tipDepthCm: t("note.design-pocket.tip-depth-cm-1"), cxFromCfCm: "앞중심에서 가운데까지", topBelowBustCm: "가슴선에서 입구까지", mouthFoldCm: "입구 접어박기" };
+  // 항목 이름(사유 문구의 {k}) — 읽을 때마다 지금 언어. 설정 키(widthCm 등)는 그대로.
+  var LABEL = Object.freeze({ get widthCm() { return t("note.design-pocket.label-width"); }, get heightCm() { return t("note.design-pocket.label-height"); },
+    get tipDepthCm() { return t("note.design-pocket.tip-depth-cm-1"); }, get cxFromCfCm() { return t("note.design-pocket.label-cx"); },
+    get topBelowBustCm() { return t("note.design-pocket.label-top"); }, get mouthFoldCm() { return t("note.design-pocket.label-fold"); } });
   var KEYS = "cxFromCfCm,heightCm,kind,mouthFoldCm,schema,side,tipDepthCm,topBelowBustCm,widthCm";
   var MIN_CLEAR_CM = 0.05;   // 주머니 변이 몸판 외곽에 이보다 가까우면 «걸림»
 
@@ -161,13 +165,26 @@
   }
 
   // 평가: 설정 + 최종 몸판 → 기하(조각 외곽·부착선·접는선) 또는 사유. 위치를 임의로 바꾸지 않는다.
-  function evaluate(rawSpec, src) {
-    var n = normalizeSpec(rawSpec); if (!n.ok) return { ok: false, reason: n.reason };
-    var s = n.spec, fr = frontFrame(src); if (!fr.ok) return { ok: false, reason: fr.reason };
+  // 배치(걸림 검사 없음 · 순수): 정규화된 설정 + 앞판 틀 → 앞판 좌표의 꼭짓점·부착선. evaluate 와 도면 편집 미리보기(designPocketEdit)가 같이 쓴다.
+  function placementOf(s, fr) {
     var cxC = fr.cfX + fr.sign * s.cxFromCfCm, x0 = r4(cxC - s.widthCm / 2), y0 = r4(fr.blY + s.topBelowBustCm);
     var local = localOutline(s);
     var verts = local.map(function (p) { return { x: r4(x0 + p.from.x), y: r4(y0 + p.from.y) }; });
     var attach = verts.map(function (v, i) { var w = verts[(i + 1) % verts.length]; return { kind: "line", from: pt(v), to: pt(w) }; });
+    return { x0: x0, y0: y0, local: local, verts: verts, attach: attach };
+  }
+  // 도면 편집 미리보기용: 걸려도 모양은 돌려준다(적용·저장 무관 · 표시 전용). 설정 형식·앞판 틀이 틀리면 사유.
+  function place(rawSpec, src) {
+    var n = normalizeSpec(rawSpec); if (!n.ok) return { ok: false, reason: n.reason };
+    var fr = frontFrame(src); if (!fr.ok) return { ok: false, reason: fr.reason };
+    var pl = placementOf(n.spec, fr);
+    return { ok: true, spec: n.spec, cfX: fr.cfX, blY: fr.blY, sign: fr.sign, origin: { x: pl.x0, y: pl.y0 }, verts: pl.verts, attach: pl.attach };
+  }
+
+  function evaluate(rawSpec, src) {
+    var n = normalizeSpec(rawSpec); if (!n.ok) return { ok: false, reason: n.reason };
+    var s = n.spec, fr = frontFrame(src); if (!fr.ok) return { ok: false, reason: fr.reason };
+    var pl = placementOf(s, fr), x0 = pl.x0, y0 = pl.y0, local = pl.local, verts = pl.verts, attach = pl.attach;
     if (!verts.every(function (v) { return isNum(v.x) && isNum(v.y); })) return { ok: false, reason: t("err.design-pocket.evaluate-1") };
     // 걸림 검사 ① 변 위 표본 모두 몸판 안 · 외곽에서 떨어져 있음 ② 변이 외곽과 교차하지 않음 ③ 외곽 꼭짓점(다트 끝 포함)이 주머니 안에 없음
     var bad = null;
@@ -187,7 +204,8 @@
       local: local, attach: attach, fold: { kind: "line", from: pt(local[0].from), to: pt(local[0].to) }, mouthFoldCm: s.mouthFoldCm,
       info: { widthCm: s.widthCm, heightCm: s.heightCm, tipDepthCm: s.tipDepthCm, sideLengthCm: r4(s.heightCm - s.tipDepthCm) } };
   }
-  function edgeKo(e) { return e === "mouth" ? "입구" : e === "pocket-side-r" || e === "pocket-side-l" ? "옆" : "아래 사선"; }
+  // 변 이름(걸림 사유의 {edge}) — 화면 표시 전용. 변 코드(mouth·pocket-side-*)는 그대로.
+  function edgeKo(e) { return t(e === "mouth" ? "note.design-pocket.edge-mouth" : e === "pocket-side-r" || e === "pocket-side-l" ? "note.design-pocket.edge-side" : "note.design-pocket.edge-bottom"); }
 
   // ── 세션 설정 ──
   function contextOf(proj) {
@@ -213,7 +231,7 @@
     proj = proj || project(); var raw = get(proj); if (!raw) return null;
     var ctx = contextOf(proj), key = JSON.stringify(raw) + "|" + (ctx.bodice ? ctx.bodice.hash : "-") + "|" + (ctx.sleeve ? ctx.sleeve.hash : "-") + "|" + i18n.lang();   // 사유 문구가 언어를 따른다(2c)
     if (memo.key === key) return memo.val;
-    var ev = evaluate(raw, ctx), val = ev.ok ? { ok: true, side: ev.side, attach: ev.attach, label: "주머니 달림선 · 착용자 " + (ev.side === "left" ? "왼쪽" : "오른쪽") } : { ok: false, reason: ev.reason };
+    var ev = evaluate(raw, ctx), val = ev.ok ? { ok: true, side: ev.side, attach: ev.attach, label: t(ev.side === "left" ? "note.design-pocket.preview-left" : "note.design-pocket.preview-right") } : { ok: false, reason: ev.reason };
     memo.key = key; memo.val = val; return val;
   }
 
@@ -224,6 +242,6 @@
   }
 
   Wn().designPocket = Object.freeze({ KIND: KIND, BOOK: BOOK, APP: APP, APP_NOTE: APP_NOTE, LIMITS: LIMITS, LABEL: LABEL,
-    defaultSpec: defaultSpec, normalizeSpec: normalizeSpec, localOutline: localOutline, evaluate: evaluate, cutModel: cutModel,
+    defaultSpec: defaultSpec, normalizeSpec: normalizeSpec, localOutline: localOutline, evaluate: evaluate, place: place, cutModel: cutModel,
     get: get, isApplied: isApplied, apply: apply, clear: clear, validateStored: validateStored, previewFor: previewFor, contextOf: contextOf });
 })();

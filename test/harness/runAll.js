@@ -232,6 +232,7 @@ const suites = [
   { file: "cutDartTrueCheck.js", golden: false },
   // 디자인 «디테일» 셔츠 앞 주머니(오각 패치, 2026-11-19): P.100 치수 · 완성선/시접(입구 접어박기) · 앞판 비재단 달림선(한쪽만) · DXF · 저장/열기 · 변경 추적 · 기존 프로젝트 회귀.
   { file: "designPocketCheck.js", golden: false },
+  { file: "designPocketEditCheck.js", golden: false },   // 도면에서 주머니 위치·폭·높이·밑점 끌기(2026-12-04) · 놓기 = 숫자 적용 경로 한 번
   // 디자인 앞여밈 단추 위치(2026-11-21): 균등 간격 · 개수 1·2 경계 · 시작=끝/역순/범위 밖 거부 · 저장본 검증.
   { file: "designButtonsCheck.js", golden: false },
   // 단추 지름 11.5mm · 단춧구멍 13mm(2026-11-23): 구멍 좌표 · 완료본/hash(구멍 적용 때만) · 오른앞판 한 조각 · 일반/AAMA DXF 실제 13mm · 쌍 아님 사유.
@@ -243,6 +244,7 @@ const suites = [
   { file: "i18nErrCheck.js",        golden: false },   // 다국어 2b 뒷부분 ③(2b-4a): i18n.ko · 저장되는 사유 글자가 언어와 무관
   { file: "i18nPresetCheck.js",     golden: false },   // 다국어 3-3b: 프리셋 글자가 파일 읽을 때 굳지 않음
   { file: "i18nSavedBytesCheck.js", golden: false },   // 저장 JSON·지문·완료 hash 가 언어와 무관(en 표지 · 기준 372b994)
+  { file: "i18nSeamPocketCheck.js",  golden: false },   // 리뷰 A(2026-12-04): 옆선·주머니·패턴선 선택 팝업 영·일 표시 · ko→en→ja→ko · 저장값 불변
   // UI 파일럿 1(2026-12-03): 시작 안내 스테퍼 — 단계·표시 모드·시작 버튼 표 · 기존 버튼 click() 만 · 관찰 노드 무기록 · 저장 키 하나
   { file: "onboardingStepperCheck.js", golden: false },
   { file: "checkBadgeCheck.js", golden: false },

@@ -1,6 +1,6 @@
 // ══════════════════════════════════════════════
 // js/onboardingStepper.js — 시작 안내 스테퍼(UI 파일럿 1 · 2026-12-03). 표시 전용.
-//   «치수 입력 → 원형 생성 → 디자인 → 출력» 4칸 중 지금 어디인지와 «다음에 누를 것 하나»를 보여 준다.
+//   «치수 입력 → 원형 생성 → 디자인 → 재단» 4칸 중 지금 어디인지와 «다음에 누를 것 하나»를 보여 준다.
 //   - 단계 판정은 순수 함수(stepOf · modeOf · ctaOf · chipOf · closeTo · reachTo) — DOM·전역을 읽지 않는다.
 //   - 상태는 이미 있는 권위만 읽는다: isMeasureDirty · blockWorkflow.hasCompleted · designWorkflow.hasProject ·
 //     cutPrep.peek(proj).state === "ready"(재단 탭 활성과 같은 단일 관문). uiState·프로젝트·완료본·저장 파일에
@@ -18,7 +18,7 @@
   var STORED = ["seen", "hidden"];
 
   // ── 순수 함수 ─────────────────────────────────
-  // s = { dirty, touched, blockDone, hasProject, designDone } → 1 치수 입력 · 2 원형 생성 · 3 디자인 · 4 출력
+  // s = { dirty, touched, blockDone, hasProject, designDone } → 1 치수 입력 · 2 원형 생성 · 3 디자인 · 4 재단
   function stepOf(s) {
     s = s || {};
     if (s.blockDone && s.hasProject && s.designDone) return 4;

@@ -327,9 +327,9 @@ function _appendButtons(root, fb, L, scale){
 function _appendPocketMark(root, pv, L, scale){
   if(!pv || !Array.isArray(pv.attach) || !pv.attach.length) return;
   const off=(L && L.front) ? L.front : {dx:0,dy:0};
-  const g=E("g",{ transform:"translate("+(off.dx*scale)+","+(off.dy*scale)+")", "data-design-pocket":"front", "data-pocket-side":pv.side });
+  const g=E("g",{ transform:"translate("+(off.dx*scale)+","+(off.dy*scale)+")", "data-design-pocket":"front", "data-pocket-side":pv.side, "data-pocket-draft": pv.invalid===undefined ? "0" : (pv.invalid ? "invalid" : "valid") });
   const od=_openPathD(pv.attach);
-  if(od) g.appendChild(E("path",{ d:od+" Z", class:"design-pocket-attach", fill:"none" }));
+  if(od) g.appendChild(E("path",Object.assign({ d:od+" Z", class:"design-pocket-attach"+(pv.invalid ? " is-invalid" : ""), fill:"none" }, pv.invalid ? { style:"stroke:#cc3333;stroke-dasharray:4 3" } : {})));   // 끄는 중 걸림 = 빨강(인라인 · style.css 기준선 고정)
   let sx=0, sy=0; pv.attach.forEach(s=>{ sx+=s.from.x; sy+=s.from.y; });
   const [cx,cy]=c2p(sx/pv.attach.length, sy/pv.attach.length);
   g.appendChild(E("text",{ x:cx, y:cy, class:"design-pocket-text", "text-anchor":"middle", "data-pocket-text":"label" }, pv.label));
@@ -949,7 +949,8 @@ function render(){
     }
     // 디테일 «앞 주머니» 부착 위치(적용돼 있고 최종 몸판 위에서 유효할 때만 · 표시 전용): 앞판 위 점선 오각형 + 이름. 형상·hash 무관.
     if (dp.working.pocket && window.designPocket && window.designPocket.previewFor) {
-      const _pv = window.designPocket.previewFor(dp);
+      // 도면에서 끄는 중이면 그 미리보기 사본(designPocketEdit · 걸리면 invalid 표시) — 적용값은 놓을 때만 바뀐다.
+      const _pv = (window.designPocketEdit && window.designPocketEdit.draftPreview(dp)) || window.designPocket.previewFor(dp);
       if (_pv && _pv.ok) {
         const kRoot = E("g"); kRoot.setAttribute("data-design-root", "pocket");
         _appendPocketMark(kRoot, _pv, L, scale);
@@ -990,6 +991,8 @@ function render(){
     const hitRoot = E("g"); hitRoot.setAttribute("data-design-root", "hit");
     _appendDesignHitLayer(hitRoot, dp, SUBS.map(([pc]) => pc), L, scale);
     svg.appendChild(hitRoot);
+    // 디테일 «앞 주머니» 도면 편집층(hit layer 위 · 디테일 탭 + 선 도구 off 일 때만 · js/designPocketEdit.js)
+    if (window.designPocketEdit) window.designPocketEdit.appendLayer(svg, dp, L, scale);
 
     const sb = document.getElementById("sb");
     if (sb) sb.textContent = t("note.render.design-source", { id: dp.sourceBlock.id, v: dp.sourceBlock.version });

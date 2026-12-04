@@ -1154,6 +1154,7 @@
     const tabs = document.getElementById("designSubtabs"); if (!tabs) return;
     tabs.querySelectorAll(".subtab").forEach(b => b.setAttribute("aria-selected", b.getAttribute("data-subtab-btn") === tab ? "true" : "false"));
     document.querySelectorAll('[data-panel="design-body"] [data-subtab]').forEach(p => { p.hidden = p.getAttribute("data-subtab") !== tab; });
+    if (window.designPocketEdit) window.designPocketEdit.onContextChange();   // 탭을 옮기면 주머니 끌기 취소·손잡이 숨김(디테일 탭으로 오면 편집층이 다시 그려진다)
     // (2026-11-10 김님 «소매 완료 후 카라로 넘어가도 소매가 미완료처럼 보임») 다른 탭 조각의 선을 선택한 채로 탭을 옮기면
     //   그 선의 청록 선택 덧그림·앵커·빠른 막대가 남아 «아직 편집 중»처럼 보인다 → 선택만 해제(선·역할·형상·완료본 무변경).
     const T = window.designLineTool, TAB_OF = { front: "body", back: "body", sleeve: "sleeve", collar: "collar" };
@@ -3994,7 +3995,7 @@
     const sel = document.getElementById("selPocketSide"); raw.side = sel ? sel.value : "left";
     POCKET_INPUTS.forEach(([id, key]) => {
       const el = document.getElementById(id), s = el ? String(el.value).trim() : "", v = Number(s);
-      if (s === "" || !isFinite(v)) { raw[key] = NaN; if (!bad) bad = t("err.ui.read-pocket-inputs-1", { key: DP.LABEL[key] }); } else raw[key] = v;
+      if (s === "" || !isFinite(v)) { raw[key] = NaN; if (!bad) bad = i18n.msg("err.ui.read-pocket-inputs-1", { key: i18n.lazy(() => DP.LABEL[key]) }); } else raw[key] = v;
     });
     return { raw, bad };
   }
@@ -4028,7 +4029,9 @@
     const { raw, bad } = readPocketInputs();
     if (bad) { setPocketNote(i18n.msg("note.ui.set-pocket-note-3", { reason: bad })); return; }
     const had = DP.get(project), r = DP.apply(project, raw);
-    if (!r.ok) { setPocketNote(had ? i18n.msg("note.ui.set-pocket-note-4", { reason: r.reason }) : i18n.msg("note.ui.set-pocket-note-3", { reason: r.reason })); return; }
+    // 걸림 사유는 언어를 바꾸면 같은 입력·같은 몸판으로 다시 평가해 지금 언어로 보인다(읽기 전용 · 적용·저장 무관).
+    const why = i18n.lazy(() => { const e = DP.evaluate(raw, DP.contextOf(project)); return e && !e.ok && e.reason ? e.reason : r.reason; });
+    if (!r.ok) { setPocketNote(had ? i18n.msg("note.ui.set-pocket-note-4", { reason: why }) : i18n.msg("note.ui.set-pocket-note-3", { reason: why })); return; }
     setPocketNote(i18n.msg("note.ui.set-pocket-note-1"));
     updateDesignResultUI(project);
     if (typeof render === "function") render();
@@ -4043,8 +4046,23 @@
   function onPocketBookValues() {
     const DP = window.designPocket; if (!DP) return;
     [["inpPocketW", DP.BOOK.widthCm], ["inpPocketH", DP.BOOK.heightCm], ["inpPocketTip", DP.BOOK.tipDepthCm]].forEach(([id, v]) => { const el = document.getElementById(id); if (el) el.value = String(v); });
-    setPocketNote(i18n.msg("note.ui.set-pocket-note-5", { source: DP.BOOK.source }));
+    setPocketNote(i18n.msg("note.ui.set-pocket-note-5", { source: i18n.lazy(() => DP.BOOK.source) }));   // 출처도 언어 전환 때 다시 그린다
   }
+  // 도면 드래그(js/designPocketEdit.js)가 놓을 때 쓰는 통로: 입력칸을 끈 값으로 맞춘 뒤 **숫자 적용과 같은 onApplyPocket 한 번**.
+  //   실패하면(드래그 중 검사와 어긋난 경우) 입력칸을 마지막 적용값으로 되돌린다 — 두 번째 적용 경로를 만들지 않는다.
+  window.designPocketUI = Object.freeze({
+    applyFromDrag(spec) {
+      const project = designProjectNow(), DP = window.designPocket; if (!project || !DP || !spec) return { ok: false };
+      fillPocketInputs(spec); onApplyPocket();
+      const cur = DP.get(project), ok = !!cur && JSON.stringify(cur) === JSON.stringify(DP.normalizeSpec(spec).spec || null);
+      if (!ok && cur) fillPocketInputs(cur);
+      return { ok };
+    },
+    note(msg) { setPocketNote(msg); },
+    detailActive() { return currentDesignSubtab() === "detail"; }
+  });
+  // 언어를 바꾸면 주머니 상태·Design 완료 안내(걸림 사유 포함)를 지금 언어로 다시 쓴다(값·판정 무변경).
+  i18n.onChange(() => { const p = designProjectNow(); if (p) updateDesignResultUI(p); });
   function updateDesignResultUI(project) {
     updatePocketPanel(project);
     const checkNote = document.getElementById("designResultCheckNote");
@@ -4603,7 +4621,7 @@
     if (busyTool()) out.push("원형 다트 이동·곡선 편집을 마치세요");
     const DLT = window.designLineTool;
     if (DLT && DLT.getDraft && DLT.getDraft()) out.push("그리는 중인 선이 있습니다 · «그리기 완료» 또는 «그리기 취소»");
-    if (DLT && DLT.getSeamFitPreview && DLT.getSeamFitPreview()) out.push("옆선 길이 맞춤 미리보기를 적용하거나 취소하세요");
+    if (DLT && DLT.getSeamFitPreview && DLT.getSeamFitPreview()) out.push(t("note.ui.unfinished-seam-fit"));
     if (pendingPresetSet()) out.push("선택한 라인이 아직 몸판 «적용» 전입니다");
     const dw = window.designWorkflow, p = dw && dw.current();
     const un = bodyInputsUnappliedList(p);

@@ -50,8 +50,10 @@
   // 편집 판(editPiece)의 목표 길이: 기준판 길이 refLen 고정.
   function targetFor(editPiece, refLen, intent) { var D = targetDiff(intent); return editPiece === "back" ? refLen + D : refLen - D; }
   function intentText(intent) {
-    if (!intent) return "같은 길이(뒤 − 앞 = 0)";
-    return (intent.mode === "back-ease" ? "뒤판 여유 " : "앞판 여유 ") + intent.easeCm.toFixed(2) + "cm(뒤 − 앞 = " + (targetDiff(intent) > 0 ? "+" : "−") + intent.easeCm.toFixed(2) + ")";
+    // 화면 표시 전용(저장·판정 무관) — 부르는 순간의 언어. 부호·숫자 형식은 언어와 무관하게 같다.
+    if (!intent) return t("note.side-seam-magnet.intent-equal");
+    return t(intent.mode === "back-ease" ? "note.side-seam-magnet.intent-back" : "note.side-seam-magnet.intent-front",
+      { ease: intent.easeCm.toFixed(2), sign: targetDiff(intent) > 0 ? "+" : "−" });
   }
 
   function grad(f, q) {

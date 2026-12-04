@@ -247,7 +247,7 @@ const ONB = {
   "onb.step1": ["치수 입력", "Enter measurements", "寸法入力"],
   "onb.step2": ["원형 생성", "Create block", "原型作成"],
   "onb.step3": ["디자인", "Design", "デザイン"],
-  "onb.step4": ["출력", "Output", "出力"],
+  "onb.step4": ["재단", "Cutting", "裁断"],
   "onb.step.done": ["끝남", "done", "完了"],
   "onb.step.current": ["지금 단계", "current step", "現在の手順"],
   "onb.step.locked": ["앞 단계를 먼저 끝내 주세요", "Finish the earlier steps first", "先に前の手順を終えてください"],

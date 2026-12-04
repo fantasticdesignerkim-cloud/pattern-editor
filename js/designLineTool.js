@@ -31,9 +31,11 @@
   const GRID_CM = 0.5;        // snap: 격자 0.5cm(최저 우선순위)
   const EPS = 1e-9;
   const PIECE_GEOM_KEYS = { front: ["front", "shared"], back: ["back"], sleeve: ["sleeve"] };
-  const SNAP_LABEL = { anchor: "기존 anchor", endpoint: "형상 끝점", outline: "외곽선", grid: "격자 0.5cm", seam: "옆선 목표 길이" };
+  // 흡착 이름 — 읽을 때마다 지금 언어(화면 표시 전용 · 흡착 코드 anchor/endpoint/… 는 그대로).
+  const SNAP_LABEL = Object.freeze({ get anchor() { return globalThis.t("note.design-line-tool.snap-anchor"); }, get endpoint() { return globalThis.t("note.design-line-tool.snap-endpoint"); },
+    get outline() { return globalThis.t("note.design-line-tool.snap-outline"); }, get grid() { return globalThis.t("note.design-line-tool.snap-grid"); }, get seam() { return globalThis.t("note.design-line-tool.snap-seam"); } });
   const BODICE_COMPOSE_OPTS = Object.freeze({ inheritSideSeam: true });   // 몸판 앞·뒤 합성(designOutline) 전용 — 옆선 의미 승계
-  const ROLE_LABEL = { cut: "절개선", boundary: "외곽 대체선", guide: t("note.design-line-quick-bar.guide-1") };
+  const ROLE_LABEL = Object.freeze({ get cut() { return globalThis.t("note.design-line-tool.role-cut"); }, get boundary() { return globalThis.t("note.design-line-tool.role-boundary"); }, get guide() { return globalThis.t("note.design-line-quick-bar.guide-1"); } });
 
   let mode = "off";
   let draft = null, drawDrag = null, lastDown = null;   // draw 상태(lastDown = 직전 pointerdown 시각·위치)
@@ -800,7 +802,7 @@
   //   ③ 기존 선 따라 = 기준점과 커서가 같은 기존 열린 선(패턴선 하나 / 이름이 같은 외곽 구간 하나) 위에 있을 때만 그 사이 호 길이.
   //      다른 구간·닫힌 선·여러 선이 겹친 점은 임의로 짧은 쪽을 고르지 않고 사유만 보인다.
   const EDGE_KO = { "side-seam": "옆선", armhole: "진동", hem: "밑단", waist: "허리", center: "중심선", neckline: "네크라인", shoulder: "어깨", "yoke-seam": "요크 이음선", "princess-seam": "프린세스 이음선" };
-  const ROLE_KO = { cut: "절개선", boundary: "외곽 대체선", guide: t("note.design-line-quick-bar.guide-1") };
+  const ROLE_KO = ROLE_LABEL;   // 같은 이름표(읽을 때마다 지금 언어)
   const MEASURE_ON_TOL = 2e-3;   // cm — snap 은 adaptive flatten(FLAT_TOL 1e-4) 위로 놓이므로 실제 곡선과의 거리는 이보다 훨씬 작다
   function arcLenOf(seg) {
     const BC = window.bodiceCheckpoint;
@@ -1508,15 +1510,16 @@
   function fmtS(v) { const a = Math.round(v * 100) / 100; return (a > 0 ? "+" : a < 0 ? "−" : "±") + Math.abs(a).toFixed(2); }
   // 드래그 중 실측 문구(2026-11-08): 목표·남은 차·자석 문구 없이 이 판 옆선 봉제 길이만(권위 계측과 같은 길이 함수). 아직 외곽 반영 전인 선이면 «반영하면» 값임을 밝힌다.
   function seamLiveText(L) {
-    const me = L.piece === "front" ? "앞" : "뒤";
-    return me + " 옆선 " + fmt2(L.len) + "cm" + (L.composed === false ? "(이 선을 몸판 외곽에 반영하면)" : "") + (L.snapped ? " · 자석 붙음" : "");
+    const T_ = globalThis.t;
+    return T_("note.design-line-tool.seam-live", { piece: T_(L.piece === "front" ? "note.design-line-tool.side-front" : "note.design-line-tool.side-back"), len: fmt2(L.len),
+      pending: L.composed === false ? T_("note.design-line-tool.seam-live-pending") : "", snapped: L.snapped ? T_("note.design-line-tool.seam-live-snapped") : "" });
   }
   // 막대(선택 선) 표시: 권위 계측(완료가 보는 유효 외곽) + 의도 + 자석 상태. render 마다 재합성하지 않도록 출처 키 캐시.
   function getSeamState() {
     const p = project(); if (!p || mode !== "select" || !selectedId) return null;
     if (seamLive && editDrag) return { show: true, live: true, text: seamLiveText(seamLive), magnet: { on: seamMagnetOn, basis: seamBasis } };
     const line = findLine(selectedId); if (!line || line.role !== "boundary" || (line.piece !== "front" && line.piece !== "back")) return null;
-    const key = J_(p.working.patternLines) + "|" + J_(p.working.sideSeamIntent || null) + "|" + seamMagnetOn + seamBasis + "|" + line.id + "|" + J_(p.working.designOutline ? Object.keys(p.working.designOutline).map(k => p.working.designOutline[k].lineIds) : null);
+    const key = (window.i18n && window.i18n.lang ? window.i18n.lang() : "ko") + "|" + J_(p.working.patternLines) + "|" + J_(p.working.sideSeamIntent || null) + "|" + seamMagnetOn + seamBasis + "|" + line.id + "|" + J_(p.working.designOutline ? Object.keys(p.working.designOutline).map(k => p.working.designOutline[k].lineIds) : null);
     if (seamStateCache && seamStateCache.key === key && seamStateCache.geom === p.working.geometry) return seamStateCache.val;
     const info = seamInfoFor(p, line);
     // 2026-11-09: 몸판 외곽에 반영된 선이면 옆선이 아니어도(예: 둥근 밑단 = hem) 같은 행(옆선 숫자·몸판 완료 막힘 사유·완료 버튼)을 보인다 — 좁은 화면에서 오른쪽 안내가 안 보여도 마무리 방법이 팝업에 있게.
@@ -1527,9 +1530,12 @@
       const c = BC.check(p).sideSeam;   // 권위(완료 게이트와 같은 판정)
       const sI = BC.sideSeamIntent ? BC.sideSeamIntent(p) : null, sIntent = info.intent || (sI && sI.ok ? sI.intent : null);
       // 2026-11-08: 숫자 그대로(앞·뒤·차) — 목표·자석 문구 없음. 옛 프로젝트에 저장된 여유 의도가 있으면 그 사실만 밝힌다(판정에 쓰임).
-      let text = c.status === "unmeasured" ? "옆선 측정 불가(완료 불가)" :
-        "옆선 앞 " + fmt2(c.front) + " · 뒤 " + fmt2(c.back) + " · 뒤−앞 " + fmtS(c.back - c.front) + "cm" + (sIntent ? " · 저장된 여유 의도 " + M.intentText(sIntent) : "");
-      if (info.T != null && info.composed === false) text += " · 몸판 외곽 반영 전(완료 판정은 아직 원래 옆선) — 이 선을 반영하면 " + (info.piece === "front" ? "앞 " : "뒤 ") + fmt2(info.len);
+      //   글자는 화면 표시 전용(지금 언어 · 캐시 키에 언어 포함). 숫자·부호(+/−/±)는 언어와 무관.
+      const T_ = globalThis.t;
+      let text = c.status === "unmeasured" ? T_("note.design-line-tool.seam-row-unmeasured") :
+        T_("note.design-line-tool.seam-row", { front: fmt2(c.front), back: fmt2(c.back), diff: fmtS(c.back - c.front),
+          intent: sIntent ? T_("note.design-line-tool.seam-row-intent", { intent: M.intentText(sIntent) }) : "" });
+      if (info.T != null && info.composed === false) text += T_("note.design-line-tool.seam-row-pending", { piece: T_(info.piece === "front" ? "note.design-line-tool.side-front" : "note.design-line-tool.side-back"), len: fmt2(info.len) });
       val = { show: true, live: false, text: text, magnet: { on: seamMagnetOn, basis: seamBasis, active: !!info.ok, reason: info.ok ? null : info.reason } };
     }
     seamStateCache = { key: key, geom: p.working.geometry, val: val };
@@ -1613,7 +1619,7 @@
   function seamFitKey(p, line) { return J_(line.segments) + "|" + J_(p.working.sideSeamIntent || null) + "|" + seamBasis + "|" + line.id + "|" + J_(p.working.designOutline ? Object.keys(p.working.designOutline).map(k => p.working.designOutline[k].lineIds) : null); }
   function seamFitPlan(p, line) {
     const info = seamInfoFor(p, line); if (!info.touches) return null;
-    const me = line.piece === "front" ? "앞판" : "뒤판", ot = line.piece === "front" ? "뒤판" : "앞판";
+    const me = globalThis.t(line.piece === "front" ? "cut.term.front" : "cut.term.back"), ot = globalThis.t(line.piece === "front" ? "cut.term.back" : "cut.term.front");   // 사유 문구의 판 이름(표시 전용)
     const dofCount = (line.segments.length - 1) + line.segments.filter(sg => sg.kind === "cubic").length * 2;
     const no = (reason, next, extra) => Object.assign({ ok: false, reason: reason, next: next || "", dof: dofCount }, extra || {});
     if (info.T == null) return no(info.reason || t("err.design-line-tool.seam-fit-plan-1"), t("err.design-line-tool.seam-fit-plan-2"));
@@ -1645,11 +1651,11 @@
     const a = anchorsFromSegments(line.segments);
     for (let k = 1; k < a.length - 1; k++) {
       const oa = a[k], orig = line.segments;
-      tryDof("중간 점 " + k, oa, Q => { const tmp = { segments: JSON.parse(JSON.stringify(orig)) }; moveAnchor(tmp, k, Q.x - oa.x, Q.y - oa.y); return tmp.segments; }, a[k - 1], a[k + 1]);
+      tryDof(globalThis.t("note.design-line-tool.dof-anchor", { k: k }), oa, Q => { const tmp = { segments: JSON.parse(JSON.stringify(orig)) }; moveAnchor(tmp, k, Q.x - oa.x, Q.y - oa.y); return tmp.segments; }, a[k - 1], a[k + 1]);
     }
     line.segments.forEach((sg, si) => {
       if (sg.kind !== "cubic") return;
-      ["c1", "c2"].forEach(which => tryDof("곡선 핸들", sg[which], Q => line.segments.map((s, ix) => { if (ix !== si) return s; const o = cloneSeg(s); o[which] = { x: Q.x, y: Q.y }; return o; }), sg.from, sg.to));
+      ["c1", "c2"].forEach(which => tryDof(globalThis.t("note.design-line-tool.dof-handle"), sg[which], Q => line.segments.map((s, ix) => { if (ix !== si) return s; const o = cloneSeg(s); o[which] = { x: Q.x, y: Q.y }; return o; }), sg.from, sg.to));
     });
     if (!cands.length) return no(t("err.design-line-tool.seam-fit-plan-12"), t("err.design-line-tool.seam-fit-plan-13"), base);
     cands.sort((x, y) => (x.move - y.move) || (x.to.x - y.to.x) || (x.to.y - y.to.y));   // 가장 조금 움직이는 후보 먼저 · 동률은 결정적 순서
@@ -1695,12 +1701,12 @@
     plan.cands.forEach(cd => { const g = seamFitGate(p, line, cd.segments); if (g.ok) usable.push(cd); else dropped.push(g.why); });
     if (!usable.length) {
       seamFit = null;
-      seamFitNote = { key: seamFitKey(p, line), text: "후보 " + plan.count + "개 모두 반영하면 완료 검사가 새로 막힘(" + Array.from(new Set(dropped)).join(" · ") + ") — 내놓지 않음 · 선 끝점이 외곽 모서리에 정확히 붙었는지 확인하거나 점을 직접 조정하세요" };
+      seamFitNote = { key: seamFitKey(p, line), text: globalThis.t("err.design-line-tool.seam-fit-all-blocked", { count: plan.count, list: Array.from(new Set(dropped)).join(" · ") }) };
       rerender(); return false;
     }
     const cur = next ? getSeamFitPreview() : null, idx = cur ? (cur.index + 1) % usable.length : 0, b = usable[idx];
     seamFit = { key: seamFitKey(p, line), geom: p.working.geometry, lineId: line.id, piece: line.piece, segments: b.segments, from: b.from, to: b.to, label: b.label, move: b.move, before: plan.len, T: plan.T, index: idx, count: usable.length,
-      dropped: dropped.length ? dropped.length + "개 후보 제외(" + Array.from(new Set(dropped)).join(" · ") + ")" : null };
+      dropped: dropped.length ? globalThis.t("note.design-line-tool.seam-fit-dropped", { count: dropped.length, list: Array.from(new Set(dropped)).join(" · ") }) : null };
     rerender(); return true;
   }
   function cancelSeamFit() { const had = !!seamFit; seamFit = null; if (had) rerender(); return had; }
@@ -1718,11 +1724,11 @@
     };
     line.segments = JSON.parse(JSON.stringify(pv.segments));
     const r = recomposeDesignOutline();
-    if (!r.ok) return restore("외곽 합성 불가: " + r.reason);
+    if (!r.ok) return restore(globalThis.t("err.design-line-tool.apply-seam-fit-2", { reason: r.reason }));
     const c1 = window.bodiceCheckpoint.check(p), ss = c1.sideSeam;
-    if (ss.status === "mismatch" || ss.status === "unmeasured") return restore("반영해도 옆선 판정이 맞지 않음(" + ss.status + ")");
+    if (ss.status === "mismatch" || ss.status === "unmeasured") return restore(globalThis.t("err.design-line-tool.apply-seam-fit-3", { status: ss.status }));
     const added = (c1.fails || []).filter(f => (pv.failsBefore || []).indexOf(f) < 0 && f !== "side-seam-mismatch" && f !== "side-seam-unmeasured");
-    if (added.length) return restore("반영하면 완료 검사가 새로 막힘(" + added.map(f => window.bodiceFailText ? window.bodiceFailText(f) : f).join(" · ") + ")");
+    if (added.length) return restore(globalThis.t("err.design-line-tool.apply-seam-fit-4", { list: added.map(f => window.bodiceFailText ? window.bodiceFailText(f) : f).join(" · ") }));
     seamFit = null; seamStateCache = null;
     setBoundaryNote(i18n.msg("note.design-line-tool.set-boundary-note-5"));
     if (window.refreshFrontPlacket) window.refreshFrontPlacket();
@@ -1926,7 +1932,7 @@
         if (mg && mg.snapped) snapHint = { piece: line.piece, point: { x: tip.x, y: tip.y }, type: "seam" };
       }
       seg[editDrag.which] = tip;                                              // 선택한 c1/c2만(반대쪽 강제 대칭 없음)
-      setNote(seamLive ? seamLiveText(seamLive) : (shiftKey ? "핸들 45° 각도 고정 (Shift)" : "핸들 이동 · Shift = 45° 고정"));
+      setNote(seamLive ? seamLiveText(seamLive) : (shiftKey ? i18n.msg("note.design-line-tool.handle-shift-lock") : i18n.msg("note.design-line-tool.handle-move")));
     } else {                                                                  // anchor: 총 delta + snap
       const oa = editDrag.origAnchor;
       const nx = oa.x + (geo.x - editDrag.startGeo.x), ny = oa.y + (geo.y - editDrag.startGeo.y);
@@ -1953,7 +1959,7 @@
           } else setSeamLive(seamCtx, seamCtx.K + _forcedLen(seamCtx, build(t)), null);
           if (seamLive) seamLive.at = { x: t.x, y: t.y };
         }
-        setNote(seamLive ? seamLiveText(seamLive) : snapHint ? ("흡착 → " + (SNAP_LABEL[snapHint.type] || snapHint.type)) : "anchor 이동 · Esc 해제");
+        setNote(seamLive ? seamLiveText(seamLive) : snapHint ? i18n.msg("note.design-line-tool.snap-to", { label: SNAP_LABEL[snapHint.type] || snapHint.type }) : i18n.msg("note.design-line-tool.anchor-move"));
       }
       line.segments = JSON.parse(JSON.stringify(editDrag.orig));
       moveAnchor(line, editDrag.k, t.x - oa.x, t.y - oa.y);

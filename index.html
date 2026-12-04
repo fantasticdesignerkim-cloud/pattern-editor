@@ -19,7 +19,7 @@
     <span class="app-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M5 19c3-1 4.5-13 8-13 2.6 0 3.4 4.6 6 5"/></svg></span>
     <span class="brand">DOROBO</span>
     <!-- 앱 버전 단일 원천: 배포할 때 이 번호만 올린다 (docs/STATUS.md § 앱 버전 표시) -->
-    <span class="brand-ver" id="appVersion" title="지금 이 화면에 불러온 앱 버전입니다. 다른 컴퓨터에서 이 번호가 같으면 같은 판입니다." aria-label="앱 버전 2026.12.04.2" data-i18n-attr="title:header.main.app-version.title">v2026.12.04.2</span>
+    <span class="brand-ver" id="appVersion" title="지금 이 화면에 불러온 앱 버전입니다. 다른 컴퓨터에서 이 번호가 같으면 같은 판입니다." aria-label="앱 버전 2026.12.05.1" data-i18n-attr="title:header.main.app-version.title">v2026.12.05.1</span>
     <span class="brand-sub" data-i18n="header.main.span-1">문화식 원형</span>
   </div>
 
@@ -169,7 +169,7 @@
           <li><button type="button" class="onb-step" id="onbStep1"><span class="onb-num" aria-hidden="true">1</span><span class="onb-name" data-i18n="onb.step1">치수 입력</span></button></li>
           <li><button type="button" class="onb-step" id="onbStep2"><span class="onb-num" aria-hidden="true">2</span><span class="onb-name" data-i18n="onb.step2">원형 생성</span></button></li>
           <li><button type="button" class="onb-step" id="onbStep3"><span class="onb-num" aria-hidden="true">3</span><span class="onb-name" data-i18n="onb.step3">디자인</span></button></li>
-          <li><button type="button" class="onb-step" id="onbStep4"><span class="onb-num" aria-hidden="true">4</span><span class="onb-name" data-i18n="onb.step4">출력</span></button></li>
+          <li><button type="button" class="onb-step" id="onbStep4"><span class="onb-num" aria-hidden="true">4</span><span class="onb-name" data-i18n="onb.step4">재단</span></button></li>
         </ol>
         <button type="button" class="onb-close" id="onbClose"><span aria-hidden="true">×</span></button>
         <p class="onb-hint" id="onbHint" hidden></p>
@@ -683,6 +683,7 @@
             <button class="btn" id="btnClearPocket" disabled data-i18n="inspector.insp.btn-clear-pocket">주머니 해제</button>
             <button class="btn" id="btnPocketBook" data-i18n="inspector.insp.btn-pocket-book">교재 도해 값(15·16·3)</button>
           </div>
+          <div class="row note" id="pocketDragHint" data-i18n="inspector.insp.pocket-drag-hint">도면에서 주머니를 눌러 끌면 위치(앞중심·가슴선 기준), 손잡이로 폭(옆)·높이(왼 아래)·밑점 깊이(밑점)를 바꿉니다. 놓으면 «주머니 적용»과 같이 한 번 반영 · Esc 취소</div>
           <div class="row note" id="pocketNote" aria-live="polite"></div>
           <div class="row note" id="pocketStatusNote" aria-live="polite" data-i18n="inspector.insp.pocket-status-note">주머니 없음</div>
         </div><!-- /subtab detail -->
@@ -789,14 +790,14 @@
 
 <!-- JS 파일 순서 중요: 의존성 순서대로 로드 -->
 <!-- 다국어 틀(1단계): 한국어 사전은 늘 · en/ja 는 i18n.js 가 고른 언어만 끼워 넣는다 -->
-<script src="js/locales/ko.js?v=2026120402"></script>
-<script src="js/i18n.js?v=2026120402"></script>
+<script src="js/locales/ko.js?v=2026120405"></script>
+<script src="js/i18n.js?v=2026120405"></script>
 <script src="js/state.js?v=2026070731"></script>
 <script src="js/layer.js?v=2026070731"></script>
 <script src="js/draft.js?v=2026091910"></script>
 <script src="js/handles.js?v=2026120101"></script>
 <script src="js/draftI18n.js?v=2026120205"></script>
-<script src="js/render.js?v=2026120206"></script>
+<script src="js/render.js?v=2026120405"></script>
 <script src="js/sleeve.js?v=2026080911"></script>
 <script src="js/storage.js?v=2026120102"></script>
 <script>const DEBUG_DART_MOVE = false;</script>
@@ -828,10 +829,10 @@
 <script src="js/canvasPan.js?v=2026111802"></script>
 <script src="js/designLayout.js?v=2026120102"></script>
 <!-- 디자인 패턴선 도구(1차: 직선). window.designLineTool. 소유권 기록 + offset 역변환 저장. -->
-<script src="js/designLineTool.js?v=2026120401"></script>
+<script src="js/designLineTool.js?v=2026120403"></script>
 <script src="js/sleeveSplit.js?v=2026120102"></script>
 <script src="js/sleeveOutlineEdit.js?v=2026113004"></script>
-<script src="js/designLineQuickBar.js?v=2026120206"></script>
+<script src="js/designLineQuickBar.js?v=2026120403"></script>
 <!-- 디자인 «완료» 표시(UI 전용 · js/designDoneMarks.js): 유효 완료본 = 소매·커프스·카라 외곽 녹색 + «소매/카라 완료» 글자. -->
 <script src="js/designDoneMarks.js?v=2026120101"></script>
 <!-- 처리 방법 157 맞댄다(순수): window.designJoin. designLineTool 다음. -->
@@ -846,7 +847,7 @@
 <script src="js/bodicePresets.js?v=2026120201"></script>
 <script src="js/designFlare.js?v=2026100404"></script>
 <!-- 몸판 모양 완료 체크포인트: window.bodiceCheckpoint. 검사 + working.bodiceResult 세션 스냅샷. -->
-<script src="js/sideSeamMagnet.js?v=2026120401"></script>
+<script src="js/sideSeamMagnet.js?v=2026120403"></script>
 <script src="js/bodiceCheckpoint.js?v=2026110601"></script>
 <!-- 소매산 봉제선 순수 측정(읽기 전용): window.sleeveMeasure. sleeve.js·형상·시접 무변경. -->
 <script src="js/sleeveMeasure.js?v=2026082011"></script>
@@ -924,7 +925,8 @@
 <!-- 카라 제도 보조수치 표시 모델(순수·표시 전용): window.collarAnnotation. 형상·hash 무관. -->
 <script src="js/collarAnnotation.js?v=2026120206"></script>
 <!-- 디테일 «앞 주머니»(오각 패치): window.designPocket. 순수 기하·검증·세션 설정(working.pocket). designResult 보다 먼저. -->
-<script src="js/designPocket.js?v=2026120102"></script>
+<script src="js/designPocket.js?v=2026120405"></script>
+<script src="js/designPocketEdit.js?v=2026120405"></script>
 <!-- Design 형상 통합: window.designResult. 세 완료본 + structuralLines(유효 cut) 묶음. 재단 아님. -->
 <script src="js/designResult.js?v=2026120101"></script>
 <!-- 원형(draft) 작업 화면 카메라 배치: window.draftLayout. 형상·저장 불변, 카메라만(union-fit). -->
@@ -932,7 +934,7 @@
 <script src="js/init.js?v=2026111105"></script>
 <!-- UI 노출 상태 중앙화 (stage/tool). 기능 함수는 호출하지 않는다. -->
 <script src="js/projectFile.js?v=2026120206"></script>
-<script src="js/ui.js?v=2026120207"></script>
+<script src="js/ui.js?v=2026120405"></script>
 <!-- 라이트 테마 크롬(UI 전용): 확대 알약 · 폰 하단 시트 · 화면 모드. 기존 전역 함수만 호출. -->
 <script src="js/appleChrome.js?v=2026111302"></script>
 <!-- 원형 이세 배지·계산 노트 · 원형/디자인 비교(읽기 전용 · UI 전용). -->

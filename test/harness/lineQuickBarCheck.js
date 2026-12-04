@@ -138,12 +138,12 @@ ok(/splitBtn\.addEventListener\("click", \(\) => \{ actSplit\(\); \}\)/.test(COD
   ok(/const FIT_RATIO = 0\.25;/.test(CODE) && /bar\.scrollHeight <= budget/.test(CODE), "10a: 접힌 패널 예산 = 캔버스 높이 25%(실제 내용 높이로 판정)");
   ok(/data-fit", "lean"/.test(CODE) && /data-fit", "dense"/.test(CODE) && /moreBtn\.setAttribute\("data-extra", "1"\); moreBtn\.hidden = false;/.test(CODE), "10b: full → lean(역할·상세를 «더보기»로 · 더보기 보장) → dense 단계");
   ok(/data-mode"\) === "compact" \|\| bar\.getAttribute\("data-more"\) === "open"\) return;/.test(CODE), "10c: «더보기» 펼침·소형 상태줄은 맞춤 대상 아님(펼침 = 종전 위로 열림 + 내부 스크롤)");
-  ok(/" · 역할 " \+ \(ROLE_LABEL\[vm\.role\]/.test(CODE) && /main = primary \|\| \(seamRow && !seamRow\.hidden \? seamRow : roleRow\)/.test(CODE), "10d: 역할을 접어도 머리줄에 현재 역할 · 다음 단계가 없으면 역할 선택이 주 작업");
+  ok(/cap \+= " · " \+ tr\("cap-role", \{ role: ROLE_LABEL\[vm\.role\] \|\| vm\.role \}\)/.test(CODE) && /main = primary \|\| \(seamRow && !seamRow\.hidden \? seamRow : roleRow\)/.test(CODE), "10d: 역할을 접어도 머리줄에 현재 역할 · 다음 단계가 없으면 역할 선택이 주 작업");
   ok(/\.line-quickbar\[data-fit="dense"\]:not\(\[data-more="open"\]\)\{display:grid/.test(css) && !/data-fit[^{]*\{[^}]*max-height/.test(css) && /data-fit="dense"\][^{]*\.lqb-btn\{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis\}/.test(css), "10e: dense = 그리드 한 줄(버튼 44px 유지 · 글자만 말줄임) · max-height 로 버튼을 감추지 않음");
   ok(/data-fit", "row"\);\s*if \(fits\(\) && titleEl\.clientWidth >= 96 && bar\.scrollWidth <= bar\.clientWidth \+ 1\) return;\s*bar\.setAttribute\("data-fit", "dense"\);/.test(CODE) && /\.line-quickbar\[data-fit="row"\]:not\(\[data-more="open"\]\)\{display:grid;grid-template-columns:minmax\(0,1fr\) auto auto/.test(css), "10e2: 낮은 가로 화면 = 한 줄(row) · 안내 칸 96px 미만·가로 넘침이면 dense 유지");
   ok(/function liveText\(vm\)/.test(CODE) && !/liveText[\s\S]{0,1600}\.hidden = /.test(CODE.slice(CODE.indexOf("function liveText"), CODE.indexOf("function applyFit"))), "10f: 드래그 중 = 글자만 갱신(행 숨김·형태 불변 → 포커스·자리 유지)");
-  ok(/if \(!editing\) return;/.test(CODE) && /el\.textContent = EDIT_NOTE; row\.setAttribute\("data-state", "editing"\)/.test(CODE) && /failsEl\.textContent = EDIT_NOTE;/.test(CODE), "10g: 편집 드래그 중 놓아야 확정되는 판정 = «편집 중» 표시(팬·핀치 중엔 글자 그대로)");
-  ok(/fl\.length \? "몸판 완료 막힘 " \+ fl\.length \+ "건" : "몸판 완료 막힘 · 검사가 사유를 돌려주지 않음/.test(CODE) && /completeBtn\.hidden = !\(ok && pend\)/.test(CODE), "10h: 사유 없는 막힘 = «0건»·빈 목록 대신 검사 결과 문구 · 완료 버튼은 그대로 숨김(게이트 완화 없음)");
+  ok(/if \(!editing\) return;/.test(CODE) && /el\.textContent = (?:EDIT_NOTE|editNote\(\)); row\.setAttribute\("data-state", "editing"\)/.test(CODE) && /failsEl\.textContent = (?:EDIT_NOTE|editNote\(\));/.test(CODE), "10g: 편집 드래그 중 놓아야 확정되는 판정 = «편집 중» 표시(팬·핀치 중엔 글자 그대로)");
+  ok(/fl\.length \? tr\("gate-blocked", \{ count: fl\.length \}\) : tr\("gate-blocked-empty"\)/.test(CODE) && /completeBtn\.hidden = !\(ok && pend\)/.test(CODE), "10h: 사유 없는 막힘 = «0건»·빈 목록 대신 검사 결과 문구 · 완료 버튼은 그대로 숨김(게이트 완화 없음)");
 }
 
 console.log("══════════════════════════════════════════════");

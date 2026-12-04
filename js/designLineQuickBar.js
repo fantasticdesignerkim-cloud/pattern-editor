@@ -28,45 +28,46 @@
 (function () {
   "use strict";
 
-  const PIECE_LABEL = { front: "앞판", back: "뒤판", sleeve: "소매", collar: "카라" };
-  const LOCK_TITLE = { neck: "네크라인 전용선 · 역할 고정", cap: "소매산 관리선 · 역할 고정", collar: "위 칼라 바깥선 · 모양 수정 가능" };
+  // 팝업 글자는 화면 표시 전용 — 읽을 때마다 지금 언어(언어를 바꾸면 다음 sync 에서 다시 쓴다). 선 id·역할·조각 코드는 그대로.
+  const tr = (k, p) => globalThis.t("note.design-line-quick-bar." + k, p);
+  const PIECE_LABEL = Object.freeze({ get front() { return tr("piece-front"); }, get back() { return tr("piece-back"); }, get sleeve() { return tr("piece-sleeve"); }, get collar() { return tr("piece-collar"); } });
+  const LOCK_TITLE = Object.freeze({ get neck() { return tr("lock-neck"); }, get cap() { return tr("lock-cap"); }, get collar() { return tr("lock-collar"); } });
   const PAD = 12;        // 가림 판정 여유(막대 사각형을 이만큼 키워 점이 들어오면 «가림»)
   const DRAG_PX = 4;     // 이 이상 움직이면 캔버스 드래그로 본다(패널 자리·행 구성 고정 · designLineTool DRAG_PX 와 같은 값)
   const FIT_RATIO = 0.25; // 접힌 패널 높이 예산 = 캔버스 높이의 25%(2026-11-11 김님 리뷰 «20~25% 이내»)
-  const ROLE_LABEL = { cut: "절개선", boundary: "외곽", guide: t("note.design-line-quick-bar.guide-1") };
-  const EDIT_NOTE = t("note.design-line-quick-bar.edit-note-1");   // 드래그 중: 놓을 때만 확정되는 판정은 현재값인 척 보이지 않는다
+  const ROLE_LABEL = Object.freeze({ get cut() { return tr("role-cut"); }, get boundary() { return tr("role-boundary"); }, get guide() { return tr("guide-1"); } });
+  const editNote = () => tr("edit-note-1");   // 드래그 중: 놓을 때만 확정되는 판정은 현재값인 척 보이지 않는다
 
   // ── 순수: 도구 상태 → 막대 표시 모델 ──
   // s = {design, mode, draft:{piece,n}|null, canFinish, sel:{id,piece,role,lock}|null}
   function describe(s) {
     if (!s || !s.design) return null;
     if (s.mode === "draw" && s.draft && s.draft.n > 0) {
-      return { kind: "draw", key: "draw", title: "그리기 · " + (PIECE_LABEL[s.draft.piece] || s.draft.piece) + " · 점 " + s.draft.n + "개", canFinish: !!s.canFinish };
+      return { kind: "draw", key: "draw", title: tr("draw-title", { piece: PIECE_LABEL[s.draft.piece] || s.draft.piece, count: s.draft.n }), canFinish: !!s.canFinish };
     }
     if (s.mode === "select" && s.sel) {
       const lock = s.sel.lock || null;
       const role = s.sel.role || "guide";
       const sp = (!lock && role === "cut" && s.sel.split) ? s.sel.split : null;   // 절개선만 · 관리선·다른 역할은 분리 행 없음
       const split = sp ? { allowed: !!sp.allowed, kind: sp.kind, parts: sp.parts || 0,
-        text: sp.allowed ? (sp.parts > 0 ? "분리됨 · 파트 " + sp.parts + "개(색으로 미리보기)" : "분리 가능") : "분리 불가 · " + sp.reason } : null;
+        text: sp.allowed ? (sp.parts > 0 ? tr("split-done", { count: sp.parts }) : tr("split-ok")) : tr("split-no", { reason: sp.reason }) } : null;
       const bs = (!lock && role === "boundary" && s.sel.boundary && !(s.sel.reflect && s.sel.reflect.done)) ? s.sel.boundary : null;   // 몸판 외곽에 이미 반영된 선은 «대체 미리보기» 단계가 필요 없다(반영 = 합성까지 한 번에)   // 외곽만 · 관리선(네크라인 전용선 등)은 잠금 그대로
       // 단계(2026-11-06 소매 «외곽 반영»): preview(미리보기 전) → confirm(미리보기 확인 · 소매만 «외곽 반영») → applied(반영됨 · 수정 중 → «소매 모양 완료» 안내).
       //   몸판은 apply 가 없어 종전 그대로(preview·미리보기 표시 중).
       const stage = bs ? (bs.applied ? "applied" : (bs.shown && bs.apply) ? "confirm" : "preview") : null;
       const boundary = bs ? { allowed: !!bs.allowed, kind: bs.kind, shown: !!bs.shown, stage: stage,
         apply: bs.apply ? { allowed: !!bs.apply.allowed, reason: bs.apply.reason } : null, undo: !!bs.edit,
-        text: stage === "applied" ? (bs.edit && bs.edit.pending ? "반영됨 · 수정 중 — 다 고치면 «소매 모양 완료»" : "반영됨 · 소매 외곽의 일부")
-          : stage === "confirm" ? (bs.apply.allowed ? "미리보기 확인 · «외곽 반영»을 눌러야 소매에 반영됩니다" : "반영 불가 · " + bs.apply.reason)
-          : bs.allowed ? (bs.shown ? "미리보기 표시 중 · 보라 외곽(완성 외곽 아님)" : bs.reason) : "대체 불가 · " + bs.reason } : null;
+        text: stage === "applied" ? (bs.edit && bs.edit.pending ? tr("bnd-applied-editing") : tr("bnd-applied"))
+          : stage === "confirm" ? (bs.apply.allowed ? tr("bnd-confirm") : tr("bnd-apply-no", { reason: bs.apply.reason }))
+          : bs.allowed ? (bs.shown ? tr("bnd-shown") : bs.reason) : tr("bnd-no", { reason: bs.reason }) } : null;
       // 옆선 행(2026-11-08): 권위 계측 숫자 + 몸판 완료 차단 사유·완료 버튼만(자동 길이 맞춤·자석·여유 설정 없음).
       const seam = (!lock && role === "boundary" && s.sel.seam && s.sel.seam.show) ? { text: s.sel.seam.text, bodice: s.sel.bodice || null } : null;
       const rf = (!lock && s.sel.reflect && !s.sel.reflect.done) ? { allowed: !!s.sel.reflect.allowed, text: s.sel.reflect.reason } : null;   // 몸판 외곽으로 반영(앞·뒤판 일반 선 · 아직 미반영일 때)
       // 칼라 본체 관리선(2026-11-12): «역할 고정»이 «점 전부 잠금»으로 읽히지 않게 — 무엇을 끌 수 있고 무엇이 고정인지 글로 + 직선 구간 «곡선으로».
       const cs = (lock === "collar" && s.sel.curve && s.sel.curve.show) ? s.sel.curve : null;
       const curve = cs ? { allowed: !!cs.allowed, lineSegs: cs.lineSegs || 0,
-        text: (cs.lineSegs > 0 ? "«곡선으로» = 모양 그대로, 휨 핸들이 생깁니다(직선 구간 " + cs.lineSegs + "개) · 둥근 점 = 이동 · 네모 점(양 끝) = 고정"
-          : "둥근 점 = 이동 · 작은 채운 점 = 휨 핸들 · 네모 점(양 끝) = 고정") + "(뒤중심·밴드 부착) · 역할은 외곽으로 고정" } : null;
-      return { kind: "select", curve: curve, reflect: rf, seam: seam, key: "sel:" + s.sel.id, title: lock ? LOCK_TITLE[lock] : "선택한 선 · " + (PIECE_LABEL[s.sel.piece] || s.sel.piece), role: role, locked: !!lock, split: split, boundary: boundary };
+        text: cs.lineSegs > 0 ? tr("curve-lines", { count: cs.lineSegs }) : tr("curve-plain") } : null;
+      return { kind: "select", curve: curve, reflect: rf, seam: seam, key: "sel:" + s.sel.id, title: lock ? LOCK_TITLE[lock] : tr("sel-title", { piece: PIECE_LABEL[s.sel.piece] || s.sel.piece }), role: role, locked: !!lock, split: split, boundary: boundary };
     }
     return null;
   }
@@ -85,7 +86,7 @@
   }
   function compactText(vm) {
     const sp = vm && vm.split;
-    return (sp && sp.allowed && sp.parts > 0) ? "분리됨 · 파트 " + sp.parts + "개" : "외곽 대체 미리보기 표시 중 · «도구»에서 반영";
+    return (sp && sp.allowed && sp.parts > 0) ? tr("compact-parts", { count: sp.parts }) : tr("compact-bnd");
   }
   function chooseMode(vm, fullHits, expandedKey) {
     const k = resultKey(vm);
@@ -195,7 +196,7 @@
     // 내용 갱신(요소 재생성 없음 — 포커스 보존)
     const hadFocus = bar.contains(document.activeElement);
     titleEl.textContent = vm.title;
-    bar.setAttribute("aria-label", "패턴선 빠른 조작 · " + vm.title);
+    bar.setAttribute("aria-label", tr("aria", { title: vm.title }));
     bar.setAttribute("data-kind", vm.kind);
     drawRow.hidden = vm.kind !== "draw";
     roleRow.hidden = vm.kind !== "select" || !!vm.curve;   // 칼라 본체: 못 누르는 역할 버튼 3개 대신 «무엇이 고정인지» 글(curve 행)
@@ -283,9 +284,9 @@
       const open = moreKey === vm.key;
       const cut = !open && Array.prototype.some.call(bar.querySelectorAll(".lqb-next:not([hidden]) .lqb-reason"), el => el.offsetParent && el.scrollWidth > el.clientWidth + 1);
       moreBtn.hidden = !(open || cut || moreBtn.getAttribute("data-extra") === "1");
-      moreBtn.textContent = open ? "접기" : "더보기";
+      moreBtn.textContent = open ? tr("more-close") : tr("more-open");
       moreBtn.setAttribute("aria-expanded", open ? "true" : "false");
-      moreBtn.setAttribute("aria-label", open ? "보조 작업·전체 안내 접기" : "보조 작업·전체 안내 더보기");
+      moreBtn.setAttribute("aria-label", open ? tr("more-close-aria") : tr("more-open-aria"));
     }
     bar.setAttribute("data-place", "bottom");
     if (vm.kind === "draw") {
@@ -325,13 +326,13 @@
     const live = vm.seam && T.getSeamLive && T.getSeamLive();
     if (seamRow && !seamRow.hidden) {
       if (live) seamText.textContent = vm.seam.text;  // getSeamState(live) = 같은 길이 함수의 실시간 값
-      failsEl.textContent = EDIT_NOTE;
+      failsEl.textContent = editNote();
       seamRow.setAttribute("data-state", "editing");
     }
     [[rflRow, rflReason], [splitRow, splitReason], [bndRow, bndReason]].forEach(([row, el]) => {
-      if (row && el && !row.hidden) { el.textContent = EDIT_NOTE; row.setAttribute("data-state", "editing"); }
+      if (row && el && !row.hidden) { el.textContent = editNote(); row.setAttribute("data-state", "editing"); }
     });
-    if (bar.getAttribute("data-fit") === "dense") titleEl.textContent = vm.title + " · " + EDIT_NOTE;
+    if (bar.getAttribute("data-fit") === "dense") titleEl.textContent = vm.title + " · " + editNote();
   }
   // 접힌 패널 높이 맞춤(2026-11-11 김님 리뷰 «접힌 패널 = 캔버스 높이 20~25%»): 버튼을 잘라내거나 max-height 로 감추지 않는다.
   //   full(종전) → lean(역할 선택·옆선 상세를 «더보기»로 · 머리줄에 현재 역할 표시) → dense(한 줄 안내 + 주 작업 버튼·더보기·닫기 한 줄).
@@ -348,7 +349,7 @@
       const primary = bar.querySelector('.lqb-next[data-tier="main"]:not([hidden])');
       const main = primary || (seamRow && !seamRow.hidden ? seamRow : roleRow);
       let folded = false;
-      if (roleRow !== main && !roleRow.hidden) { roleRow.hidden = true; folded = true; cap += " · 역할 " + (ROLE_LABEL[vm.role] || vm.role); }
+      if (roleRow !== main && !roleRow.hidden) { roleRow.hidden = true; folded = true; cap += " · " + tr("cap-role", { role: ROLE_LABEL[vm.role] || vm.role }); }
       if (seamRow && seamRow !== main && !seamRow.hidden) { seamRow.hidden = true; folded = true; }
       if (folded && moreBtn) { moreBtn.setAttribute("data-extra", "1"); moreBtn.hidden = false; }
       titleEl.textContent = cap;
@@ -374,7 +375,7 @@
       const t = compactText(vm);
       compactText_.textContent = t;
       headRow.hidden = true; roleRow.hidden = true; if (curveRow) curveRow.hidden = true; splitRow.hidden = true; if (seamRow) seamRow.hidden = true; if (bndRow) bndRow.hidden = true; if (rflRow) rflRow.hidden = true; drawRow.hidden = true; compactRow.hidden = false;
-      bar.setAttribute("aria-label", "패턴선 빠른 조작 · " + vm.title + " · " + t);
+      bar.setAttribute("aria-label", tr("aria", { title: vm.title }) + " · " + t);
     } else { compactRow.hidden = true; headRow.hidden = false; }
   }
   function focusPrimary(vm) {
@@ -391,7 +392,7 @@
     T.doSplit();
     const st = T.getSplitState ? T.getSplitState() : null, el = typeof document !== "undefined" ? document.getElementById("designSplitNote") : null;
     const done = !!(st && st.parts > 0);
-    splitNote = done ? null : { key: vm.key, text: (el && el.textContent) || "분리되지 않았습니다" };
+    splitNote = done ? null : { key: vm.key, text: (el && el.textContent) || tr("split-none") };
     sync(); return done;
   }
 
@@ -401,7 +402,7 @@
     T.doBoundaryPreview();
     const st = T.getBoundaryState ? T.getBoundaryState() : null, el = typeof document !== "undefined" ? document.getElementById("designBoundaryNote") : null;
     const done = !!(st && st.shown);
-    bndNote = done ? null : { key: vm.key, text: (el && el.textContent) || "미리보기가 만들어지지 않았습니다" };
+    bndNote = done ? null : { key: vm.key, text: (el && el.textContent) || tr("bnd-none") };
     sync(); return done;
   }
 
@@ -410,7 +411,7 @@
     const T = tool(), vm = describe(snapshot()); if (!T || !vm || !vm.boundary || vm.boundary.stage !== "confirm" || !vm.boundary.apply || !vm.boundary.apply.allowed) return false;
     const done = !!(T.doBoundaryApply && T.doBoundaryApply());
     const el = typeof document !== "undefined" ? document.getElementById("designBoundaryNote") : null;
-    bndNote = done ? null : { key: vm.key, text: (el && el.textContent) || "반영되지 않았습니다" };
+    bndNote = done ? null : { key: vm.key, text: (el && el.textContent) || tr("apply-none") };
     sync(); return done;
   }
   // 막대 «몸판 외곽으로 반영»(버튼 click 이 부르는 그대로 · 검사도 이 함수를 부른다). 실패면 이유를 막대에도(원자적 — 몸판 불변).
@@ -418,7 +419,7 @@
     const T = tool(), vm = describe(snapshot()); if (!T || !vm || !vm.reflect || !vm.reflect.allowed || !T.doReflectToBodice) return false;
     const done = !!T.doReflectToBodice();
     const el = typeof document !== "undefined" ? document.getElementById("designComposeNote") : null;
-    rflNote = done ? null : { key: vm.key, text: (el && el.textContent) || "반영되지 않았습니다" };
+    rflNote = done ? null : { key: vm.key, text: (el && el.textContent) || tr("apply-none") };
     sync(); return done;
   }
   // 몸판 완료 차단 사유 전부 + 완료 가능하면 «몸판 모양 완료»(오른쪽과 같은 명령). 자동 보정 설정으로 돌려보내지 않는다.
@@ -430,8 +431,8 @@
     // 한 줄 상태(기본) + 차단 사유 전문(«더보기»에서만 · 2026-11-11 — 390 에서 막대가 캔버스 대부분을 덮던 원인 중 하나)
     // 2026-11-11: 사유가 비어 있는데 막힘이면 «0건»·빈 목록 대신 검사 결과 그대로(게이트 완화 없음 — 완료 버튼은 계속 숨김).
     const fl = gate && !gate.ok ? (gate.fails || []).filter(f => f != null && f !== "") : [];
-    failsEl.textContent = !gate ? (dragging ? EDIT_NOTE : "") : gate.ok ? (pend ? "몸판 완료 가능" : "몸판 완료됨")
-      : fl.length ? "몸판 완료 막힘 " + fl.length + "건" : "몸판 완료 막힘 · 검사가 사유를 돌려주지 않음 — 오른쪽 몸판 패널에서 확인";
+    failsEl.textContent = !gate ? (dragging ? editNote() : "") : gate.ok ? (pend ? tr("gate-ready") : tr("gate-done"))
+      : fl.length ? tr("gate-blocked", { count: fl.length }) : tr("gate-blocked-empty");
     if (failsDetailEl) failsDetailEl.textContent = fl.map(f => F(f) + (FAIL_ACT[f] ? " → " + FAIL_ACT[f] : "")).join(" · ");
   }
   // 막대에서 바로 할 수 있는 조치(문구만 · 자동 수정 없음). 없는 사유는 이름만 보인다(오른쪽 몸판 패널에서 처리).
