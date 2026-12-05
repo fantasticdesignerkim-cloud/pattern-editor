@@ -257,6 +257,37 @@ function fakeEnv(opt) {
   const liveBefore = E.ELS.live.textContent; E.ELS.live.textContent = "x"; E.B.render(); ok(E.ELS.live.textContent === "x", "G10: 숫자가 그대로면 aria-live 영역을 다시 쓰지 않음");
   E.ELS.live.textContent = liveBefore;
 }
+for (const noIdle of [false, true]) {   // G15/G16: 대기 중인 idle(또는 타이머 대체) 예약 위에 연속 변경 → 최신 상태 한 번만 계산·표시
+  const E = fakeEnv({ noIdle }), tag = noIdle ? "G16(타이머 대체)" : "G15(idle)"; E.flush();
+  const pre0 = E.calls.pre, ren0 = E.B.state().renders;
+  for (let k = 5; k < 10; k++) { E.set({ hash: "h" + k, n: k }); E.B.schedule(); const t = E.T.q.find(x => x.ms === 400); E.T.q = E.T.q.filter(x => x !== t); t.f(); }
+  const goQ = E.T.q.filter(x => x.ms === 0).length, busy = E.ELS.chkMenu.attrs["aria-busy"];
+  E.flush(); const st = E.B.state();
+  ok(goQ === 1 && busy === "true" && E.calls.pre - pre0 === 1 && st.renders - ren0 === 1 && st.sig.indexOf("h9|") === 0 && E.ELS.chkCount.textContent === "10" && !st.busy && E.ELS.chkMenu.attrs["aria-busy"] === "false",
+    tag + ": 연속 예약 5번 → 대기 계산 1개 · aria-busy 유지 · preflight 1회 · render 1회 · 최신 서명(h9)·배지 10 (실측 예약 " + goQ + " · 호출 " + (E.calls.pre - pre0) + " · 렌더 " + (st.renders - ren0) + ")");
+  E.B.schedule(); E.flush(); ok(E.calls.pre - pre0 === 1 && E.B.state().renders - ren0 === 2, tag + ": 끝난 뒤 새 예약은 다시 걸림 · 같은 서명 → 캐시(preflight 0회)");
+}
+for (const noIdle of [false, true]) {   // G17~G20: 첫 400ms → 대기 콜백 · 두 번째 변경 → 새 400ms · 대기 콜백이 먼저 실행 → 남은 타이머가 또 그리면 안 됨
+  const tag = noIdle ? "타이머 대체" : "idle";
+  const prep = () => { const E = fakeEnv({ noIdle }); E.flush(); const pre0 = E.calls.pre, ren0 = E.B.state().renders;
+    E.set({ hash: "h5", n: 5 }); E.B.schedule(); const t1 = E.T.q.find(x => x.ms === 400); E.T.q = E.T.q.filter(x => x !== t1); t1.f();
+    E.set({ hash: "h6", n: 6 }); E.B.schedule();
+    const goT = E.T.q.find(x => x.ms === 0); E.T.q = E.T.q.filter(x => x !== goT);
+    return { E, pre0, ren0, goT, timers: E.T.q.map(x => x.ms).join(",") }; };
+  { const { E, pre0, ren0, goT, timers } = prep(); goT.f(); E.flush(); const st = E.B.state();
+    ok(timers === "400" && E.calls.pre - pre0 === 1 && st.renders - ren0 === 1 && st.sig.indexOf("h6|") === 0 && E.ELS.chkCount.textContent === "7" && E.ELS.chkMenu.attrs["aria-busy"] === "false",
+      "G17(" + tag + "): 대기 콜백 먼저 → 최신(h6) 1회 계산·렌더 · 남은 400ms 타이머 흡수 (렌더 " + (st.renders - ren0) + ")");
+    E.set({ hash: "h7", n: 7 }); E.B.schedule(); E.flush(); const s2 = E.B.state();
+    ok(E.calls.pre - pre0 === 2 && s2.renders - ren0 === 2 && s2.sig.indexOf("h7|") === 0 && E.ELS.chkCount.textContent === "8", "G18(" + tag + "): 그 뒤 새 변경은 다시 1회 갱신(h7 · 배지 8)"); }
+  { const { E, pre0, ren0, goT } = prep(); E.doc.hidden = true; goT.f(); E.flush();
+    const hid = E.calls.pre - pre0 === 0 && E.B.state().renders - ren0 === 0 && E.T.q.length === 0;
+    E.doc.hidden = false; (E.docL.visibilitychange || []).forEach(f => f()); E.flush(); const st = E.B.state();
+    ok(hid && E.calls.pre - pre0 === 1 && st.renders - ren0 === 1 && st.sig.indexOf("h6|") === 0 && !st.busy, "G19(" + tag + "): 기다리는 사이 탭 숨김 → 계산 0 · 보이면 최신(h6) 1회"); }
+  { const { E, pre0, ren0, goT } = prep(); E.set({ dragging: true }); goT.f();
+    const q = E.T.q.map(x => x.ms).join(","), drag = E.calls.pre - pre0 === 0 && E.B.state().renders - ren0 === 0;
+    E.set({ dragging: false }); E.flush(); const st = E.B.state();
+    ok(drag && q === "150" && E.calls.pre - pre0 === 1 && st.renders - ren0 === 1 && st.sig.indexOf("h6|") === 0, "G20(" + tag + "): 기다리는 사이 선 끌기 → 계산 0 · 150ms 재시도 하나만(" + q + ") · 끝나면 최신(h6) 1회"); }
+}
 {
   const E = fakeEnv({ throws: true }); E.flush();
   ok(E.calls.pre === 1 && E.ELS.chkMenu.hidden && E.B.state().error, "G11: preflight 예외 → 배지 숨김 · 앱 계속(예외 밖으로 안 나감)");

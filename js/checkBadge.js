@@ -8,6 +8,7 @@
 //     A → 그 디자인 탭으로(cutPrep.returnTo 와 같은 순서). 저장·hash·완료본·uiState 에 아무것도 쓰지 않는다.
 //   - 다시 계산: 좁은 대상 MutationObserver · i18n.onChange · visibilitychange → 400ms 뒤 한 번 →
 //     선 끌기 중이면 150ms 뒤 다시 · 숨은 탭이면 보일 때 · requestIdleCallback(없으면 setTimeout 0).
+//     계산 예약은 늘 한 개뿐 — 이미 대기 중이면 새로 걸지 않는다(실행 시점의 최신 상태를 읽으므로 한 번이면 된다).
 //     B 는 서명(resultHash + 언어 + 재단 설정 5종)이 같으면 preflight 를 다시 부르지 않는다.
 //     관찰하는 노드에는 아무것도 쓰지 않는다. polling·rAF·document 전역 Observer 없음.
 // ══════════════════════════════════════════════
@@ -42,7 +43,7 @@
   }
 
   // ── 상태 ─────────────────────────────────
-  var st = { source: "none", items: [], count: 0, sig: null, pre: null, lastCount: -1, busy: false, error: false, calls: 0, foot: "" };
+  var st = { source: "none", items: [], count: 0, sig: null, pre: null, lastCount: -1, busy: false, error: false, calls: 0, renders: 0, foot: "" };
   function tr(k, p) { return typeof W.t === "function" ? W.t(k, p) : k; }
   function lang() { return W.i18n && W.i18n.lang ? W.i18n.lang() : "ko"; }
   function $(id) { return typeof document !== "undefined" && document.getElementById ? document.getElementById(id) : null; }
@@ -76,6 +77,7 @@
   function uiT(s) { var C = W.cutPrep; return C && C.uiText ? C.uiText(s) : s; }
   function render() {
     var menu = $("chkMenu"), cnt = $("chkCount"), list = $("chkList"), foot = $("chkFoot"); if (!menu || !cnt || !list) return;
+    st.renders++;
     menu.hidden = st.source === "none";
     if (menu.hidden && menu.open) menu.open = false;
     var txt = countText(st.count);
@@ -101,14 +103,28 @@
   }
 
   // ── 다시 계산 일정 ─────────────────────────────
-  var timer = null, waitingVisible = false;
+  var timer = null, waitingVisible = false, goPending = false;   // goPending: idle/타이머 계산 예약이 이미 걸려 있음
   function schedule() { if (timer) clearTimeout(timer); timer = setTimeout(run, DEBOUNCE); }
+  // 지연 정책(숨은 탭 → 보일 때 · 선 끌기 → 150ms 뒤 다시). 미뤘으면 true — run 과 대기 콜백(go)이 같이 쓴다.
+  function deferred() {
+    if (typeof document !== "undefined" && document.hidden) { waitingVisible = true; return true; }
+    var DLT = W.designLineTool; if (DLT && DLT.isEditDragging && DLT.isEditDragging()) { timer = setTimeout(run, DRAG_RETRY); return true; }
+    return false;
+  }
+  // 계산 예약은 늘 하나: 대기 콜백(go)이 실행되면 그 사이 걸린 타이머는 이미 흡수한 것이므로 지운다
+  // (go 가 실행 시점의 최신 상태를 읽는다). 기다리는 사이 숨거나 끌기가 시작됐으면 지연 정책을 다시 따른다.
+  function go() {
+    goPending = false;
+    if (timer) { clearTimeout(timer); timer = null; }
+    if (deferred()) return;
+    compute(); st.busy = false; render();
+  }
   function run() {
     timer = null;
-    if (typeof document !== "undefined" && document.hidden) { waitingVisible = true; return; }
-    var DLT = W.designLineTool; if (DLT && DLT.isEditDragging && DLT.isEditDragging()) { timer = setTimeout(run, DRAG_RETRY); return; }
+    if (deferred()) return;
     st.busy = true; var m = $("chkMenu"); if (m) m.setAttribute("aria-busy", "true");   // 이전 숫자는 그대로 둔다(깜빡임 없음)
-    var go = function () { compute(); st.busy = false; render(); };
+    if (goPending) return;   // 이미 걸린 대기 콜백에 합친다 — 중복 예약 금지
+    goPending = true;
     if (typeof W.requestIdleCallback === "function") W.requestIdleCallback(go, { timeout: 1000 }); else setTimeout(go, 0);
   }
 
@@ -169,6 +185,6 @@
     countText: countText, actOf: actOf, designFails: designFails, itemsOfPre: itemsOfPre, itemsOfFails: itemsOfFails, sigOf: sigOf,
     PENDING_FAILS: PENDING_FAILS.slice(),
     compute: compute, render: render, schedule: schedule, run: run, activate: activate, init: init,
-    state: function () { return { source: st.source, count: st.count, sig: st.sig, calls: st.calls, busy: st.busy, error: st.error, items: st.items.map(function (x) { return Object.assign({}, x); }) }; }
+    state: function () { return { source: st.source, count: st.count, sig: st.sig, calls: st.calls, renders: st.renders, busy: st.busy, error: st.error, items: st.items.map(function (x) { return Object.assign({}, x); }) }; }
   });
 })();
