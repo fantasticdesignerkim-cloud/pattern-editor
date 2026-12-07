@@ -4,6 +4,7 @@
 //   §2 64MB 경계: 문자 수는 한도 미만이어도 바이트가 넘으면 too-large · 정확히 한도는 통과(그 뒤 다른 사유로 거절)
 //   §3 미저장 변경: 시작 직후 깨끗 · 편집 → 변경됨 · 저장 성공 → 깨끗 · 저장 실패 → 기준 유지 · 열기 성공/실패
 //   §4 beforeunload: 변경 있을 때만 막고(preventDefault), 깨끗하면 건드리지 않음
+//   §6 원형 단계(디자인 프로젝트 없음): 치수 입력 직후·생성 뒤·다트 적용 = 경고 · 초기·원상복귀·보기 전용·핸들(자동 저장) = 무경고 · 저장/열기 = 새 원형 기준
 //   node test/harness/projectUnsavedCheck.js
 // ══════════════════════════════════════════════
 "use strict";
@@ -130,6 +131,58 @@ const mk = () => { const S = makeSession(); S.DW.startFromBlock(S.BW.complete())
     const a = ui.slice(ui.indexOf("function syncSleeveApplyTarget"), ui.indexOf("function syncSleeveButtons")), b = ui.slice(ui.indexOf("function onApplySleeve()"), ui.indexOf("function onApplySleeve()") + 1400);
     ok(/function sleeveApplyRoute\(project\)/.test(ui) && /sleeveApplyRoute\(project\)/.test(a) && /sleeveApplyRoute\(project\) === "preset"/.test(b), "5: 안내와 실제 «소매 적용» 이 같은 분기 함수(sleeveApplyRoute)를 쓴다");
     ok(/sleevePresets\.resolve\(fid, vid\)\.ok\) t = i18n\.t\("note\.ui\.sleeve-target-preset"/.test(a) && /else t = i18n\.t\("note\.ui\.sleeve-target-preset-blocked"/.test(a), "5: «적용합니다» 안내는 resolve().ok 일 때만 — 준비 중·보류 라인은 «적용되지 않습니다»"); }
+  // §6 원형 단계 — 치수 입력값·적용 다트 지문(isMeasureDirty 단독 아님)
+  { const DEF = { inpB: "83", inpW: "64", inpBL: "38", inpSL: "52", inpHem: "30", inpCapAdj: "0", inpDart: "12.5", selCapFormula: "culture" };
+    const mkBlock = () => { const S = makeSession(), D = S.sandboxDoc; Object.keys(DEF).forEach(k => { D.getElementById(k).value = DEF[k]; });
+      S.sb.dartMoveState = { active: false, appliedFront: null, appliedBack: null }; S.sb.isMeasureDirty = false; S.PF._markBlockBaseline(); return S; };
+    const warns = S => { let pd = 0; const ev = { preventDefault() { pd++; }, returnValue: undefined }; S.PF._onBeforeUnload(ev); return pd === 1 && ev.returnValue === ""; };
+    const S = mkBlock(), D = S.sandboxDoc, PF = S.PF, v = (id, x) => { D.getElementById(id).value = x; };
+    ok(!S.DW.hasProject() && !PF.hasUnsavedBlockChanges() && !warns(S), "6: 초기 화면 = 경고 없음");
+    S.sb.state = { zoom: 2, workMode: "body" }; S.W.i18nLang = "en";
+    ok(!warns(S), "6: 보기·확대·언어(입력·다트 밖) 변경 = 경고 없음");
+    v("inpB", "90"); v("inpW", "70"); v("inpBL", "40"); S.sb.isMeasureDirty = true;
+    ok(warns(S), "6: 치수 입력 직후(생성 전) = 경고");
+    S.sb.isMeasureDirty = false;   // generatePattern 은 dirty 를 푼다
+    ok(warns(S), "6: 생성 뒤(isMeasureDirty=false) = 여전히 경고");
+    v("inpB", "83.0"); v("inpW", "64"); v("inpBL", "38");
+    ok(!warns(S), "6: 원래 치수로 되돌림(83.0 = 83) = 경고 없음");
+    v("inpSL", "55"); ok(warns(S), "6: 소매길이 변경 = 경고"); v("inpSL", "52");
+    D.getElementById("selCapFormula").value = "recommended"; ok(warns(S), "6: 소매산 공식 변경 = 경고"); D.getElementById("selCapFormula").value = "culture";
+    ok(!warns(S), "6: 다시 원상복귀 = 경고 없음");
+    S.sb.state.armH = { h0: { x: 1, y: 2 } }; ok(!warns(S), "6: 진동선 핸들(치수키별 자동 저장·복원) = 원형 경고 대상 아님");
+    S.sb.dartMoveState.appliedFront = { pivot: { x: 1, y: 1 }, angle: 0.1, bakedSegments: [] };
+    ok(warns(S), "6: 다트 적용(메모리 전용) = 경고");
+    S.sb.dartMoveState.appliedFront = null; ok(!warns(S), "6: 다트 되돌림 = 경고 없음");
+    // 기본 치수 그대로 «생성» = 변화 없음
+    const S2 = mkBlock(); S2.sb.isMeasureDirty = true; S2.sb.isMeasureDirty = false; ok(!warns(S2), "6: 변화 없는 기본 치수 생성 = 경고 없음");
+    // 디자인 시작(ui markSaved)은 원형 기준을 옮기지 않는다 · 저장/열기는 «파일 속 원형 source» 를 두 번째 기준으로 둔다
+    //   (픽스처 원형 source = 83/64/38 · SL52 · Hem30 · capAdj0 · bunka · dartTotal12 — 시작 화면 DEF 와 일부러 다르다)
+    const FILE = { inpB: "83", inpW: "64", inpBL: "38", inpSL: "52", inpHem: "30", inpCapAdj: "0", inpDart: "12", selCapFormula: "bunka" };
+    const setAll = (S, M) => Object.keys(M).forEach(k => { S.sandboxDoc.getElementById(k).value = M[k]; });
+    const S3 = mkBlock(); setAll(S3, FILE);
+    S3.DW.startFromBlock(S3.BW.complete()); S3.PF.markSaved();
+    ok(S3.PF.hasUnsavedChanges() === false && warns(S3), "6: 원형 입력이 시작 상태와 다른 채 디자인 시작(디자인 지문 깨끗) = 원형 경고");
+    const sb3 = S3.sb; sb3.Blob = function () {}; sb3.URL = { createObjectURL: () => "blob:x", revokeObjectURL() {} };
+    sb3.document.createElement = () => ({ click() {}, remove() {}, set href(x) {}, get href() { return "blob:x"; } }); sb3.document.body = { appendChild() {} };
+    S3.PF.onSave(); ok(!warns(S3), "6: 프로젝트 저장 성공 · 입력 = 파일 속 원형 → 경고 없음");
+    S3.sandboxDoc.getElementById("inpW").value = "70"; ok(warns(S3), "6: 저장 뒤 원형 치수 변경(파일에 없는 값) = 경고");
+    setAll(S3, DEF); ok(!warns(S3), "6: 시작 상태 값으로 되돌림 = 경고 없음");
+    setAll(S3, FILE); S3.sandboxDoc.getElementById("inpB").value = "83.00004"; ok(!warns(S3), "6: 파일 원형과 1e-4 안 = 같은 값");
+    setAll(S3, FILE); S3.sb.dartMoveState.appliedFront = { angle: 0.2 }; ok(warns(S3), "6: 저장 뒤 다트 적용(파일 원형에 없음) = 경고");
+    S3.sb.dartMoveState.appliedFront = null;
+    // 저장 실패 → 파일 기준 무변경
+    const S3b = mkBlock(); setAll(S3b, FILE); S3b.DW.startFromBlock(S3b.BW.complete()); S3b.PF.markSaved();
+    S3b.W.projectSessionUI.unfinished = () => ["미적용"]; S3b.PF.onSave(); ok(warns(S3b), "6: 저장 실패 → 원형 경고 유지");
+    // 열기 성공: 파일은 입력칸을 바꾸지 않는다 — 입력이 파일 원형과 같으면 무경고, 다르면 경고
+    const A = mk(); A.PF.markSaved(); const text = A.PF.buildFileText({ savedAt: "2026-12-06T00:00:00.000Z" }).text;
+    const openIt = async S => { S.PF.onOpenFile({ value: "x", files: [{ size: text.length, text: () => Promise.resolve(text) }] }); await flush(); S.PF.onConfirmOpen(); await flush(); };
+    const S4 = mkBlock(); S4.sandboxDoc.getElementById("inpB").value = "91"; ok(warns(S4), "6: 열기 전 원형 변경 = 경고");
+    await openIt(S4);
+    ok(S4.DW.hasProject() && S4.PF.hasUnsavedChanges() === false && warns(S4), "6: 열기 성공해도 파일에 없는 입력(B91) = 원형 경고 유지");
+    setAll(S4, FILE); ok(!warns(S4), "6: 입력 = 연 파일의 원형 → 경고 없음");
+    // 기존 디자인 열기 안내 문구 판정은 원형 지문과 무관(hasUnsavedChanges 의미 유지)
+    const S5 = mkBlock(); S5.sandboxDoc.getElementById("inpB").value = "90";
+    ok(S5.PF.hasUnsavedChanges() === false && S5.PF.hasUnsavedBlockChanges() === true, "6: hasUnsavedChanges(디자인 판정) 의미 유지 · 원형은 별도 판정"); }
   console.log("projectUnsavedCheck: " + PASS + " pass, " + FAIL + " fail");
   if (FAIL) { fails.forEach(f => console.log(" FAIL " + f)); process.exit(1); }
 })();

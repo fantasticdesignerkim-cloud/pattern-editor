@@ -424,8 +424,43 @@
     var fp = currentFingerprint();
     return fp === null || fp !== _baseFp;
   }
+  // ── 원형(블록) 단계의 복구 불가 작업 (2026-12-06) ──
+  //   새로고침하면 index.html 기본 입력값으로 돌아가고 다트 이동 결과는 메모리에만 있다 → 이 둘만 본다.
+  //   · 치수 입력값(B/W/BL/SL/Hem/소매산 보정·공식/다트 총량) — isMeasureDirty 는 «생성» 때 풀리므로 쓰지 않고 입력값 자체를 비교한다
+  //     (입력 직후·생성 뒤 모두 잡히고, 원래 값으로 되돌리면 깨끗).
+  //   · 적용된 다트(dartMoveState.appliedFront/Back) — 어디에도 저장되지 않는다.
+  //   · 진동선·네크·소매산 핸들은 제외: 치수키별로 localStorage 에 자동 저장·복원된다(이미 보존되는 데이터).
+  //   복구 가능한 기준은 둘: ① 페이지 시작 상태(새로고침하면 돌아오는 값) ② 마지막으로 저장·연 프로젝트 파일에 든 원형 완료본의 source.
+  //   파일은 원형 편집 화면(입력칸)을 담지 않으므로 «저장·열기 순간의 화면» 이 아니라 파일 속 원형 값과 비교한다(열기는 입력칸을 바꾸지 않는다).
+  var _blockLoadFp = null, _blockFileFp = null;
+  function r4(k, v) { return typeof v === "number" ? Math.round(v * 1e4) / 1e4 : v; }   // 파일 원형은 1e-4 정규화를 거칠 수 있어 양쪽을 같은 자리로 맞춘다
+  function blockFpOf(m, front, back) {
+    return fpOfText(JSON.stringify([+m.B, +m.W, +m.BL, +m.SL, +m.Hem, +m.capAdj, +m.dartTotal, m.capFormula == null ? null : String(m.capFormula), front || null, back || null], r4));
+  }
+  function blockFingerprint() {
+    try {
+      var v = function (id) { var e = document.getElementById(id); return e ? +(e.value || 0) : null; };   // state.js n() 과 같은 읽기
+      var sel = document.getElementById("selCapFormula");
+      var dm = (typeof dartMoveState !== "undefined") ? dartMoveState : null;   // eslint-disable-line no-undef
+      return blockFpOf({ B: v("inpB"), W: v("inpW"), BL: v("inpBL"), SL: v("inpSL"), Hem: v("inpHem"), capAdj: v("inpCapAdj"), dartTotal: v("inpDart"), capFormula: sel ? sel.value : null },
+        dm && dm.appliedFront, dm && dm.appliedBack);
+    } catch (e) { return null; }
+  }
+  function markBlockLoadBaseline() { _blockLoadFp = blockFingerprint(); }
+  function markBlockFileBaseline() {   // 저장·열기 성공 직후: 그 파일의 원형 완료본 source
+    try {
+      var dw = window.designWorkflow, proj = dw && dw.current(), b = proj && sourceBlockOf(proj), src = b && b.snapshot && b.snapshot.source;
+      _blockFileFp = src && src.measurements ? blockFpOf(src.measurements, src.appliedDarts && src.appliedDarts.front, src.appliedDarts && src.appliedDarts.back) : null;
+    } catch (e) { _blockFileFp = null; }
+  }
+  function hasUnsavedBlockChanges() {
+    if (_blockLoadFp === null) return false;   // 기준을 못 잡은 환경(문서 없음)에서는 원형 경고를 내지 않는다
+    var fp = blockFingerprint();
+    if (fp === null) return true;
+    return fp !== _blockLoadFp && fp !== _blockFileFp;
+  }
   function onBeforeUnload(ev) {
-    if (!hasUnsavedChanges()) return;
+    if (!hasUnsavedChanges() && !hasUnsavedBlockChanges()) return;
     ev.preventDefault();
     ev.returnValue = "";   // 일부 브라우저는 이 값이 있어야 확인창을 띄운다(문구는 브라우저가 정한다)
     return "";
@@ -481,7 +516,7 @@
     a.href = URL.createObjectURL(blob); a.download = name;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
-    markSaved();   // 파일 생성·다운로드 시작까지 성공한 뒤에만 «저장됨» 기준 이동(buildFileText 실패면 위에서 이미 return)
+    markSaved(); markBlockFileBaseline();   // 파일 생성·다운로드 시작까지 성공한 뒤에만 «저장됨» 기준 이동(buildFileText 실패면 위에서 이미 return)
     note(i18n.msg("note.project-file.note-6", { name: name, status: statusLine(built.status) }));
   }
 
@@ -531,7 +566,7 @@
         : i18n.msg("note.project-file.note-9", { reason: (e && e.reason) || "error" }));
       sync(); return;
     }
-    markSaved();   // 열기 성공 = 열린 파일이 새 기준(실패·취소는 위에서 return 하므로 기준 유지)
+    markSaved(); markBlockFileBaseline();   // 열기 성공 = 열린 파일이 새 기준(실패·취소는 위에서 return 하므로 기준 유지)
     note(i18n.msg("note.project-file.note-10", { desc: desc }));
     sync();
   }
@@ -557,6 +592,7 @@
     var menu = (typeof document.querySelector === "function") ? document.querySelector('details[data-menu="file"]') : null;
     if (menu) menu.addEventListener("toggle", function () { if (menu.open) sync(); });
     sync();
+    markBlockLoadBaseline();   // init.js(동기 generatePattern·자동 복원) 뒤 = 새로고침하면 돌아오는 상태
     if (typeof window.addEventListener === "function") window.addEventListener("beforeunload", onBeforeUnload);
   }
   if (typeof document !== "undefined" && document.addEventListener) {
@@ -569,7 +605,7 @@
     buildFileText: buildFileText, verifyText: verifyText, commitCandidate: commitCandidate,
     encodeGraph: encodeGraph, decodeGraph: decodeGraph, sha256: sha256, computeStatus: computeStatus,
     utf8ByteLength: utf8ByteLength, MAX_BYTES: MAX_BYTES,
-    markSaved: markSaved, hasUnsavedChanges: hasUnsavedChanges, _onBeforeUnload: onBeforeUnload,
+    markSaved: markSaved, hasUnsavedChanges: hasUnsavedChanges, hasUnsavedBlockChanges: hasUnsavedBlockChanges, _markBlockBaseline: markBlockLoadBaseline, _onBeforeUnload: onBeforeUnload,
     onSave: onSave, onOpenFile: onOpenFile, onConfirmOpen: onConfirmOpen, onCancelOpen: onCancelOpen, sync: sync
   });
 })();
