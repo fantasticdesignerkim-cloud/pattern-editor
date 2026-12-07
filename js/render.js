@@ -2128,10 +2128,26 @@ function drawPoints(svg,f,p,dr,darts_,B,W,BL,showBase,showDart,showDep,showPatte
     if (typeof _mark !== "function" || typeof _auto !== "function") return;
     wrapped = true;
     window.markAutoSave = function () { savePending = true; return _mark.apply(this, arguments); };
-    window.autoSaveCurveData = function () { savePending = false; return _auto.apply(this, arguments); };
+    window.autoSaveCurveData = function () {
+      savePending = false;
+      const r = _auto.apply(this, arguments);
+      if (r === true) { saveFailed = false; savedSnap = serializeEditState(); } else saveFailed = true;   // 실패를 성공으로 치지 않는다
+      return r;
+    };
   }
   trackSave();                                                       // 이미 있으면 즉시
   if (!wrapped) document.addEventListener("DOMContentLoaded", trackSave);   // 후속 스크립트(저장 함수) 로드 뒤 — 첫 마우스 저장 예약보다 먼저
+  // 떠나기 전 보호(2026-12-07): 놓은 편집의 250ms 예약 저장이 아직 안 돌았거나 마지막 저장이 실패했고,
+  //   지금 곡선이 마지막으로 확정 저장된(또는 시작 때 복원된) 곡선과 다를 때만 «미저장». 판정만 하고 아무것도 기록하지 않는다(projectFile beforeunload 가 읽는다).
+  let saveFailed = false, savedSnap = null;
+  const markBase = () => { if (savedSnap === null) savedSnap = serializeEditState(); };   // init.js(복원·generatePattern) 뒤 상태 = 새로고침하면 돌아오는 곡선
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", markBase); else markBase();
+  window.curveAutoSaveGuard = Object.freeze({
+    unsaved() {
+      if (!wrapped || !(savePending || saveFailed)) return false;
+      try { return serializeEditState() !== savedSnap; } catch (_) { return true; }
+    }
+  });
   const editOn = () => !!(state.armEditMode || state.neckEditMode || state.sleeveEditMode);
   const dartOn = () => typeof dartMoveState !== "undefined" && !!dartMoveState && !!dartMoveState.active;
   const fire = (t, type, x, y) => t.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, screenX: x, screenY: y, button: 0, buttons: type === "mouseup" ? 0 : 1, view: window }));

@@ -175,6 +175,7 @@ const suites = [
   { file: "measureGuideCheck.js",     golden: false },  // 옆선 길이 상시 표시(권위 계측·사유) + 그리기 거리 안내(직선·가로/세로·곡선 호·누적·기존 선 따라 · 2026-11-08)
   { file: "sideHemTaperCheck.js",     golden: false },  // 옆선 → 밑단 안쪽 테이퍼 = 새 옆선(남은 밑단 보존) · 라벨 = 완료 판정 · 반영 안내 실제 이유 · 승인 밖 거부 · 숨은 파생 상태 라벨(2026-11-09)
   { file: "projectUnsavedCheck.js",  golden: false },  // 저장하지 않은 작업 보호(beforeunload) + 64MB UTF-8 바이트 제한(한글 경계)
+  { file: "curveSavePendingCheck.js", golden: false },  // 원형 곡선 250ms 예약 자동저장 전·저장 실패 시 떠나기 경고(판정만 · 기록 없음)
   { file: "projectFileCheck.js",      golden: false },  // 프로젝트 저장·열기(2026-11-09): 충실 그래프 인코딩 · 완료/변경됨/미완료 roundtrip(빈 세션) · 후속 편집 동일 · 깨짐·변조·버전·오염 거부 시 세션 0 변경
   { file: "seamFitCheck.js",          golden: false },  // 옆선 «길이 맞춤»: 두 점 직선 불가·세 점/곡선 미리보기(불변)→반영(정확히 목표)→완료·여유·불가능·기준판·취소·원자성·그리기 거부 안내
   { file: "bodyReflectCheck.js",      golden: false },  // «몸판 외곽으로 반영»: 클릭 전 불변 · 한 번에 역할+검증+합성 · 실패 원자성 · 편집 자동 재합성 · 여유 유지 · 기준판 auto

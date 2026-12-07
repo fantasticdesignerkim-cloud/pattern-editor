@@ -460,7 +460,8 @@
     return fp !== _blockLoadFp && fp !== _blockFileFp;
   }
   function onBeforeUnload(ev) {
-    if (!hasUnsavedChanges() && !hasUnsavedBlockChanges()) return;
+    var cg = window.curveAutoSaveGuard;   // 원형 곡선: 놓은 편집의 예약 자동저장 전·저장 실패(render.js · 판정만, 기록 없음)
+    if (!hasUnsavedChanges() && !hasUnsavedBlockChanges() && !(cg && cg.unsaved())) return;
     ev.preventDefault();
     ev.returnValue = "";   // 일부 브라우저는 이 값이 있어야 확인창을 띄운다(문구는 브라우저가 정한다)
     return "";
