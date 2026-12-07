@@ -753,5 +753,17 @@ html[data-cut-view="open"] .workspace > .canvas-wrap,html[data-cut-view="open"] 
   [data-workspace-stage="design"] .onb{top:8px}
   .onb-step:not([data-state="current"]) .onb-name{display:none}
   .onb-step{padding:0 6px}
+  /* 폰(2026-12-07 실측 390px: 가운데 자동 폭 195px · × 가 숫자 줄 아래로 밀림 · 높이 147px) →
+     팔레트 줄 바로 아래 양옆 8px 고정 폭 · 1행 = 단계 + ×(같은 줄) · 2행 안내 · 3행 주 버튼(안내와 같은 왼쪽 선). */
+  .onb{left:8px;right:8px;transform:none;max-width:none}
+  .onb-card{flex-wrap:wrap;gap:4px 6px;padding:4px 6px 8px}
+  .onb-steps{flex:1 1 0;min-width:0;order:1}
+  .onb-close,.onb[data-mode="full"] .onb-close{order:2;flex:none;width:32px;height:32px;margin:0;line-height:32px;font-size:16px;
+    background:transparent}
+  .onb-close>span{display:inline-block;width:24px;height:24px;border-radius:50%;background:var(--ax-fill);line-height:24px}
+  .onb-close:hover{background:transparent}
+  .onb-close:hover>span{background:var(--ax-fill-hover)}
+  .onb-hint{order:4;flex:1 0 calc(100% - 12px);margin:0 6px;line-height:1.35}
+  .onb-cta,.onb[data-mode="full"] .onb-cta{order:5;flex:1 0 calc(100% - 12px);margin:2px 6px 0;min-height:32px}
 }
 /* ── 시작 안내 스테퍼 ── 끝 */

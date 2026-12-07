@@ -374,6 +374,12 @@ const BASE_HANDLERS = ["(no-id:button)\tonclick=undoEdit()",
   const mid = mq("(max-width:860px) and (min-width:616px)"), nar = mq("(max-width:615px)");
   ok(/\.canvas-toolbar\{top:10px;left:10px;transform:none;flex-direction:row/.test(css) && /(^|\s)\.onb\{top:58px\}/.test(mid) && /\[data-workspace-stage="design"\] \.onb\{top:12px\}/.test(mid), "회귀: 616–860px 카드는 가로 팔레트(top 10 + 40) 아래 58px · 디자인(팔레트 숨김)은 12px");
   ok(/\.canvas-toolbar\{position:static;/.test(css) && /(^|\s)\.onb\{top:56px\}/.test(nar) && /\[data-workspace-stage="design"\] \.onb\{top:8px\}/.test(nar), "회귀: ≤615px 카드는 흐름 안 팔레트 줄(48px) 아래 56px · 디자인(팔레트 숨김)은 8px");
+  // 2026-12-07 실측(iPhone Safari 세로 390px): 가운데 자동 폭 195px 카드에서 × 가 숫자 줄 아래로 밀리고 높이 147px.
+  // → ≤615px 는 양옆 8px 고정 폭 · 단계 줄이 남은 폭을 차지하고 × 는 같은 첫 줄(order 2) · 누르기 영역 32px · 주 버튼은 안내 아래 한 줄.
+  ok(/(^|\s)\.onb\{left:8px;right:8px;transform:none;max-width:none\}/.test(nar) && /\.onb-steps\{flex:1 1 0;min-width:0;order:1\}/.test(nar)
+    && /\.onb-close,\.onb\[data-mode="full"\] \.onb-close\{order:2;flex:none;width:32px;height:32px;/.test(nar)
+    && /\.onb-cta,\.onb\[data-mode="full"\] \.onb-cta\{order:5;flex:1 0 calc\(100% - 12px\);margin:2px 6px 0/.test(nar)
+    && /\.onb-hint\{order:4;flex:1 0 calc\(100% - 12px\);margin:0 6px;/.test(nar), "회귀: ≤615px 카드는 양옆 8px · 단계 + × 같은 첫 줄(32px) · 안내·주 버튼 같은 왼쪽 선");
   const blob = f => crypto.createHash("sha1").update(Buffer.concat([Buffer.from("blob " + fs.statSync(path.join(ROOT, f)).size + "\0"), fs.readFileSync(path.join(ROOT, f))])).digest("hex");
   ok(blob("css/style.css") === "e23995f3554de06f8db59e6257967c7e13caa626", "회귀: css/style.css git 해시 = 기준선(4bd9699)");
   ok(blob("js/sleeve.js") === "f40919092238bb83578da34bed3a00cc5130f18a", "회귀: 보호 파일(소매 공식) git 해시 = 기준선(4bd9699) — 파일럿 기간 잠금");
