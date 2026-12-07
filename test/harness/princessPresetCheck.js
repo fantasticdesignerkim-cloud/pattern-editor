@@ -213,6 +213,20 @@ const seamsOf = (pc) => segsOf(pc.outline.filter(s => s.edge === "princess-seam"
   const tiny = DP.split({ front: GC.front, back: GC.back }, { shoulderRatio: 0.3 });
   ok(near(tiny.meta.front.shoulderFromNpCm, D(NP, SP) * 0.3, 1e-9), "5: 옵션 비율은 엔진 매개변수일 뿐(프리셋 기본은 50% 로 잠겨 있다)");
   ok(DP.SHOULDER_RATIO === 0.5 && DP.BULGE_CM === 0.5, "5: 잠긴 상수 = 0.5 · 0.5cm");
+  // 단일 조각 외곽 되접힘(2026-12-07): 첫 center 직선을 시작→75%→25%→끝 3변으로 → 같은 폐곡선 안 공선 겹침 17.46cm. 수정 전엔 통과했다.
+  const fold = clone(GC.front), k = fold.outline.findIndex(s => s.kind === "line" && s.edge === "center"), s0 = fold.outline[k];
+  const at = (t) => ({ x: s0.from.x + (s0.to.x - s0.from.x) * t, y: s0.from.y + (s0.to.y - s0.from.y) * t }), p75 = at(0.75), p25 = at(0.25);
+  fold.outline.splice(k, 1, Object.assign({}, s0, { to: p75 }), Object.assign({}, s0, { from: p75, to: p25 }), Object.assign({}, s0, { from: p25 }));
+  throwsReason(() => DP.splitFront(fold), "self-intersection", "5: 중심 변 되접힘(공선 17.46cm 겹침) 거부");
+  const straight = clone(GC.front), s1 = straight.outline[k], m = { x: (s1.from.x + s1.to.x) / 2, y: (s1.from.y + s1.to.y) / 2 };
+  straight.outline.splice(k, 1, Object.assign({}, s1, { to: m }), Object.assign({}, s1, { from: m }));
+  ok((() => { try { return !!DP.splitFront(straight).center; } catch (e) { return false; } })(), "5: 같은 중심 변을 한 점에서 이어 둘로 나눈 정상 연결은 통과");
+  const ring = (pts) => pts.map((p, i) => ({ kind: "line", from: { x: p[0], y: p[1] }, to: { x: pts[(i + 1) % pts.length][0], y: pts[(i + 1) % pts.length][1] } }));
+  ok(DP._selfIntersects(ring([[0, 0], [10, 0], [4, 0], [12, 0], [12, 10], [0, 10]])) === true, "5: 인접 변 공선 되접힘(A→B→A) = 자기교차");
+  ok(DP._selfIntersects(ring([[3, 0], [10, 0], [10, 10], [0, 10], [0, 0], [7, 0]])) === true, "5: 첫·끝 변 공선 되접힘 = 자기교차");
+  ok(DP._selfIntersects(ring([[0, 0], [10, 0], [10, 10], [0, 10]])) === false, "5: 정상 사각 폐곡선 통과");
+  ok(DP._selfIntersects(ring([[0, 0], [5, 0], [10, 0], [10, 10], [0, 10]])) === false, "5: 인접 공선 이어짐(점 하나 공유) 통과");
+  ok(DP._selfIntersects(ring([[5, 0], [10, 0], [10, 10], [0, 10], [0, 0]])) === false, "5: 첫·끝 공선 이어짐(점 하나 공유) 통과");
 }
 
 // ── 6. 체크포인트(독립 재계산·변조 거부) ──

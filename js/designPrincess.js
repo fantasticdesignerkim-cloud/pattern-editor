@@ -34,6 +34,7 @@
   var SEAM_TOL = 1e-6;        // 앞 이음 길이 정합 허용(cm) — 강체 회전이라 사실상 0
   var LEG_TOL = 0.2;          // 다트 두 다리 길이 차 허용(cm) — 뒤 어깨 다트의 문서화된 ≈0.10 을 포함
   var AREA_TOL = 0.05;        // 면적 보존 허용(cm²)
+  var OVERLAP_MIN = 1e-6;     // 같은 폐곡선 안 공선 겹침으로 보는 최소 길이(cm) — designLineTool._seamValid 와 같은 값
   var ON_EDGE = 1e-5;         // 점이 변 위에 있다고 보는 허용(cm) — 조각 겹침 판정의 경계 접촉
   var SHOULDER_RATIO = 0.5;   // 잠긴 결정 1
   var BULGE_CM = 0.5;         // 잠긴 결정 2
@@ -93,6 +94,11 @@
       if (!t.segCross(f[i][0], f[i][1], f[j][0], f[j][1])) continue;
       if (touch(f[i][1], f[j][0]) || touch(f[j][1], f[i][0]) || touch(f[i][0], f[j][0]) || touch(f[i][1], f[j][1])) continue;
       return true;
+    }
+    // 같은 폐곡선 안의 «길이를 갖는» 공선 겹침(되접힘) — segCross 는 평행·공선을 null 로 넘기므로 따로 잰다.
+    //   인접 변(A→B→A)·첫·끝 변 포함 모든 쌍. 점 하나만 공유하는 정상 연결은 겹침 길이 0 이라 통과.
+    for (var p = 0; p < f.length; p++) for (var q = p + 1; q < f.length; q++) {
+      if (t.collinearOverlapLen(f[p][0], f[p][1], f[q][0], f[q][1]) > OVERLAP_MIN) return true;
     }
     return false;
   }
@@ -481,5 +487,6 @@
   }
 
   window.designPrincess = Object.freeze({ split: split, splitFront: splitFront, splitBack: splitBack,
+    _selfIntersects: selfIntersects,   // 테스트 전용 — 폐곡선 자기교차·공선 되접힘 판정
     SHOULDER_RATIO: SHOULDER_RATIO, BULGE_CM: BULGE_CM, DARTS: Object.freeze({ frontAh: FRONT_AH, backShoulder: BACK_SH, frontWaist: FRONT_WAIST, backWaist: BACK_WAIST }) });
 })();
