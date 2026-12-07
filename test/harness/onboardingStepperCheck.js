@@ -376,10 +376,17 @@ const BASE_HANDLERS = ["(no-id:button)\tonclick=undoEdit()",
   ok(/\.canvas-toolbar\{position:static;/.test(css) && /(^|\s)\.onb\{top:56px\}/.test(nar) && /\[data-workspace-stage="design"\] \.onb\{top:8px\}/.test(nar), "회귀: ≤615px 카드는 흐름 안 팔레트 줄(48px) 아래 56px · 디자인(팔레트 숨김)은 8px");
   // 2026-12-07 실측(iPhone Safari 세로 390px): 가운데 자동 폭 195px 카드에서 × 가 숫자 줄 아래로 밀리고 높이 147px.
   // → ≤615px 는 양옆 8px 고정 폭 · 단계 줄이 남은 폭을 차지하고 × 는 같은 첫 줄(order 2) · 누르기 영역 32px · 주 버튼은 안내 아래 한 줄.
-  ok(/(^|\s)\.onb\{left:8px;right:8px;transform:none;max-width:none\}/.test(nar) && /\.onb-steps\{flex:1 1 0;min-width:0;order:1\}/.test(nar)
+  ok(/(^|\s)\.onb\{left:8px;right:8px;width:auto;max-width:none\}/.test(nar) && /\.onb-steps\{flex:1 1 0;min-width:0;order:1\}/.test(nar)
     && /\.onb-close,\.onb\[data-mode="full"\] \.onb-close\{order:2;flex:none;width:32px;height:32px;/.test(nar)
     && /\.onb-cta,\.onb\[data-mode="full"\] \.onb-cta\{order:5;flex:1 0 calc\(100% - 12px\);margin:2px 6px 0/.test(nar)
     && /\.onb-hint\{order:4;flex:1 0 calc\(100% - 12px\);margin:0 6px;/.test(nar), "회귀: ≤615px 카드는 양옆 8px · 단계 + × 같은 첫 줄(32px) · 안내·주 버튼 같은 왼쪽 선");
+  // 2026-12-07 실측(Windows Chrome · 로컬 1280px strip): 주 버튼(.btn width:100%)이 order:2 로 × 앞에 있어 × 가 셋째 줄 왼쪽으로 밀렸다.
+  // 또 left:50% 가운데 정렬이 카드 폭을 캔버스 절반으로 묶어 1024px 이하에서 단계가 꺾였다 → 기본(데스크톱) 규칙을 고정한다.
+  const base = blk.slice(0, blk.indexOf("@media"));
+  ok(/\.onb\{position:absolute;top:12px;left:0;right:0;margin:0 auto;width:fit-content;/.test(base) && !/left:50%/.test(base)
+    && /\.onb-close\{order:2;flex:none;align-self:flex-start;margin:2px 0 0 auto;/.test(base)
+    && /\.onb-cta\{order:5;/.test(base) && /\.onb-hint\{order:4;/.test(base) && !/data-mode="full"\] \.onb-(cta|close)/.test(base)
+    && /\.onb-step:not\(\[data-state="current"\]\) \.onb-name\{display:none\}/.test(mid), "회귀: 데스크톱 full·strip 모두 1행 = 단계 + ×(오른쪽) · 아래 = 안내 → 주 버튼 · 카드 폭은 캔버스 절반에 묶이지 않음");
   const blob = f => crypto.createHash("sha1").update(Buffer.concat([Buffer.from("blob " + fs.statSync(path.join(ROOT, f)).size + "\0"), fs.readFileSync(path.join(ROOT, f))])).digest("hex");
   ok(blob("css/style.css") === "e23995f3554de06f8db59e6257967c7e13caa626", "회귀: css/style.css git 해시 = 기준선(4bd9699)");
   ok(blob("js/sleeve.js") === "f40919092238bb83578da34bed3a00cc5130f18a", "회귀: 보호 파일(소매 공식) git 해시 = 기준선(4bd9699) — 파일럿 기간 잠금");

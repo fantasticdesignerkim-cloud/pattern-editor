@@ -6,7 +6,7 @@
 <title data-i18n="head.main.title">DOROBO — 문화식 원형 에디터</title>
 <link rel="stylesheet" href="css/style.css?v=2026112101">
 <!-- 라이트 테마 덮어쓰기(apple-light-ui · 2026-11-13 통합): style.css 원문은 그대로, 표시만 바꾼다. -->
-<link rel="stylesheet" href="css/apple.css?v=2026120701">
+<link rel="stylesheet" href="css/apple.css?v=2026120703">
 <!-- 화면 모드(시스템/밝게/어둡게): 첫 그리기 전에 data-theme 을 정해 깜빡임을 막는다. 저장 키 dorobo.ui.theme · 연결은 js/appleChrome.js -->
 <script>try{var t=localStorage.getItem('dorobo.ui.theme');var d=t==='dark'||(t!=='light'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.setAttribute('data-theme',d?'dark':'light')}catch(e){}</script>
 <!-- 언어(다국어 1단계): 첫 그리기 전에 html[lang]·data-lang 을 정한다. 저장 키 dorobo.ui.lang(메뉴에서 고를 때만 저장) · 없으면 브라우저 언어 ko*→ko · ja*→ja · 그 밖→en · 연결은 js/i18n.js -->
@@ -19,8 +19,14 @@
     <span class="app-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M5 19c3-1 4.5-13 8-13 2.6 0 3.4 4.6 6 5"/></svg></span>
     <span class="brand">DOROBO</span>
     <!-- 앱 버전 단일 원천: 배포할 때 이 번호만 올린다 (docs/STATUS.md § 앱 버전 표시) -->
-    <span class="brand-ver" id="appVersion" title="지금 이 화면에 불러온 앱 버전입니다. 다른 컴퓨터에서 이 번호가 같으면 같은 판입니다." aria-label="앱 버전 2026.12.07.4" data-i18n-attr="title:header.main.app-version.title">v2026.12.07.4</span>
+    <span class="brand-ver" id="appVersion" title="지금 이 화면에 불러온 앱 버전입니다. 다른 컴퓨터에서 이 번호가 같으면 같은 판입니다." aria-label="앱 버전 2026.12.07.5" data-i18n-attr="title:header.main.app-version.title">v2026.12.07.5</span>
     <span class="brand-sub" data-i18n="header.main.span-1">문화식 원형</span>
+    <!-- 언어(2026-12-07): 보기 메뉴에서 머리줄 왼쪽(로고 옆)으로 옮김 — 메뉴를 열지 않고 한 번에 바꾼다. id·data-lang-pref·i18n.js 의 클릭·화살표·저장은 그대로.
+         국기는 css/apple.css 의 data URI SVG(외부 통신 없음 · Windows 에서 국기 이모지가 글자로 보이는 문제 회피). -->
+    <div class="ax-theme ax-lang" id="axLang" role="radiogroup" aria-label="언어" data-i18n-attr="aria-label:header.menu.language">
+      <span class="ax-theme-label" data-i18n="header.menu.language">언어</span>
+      <span class="ax-theme-seg"><button type="button" role="radio" data-lang-pref="ko" lang="ko" aria-label="한국어" title="한국어" data-i18n="header.ax-lang.button-1" data-i18n-attr="title:header.ax-lang.button-1;aria-label:header.ax-lang.button-1">한국어</button><button type="button" role="radio" data-lang-pref="en" lang="en" aria-label="English" title="English">English</button><button type="button" role="radio" data-lang-pref="ja" lang="ja" aria-label="日本語" title="日本語">日本語</button></span>
+    </div>
   </div>
 
   <nav class="stage-bar" aria-label="작업 단계" role="tablist" data-i18n-attr="aria-label:header.main.nav-1.aria">
@@ -60,10 +66,6 @@
         <div class="ax-theme" id="axTheme" role="radiogroup" aria-label="화면 모드" data-i18n-attr="aria-label:header.menu-view.ax-theme.aria">
           <span class="ax-theme-label" data-i18n="header.menu-view.ax-theme.aria">화면 모드</span>
           <span class="ax-theme-seg"><button type="button" role="radio" data-theme-pref="system" data-i18n="header.ax-theme.button-1">시스템</button><button type="button" role="radio" data-theme-pref="light" data-i18n="header.ax-theme.button-2">밝게</button><button type="button" role="radio" data-theme-pref="dark" data-i18n="header.ax-theme.button-3">어둡게</button></span>
-        </div>
-        <div class="ax-theme ax-lang" id="axLang" role="radiogroup" aria-label="언어" data-i18n-attr="aria-label:header.menu.language">
-          <span class="ax-theme-label" data-i18n="header.menu.language">언어</span>
-          <span class="ax-theme-seg"><button type="button" role="radio" data-lang-pref="ko" lang="ko" data-i18n="header.ax-lang.button-1">한국어</button><button type="button" role="radio" data-lang-pref="en" lang="en">English</button><button type="button" role="radio" data-lang-pref="ja" lang="ja">日本語</button></span>
         </div>
         <!-- 시작 안내 다시 보기(UI 파일럿 1 · js/onboardingStepper.js): 스테퍼 표시 저장값을 지우고 다시 보인다 -->
         <div class="row onb-reopen-row"><button type="button" class="btn" id="btnOnbReopen" data-i18n="onb.reopen">시작 안내 다시 보기</button></div>

@@ -245,12 +245,16 @@ function boot(opts) {
 // §8 마크업·CSS 자리
 {
   const html = read("index.html"), css = read("css/apple.css");
-  const iT = html.indexOf('id="axTheme"'), iTend = html.indexOf("</div>", iT), iL = html.indexOf('id="axLang"');
-  ok(iT > 0 && iL > iTend && html.slice(iTend, iL).replace(/^<\/div>\s*<div class="ax-theme ax-lang"\s*$/, "") === "", "8: 언어 세그먼트 = 화면 모드(#axTheme) 바로 아래");
+  // 2026-12-07: 언어는 보기 메뉴(화면 모드 아래)에서 머리줄 로고 묶음(.brand-block) 끝으로 옮겼다 — 메뉴에는 중복 없음.
+  const iB = html.indexOf('<div class="brand-block">'), iBend = html.indexOf('<nav class="stage-bar"'), iL = html.indexOf('id="axLang"');
+  const view = (/<details class="pop pop-right" data-menu="view">[\s\S]*?<\/details>/.exec(html) || [""])[0];
+  ok(iB > 0 && iL > iB && iL < iBend && html.indexOf('class="brand-sub"') < iL && view.length > 0 && !/data-lang-pref|axLang/.test(view), "8: 언어 세그먼트 = 머리줄 로고 묶음 끝(부제 뒤 · 단계 줄 앞) · 보기 메뉴에는 없음");
+  ok(/data-lang-pref="ko"[^>]*aria-label="한국어"[^>]*>한국어</.test(html) && /data-lang-pref="en"[^>]*aria-label="English"[^>]*>English</.test(html) && /data-lang-pref="ja"[^>]*aria-label="日本語"[^>]*>日本語</.test(html), "8: 국기만 보이는 폭에서도 버튼 이름 = 한국어 / English / 日本語(aria-label)");
   ok(/data-lang-pref="ko"[^>]*>한국어<.*data-lang-pref="en"[^>]*>English<.*data-lang-pref="ja"[^>]*>日本語</.test(html) && (html.match(/id="axLang"/g) || []).length === 1, "8: 언어 버튼 한국어 · English · 日本語 · id 하나");
   const head = html.slice(0, html.indexOf("</head>"));
   ok(/localStorage\.getItem\('dorobo\.ui\.lang'\)/.test(head) && /setAttribute\('lang',g\)/.test(head) && !/setItem/.test(head) && /<html lang="ko">/.test(html), "8: <head> 에서 html lang 을 정한다(저장은 안 함) · 마크업 기본 lang=ko");
-  ok(/\.ax-lang\{margin-top:0\}/.test(css) && /\[data-workspace-stage="design"\] \[data-menu="view"\] \.ax-lang\{border-top:\.5px solid var\(--ax-sep\)\}/.test(css), "8: 언어 줄 구분선 — 디자인 단계 규칙이 지우지 않음");
+  const flags = ["ko", "en", "ja"].map(l => (new RegExp('\\.ax-lang \\[data-lang-pref="' + l + '"\\]::before\\{background-image:url\\("data:image/svg\\+xml,([^"]*)"\\)\\}').exec(css) || [])[1] || "");
+  ok(flags.every(f => f.length > 100 && !/https?:\/\/(?!www\.w3\.org\/2000\/svg)/.test(f)) && /\.app-header \.ax-lang \.ax-theme-label\{display:none\}/.test(css) && !/\[data-menu="view"\] \.ax-lang/.test(css), "8: 국기 = data URI SVG 3개(외부 요청 없음 · 이모지 아님) · 머리줄에서는 «언어» 글자 숨김 · 메뉴용 언어 규칙 없음");
   ok(/html\[data-lang\]:not\(\[data-lang="ko"\]\):not\(\[data-i18n-ready\]\) \[data-i18n\]\{visibility:hidden;animation:ax-i18n-show 0s linear 2s forwards\}/.test(css), "8: 영·일 첫 그리기 숨김 + 2초 뒤 원문 표시(대체)");
   ok(/function docLang\(\)/.test(read("js/cutPrint.js")) && /<html lang=\\"" \+ docLang\(\) \+ "\\">/.test(read("js/cutPrint.js")) && /DOROBO 실물 크기 재단 패턴/.test(read("js/cutPrint.js")), "8: 인쇄 문서 <html lang> 만 선택 언어 · 제목 원문 그대로");
 }

@@ -345,8 +345,29 @@ button,input,select{font-family:inherit}
 .ax-theme-seg{display:inline-flex;padding:2px;border-radius:7px;background:var(--ax-seg-track)}
 .ax-theme-seg button{height:22px;padding:0 8px;border:0;border-radius:5px;background:transparent;color:var(--ax-text);font-size:12px;font-weight:500;cursor:pointer}
 .ax-theme-seg button[aria-checked="true"]{background:var(--ax-seg-on,#fff);box-shadow:var(--ax-seg-shadow);font-weight:600}
-/* 언어(다국어 1단계 · js/i18n.js): 화면 모드와 같은 모양(.ax-theme 재사용) · 바로 위 화면 모드와 구분선 하나로 나뉜다 */
-.ax-lang{margin-top:0}
+/* 언어(다국어 1단계 · js/i18n.js · 2026-12-07 머리줄로 이동): 보기 메뉴를 열지 않고 국기 한 번으로 바꾼다.
+   국기는 외부 요청 없이 SVG로 표시한다. 이름·키보드·저장은 i18n.js에서 처리한다.
+   넓은 화면 = 국기 + 언어 이름 · 좁은 화면 = 국기만(이름은 버튼 aria-label·title) · 현재 언어 = 흰 칸 + 선명한 국기, 나머지 국기는 흐리게. */
+.app-header .ax-lang{flex:none;margin:0;padding:0;border:0;gap:0}
+.app-header .ax-lang .ax-theme-label{display:none}
+.ax-lang .ax-theme-seg button{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 7px}
+.ax-lang [data-lang-pref]::before{content:"";flex:none;width:18px;height:12px;border-radius:2px;background:center/100% 100% no-repeat;box-shadow:0 0 0 .5px var(--ax-hair)}
+.ax-lang [data-lang-pref]:not([aria-checked="true"])::before{opacity:.6}
+.ax-lang [data-lang-pref="ko"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 24'%3E%3Crect width='36' height='24' fill='%23fff'/%3E%3Cg transform='rotate(33.7 18 12)'%3E%3Cpath d='M12 12a6 6 0 0 1 12 0z' fill='%23cd2e3a'/%3E%3Cpath d='M12 12a6 6 0 0 0 12 0z' fill='%230047a0'/%3E%3Ccircle cx='15' cy='12' r='3' fill='%23cd2e3a'/%3E%3Ccircle cx='21' cy='12' r='3' fill='%230047a0'/%3E%3C/g%3E%3Cg fill='%23000'%3E%3Cg transform='translate(7.5 5.4) rotate(-56.3)'%3E%3Crect x='-3' y='-2.9' width='6' height='1.4'/%3E%3Crect x='-3' y='-0.7' width='6' height='1.4'/%3E%3Crect x='-3' y='1.5' width='6' height='1.4'/%3E%3C/g%3E%3Cg transform='translate(28.5 18.6) rotate(-56.3)'%3E%3Crect x='-3' y='-2.9' width='2.6' height='1.4'/%3E%3Crect x='.4' y='-2.9' width='2.6' height='1.4'/%3E%3Crect x='-3' y='-0.7' width='2.6' height='1.4'/%3E%3Crect x='.4' y='-0.7' width='2.6' height='1.4'/%3E%3Crect x='-3' y='1.5' width='2.6' height='1.4'/%3E%3Crect x='.4' y='1.5' width='2.6' height='1.4'/%3E%3C/g%3E%3Cg transform='translate(28.5 5.4) rotate(56.3)'%3E%3Crect x='-3' y='-2.9' width='6' height='1.4'/%3E%3Crect x='-3' y='-0.7' width='2.6' height='1.4'/%3E%3Crect x='.4' y='-0.7' width='2.6' height='1.4'/%3E%3Crect x='-3' y='1.5' width='6' height='1.4'/%3E%3C/g%3E%3Cg transform='translate(7.5 18.6) rotate(56.3)'%3E%3Crect x='-3' y='-2.9' width='2.6' height='1.4'/%3E%3Crect x='.4' y='-2.9' width='2.6' height='1.4'/%3E%3Crect x='-3' y='-0.7' width='6' height='1.4'/%3E%3Crect x='-3' y='1.5' width='2.6' height='1.4'/%3E%3Crect x='.4' y='1.5' width='2.6' height='1.4'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")}
+.ax-lang [data-lang-pref="en"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 38 20'%3E%3Crect width='38' height='20' fill='%23b22234'/%3E%3Crect y='1.538' width='38' height='1.538' fill='%23fff'/%3E%3Crect y='4.615' width='38' height='1.538' fill='%23fff'/%3E%3Crect y='7.692' width='38' height='1.538' fill='%23fff'/%3E%3Crect y='10.769' width='38' height='1.538' fill='%23fff'/%3E%3Crect y='13.846' width='38' height='1.538' fill='%23fff'/%3E%3Crect y='16.923' width='38' height='1.538' fill='%23fff'/%3E%3Crect width='15.2' height='10.769' fill='%233c3b6e'/%3E%3Cg fill='%23fff'%3E%3Ccircle cx='1.90' cy='1.60' r='.55'/%3E%3Ccircle cx='4.50' cy='1.60' r='.55'/%3E%3Ccircle cx='7.10' cy='1.60' r='.55'/%3E%3Ccircle cx='9.70' cy='1.60' r='.55'/%3E%3Ccircle cx='12.30' cy='1.60' r='.55'/%3E%3Ccircle cx='1.90' cy='4.00' r='.55'/%3E%3Ccircle cx='4.50' cy='4.00' r='.55'/%3E%3Ccircle cx='7.10' cy='4.00' r='.55'/%3E%3Ccircle cx='9.70' cy='4.00' r='.55'/%3E%3Ccircle cx='12.30' cy='4.00' r='.55'/%3E%3Ccircle cx='1.90' cy='6.40' r='.55'/%3E%3Ccircle cx='4.50' cy='6.40' r='.55'/%3E%3Ccircle cx='7.10' cy='6.40' r='.55'/%3E%3Ccircle cx='9.70' cy='6.40' r='.55'/%3E%3Ccircle cx='12.30' cy='6.40' r='.55'/%3E%3Ccircle cx='1.90' cy='8.80' r='.55'/%3E%3Ccircle cx='4.50' cy='8.80' r='.55'/%3E%3Ccircle cx='7.10' cy='8.80' r='.55'/%3E%3Ccircle cx='9.70' cy='8.80' r='.55'/%3E%3Ccircle cx='12.30' cy='8.80' r='.55'/%3E%3C/g%3E%3C/svg%3E")}
+.ax-lang [data-lang-pref="ja"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 24'%3E%3Crect width='36' height='24' fill='%23fff'/%3E%3Ccircle cx='18' cy='12' r='7.2' fill='%23bc002d'/%3E%3C/svg%3E")}
+@media (max-width:1439px){.ax-lang .ax-theme-seg button{font-size:0;gap:0;padding:0 6px;height:26px}}
+@media (max-width:615px){.ax-lang .ax-theme-seg button{padding:0 5px;height:28px}}
+/* 머리줄 왼쪽 자리(2026-12-07 실측): 1024px en 은 로고·부제 뒤 남는 폭 92px < 국기 94px → 861–1100 은 부제를 숨긴다(860 이하는 이미 숨김).
+   ≤900 은(861px en 실측: 국기 끝 292 > 단계 시작 291) 로고 묶음을 작은 격자로 — 왼쪽 칸 = 앱 마크 위 · 버전 아래, 오른쪽 칸 = 국기(DOROBO 글자는 폰처럼 숨김). 높이는 그대로. */
+@media (max-width:1100px) and (min-width:901px){.brand-sub{display:none}}
+@media (max-width:900px){
+  .brand-block{display:grid;grid-template-columns:auto auto;align-items:center;justify-items:start;column-gap:8px;row-gap:1px}
+  .brand-block > :not(.ax-lang){grid-column:1}
+  .brand-block > .ax-lang{grid-column:2;grid-row:1 / span 2}
+  .brand,.brand-sub{display:none}
+  .brand-ver{font-size:9px;line-height:1.1}
+}
 /* 영·일로 열 때 [data-i18n] 가 한국어로 잠깐 보였다 바뀌지 않게 — i18n.js 가 적용 끝에 html[data-i18n-ready] 를 단다.
    i18n.js 를 못 읽어도 2초 뒤에는 원문(한국어)이 보이게 한다(숨김이 영영 남지 않게). */
 html[data-lang]:not([data-lang="ko"]):not([data-i18n-ready]) [data-i18n]{visibility:hidden;animation:ax-i18n-show 0s linear 2s forwards}
@@ -490,7 +511,6 @@ html[data-lang]:not([data-lang="ko"]):not([data-i18n-ready]) [data-i18n]{visibil
 [data-workspace-stage="design"] [data-menu="view"]{display:block}
 [data-workspace-stage="design"] [data-menu="view"] .pop-body > .row{display:none}
 [data-workspace-stage="design"] [data-menu="view"] .ax-theme{margin-top:0;border-top:0}
-[data-workspace-stage="design"] [data-menu="view"] .ax-lang{border-top:.5px solid var(--ax-sep)}   /* 위 규칙이 언어 줄의 구분선까지 지우지 않게 */
 
 /* ⑥ 디자인 패널 세부(2026-11-13 · 최소):
    · «선·곡선 그리기» 버튼이 308px 인스펙터에서 3px 잘려 말줄임표가 됐다(실측 81>78) → 그 줄만 안쪽 여백을 줄인다.
@@ -715,12 +735,13 @@ html[data-cut-view="open"] .workspace > .canvas-wrap,html[data-cut-view="open"] 
 /* ── 시작 안내 스테퍼(UI 파일럿 1 · js/onboardingStepper.js · 2026-12-03) ── 시작
    캔버스 위 가운데에 뜨는 카드. 바깥(.onb)은 pointer-events:none — 카드·버튼만 눌린다(#cv 드래그·Space 이동·핀치를 막지 않음).
    색은 기존 --ax-* 토큰만(새 변수·색 리터럴 없음) · 다크는 위 [data-theme="dark"] :is(…,.onb) 범위가 토큰을 바꾼다. */
-.onb{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:12;pointer-events:none;max-width:calc(100% - 24px)}
+/* 가운데 = left/right 0 + margin auto(예전 left:50% 는 카드 폭을 캔버스 절반으로 묶어 1024px 이하에서 단계가 두 줄로 꺾였다) */
+.onb{position:absolute;top:12px;left:0;right:0;margin:0 auto;width:fit-content;z-index:12;pointer-events:none;max-width:min(560px,calc(100% - 24px))}
 .onb[hidden]{display:none}
 .onb-card{pointer-events:auto;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:6px 8px;border-radius:14px;
   background:var(--ax-toolbar);box-shadow:var(--ax-shadow-float);color:var(--ax-text);font-size:12px;
   -webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
-.onb-steps{display:flex;flex-wrap:wrap;gap:2px;margin:0;padding:0;list-style:none;order:1}
+.onb-steps{display:flex;flex-wrap:wrap;gap:2px;margin:0;padding:0;list-style:none;order:1;flex:1 1 0;min-width:0}
 .onb-step{display:flex;align-items:center;gap:5px;height:28px;padding:0 8px;border:0;border-radius:8px;background:transparent;
   color:var(--ax-text3);font:inherit;white-space:nowrap;cursor:pointer}
 .onb-step[data-state="done"]{color:var(--ax-text2)}
@@ -731,13 +752,13 @@ html[data-cut-view="open"] .workspace > .canvas-wrap,html[data-cut-view="open"] 
   background:var(--ax-fill);font-size:11px;font-weight:600}
 .onb-step[data-state="current"] .onb-num{background:var(--ax-accent);color:var(--ax-group)}
 .onb-step[data-state="done"] .onb-num{background:transparent;color:var(--ax-green)}
-.onb-close{order:3;width:24px;height:24px;padding:0;border:0;border-radius:50%;background:var(--ax-fill);color:var(--ax-text2);
+.onb-close{order:2;flex:none;align-self:flex-start;margin:2px 0 0 auto;width:24px;height:24px;padding:0;border:0;border-radius:50%;background:var(--ax-fill);color:var(--ax-text2);
   font:inherit;font-size:14px;line-height:24px;cursor:pointer}
 .onb-close:hover{background:var(--ax-fill-hover)}
-.onb-hint{order:4;flex:1 0 100%;margin:0 4px;color:var(--ax-text2);line-height:1.4}
-.onb-cta{order:2;margin-left:auto}
-.onb[data-mode="full"] .onb-cta{order:5;margin-left:4px}
-.onb[data-mode="full"] .onb-close{margin-left:auto}
+/* 첫 줄 = 단계 + ×(오른쪽 고정) · 아래 = 안내 → 주 버튼(full·strip 같은 순서). .btn{width:100%}(style.css) 인 주 버튼이
+   order:2 로 × 앞에 있으면 strip 에서 × 가 셋째 줄 왼쪽으로 밀렸다(2026-12-07 실측 1280px). */
+.onb-hint{order:4;flex:1 0 calc(100% - 8px);margin:0 4px;color:var(--ax-text2);line-height:1.4}
+.onb-cta{order:5;flex:1 0 calc(100% - 8px);width:auto;margin:0 4px}
 .pop-body .onb-reopen-row{border-top:1px solid var(--ax-sep);padding-top:8px;margin-top:4px}
 .pop-body .onb-reopen-row .btn{width:100%}
 /* 860px 이하에서는 도구 팔레트가 캔버스 맨 위 가로 줄이 된다 → 카드를 그 줄 아래에 둔다(팔레트 버튼 가림 방지 · 2026-12-04 실측 360/390px).
@@ -747,6 +768,7 @@ html[data-cut-view="open"] .workspace > .canvas-wrap,html[data-cut-view="open"] 
 @media (max-width:860px) and (min-width:616px){
   .onb{top:58px}
   [data-workspace-stage="design"] .onb{top:12px}
+  .onb-step:not([data-state="current"]) .onb-name{display:none}
 }
 @media (max-width:615px){
   .onb{top:56px}
@@ -755,7 +777,7 @@ html[data-cut-view="open"] .workspace > .canvas-wrap,html[data-cut-view="open"] 
   .onb-step{padding:0 6px}
   /* 폰(2026-12-07 실측 390px: 가운데 자동 폭 195px · × 가 숫자 줄 아래로 밀림 · 높이 147px) →
      팔레트 줄 바로 아래 양옆 8px 고정 폭 · 1행 = 단계 + ×(같은 줄) · 2행 안내 · 3행 주 버튼(안내와 같은 왼쪽 선). */
-  .onb{left:8px;right:8px;transform:none;max-width:none}
+  .onb{left:8px;right:8px;width:auto;max-width:none}
   .onb-card{flex-wrap:wrap;gap:4px 6px;padding:4px 6px 8px}
   .onb-steps{flex:1 1 0;min-width:0;order:1}
   .onb-close,.onb[data-mode="full"] .onb-close{order:2;flex:none;width:32px;height:32px;margin:0;line-height:32px;font-size:16px;
