@@ -1393,11 +1393,87 @@
     return best;
   }
   // 조각 밑단이 기준(유효 외곽) 밑단 위에 그대로 놓이는가 — 각 요소의 끝·사분점 거리 최댓값(원곡선을 정확히 나눴다면 ≈0)
-  function princessHemOnRef(pc, refSegs) {
+  function princessHemOnRef(pc, refSegs, skip) {
     var worst = 0;
-    princessHemSegs(pc.outline).forEach(function (sg) { [0, 0.25, 0.5, 0.75, 1].forEach(function (t) { var q = sg.kind === "cubic" ? princessCubicAt(sg, t) : { x: sg.from.x + (sg.to.x - sg.from.x) * t, y: sg.from.y + (sg.to.y - sg.from.y) * t }; worst = Math.max(worst, princessDistToSegs(q, refSegs)); }); });
+    princessHemSegs(pc.outline).forEach(function (sg) { if (skip && skip.some(function (o) { return princessSameSeg(o, sg, 1e-12); })) return; [0, 0.25, 0.5, 0.75, 1].forEach(function (t) { var q = sg.kind === "cubic" ? princessCubicAt(sg, t) : { x: sg.from.x + (sg.to.x - sg.from.x) * t, y: sg.from.y + (sg.to.y - sg.from.y) * t }; worst = Math.max(worst, princessDistToSegs(q, refSegs)); }); });
     return worst;
   }   // Ⓕ(P.19) 인쇄값 — 책이 정한 절대 증가량(cm)
+  // Ⓔ 앞판 곡선 밑단 봉제 정리(2026-12-08) 독립 판정 — 엔진 메타는 믿지 않는다. 조각 밑단 요소 중 기준 밑단에서 벗어난 것(off)이 있으면
+  //   그것이 «국소 정리»인지 확인한다: 조각마다 off 요소 ≤1 · 한 끝 = 이음선 끝 H · 다른 끝 Q = 기준 밑단 위 · 전부 H 에서 가로 2cm 안 ·
+  //   기준에서의 최대 이탈 ≤ 상한 · Q 에서 이웃 밑단과 접선 연속 · 두 조각을 H 에서 이음선 방향으로 맞대면 밑단 꺾임 ≈0.
+  //   off 가 없으면 정리 전(이전 버전 저장 파일 포함) = 종전 판정 그대로. 반환 {trued, bad?, ...}.
+  var PRINCESS_HEM_TRUE_ZONE_CM = 2, PRINCESS_HEM_TRUE_MAX_CM = 0.05, PRINCESS_HEM_TRUE_LEN_EPS = 0.01, PRINCESS_HEM_TRUE_KINK_EPS = 1e-3, PRINCESS_HEM_TRUE_G1_EPS = 1e-3;
+  function princessSegPt(sg, t) { return sg.kind === "cubic" ? princessCubicAt(sg, t) : { x: sg.from.x + (sg.to.x - sg.from.x) * t, y: sg.from.y + (sg.to.y - sg.from.y) * t }; }
+  function princessDirAt(sg, end) {   // end 에서 요소 안쪽으로 향하는 단위 방향
+    var a = end === "from" ? sg.from : sg.to, cands = sg.kind === "cubic" ? (end === "from" ? [sg.c1, sg.c2, sg.to] : [sg.c2, sg.c1, sg.from]) : [end === "from" ? sg.to : sg.from];
+    for (var i = 0; i < cands.length; i++) { var v = { x: cands[i].x - a.x, y: cands[i].y - a.y }, L = Math.hypot(v.x, v.y); if (L > 1e-12) return { x: v.x / L, y: v.y / L }; }
+    return null;
+  }
+  function princessEndAt(sg, q) { return Math.hypot(sg.from.x - q.x, sg.from.y - q.y) <= PRINCESS_POS_EPS ? "from" : Math.hypot(sg.to.x - q.x, sg.to.y - q.y) <= PRINCESS_POS_EPS ? "to" : null; }
+  function princessHemTrue(FC, FS, refSegs, H, allowed) {
+    var res = { trued: false };
+    var dev = function (sg) { var w = 0; for (var i = 0; i <= 16; i++) w = Math.max(w, princessDistToSegs(princessSegPt(sg, i / 16), refSegs)); return w; };
+    var parts = [FC, FS].map(function (pc) { var hs = princessHemSegs(pc.outline); return { pc: pc, hem: hs, off: hs.filter(function (sg) { return dev(sg) > PRINCESS_POS_EPS; }) }; });
+    if (!parts[0].off.length && !parts[1].off.length) return res;
+    res.trued = true;
+    var no = function (why) { res.bad = why; return res; };
+    if (!allowed) return no("not-allowed");
+    var away = [], shift = 0, g1 = 0;
+    for (var k = 0; k < 2; k++) {
+      var pt = parts[k];
+      if (pt.off.length !== 1) return no("off-count");
+      var sg = pt.off[0], eH = princessEndAt(sg, H);
+      if (!eH) return no("not-at-seam-end");
+      var Q = eH === "from" ? sg.to : sg.from, eQ = eH === "from" ? "to" : "from";
+      if (princessDistToSegs(Q, refSegs) > PRINCESS_POS_EPS) return no("zone-end-off-hem");
+      for (var i = 0; i <= 64; i++) if (Math.abs(princessSegPt(sg, i / 64).x - H.x) > PRINCESS_HEM_TRUE_ZONE_CM + PRINCESS_POS_EPS) return no("outside-zone");
+      var d = 0; for (var j = 0; j <= 64; j++) d = Math.max(d, princessDistToSegs(princessSegPt(sg, j / 64), refSegs));
+      if (d > PRINCESS_HEM_TRUE_MAX_CM) return no("shift-too-large");
+      shift = Math.max(shift, d);
+      var nb = pt.hem.filter(function (o) { return o !== sg && princessEndAt(o, Q); })[0];
+      if (nb) {   // Q 에서 접선 연속: 정리 곡선의 Q 방향과 이웃 요소의 Q 방향이 정반대
+        var a = princessDirAt(sg, eQ), b = princessDirAt(nb, princessEndAt(nb, Q));
+        if (!a || !b) return no("degenerate");
+        g1 = Math.max(g1, Math.acos(Math.max(-1, Math.min(1, -(a.x * b.x + a.y * b.y)))) * 180 / Math.PI);
+      }
+      var seam = ringSegs(pt.pc.outline.filter(function (o) { return o && o.edge === "princess-seam"; })).filter(function (o) { return princessEndAt(o, H); })[0];
+      if (!seam) return no("seam-end-missing");
+      away.push({ hem: princessDirAt(sg, eH), seam: princessDirAt(seam, princessEndAt(seam, H)) });
+    }
+    if (g1 > PRINCESS_HEM_TRUE_G1_EPS) return no("boundary-tangent");
+    var phi = Math.atan2(away[0].seam.y, away[0].seam.x) - Math.atan2(away[1].seam.y, away[1].seam.x);
+    var uS = { x: away[1].hem.x * Math.cos(phi) - away[1].hem.y * Math.sin(phi), y: away[1].hem.x * Math.sin(phi) + away[1].hem.y * Math.cos(phi) };
+    var kink = Math.acos(Math.max(-1, Math.min(1, -(away[0].hem.x * uS.x + away[0].hem.y * uS.y)))) * 180 / Math.PI;
+    res.kinkDeg = kink; res.maxShiftCm = shift; res.boundaryTangentDeg = g1;
+    if (kink > PRINCESS_HEM_TRUE_KINK_EPS) return no("sewn-kink");
+    res.offSegs = [parts[0].off[0], parts[1].off[0]];
+    // 정리 자체의 면적 변화(조각별, cm²) — 정리 곡선과 기준 밑단 사이를 가로로 적분(밑단 아래로 = 조각이 커짐: y 아래가 +, 조각 안쪽은 밑단 위).
+    //   분할 면적 검사는 이것을 뺀 값(= 기존 분할·평탄화 오차)으로 판정한다. 크기는 위 «구간 2cm · 이탈 ≤ 상한» 이 이미 묶는다.
+    res.areaCm2 = parts.map(function (pt, k) { return princessHemTrueArea(res.offSegs[k], refSegs, pt.pc.outline); });
+    if (res.areaCm2.some(function (a) { return !isFinite(a) || Math.abs(a) > PRINCESS_HEM_TRUE_ZONE_CM * PRINCESS_HEM_TRUE_MAX_CM + PRINCESS_POS_EPS; })) return no("area-out-of-range");
+    return res;
+  }
+  function princessHemTrueArea(sg, refSegs, outline) {
+    var poly = []; refSegs.forEach(function (r) { for (var i = 0; i <= 400; i++) poly.push(princessSegPt(r, i / 400)); });
+    var yRef = function (x, yNear) {   // 기준 밑단이 세로선 x 와 만나는 점 중 yNear 에 가장 가까운 것
+      var best = null;
+      for (var i = 1; i < poly.length; i++) { var a = poly[i - 1], b = poly[i]; if ((a.x - x) * (b.x - x) > 0 || a.x === b.x) continue;
+        var y = a.y + (b.y - a.y) * (x - a.x) / (b.x - a.x); if (best === null || Math.abs(y - yNear) < Math.abs(best - yNear)) best = y; }
+      return best;
+    };
+    var N = 256, A = 0, prev = null;
+    for (var i = 0; i <= N; i++) {
+      var q = princessSegPt(sg, i / N), yr = yRef(q.x, q.y);
+      if (yr === null) return NaN;
+      var cur = { x: q.x, d: q.y - yr };
+      if (prev) A += (cur.x - prev.x) * (cur.d + prev.d) / 2;
+      prev = cur;
+    }
+    // 조각 안쪽이 밑단 위(작은 y)면 아래로 내려간 만큼 커진다
+    var cy = 0, n = 0; (outline || []).forEach(function (o) { if (o && o.from) { cy += o.from.y; n++; } });
+    var up = n ? (cy / n < sg.from.y) : true;
+    return Math.abs(A) * (A * (sg.to.x - sg.from.x) >= 0 ? 1 : -1) * (up ? 1 : -1);
+  }
   // 기준 외곽 후보: ① 유효 외곽(designOutline 우선 — 2026-12-08 부터 프린세스는 이것을 자른다) ② (designOutline 이 있을 때만) geometry 외곽 =
   //   그 전 버전이 저장한 파일(designOutline 이 있어도 geometry 를 잘랐다 — 예: 셔츠 목선 세부 수정 + Ⓔ). 두 후보 모두 프로젝트 자신의 외곽이고
   //   조각은 그중 하나의 **완전한 분할**이어야 통과한다(메타는 여전히 신뢰하지 않는다). 어느 쪽인지 out.reference 에 남긴다.
@@ -1534,12 +1610,19 @@
     out.front.shoulderKinkDeg = round4(kinkDeg); out.front.shoulderTotalCm = round4(shLenC + shLenS);
     if (!(kinkDeg <= PRINCESS_KINK_EPS) || !(Math.abs(shLenC + shLenS - shWhole) <= 1e-6)) return bad("princess-shoulder-kink", "front");
     // 밑단 폭 보존 · 면적 보존 · 겹침 없음
-    out.front.hemOnRefCm = round4(Math.max(princessHemOnRef(FC, refHemF), princessHemOnRef(FS, refHemF)));
-    if (!(Math.abs(hemWidth(FC) + hemWidth(FS) - princessHemLen(wFo)) <= 1e-6) || !(out.front.hemOnRefCm <= PRINCESS_POS_EPS)) return bad("princess-hem-changed", "front");
+    // Ⓔ 곡선 밑단 봉제 정리(국소 2cm) — 있으면 독립 판정으로 인정, 그 요소만 «기준 밑단 위» 검사에서 뺀다(나머지는 종전 그대로)
+    var htF = princessHemTrue(FC, FS, refHemF, Hc, pv === "E" && refHemF.some(function (sg) { return sg.kind === "cubic"; }));
+    if (htF.bad) { out.front.hemTrueReason = htF.bad; return bad("princess-hem-changed", "front"); }
+    if (htF.trued) out.front.hemTrue = { kinkDeg: round4(htF.kinkDeg), maxShiftCm: round4(htF.maxShiftCm), boundaryTangentDeg: round4(htF.boundaryTangentDeg), zoneCm: PRINCESS_HEM_TRUE_ZONE_CM };
+    out.front.hemOnRefCm = round4(Math.max(princessHemOnRef(FC, refHemF, htF.offSegs), princessHemOnRef(FS, refHemF, htF.offSegs)));
+    var hemLenEps = htF.trued ? PRINCESS_HEM_TRUE_LEN_EPS : 1e-6;
+    if (!(Math.abs(hemWidth(FC) + hemWidth(FS) - princessHemLen(wFo)) <= hemLenEps) || !(out.front.hemOnRefCm <= PRINCESS_POS_EPS)) return bad("princess-hem-changed", "front");
     var rwF = yokeOrderRing(ringSegs(wFo).concat(ahLegs.map(function (sg) { return { kind: "line", from: cp(sg.from), to: cp(sg.to) }; })), YOKE_WHOLE_EPS);
     if (!rwF) return bad("princess-seam-missing", "front");
     var aWF = yokeRingMetrics(rwF).areaCm2, dF = 0.5 * widthA * (Hc.y - apexA.y);
-    out.front.areaDeltaCm2 = round4(mets.frontCenter.areaCm2 + mets.frontSide.areaCm2 - (aWF - dF));
+    var trueArea = htF.trued ? htF.areaCm2[0] + htF.areaCm2[1] : 0;
+    if (htF.trued) { out.front.hemTrue.areaCm2 = round4(trueArea); out.front.areaDeltaRawCm2 = round4(mets.frontCenter.areaCm2 + mets.frontSide.areaCm2 - (aWF - dF)); }
+    out.front.areaDeltaCm2 = round4(mets.frontCenter.areaCm2 + mets.frontSide.areaCm2 - trueArea - (aWF - dF));
     if (!(Math.abs(out.front.areaDeltaCm2) <= PRINCESS_AREA_EPS)) return bad("princess-area-mismatch", "front");
     if (princessOverlap(rings.frontCenter, rings.frontSide)) return bad("princess-pieces-overlap", "front");
 

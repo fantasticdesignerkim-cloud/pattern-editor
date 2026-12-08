@@ -371,6 +371,159 @@
     return { kind: "curve", t: cut.t, at: P(cut.H), onCurveGapCm: onCurve, flatTangentDeg: flat, seamEndAngleDeg: sewn,
       runLenCm: runLenCm, centerHemCm: centerHem, sideHemCm: sideHem };
   }
+  // ── Ⓔ 앞판 곡선 밑단 봉제 정리(2026-12-08, master 승인) ──
+  //   두 이음선을 H 에서 봉제 방향으로 맞대면(옆판을 H 축으로 φ 회전) 평면에선 한 곡선이던 밑단이 H 에서 φ 만큼 꺾인다.
+  //   H 위치·이음선 형상·길이는 그대로 두고, 각 조각 밑단의 **H 에서 가로 HEM_TRUE_CM 구간만** 하나의 cubic 으로 다시 그린다:
+  //   구간 끝 Q = 원곡선 위 점 · Q 접선 = 원곡선 접선(경계 접선 보존) · H 접선 = 맞댄 두 밑단 접선의 이등분(공통 접선) 방향.
+  //   단일 원요소 구간이면 원래 subSegment 의 핸들 길이를 그대로 쓰고 H 쪽 핸들만 돌린다(φ=0 이면 원곡선과 같다).
+  //   구간 바깥 요소는 바이트 그대로. 짧거나(가로 2cm 못 감) 되감기거나 정리 결과가 닫힘·교차·겹침을 깨면 **원형 보존** + 사유를 meta 에 남긴다.
+  var HEM_TRUE_CM = 2;
+  // 정리 후 결과가 몸판 완료 체크포인트(bodiceCheckpoint princessHemTrue)의 인정 조건을 넘으면 정리하지 않고 원형 보존 + 사유.
+  //   체크포인트 한계(최대 이탈 0.05 · 밑단 길이 0.01 · 맞댐 꺾임/경계 접선 1e-3°)보다 안쪽 여유를 둔다(측정 방식 차이 흡수).
+  //   너무 작은 정리(한쪽 이탈 ≤ 1e-3cm)는 체크포인트가 «정리 없음»과 «정리»를 조각마다 다르게 볼 수 있어 하지 않는다.
+  var HEM_TRUE_GATE = { maxShiftCm: 0.045, hemLenCm: 0.005, kinkDeg: 1e-4, g1Deg: 1e-4, minShiftCm: 1e-3 };
+  var unit = function (v) { var L = Math.hypot(v.x, v.y); return L > 1e-12 ? { x: v.x / L, y: v.y / L } : null; };
+  var rotV = function (v, th) { var c = Math.cos(th), s = Math.sin(th); return { x: v.x * c - v.y * s, y: v.x * s + v.y * c }; };
+  var angOf = function (v) { return Math.atan2(v.y, v.x); };
+  var angleBetween = function (a, b) { return Math.abs(Math.atan2(a.x * b.y - a.y * b.x, a.x * b.x + a.y * b.y)) * 180 / Math.PI; };
+  // 요소의 from 쪽 진행 방향(cubic 핸들이 퇴화하면 다음 제어점)
+  function startDir(s) {
+    if (s.kind !== "cubic") return unit({ x: s.to.x - s.from.x, y: s.to.y - s.from.y });
+    return unit({ x: s.c1.x - s.from.x, y: s.c1.y - s.from.y }) || unit({ x: s.c2.x - s.from.x, y: s.c2.y - s.from.y }) || unit({ x: s.to.x - s.from.x, y: s.to.y - s.from.y });
+  }
+  function endDir(s) {   // to 에서 «되돌아가는» 방향(to → 안쪽)
+    if (s.kind !== "cubic") return unit({ x: s.from.x - s.to.x, y: s.from.y - s.to.y });
+    return unit({ x: s.c2.x - s.to.x, y: s.c2.y - s.to.y }) || unit({ x: s.c1.x - s.to.x, y: s.c1.y - s.to.y }) || unit({ x: s.from.x - s.to.x, y: s.from.y - s.to.y });
+  }
+  // 조각의 밑단을 H 에서 멀어지는 방향으로 읽는다. 반환 { idx: segs 인덱스(H 쪽부터), away: H→바깥 방향으로 뒤집은 요소들 }
+  function hemFromH(segs, H, atStart) {
+    var n = segs.length, isHem = function (i) { return segs[(i + n) % n].edge === "hem"; };
+    var i0 = segs.findIndex(function (s) { return s.edge === "hem" && near(atStart ? s.from : s.to, H, 1e-9); });
+    if (i0 < 0) return null;
+    var idx = [], away = [];
+    for (var k = 0, i = i0; k < n && isHem(i); k++, i += atStart ? 1 : -1) { var j = (i + n) % n; idx.push(j); away.push(atStart ? segs[j] : rev(segs[j])); }
+    return { idx: idx, away: away };
+  }
+  // away 요소들(H 에서 출발)을 따라 |x−H.x| 가 처음 HEM_TRUE_CM 이 되는 점. 그 전까지 x 는 엄격히 단조(되감기 없음)여야 한다.
+  function truingZone(away, H) {
+    var sgnDir = 0;
+    for (var q = 0; q < away.length; q++) {
+      var s = away[q], tsCrit = s.kind === "cubic" ? xCritical(s) : [];
+      var ends = [0].concat(tsCrit, [1]);
+      for (var e = 0; e + 1 < ends.length; e++) {
+        var a = segPointAt(s, ends[e]), b = segPointAt(s, ends[e + 1]), dx = b.x - a.x;
+        if (Math.abs(dx) <= 1e-12) continue;
+        var sd = dx > 0 ? 1 : -1;
+        if (!sgnDir) sgnDir = sd;
+        var fa = (a.x - H.x) * sgnDir, fb = (b.x - H.x) * sgnDir;
+        if (sd !== sgnDir) return { ok: false, reason: "hem-turns-back" };
+        if (fb >= HEM_TRUE_CM - 1e-12) {   // 이 단조 조각 안에서 목표 x 를 지난다 → 이분법
+          var X = H.x + sgnDir * HEM_TRUE_CM, lo = ends[e], hi = ends[e + 1], flo = segPointAt(s, lo).x - X;
+          for (var it = 0; it < 200 && hi - lo > 1e-16; it++) { var m = (lo + hi) / 2, fm = segPointAt(s, m).x - X; if (fm === 0) { lo = hi = m; break; } if (flo * fm < 0) hi = m; else { lo = m; flo = fm; } }
+          var tq = (lo + hi) / 2;
+          if (!(fa < HEM_TRUE_CM)) tq = ends[e];
+          return { ok: true, q: q, t: tq, dirSign: sgnDir };
+        }
+      }
+    }
+    return { ok: false, reason: "hem-too-short" };
+  }
+  // 구간 요소(away 방향 H→Q) → 새 cubic(H→Q). wantH = H 에서의 새 진행 방향(단위).
+  function trueCubic(zoneSegs, H, Q, wantH) {
+    var chord = dist(H, Q), dQ;
+    if (zoneSegs.length === 1) {
+      var z = zoneSegs[0];
+      var c1 = z.kind === "cubic" ? z.c1 : { x: H.x + (Q.x - H.x) / 3, y: H.y + (Q.y - H.y) / 3 };
+      var c2 = z.kind === "cubic" ? z.c2 : { x: H.x + 2 * (Q.x - H.x) / 3, y: H.y + 2 * (Q.y - H.y) / 3 };
+      var hl = dist(c1, H); if (!(hl > 1e-9)) hl = chord / 3;
+      return { kind: "cubic", from: P(H), c1: { x: H.x + wantH.x * hl, y: H.y + wantH.y * hl }, c2: P(c2), to: P(Q) };
+    }
+    dQ = endDir(zoneSegs[zoneSegs.length - 1]);   // Q → 안쪽(H 쪽)
+    return { kind: "cubic", from: P(H), c1: { x: H.x + wantH.x * chord / 3, y: H.y + wantH.y * chord / 3 }, c2: { x: Q.x + dQ.x * chord / 3, y: Q.y + dQ.y * chord / 3 }, to: P(Q) };
+  }
+  function maxGapToSegs(cub, segs) {   // 새 곡선 위 점 → 원 구간 최소 거리의 최댓값(cm)
+    var pts = flatPts(segs), worst = 0;
+    for (var i = 0; i <= 200; i++) {
+      var p = cubicAt(cub, i / 200), best = Infinity;
+      for (var k = 1; k < pts.length; k++) {
+        var a = pts[k - 1], b = pts[k], dx = b.x - a.x, dy = b.y - a.y, L2 = dx * dx + dy * dy;
+        var u = L2 > 0 ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / L2)) : 0;
+        best = Math.min(best, Math.hypot(p.x - a.x - u * dx, p.y - a.y - u * dy));
+      }
+      worst = Math.max(worst, best);
+    }
+    return worst;
+  }
+  // 맞댐 꺾임(도): 옆판을 H 축으로 돌려 이음선 끝 방향을 겹친 뒤 두 밑단 진행 방향이 정반대에서 벗어난 각.
+  function sewnKinkDeg(uC, uS, vC, vS) {
+    var phi = angOf(vC) - angOf(vS), uSr = rotV(uS, phi);
+    return Math.acos(Math.max(-1, Math.min(1, -(uC.x * uSr.x + uC.y * uSr.y)))) * 180 / Math.PI;
+  }
+  function trueFrontHem(centerSegs, sideSegs, H) {
+    var res = { applied: false, zoneCm: HEM_TRUE_CM };
+    var hc = hemFromH(centerSegs, H, false), hs = hemFromH(sideSegs, H, true);
+    if (!hc || !hs) { res.reason = "hem-end-missing"; return { meta: res }; }
+    var seamC = centerSegs.find(function (s) { return s.edge === "princess-seam" && near(s.from, H, 1e-9); });
+    var seamS = sideSegs.find(function (s) { return s.edge === "princess-seam" && near(s.to, H, 1e-9); });
+    if (!seamC || !seamS) { res.reason = "seam-end-missing"; return { meta: res }; }
+    var vC = startDir(seamC), vS = endDir(seamS), uC = startDir(hc.away[0]), uS = startDir(hs.away[0]);
+    if (!vC || !vS || !uC || !uS) { res.reason = "degenerate-direction"; return { meta: res }; }
+    var phi = angOf(vC) - angOf(vS), uSr = rotV(uS, phi);
+    res.kinkBeforeDeg = sewnKinkDeg(uC, uS, vC, vS);
+    var wC = unit({ x: uC.x - uSr.x, y: uC.y - uSr.y });                        // 맞댄 두 밑단 방향의 공통 접선(이등분)
+    if (!wC) { res.reason = "degenerate-direction"; return { meta: res }; }
+    var wS = rotV({ x: -wC.x, y: -wC.y }, -phi);                                  // 옆판 자기 좌표로 복원
+    var build = function (segs, h, want, atStart, which) {
+      var z = truingZone(h.away, H);
+      if (!z.ok) return { ok: false, reason: which + ":" + z.reason };
+      var zoneSegs = h.away.slice(0, z.q), last = h.away[z.q];
+      var head = z.t > 1e-12 ? T().subSegment(last, 0, z.t) : null, tail = z.t < 1 - 1e-12 ? T().subSegment(last, z.t, 1) : null;
+      if (head) zoneSegs.push(head);
+      if (!zoneSegs.length) return { ok: false, reason: which + ":hem-too-short" };
+      var Q = P(segPointAt(last, z.t));
+      if (tail) tail.from = P(Q);
+      var cub = trueCubic(zoneSegs, H, Q, want);
+      cub.edge = "hem";
+      if (xCritical(cub).length) return { ok: false, reason: which + ":trued-turns-back" };
+      // 새 조각: 구간 요소(h.idx[0..z.q]) 를 [새 곡선(+남은 꼬리)] 로 교체. 조각 원래 진행 방향으로 되돌린다.
+      var repl = [cub].concat(tail ? [tail] : []);
+      if (!atStart) repl = repl.map(rev).reverse();
+      repl.forEach(function (sg) { var o = segs[h.idx[z.q]]; Object.keys(o).forEach(function (k) { if (["kind", "from", "to", "c1", "c2"].indexOf(k) < 0) sg[k] = o[k]; }); });
+      var out = [], drop = h.idx.slice(0, z.q + 1), first = atStart ? h.idx[0] : h.idx[z.q];
+      for (var i = 0; i < segs.length; i++) {
+        if (i === first) repl.forEach(function (sg) { out.push(sg); });
+        if (drop.indexOf(i) < 0) out.push(segs[i]);
+      }
+      return { ok: true, segs: out, Q: Q, dQ: endDir(zoneSegs[zoneSegs.length - 1]), cub: cub, zone: zoneSegs,
+        dev: maxGapToSegs(cub, zoneSegs), zoneLen: zoneSegs.reduce(function (a, s) { return a + arcLen(s); }, 0), newLen: arcLen(cub) };
+    };
+    var bc = build(centerSegs, hc, wC, false, "center"), bs = build(sideSegs, hs, wS, true, "side");
+    if (!bc.ok || !bs.ok) { res.reason = (!bc.ok ? bc.reason : bs.reason); return { meta: res }; }
+    try {
+      var aC0 = Math.abs(signedArea(centerSegs)), aS0 = Math.abs(signedArea(sideSegs));
+      var aC = checkClosed(bc.segs, "front:center:hem-true"), aS = checkClosed(bs.segs, "front:side:hem-true");
+      if (piecesOverlap(bc.segs, bs.segs)) fail("pieces-overlap", "front:hem-true");
+    } catch (e) { res.reason = "unsafe:" + (e.reason || e.message); return { meta: res }; }
+    var kAfter = sewnKinkDeg(startDir(bc.cub), startDir(bs.cub), vC, vS);
+    var g1 = function (b) { var d = endDir(b.cub), o = b.dQ; return Math.abs(Math.atan2(d.x * o.y - d.y * o.x, d.x * o.x + d.y * o.y)) * 180 / Math.PI; };
+    var gate = (function () {
+      var G = HEM_TRUE_GATE;
+      if (Math.min(bc.dev, bs.dev) <= G.minShiftCm) return "kink-negligible";
+      if (Math.max(bc.dev, bs.dev) > G.maxShiftCm) return "gate:shift-too-large";
+      if (Math.abs(bc.newLen - bc.zoneLen + bs.newLen - bs.zoneLen) > G.hemLenCm) return "gate:hem-length";
+      if (!(kAfter <= G.kinkDeg)) return "gate:sewn-kink";
+      if (!(Math.max(g1(bc), g1(bs)) <= G.g1Deg)) return "gate:boundary-tangent";
+      return null;
+    })();
+    if (gate) { res.reason = gate; res.kinkAfterDeg = kAfter; res.center = { maxShiftCm: bc.dev }; res.side = { maxShiftCm: bs.dev }; return { meta: res }; }
+    res.applied = true;
+    res.kinkAfterDeg = kAfter;
+    res.at = P(H);
+    res.center = { q: bc.Q, maxShiftCm: bc.dev, hemDeltaCm: bc.newLen - bc.zoneLen, areaDeltaCm2: aC - aC0, boundaryTangentDeg: g1(bc), turnDeg: angleBetween(wC, uC) };
+    res.side = { q: bs.Q, maxShiftCm: bs.dev, hemDeltaCm: bs.newLen - bs.zoneLen, areaDeltaCm2: aS - aS0, boundaryTangentDeg: g1(bs), turnDeg: angleBetween(wS, uS) };
+    return { center: bc.segs, side: bs.segs, meta: res };
+  }
+
   // 이음선 가장자리 한 줄: princess-seam 태그(조각 구분은 seam: center|side)
   var seamLine = function (a, b, which) { return line(a, b, { edge: "princess-seam", seam: which }); };
   function seamCubic(c, which) { var s = clone(c); s.edge = "princess-seam"; s.seam = which; return s; }
@@ -533,6 +686,13 @@
     var hemW = function (segs) { return segs.filter(function (s) { return s.edge === "hem"; }).reduce(function (a, s) { return a + arcLen(s); }, 0); };
     if (Math.abs(hemW(centerSegs) + hemW(sideSegs) - hemRunLen) > 1e-6) fail("hem-width-changed", "front");
     var hemCurve = !hemIdx.some(function (i) { return ring[i].seg.kind === "cubic"; }) ? null : hemCurveMeta(cut, hemA, hemB, dia.footC, dia.footS, hemRunLen, hemW(centerSegs), hemW(sideSegs), centerSegs, sideSegs);
+    // Ⓔ 앞판 곡선 밑단만: 맞댄 밑단 꺾임을 H 양쪽 가로 2cm 안에서 정리(위 검증은 정리 전 정확 분할에 대해 이미 끝났다). Ⓕ·뒤·직선 밑단은 불변.
+    var variant = (opts && opts.variant != null) ? opts.variant : "E", hemTrue = null;
+    if (hemCurve && variant === "E") {
+      var tr = trueFrontHem(centerSegs, sideSegs, H);
+      hemTrue = tr.meta;
+      if (tr.meta.applied) { centerSegs = tr.center; sideSegs = tr.side; areaC = Math.abs(signedArea(centerSegs)); areaS = Math.abs(signedArea(sideSegs)); }
+    }
 
     var cons = distributeConstruction(piece, [FRONT_AH, FRONT_WAIST], dia, cxEdge, centerSegs, sideSegs);
     var meta = {
@@ -547,7 +707,8 @@
       areaCenterCm2: areaC, areaSideCm2: areaS, areaInputCm2: areaIn, areaDiamondCm2: diamond,
       droppedConstruction: cons.dropped
     };
-    if (hemCurve) meta.hemCurve = hemCurve;   // 곡선 밑단일 때만(직선 결과 불변)
+    if (hemCurve) meta.hemCurve = hemCurve;   // 곡선 밑단일 때만(직선 결과 불변) — 정리 **전** 정확 분할의 값
+    if (hemTrue) meta.hemTrue = hemTrue;      // Ⓔ 앞판 곡선 밑단 봉제 정리(applied=false 면 원형 보존 + reason)
     return {
       center: { outline: toPrims(centerSegs, piece.outline), construction: cons.center },
       side: { outline: toPrims(sideSegs, piece.outline), construction: cons.side },
@@ -645,6 +806,7 @@
 
   window.designPrincess = Object.freeze({ split: split, splitFront: splitFront, splitBack: splitBack,
     _selfIntersects: selfIntersects,   // 테스트 전용 — 폐곡선 자기교차·공선 되접힘 판정
-    _hemCut: hemCut, _splitHemSeg: splitHemSeg,   // 테스트 전용 — 밑단 × 절개축 교점(단조 조각 분할)·밑단 요소 분할
+    _hemCut: hemCut, _splitHemSeg: splitHemSeg, _trueFrontHem: trueFrontHem, HEM_TRUE_GATE: HEM_TRUE_GATE,   // _trueFrontHem: Ⓔ 앞판 밑단 봉제 정리(테스트 전용 노출)
+    HEM_TRUE_CM: HEM_TRUE_CM,   // 테스트 전용 — 밑단 × 절개축 교점(단조 조각 분할)·밑단 요소 분할
     SHOULDER_RATIO: SHOULDER_RATIO, BULGE_CM: BULGE_CM, DARTS: Object.freeze({ frontAh: FRONT_AH, backShoulder: BACK_SH, frontWaist: FRONT_WAIST, backWaist: BACK_WAIST }) });
 })();
