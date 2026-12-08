@@ -973,5 +973,29 @@
     return outGeom;
   }
 
-  window.designBodice = Object.freeze({ computeGeometry: computeGeometry, sewnWaistDartTotal: sewnWaistDartTotal, measureNeckline: measureNeckline, necklineSegments: necklineSegments });
+  // 프린세스 Ⓔ·Ⓕ 를 **유효 외곽**(반영된 곡선 밑단 등 designOutline)에서 다시 자른다(2026-12-08). 순수·원자적.
+  //   geometry = computeGeometry 결과(프린세스 조각 포함 — 파라미터 검증·다트 폭 메타는 거기서 끝났다). outlines = { front?: {outline: segs}, back?: {outline: segs} }.
+  //   front/back 은 그대로 두고(바이트 불변), 외곽만 바꾼 입력으로 designPrincess.split 을 다시 돌려 네 조각·메타를 교체한다. 실패 = princess-failed(부분 결과 없음).
+  function princessOnOutlines(geometry, outlines, variant) {
+    if (!geometry || !geometry.front || !geometry.back || !geometry.princess) fail("princess-missing");
+    var DP = (typeof window !== "undefined") && window.designPrincess, DJ = (typeof window !== "undefined") && window.designJoin;
+    if (!DP || typeof DP.split !== "function") fail("designPrincess-missing");
+    if (!DJ || typeof DJ.toGeomPrim !== "function") fail("designJoin-missing");
+    var pieceOf = function (side) {
+      var o = outlines && outlines[side] && outlines[side].outline;
+      var base = deepClone(geometry[side]);
+      if (Array.isArray(o) && o.length) base.outline = o.map(function (sg) { return DJ.toGeomPrim(sg); });
+      return base;
+    };
+    var pr;
+    try { pr = DP.split({ front: pieceOf("front"), back: pieceOf("back") }, { variant: variant }); }
+    catch (e) { fail("princess-failed", (e.reason || e.message) + (e.detail !== undefined ? " " + JSON.stringify(e.detail) : "")); }
+    var out = deepClone(geometry);
+    out.frontCenter = pr.frontCenter; out.frontSide = pr.frontSide; out.backCenter = pr.backCenter; out.backSide = pr.backSide;
+    if (geometry.princess.waistDartExtra) pr.meta.waistDartExtra = deepClone(geometry.princess.waistDartExtra);
+    out.princess = pr.meta;
+    return out;
+  }
+
+  window.designBodice = Object.freeze({ computeGeometry: computeGeometry, princessOnOutlines: princessOnOutlines, sewnWaistDartTotal: sewnWaistDartTotal, measureNeckline: measureNeckline, necklineSegments: necklineSegments });
 })();

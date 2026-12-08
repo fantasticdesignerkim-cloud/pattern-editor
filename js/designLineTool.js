@@ -1827,7 +1827,13 @@
     return true;
   }
   // geometry 재계산(엉덩이 길이 등) 후 외부(ui.js)에서 호출: 절개선 재검사 + 파생 무효화.
-  function revalidate() { invalidateParts(); syncRoleButtons(); syncCutStatus(); syncSplitButton(); rerender(); }
+  //   opts.keepDesignOutline: 호출부가 새 geometry 로 이미 재합성·검증한 designOutline(프린세스 곡선 밑단) — 파트·미리보기만 정리하고 그것을 남긴다.
+  function revalidate(opts) {
+    invalidateParts();
+    const p = project();
+    if (p && opts && opts.keepDesignOutline) p.working.designOutline = opts.keepDesignOutline;
+    syncRoleButtons(); syncCutStatus(); syncSplitButton(); rerender();
+  }
   // 선택 모드 pointerdown: 선택 선의 핸들·anchor 히트 → 편집 시작. 아니면 선 선택/해제.
   // 선택 모드의 클릭 피스 해석. 기본 = hit rect 피스(종전). 단 화면에 그려진 선·핸들이 rect 밖/다른 조각 rect 위로 나와 있으면
   //   그 실제 표시 위치(피스 offset·줌·팬이 반영된 geoAt, 화면 px 허용폭)로 선택 피스를 바꾼다. 우선순위:
@@ -2211,6 +2217,24 @@
     p.working.designOutline = comp.ok ? comp.designOutline : null;   // 실패 시 stale 유지 금지(null)
     return comp.ok ? { ok: true } : { ok: false, reason: comp.reason };
   }
+  // 프린세스(2026-12-08 곡선 밑단): **이미 반영된**(designOutline[piece].lineIds) boundary 선만 주어진 geometry 로 재합성(순수, p 미변경).
+  //   반영 안 된 boundary 를 몰래 반영하지 않는다. 반영된 선이 없거나 사라졌으면 그 피스는 빠진다. {ok, designOutline|null, reason?, piece?}.
+  function composeReflected(p, geometry) {
+    const dO = p && p.working && p.working.designOutline; if (!dO) return { ok: true, designOutline: null };
+    const result = {};
+    for (const pc of ["front", "back"]) {
+      const ent = dO[pc]; if (!ent) continue;
+      const bl = (ent.lineIds || []).map(id => (p.working.patternLines || []).find(l => l.id === id)).filter(l => l && l.role === "boundary" && l.piece === pc);
+      if (!bl.length) continue;
+      const keys = PIECE_GEOM_KEYS[pc] || [pc];
+      const rb = buildPieceRing(outlineSegsOf(geometry, keys), constrLinesOf(geometry, keys));
+      if (!rb.ok) return { ok: false, reason: rb.reason, piece: pc };
+      const res = composeDesignOutline(rb.ring, bl.map(boundarySegsOf), BODICE_COMPOSE_OPTS);
+      if (!res.ok) return { ok: false, reason: res.reason, piece: pc };
+      result[pc] = { outline: res.outline, lineIds: bl.map(l => l.id) };
+    }
+    return { ok: true, designOutline: Object.keys(result).length ? result : null };
+  }
   // 자동 생성된 네크라인 전용선(boundaryLineIds) 여부. 역할 변경·개별 삭제 금지(제거는 기본형으로
   // 돌아가기로만). anchor·핸들 형상 편집은 허용.
   function isNeckAutoLine(id) {
@@ -2252,7 +2276,7 @@
   window.designLineTool = Object.freeze({
     toggle, toggleSelect, setMode, getMode, cancel: () => setMode("off"), isActive, finishDraw, canFinishDraw: () => draftFinishable(),
     buildPieceRing,   // 재단 준비(js/cutPrep.js)가 읽기 전용으로 쓰는 열린 다트 입구 → 다트 다리 폐곡선 구성(순수 · 동작 무변경)
-    convertNecklineToBoundary, revertNecklineToParametric, recomposeDesignOutline, necklineBoundaryLen, isNeckAutoLine, isSleeveCapLine, isCollarBodyLine, findLine: (id) => findLine(id),
+    convertNecklineToBoundary, revertNecklineToParametric, recomposeDesignOutline, composeReflected, necklineBoundaryLen, isNeckAutoLine, isSleeveCapLine, isCollarBodyLine, findLine: (id) => findLine(id),
     getDraft, getSelectedId, getSelectionOverlay, resolveSelectPiece, getSnapHint, deleteSelected, setRole,
     validateSelectedCut, getSplitState, revalidate, validateCut, gatherValidCuts, flattenLine, segCross, collinearOverlapLen, seamValid: _seamValid, distPtToSegs,
     // 편집 기준 몸판(최종 몸판 정합) — 판정·snap·파트 분리 경계

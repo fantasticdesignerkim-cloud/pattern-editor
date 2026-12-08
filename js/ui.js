@@ -744,6 +744,12 @@
       return parts.length ? parts.join(" · ") + " · " + T("note.ui.session-only") : T("note.ui.body-default");
     });
   }
+  // 프린세스 분할 실패 사유(designPrincess reason + detail JSON) → 사람이 읽는 문구. 모르는 사유는 원문 그대로.
+  function princessReasonStr(detail) {
+    const d = String(detail || ""), r = d.split(" ")[0];
+    const known = { "hem-axis-multiple": "princess-hem-axis-multiple", "axis-outside-hem": "princess-axis-outside-hem", "waist-dart-below-hem": "princess-hem-above-dart", "hem-not-contiguous": "princess-hem-not-contiguous", "edge-count": "princess-hem-missing" };
+    return known[r] ? t("err.ui." + known[r]) + " (" + d + ")" : d;
+  }
   function noteForReason(reason, detail) {
     if (reason === "extension-intersection") return t("err.ui.note-for-reason-1");
     if (reason === "invalid-side-extension") return t("err.ui.body-reason-side-extension");
@@ -776,6 +782,8 @@
     if (reason === "no-sewn-waist-dart") return t("err.ui.body-reason-no-sewn-dart");
     if (reason === "invalid-neckline-param") return t("err.ui.body-reason-neckline-param");
     if (reason === "neckline-not-found" || reason === "shoulder-not-found") return t("err.ui.body-reason-neckline-not-found");
+    if (reason === "princess-outline-anchor") return t("err.ui.body-reason-princess-outline-anchor", { d: String(detail || "") });
+    if (reason === "princess-failed") return t("err.ui.body-reason-princess-failed", { d: princessReasonStr(detail) });
     return t("err.ui.body-reason-default");
   }
   // 한 입력의 유효성(빈 값=0, 그 외 [min,max] 유한 숫자).
@@ -4234,6 +4242,17 @@
     let nextGeometry = null, reason = null, detail;
     try { nextGeometry = window.designBodice.computeGeometry(project.referenceGeometry, nextParameters); }
     catch (e) { reason = (e && e.reason) || "compute-failed"; detail = e && e.detail; }
+    // 프린세스 Ⓔ·Ⓕ × 반영된 외곽(곡선 밑단 등, 2026-12-08): 반영된 선을 **새 geometry 로 먼저 재합성·검증**하고 그 외곽을 자른다.
+    //   재합성 실패(앵커가 새 몸판 외곽 위에 없음) · 분할 실패면 커밋하지 않는다(반영선·designOutline·완료본 그대로) — 사유만 표시.
+    let keepOutline = null;
+    if (!reason && nextGeometry && nextGeometry.princess && project.working.designOutline && window.designLineTool && window.designLineTool.composeReflected && window.designBodice.princessOnOutlines) {
+      const comp = window.designLineTool.composeReflected(project, nextGeometry);
+      if (!comp.ok) { reason = "princess-outline-anchor"; detail = (comp.piece ? comp.piece + " · " : "") + comp.reason; }
+      else if (comp.designOutline) {
+        try { nextGeometry = window.designBodice.princessOnOutlines(nextGeometry, comp.designOutline, nextParameters.body.princess); keepOutline = comp.designOutline; }
+        catch (e) { reason = (e && e.reason) || "princess-failed"; detail = e && e.detail; }
+      }
+    }
     if (reason) { setBodyNote(i18n.lazy(() => noteForReason(reason, detail))); syncBodyButtons(); return; }  // 불변
     // ── 유일한 commit 지점 ──
     project.working.parameters = nextParameters;
@@ -4243,7 +4262,8 @@
     // geometry 재계산됨. manual 네크라인이면 boundary 를 새 geometry 로 재합성(designOutline 유지),
     // 아니면 기존대로 파생 무효화 + 절개선 재검사.
     if (window.designLineTool) {
-      if (manualNeck && window.designLineTool.recomposeDesignOutline) window.designLineTool.recomposeDesignOutline();
+      if (keepOutline && window.designLineTool.revalidate) window.designLineTool.revalidate({ keepDesignOutline: keepOutline });   // 프린세스가 자른 그 외곽을 그대로 둔다
+      else if (manualNeck && window.designLineTool.recomposeDesignOutline) window.designLineTool.recomposeDesignOutline();
       else if (window.designLineTool.revalidate) window.designLineTool.revalidate();
     }
     refreshFrontPlacket(project);   // 유효 앞판 외곽 변경 → 여밈 재파생(있을 때만)

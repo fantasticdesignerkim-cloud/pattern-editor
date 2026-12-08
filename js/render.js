@@ -920,7 +920,8 @@ function render(){
       svg.appendChild(bRoot);
     }
     // 합성 디자인 외곽선(있을 때만): 여러 대체선 합성 결과. 원본 위 다른 색.
-    if (dp.working.designOutline) {
+    //   프린세스 모드에선 그리지 않는다 — 그 외곽은 이미 네 조각(곡선 밑단 포함)으로 나뉘어 그려진다(통짜 외곽을 겹쳐 그리면 옆 조각 회전과 어긋난다).
+    if (dp.working.designOutline && !_princessModeOf(dp.working.geometry)) {
       const dRoot = E("g"); dRoot.setAttribute("data-design-root", "design-outline");
       _appendDesignOutline(dRoot, dp.working.designOutline, L, scale);
       svg.appendChild(dRoot);

@@ -1365,8 +1365,55 @@
   function princessRot(p, o, th) { var c = Math.cos(th), s = Math.sin(th), dx = p.x - o.x, dy = p.y - o.y; return { x: o.x + dx * c - dy * s, y: o.y + dx * s + dy * c }; }
   function princessRotSeg(sg, o, th) { var q = { kind: sg.kind, from: princessRot(sg.from, o, th), to: princessRot(sg.to, o, th) }; if (sg.kind === "cubic") { q.c1 = princessRot(sg.c1, o, th); q.c2 = princessRot(sg.c2, o, th); } return q; }
   function princessSameSeg(a, b, eps) { return a.kind === b.kind && ["from", "to", "c1", "c2"].every(function (k) { return !a[k] || Math.hypot(a[k].x - b[k].x, a[k].y - b[k].y) <= eps; }); }
-  var PRINCESS_F_EXTRA = { a: 1, e: 1.5 };   // Ⓕ(P.19) 인쇄값 — 책이 정한 절대 증가량(cm)
+  var PRINCESS_F_EXTRA = { a: 1, e: 1.5 };
+  // 밑단(직선·곡선) 계측 — 2026-12-08 곡선 밑단. 독립 계산(엔진 코드 미사용).
+  function princessCubicAt(c, t) { var u = 1 - t; return { x: u * u * u * c.from.x + 3 * u * u * t * c.c1.x + 3 * u * t * t * c.c2.x + t * t * t * c.to.x, y: u * u * u * c.from.y + 3 * u * u * t * c.c1.y + 3 * u * t * t * c.c2.y + t * t * t * c.to.y }; }
+  function princessArc(sg) {   // 직선 = 정확 · cubic = 2000 구간 Simpson 속도 적분
+    if (sg.kind !== "cubic") return Math.hypot(sg.to.x - sg.from.x, sg.to.y - sg.from.y);
+    var sp = function (t) { var u = 1 - t, dx = 3 * u * u * (sg.c1.x - sg.from.x) + 6 * u * t * (sg.c2.x - sg.c1.x) + 3 * t * t * (sg.to.x - sg.c2.x), dy = 3 * u * u * (sg.c1.y - sg.from.y) + 6 * u * t * (sg.c2.y - sg.c1.y) + 3 * t * t * (sg.to.y - sg.c2.y); return Math.hypot(dx, dy); };
+    var N = 2000, h = 1 / N, a = sp(0) + sp(1);
+    for (var i = 1; i < N; i++) a += (i % 2 ? 4 : 2) * sp(i * h);
+    return a * h / 3;
+  }
+  function princessHemSegs(outline) { return ringSegs((outline || []).filter(function (sg) { return sg && sg.edge === "hem"; })); }
+  function princessHemLen(outline) { return princessHemSegs(outline).reduce(function (a, sg) { return a + princessArc(sg); }, 0); }
+  function princessDistToSegs(q, segs) {   // 점 → 밑단 최소 거리(직선 투영 · cubic 조밀 샘플 + 국소 이분 정밀화)
+    var best = Infinity;
+    segs.forEach(function (sg) {
+      if (sg.kind !== "cubic") {
+        var dx = sg.to.x - sg.from.x, dy = sg.to.y - sg.from.y, L2 = dx * dx + dy * dy, u = L2 > 0 ? Math.max(0, Math.min(1, ((q.x - sg.from.x) * dx + (q.y - sg.from.y) * dy) / L2)) : 0;
+        best = Math.min(best, Math.hypot(q.x - sg.from.x - u * dx, q.y - sg.from.y - u * dy)); return;
+      }
+      var N = 400, bi = 0, bd = Infinity;
+      for (var i = 0; i <= N; i++) { var p = princessCubicAt(sg, i / N), d = Math.hypot(p.x - q.x, p.y - q.y); if (d < bd) { bd = d; bi = i; } }
+      var lo = Math.max(0, (bi - 1) / N), hi = Math.min(1, (bi + 1) / N);
+      for (var it = 0; it < 80; it++) { var m1 = lo + (hi - lo) / 3, m2 = hi - (hi - lo) / 3, p1 = princessCubicAt(sg, m1), p2 = princessCubicAt(sg, m2); if (Math.hypot(p1.x - q.x, p1.y - q.y) < Math.hypot(p2.x - q.x, p2.y - q.y)) hi = m2; else lo = m1; }
+      var pm = princessCubicAt(sg, (lo + hi) / 2); best = Math.min(best, bd, Math.hypot(pm.x - q.x, pm.y - q.y));
+    });
+    return best;
+  }
+  // 조각 밑단이 기준(유효 외곽) 밑단 위에 그대로 놓이는가 — 각 요소의 끝·사분점 거리 최댓값(원곡선을 정확히 나눴다면 ≈0)
+  function princessHemOnRef(pc, refSegs) {
+    var worst = 0;
+    princessHemSegs(pc.outline).forEach(function (sg) { [0, 0.25, 0.5, 0.75, 1].forEach(function (t) { var q = sg.kind === "cubic" ? princessCubicAt(sg, t) : { x: sg.from.x + (sg.to.x - sg.from.x) * t, y: sg.from.y + (sg.to.y - sg.from.y) * t }; worst = Math.max(worst, princessDistToSegs(q, refSegs)); }); });
+    return worst;
+  }   // Ⓕ(P.19) 인쇄값 — 책이 정한 절대 증가량(cm)
+  // 기준 외곽 후보: ① 유효 외곽(designOutline 우선 — 2026-12-08 부터 프린세스는 이것을 자른다) ② (designOutline 이 있을 때만) geometry 외곽 =
+  //   그 전 버전이 저장한 파일(designOutline 이 있어도 geometry 를 잘랐다 — 예: 셔츠 목선 세부 수정 + Ⓔ). 두 후보 모두 프로젝트 자신의 외곽이고
+  //   조각은 그중 하나의 **완전한 분할**이어야 통과한다(메타는 여전히 신뢰하지 않는다). 어느 쪽인지 out.reference 에 남긴다.
   function princessState(proj) {
+    var g = proj && proj.working && proj.working.geometry;
+    var dO = proj && proj.working && proj.working.designOutline;
+    var eff = { front: effectiveOutline(proj, "front"), back: effectiveOutline(proj, "back") };
+    var a = princessStateWith(proj, eff);
+    if (!a) return a;
+    a.reference = (dO && (dO.front || dO.back)) ? "design-outline" : "geometry";
+    if (a.ok || !(dO && (dO.front || dO.back)) || !g || !g.front || !g.back) return a;
+    var b = princessStateWith(proj, { front: g.front.outline, back: g.back.outline });
+    if (b && b.ok) { b.reference = "geometry-legacy"; return b; }
+    return a;
+  }
+  function princessStateWith(proj, ref) {
     var g = proj && proj.working && proj.working.geometry;
     if (!g) return null;
     var wantsPrincess = !!(proj.working.parameters && proj.working.parameters.body && proj.working.parameters.body.princess != null && (proj.working.parameters.body.princess === "E" || proj.working.parameters.body.princess === "F"));
@@ -1377,6 +1424,8 @@
     var bad = function (reason, side) { out.ok = false; out.reason = reason; if (side && out[side]) out[side].reason = reason; return out; };
     var okPiece = function (pc) { return pc && Array.isArray(pc.outline) && pc.outline.length >= 3; };
     var FC = g.frontCenter, FS = g.frontSide, BC = g.backCenter, BS = g.backSide, wF = g.front, wB = g.back;
+    // 기준 외곽 = **유효 외곽**(반영된 곡선 밑단 등 designOutline 우선 — 화면·재단이 쓰는 그 몸판). 다트 다리는 geometry 의 construction.
+    var wFo = (ref && ref.front) || (wF && wF.outline), wBo = (ref && ref.back) || (wB && wB.outline);
     if (!pbody || (pbody.princess !== "E" && pbody.princess !== "F")) return bad("princess-variant-mismatch");   // 파라미터가 말하는 규칙이 우선 — 메타로 다른 규칙을 고르지 않는다
     if (!okPiece(FC) || !okPiece(FS) || !okPiece(BC) || !okPiece(BS) || !okPiece(wF) || !okPiece(wB) || !g.princess) return bad("princess-missing");
     if (g.princess.variant !== pv) return bad("princess-variant-mismatch");
@@ -1405,8 +1454,10 @@
     var seamOf = function (pc) { return pc.outline.filter(function (sg) { return sg && sg.edge === "princess-seam"; }); };
     var cxOf = function (pc) { return pc.outline.filter(function (sg) { return sg && sg.edge === "center"; }).map(function (sg) { return sg.from.x; })[0]; };
     var lenSeg = function (sg) { return princessFlat([sg]); };
-    var hemWidth = function (pc) { var L = 0; pc.outline.forEach(function (sg) { if (sg && sg.edge === "hem") L += Math.hypot(sg.to.x - sg.from.x, sg.to.y - sg.from.y); }); return L; };
-    var hemY = wF.outline.filter(function (sg) { return sg && sg.edge === "hem"; }).map(function (sg) { return sg.from.y; })[0];
+    var hemWidth = function (pc) { return princessHemLen(pc.outline); };
+    var refHemF = princessHemSegs(wFo), refHemB = princessHemSegs(wBo);
+    // 이음선의 밑단 점 = 이음선 축 위 가장 아래 끝점. 기준 밑단(직선·곡선) 위에 있어야 한다.
+    var axisLow = function (pts, ax) { var c = pts.filter(function (q) { return Math.abs(q.x - ax) <= PRINCESS_POS_EPS; }); c.sort(function (a, b) { return b.y - a.y; }); return c[0]; };
 
     // ── 앞 ──
     var fSeamC = ringSegs(seamOf(FC)), fSeamS = ringSegs(seamOf(FS));
@@ -1417,8 +1468,8 @@
     var ahLegs = wholeLegs(wF, "front-bust"), waLegs = wholeLegs(wF, "front-waist-a");
     if (ahLegs.length !== 2 || waLegs.length !== 2) return bad("princess-seam-missing", "front");
     var BP = apexOfLeg(ahLegs[0]);
-    var shSegs = wF.outline.filter(function (sg) { return sg && sg.edge === "shoulder"; });
-    var neckSegs = wF.outline.filter(function (sg) { return sg && sg.edge === "neckline"; });
+    var shSegs = wFo.filter(function (sg) { return sg && sg.edge === "shoulder"; });   // 기준 외곽의 어깨·목선(세부 수정 목선이면 그 목점)
+    var neckSegs = wFo.filter(function (sg) { return sg && sg.edge === "neckline"; });
     if (shSegs.length !== 1 || !neckSegs.length) return bad("princess-shoulder-missing", "front");
     var shE = endpointsOf(shSegs[0]), neckPts = []; neckSegs.forEach(function (sg) { endpointsOf(sg).forEach(function (q) { neckPts.push(q); }); });
     var nearAny = function (q) { return neckPts.some(function (n) { return Math.hypot(n.x - q.x, n.y - q.y) < 1e-3; }); };
@@ -1462,8 +1513,9 @@
     var pointsOf = function (ls) { var o = []; ls.forEach(function (sg) { o.push(sg.from, sg.to); }); return o; };
     var footAt = function (ls) { var p = pointsOf(ls).filter(function (q) { return Math.abs(q.y - fa1.y) <= PRINCESS_POS_EPS; }); return p[0]; };
     var fC = footAt(linesC), fS = footAt(linesS);
-    var Hc = pointsOf(linesC).filter(function (q) { return Math.abs(q.y - hemY) <= PRINCESS_POS_EPS; })[0], Hs = pointsOf(linesS).filter(function (q) { return Math.abs(q.y - hemY) <= PRINCESS_POS_EPS; })[0];
+    var Hc = axisLow(pointsOf(linesC), BP.x), Hs = axisLow(pointsOf(linesS), BP.x);
     if (!fC || !fS || !Hc || !Hs) return bad("princess-waist-dart-mismatch", "front");
+    if (Math.hypot(Hc.x - Hs.x, Hc.y - Hs.y) > PRINCESS_POS_EPS || princessDistToSegs(Hc, refHemF) > PRINCESS_POS_EPS) return bad("princess-hem-changed", "front");   // 이음선 끝 = 원래 밑단 위 한 점
     if (!(Math.abs(Math.abs(fC.x - fS.x) - widthA) <= PRINCESS_POS_EPS) || !(Math.abs((fC.x + fS.x) / 2 - BP.x) <= PRINCESS_POS_EPS) || !(Math.abs(Hc.x - BP.x) <= PRINCESS_POS_EPS) || !(Math.abs(Hs.x - BP.x) <= PRINCESS_POS_EPS)) return bad("princess-waist-dart-mismatch", "front");
     if (!pointsOf(linesC).concat(pointsOf(linesS)).some(function (q) { return Math.abs(q.x - BP.x) <= PRINCESS_POS_EPS && Math.abs(q.y - apexA.y) <= PRINCESS_POS_EPS; })) return bad("princess-waist-dart-mismatch", "front");
     if (pv === "F") {
@@ -1482,10 +1534,11 @@
     out.front.shoulderKinkDeg = round4(kinkDeg); out.front.shoulderTotalCm = round4(shLenC + shLenS);
     if (!(kinkDeg <= PRINCESS_KINK_EPS) || !(Math.abs(shLenC + shLenS - shWhole) <= 1e-6)) return bad("princess-shoulder-kink", "front");
     // 밑단 폭 보존 · 면적 보존 · 겹침 없음
-    if (!(Math.abs(hemWidth(FC) + hemWidth(FS) - hemWidth(wF)) <= 1e-6)) return bad("princess-hem-changed", "front");
-    var rwF = yokeOrderRing(ringSegs(wF.outline).concat(ahLegs.map(function (sg) { return { kind: "line", from: cp(sg.from), to: cp(sg.to) }; })), YOKE_WHOLE_EPS);
+    out.front.hemOnRefCm = round4(Math.max(princessHemOnRef(FC, refHemF), princessHemOnRef(FS, refHemF)));
+    if (!(Math.abs(hemWidth(FC) + hemWidth(FS) - princessHemLen(wFo)) <= 1e-6) || !(out.front.hemOnRefCm <= PRINCESS_POS_EPS)) return bad("princess-hem-changed", "front");
+    var rwF = yokeOrderRing(ringSegs(wFo).concat(ahLegs.map(function (sg) { return { kind: "line", from: cp(sg.from), to: cp(sg.to) }; })), YOKE_WHOLE_EPS);
     if (!rwF) return bad("princess-seam-missing", "front");
-    var aWF = yokeRingMetrics(rwF).areaCm2, dF = 0.5 * widthA * (hemY - apexA.y);
+    var aWF = yokeRingMetrics(rwF).areaCm2, dF = 0.5 * widthA * (Hc.y - apexA.y);
     out.front.areaDeltaCm2 = round4(mets.frontCenter.areaCm2 + mets.frontSide.areaCm2 - (aWF - dF));
     if (!(Math.abs(out.front.areaDeltaCm2) <= PRINCESS_AREA_EPS)) return bad("princess-area-mismatch", "front");
     if (princessOverlap(rings.frontCenter, rings.frontSide)) return bad("princess-pieces-overlap", "front");
@@ -1506,8 +1559,9 @@
     var fe1 = footOfLeg(weLegs[0]), fe2 = footOfLeg(weLegs[1]), widthE = Math.abs(fe1.x - fe2.x), apexE = apexOfLeg(weLegs[0]);
     var footAtB = function (ls) { return endsOf(ls).filter(function (q) { return Math.abs(q.y - fe1.y) <= PRINCESS_POS_EPS; })[0]; };
     var eC = footAtB(bSeamC), eS = footAtB(bSeamS);
-    var HcB = endsOf(bSeamC).filter(function (q) { return Math.abs(q.y - hemY) <= PRINCESS_POS_EPS; })[0], HsB = endsOf(bSeamS).filter(function (q) { return Math.abs(q.y - hemY) <= PRINCESS_POS_EPS; })[0];
+    var HcB = axisLow(endsOf(bSeamC), A1.x), HsB = axisLow(endsOf(bSeamS), A1.x);
     if (!eC || !eS || !HcB || !HsB) return bad("princess-waist-dart-mismatch", "back");
+    if (Math.hypot(HcB.x - HsB.x, HcB.y - HsB.y) > PRINCESS_POS_EPS || princessDistToSegs(HcB, refHemB) > PRINCESS_POS_EPS) return bad("princess-hem-changed", "back");
     if (!(Math.abs(Math.abs(eC.x - eS.x) - widthE) <= PRINCESS_POS_EPS) || !(Math.abs((eC.x + eS.x) / 2 - A1.x) <= PRINCESS_POS_EPS) || !(Math.abs(HcB.x - A1.x) <= PRINCESS_POS_EPS) || !(Math.abs(HsB.x - A1.x) <= PRINCESS_POS_EPS)) return bad("princess-waist-dart-mismatch", "back");   // e 마름모는 이음선 축(어깨 다트 끝 x)에 맞춘다
     if (!hasPt(bSeamC, { x: A1.x, y: apexE.y }) || !hasPt(bSeamS, { x: A1.x, y: apexE.y })) return bad("princess-waist-dart-mismatch", "back");
     if (pv === "F") {
@@ -1516,13 +1570,14 @@
       out.back.waistDartExtraCm = round4(widthE - xe.beforeCm); out.back.waistDartBeforeCm = round4(xe.beforeCm);
     }
     out.back.waistDartCm = round4(widthE); out.back.waistShiftCm = round4(A1.x - (fe1.x + fe2.x) / 2);
-    if (!(Math.abs(hemWidth(BC) + hemWidth(BS) - hemWidth(wB)) <= 1e-6)) return bad("princess-hem-changed", "back");
+    out.back.hemOnRefCm = round4(Math.max(princessHemOnRef(BC, refHemB), princessHemOnRef(BS, refHemB)));
+    if (!(Math.abs(hemWidth(BC) + hemWidth(BS) - princessHemLen(wBo)) <= 1e-6) || !(out.back.hemOnRefCm <= PRINCESS_POS_EPS)) return bad("princess-hem-changed", "back");
     var shLenOf = function (pc) { var L = 0; pc.outline.forEach(function (sg) { if (sg && sg.edge === "shoulder") L += Math.hypot(sg.to.x - sg.from.x, sg.to.y - sg.from.y); }); return L; };
     out.back.shoulderTotalCm = round4(shLenOf(BC) + shLenOf(BS));
-    if (!(Math.abs(shLenOf(BC) + shLenOf(BS) - shLenOf(wB)) <= 1e-6)) return bad("princess-shoulder-kink", "back");
-    var rwB = yokeOrderRing(ringSegs(wB.outline).concat(shLegs.map(function (sg) { return { kind: "line", from: cp(sg.from), to: cp(sg.to) }; })), YOKE_WHOLE_EPS);
+    if (!(Math.abs(shLenOf(BC) + shLenOf(BS) - shLenOf({ outline: wBo })) <= 1e-6)) return bad("princess-shoulder-kink", "back");
+    var rwB = yokeOrderRing(ringSegs(wBo).concat(shLegs.map(function (sg) { return { kind: "line", from: cp(sg.from), to: cp(sg.to) }; })), YOKE_WHOLE_EPS);
     if (!rwB) return bad("princess-seam-missing", "back");
-    var aWB = yokeRingMetrics(rwB).areaCm2, dB = 0.5 * widthE * (hemY - apexE.y);
+    var aWB = yokeRingMetrics(rwB).areaCm2, dB = 0.5 * widthE * (HcB.y - apexE.y);
     out.back.areaDeltaCm2 = round4(mets.backCenter.areaCm2 + mets.backSide.areaCm2 - (aWB - dB));
     if (!(Math.abs(out.back.areaDeltaCm2) <= PRINCESS_AREA_EPS)) return bad("princess-area-mismatch", "back");
     if (princessOverlap(rings.backCenter, rings.backSide)) return bad("princess-pieces-overlap", "back");

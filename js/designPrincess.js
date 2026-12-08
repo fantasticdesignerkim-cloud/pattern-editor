@@ -201,6 +201,25 @@
     if (!near(a, apexOf(legs[1]), 1e-6)) fail("dart-apex-mismatch", id);
     return a;
   }
+  // 외곽 → 폐곡선 링(열린 다트 다리 포함), **방향 정규화**: 원형 geometry 링은 늘 «중심선 → 밑단» 방향이다. 반영된 외곽(designOutline 합성)은
+  //   반대 방향으로 나올 수 있어(2026-12-08 실측: 앞판 합성 링 = 밑단 → 중심선) 그때는 외곽을 뒤집어 다시 만든다. 형상 불변, 순서만.
+  function orientedRing(outline, legs, side) {
+    var t = T(), segs = t.outlinePrimsToSegs(outline);
+    var rb = t.buildPieceRing(segs, legs);
+    if (!rb.ok) fail("ring-failed", rb.reason);
+    var r = rb.ring, n = r.length, edgeAt = function (i) { var q = r[(i + n) % n]; return q.source === "outline" ? q.seg.edge : null; };
+    var centerThenHem = false, hemThenCenter = false;
+    for (var i = 0; i < n; i++) {
+      if (edgeAt(i) === "center" && edgeAt(i + 1) === "hem") centerThenHem = true;
+      if (edgeAt(i) === "hem" && edgeAt(i + 1) === "center") hemThenCenter = true;
+    }
+    if (centerThenHem === hemThenCenter) fail("ring-layout", side + ":center-hem");
+    if (centerThenHem) return rb;
+    var rev = segs.slice().reverse().map(function (sg) { return t.reverseSeg(sg); });
+    var rb2 = t.buildPieceRing(rev, legs);
+    if (!rb2.ok) fail("ring-failed", rb2.reason);
+    return rb2;
+  }
   // 링의 열린 다트 다리 두 개를 맨 뒤로 보낸다(다리 다음 요소부터 시작). 반환: 복제된 {seg, source} 배열.
   function ringLegsLast(ring, side) {
     var n = ring.length, at = -1;
@@ -216,6 +235,141 @@
     ring.forEach(function (r, i) { if (r.source === "outline" && r.seg.edge === edge) hits.push(i); });
     if (hits.length !== 1) fail("edge-count", { side: side, edge: edge, count: hits.length });
     return hits[0];
+  }
+  // ── 밑단 절개점(2026-12-08 곡선 밑단) ──
+  //   밑단 = 링에서 edge "hem" 인 외곽 요소들의 **연속 구간**(직선 1개 = 종전 · 셔츠형 곡선 = cubic 여러 개).
+  //   절개 기준축 x = axisX 가 그 구간과 **실제로 만나는 점**을 찾는다. 정확히 한 점이어야 한다 — 0 = axis-outside-hem,
+  //   2 이상(물결·되감는 밑단) 또는 축에 접하기만 = hem-axis-multiple(추측해 하나를 고르지 않는다). 구간 양 끝(모서리)에 닿아도 바깥으로 본다.
+  //   반환 { k: 링 인덱스, t, seg, H, isLine }. 직선 밑단은 종전 식 그대로(t = (axisX−from.x)/(to.x−from.x), H.y = 선형 보간 — 수평이면 from.y 그대로).
+  function cubicAt(c, t) {
+    var u = 1 - t;
+    return { x: u * u * u * c.from.x + 3 * u * u * t * c.c1.x + 3 * u * t * t * c.c2.x + t * t * t * c.to.x,
+             y: u * u * u * c.from.y + 3 * u * u * t * c.c1.y + 3 * u * t * t * c.c2.y + t * t * t * c.to.y };
+  }
+  function cubicD(c, t) {
+    var u = 1 - t;
+    return { x: 3 * u * u * (c.c1.x - c.from.x) + 6 * u * t * (c.c2.x - c.c1.x) + 3 * t * t * (c.to.x - c.c2.x),
+             y: 3 * u * u * (c.c1.y - c.from.y) + 6 * u * t * (c.c2.y - c.c1.y) + 3 * t * t * (c.to.y - c.c2.y) };
+  }
+  // 호 길이(직선 = 정확 · cubic = 64 구간 × 5점 가우스-르장드르, ≈1e-12)
+  var GL_X = [0, -0.5384693101056831, 0.5384693101056831, -0.906179845938664, 0.906179845938664];
+  var GL_W = [0.5688888888888889, 0.47862867049936647, 0.47862867049936647, 0.23692688505618908, 0.23692688505618908];
+  function arcLen(s) {
+    if (s.kind !== "cubic") return dist(s.from, s.to);
+    var L = 0, N = 64;
+    for (var i = 0; i < N; i++) {
+      var a = i / N, b = (i + 1) / N, m = (a + b) / 2, h = (b - a) / 2;
+      for (var g = 0; g < 5; g++) { var d = cubicD(s, m + h * GL_X[g]); L += h * GL_W[g] * Math.hypot(d.x, d.y); }
+    }
+    return L;
+  }
+  function hemRun(ring, side) {
+    var n = ring.length, isHem = function (i) { var r = ring[(i + n) % n]; return r.source === "outline" && r.seg.edge === "hem"; };
+    var hits = [];
+    for (var i = 0; i < n; i++) if (isHem(i)) hits.push(i);
+    if (!hits.length) fail("edge-count", { side: side, edge: "hem", count: 0 });
+    var starts = hits.filter(function (i) { return !isHem(i - 1); });
+    if (starts.length !== 1) fail("hem-not-contiguous", { side: side, runs: starts.length });
+    for (var q = 1; q < hits.length; q++) if (hits[q] !== hits[q - 1] + 1) fail("ring-layout", side + ":hem-wrap");   // 링 시작 경계를 넘는 밑단은 종전에도 없었다
+    return hits;
+  }
+  // 축 함수 f = x(t) − axisX 를 밑단 구간 전체의 "단조 조각"으로 나눈다: 각 cubic 은 x′(t)=0 의 실근(0<t<1)에서 끊고,
+  // 직선은 그 자체가 단조. 단조 조각 안에는 근이 많아야 하나이므로, 샘플 간격에 숨는 접점·가까운 복수 교점도 빠지지 않는다.
+  var AX_EPS = 1e-9;   // |f| ≤ AX_EPS = 축 위(cm)
+  function segPointAt(s, t) { return s.kind === "cubic" ? cubicAt(s, t) : { x: s.from.x + (s.to.x - s.from.x) * t, y: s.from.y + (s.to.y - s.from.y) * t }; }
+  function xCritical(s) {   // cubic x′(t) = 3[(1−t)²A + 2(1−t)tB + t²C] 의 (0,1) 실근
+    var A = s.c1.x - s.from.x, B = s.c2.x - s.c1.x, C = s.to.x - s.c2.x;
+    var a = A - 2 * B + C, b = 2 * (B - A), c = A, out = [];
+    var sc = Math.max(Math.abs(A), Math.abs(B), Math.abs(C), 1e-300);
+    if (Math.abs(a) <= 1e-14 * sc) { if (Math.abs(b) > 1e-14 * sc) out.push(-c / b); }
+    else {
+      var D = b * b - 4 * a * c;
+      if (D >= 0) { var q = -0.5 * (b + (b >= 0 ? 1 : -1) * Math.sqrt(D)); out.push(q / a); if (q !== 0) out.push(c / q); }
+    }
+    return out.filter(function (t) { return t > 0 && t < 1; }).sort(function (p, q) { return p - q; })
+      .filter(function (t, i, arr) { return i === 0 || t - arr[i - 1] > 1e-15; });
+  }
+  function hemCut(ring, idxs, axisX, side) {
+    // 1) 단조 조각 경계점 목록(이웃 요소의 공유 끝점은 한 점 — 앞 요소 t=1 항목에 next 로 다음 요소 t=0 을 단다)
+    var bp = [];
+    idxs.forEach(function (k, n) {
+      var s = ring[k].seg, ts = [0].concat(s.kind === "cubic" ? xCritical(s) : [], [1]);
+      ts.forEach(function (t, i) {
+        if (n > 0 && i === 0) { bp[bp.length - 1].next = { k: k, t: 0 }; return; }
+        var p = segPointAt(s, t);
+        bp.push({ k: k, t: t, p: p, f: p.x - axisX });
+      });
+    });
+    var sgn = function (v) { return Math.abs(v) <= AX_EPS ? 0 : (v > 0 ? 1 : -1); };
+    var hits = [], last = bp.length - 1;
+    // 2) 경계점 위의 근: 양옆의 가장 가까운 0 아닌 경계점 부호로 교차/접촉 판정
+    for (var i = 0; i <= last; i++) {
+      if (sgn(bp[i].f) !== 0) continue;
+      if (i === 0 || i === last) continue;   // 밑단 양 끝(모서리)에 닿음 = 바깥(종전과 같다)
+      var L = i - 1; while (L >= 0 && sgn(bp[L].f) === 0) L--;
+      var R = i + 1; while (R <= last && sgn(bp[R].f) === 0) R++;
+      if (L !== i - 1 || R !== i + 1) { hits.push({ bp: bp[i], along: true }); continue; }   // 축을 따라 겹침
+      var sl = sgn(bp[L].f), sr = sgn(bp[R].f);
+      hits.push({ bp: bp[i], tangent: sl === sr });   // 같은 편으로 돌아감 = 접점(공유 끝점 포함)
+    }
+    // 3) 단조 조각 내부의 근: 양 끝 부호가 반대일 때만 정확히 하나
+    for (var j = 0; j < last; j++) {
+      var a = bp[j], b = bp[j + 1], sa = sgn(a.f), sb = sgn(b.f);
+      if (sa === 0 || sb === 0 || sa === sb) continue;
+      var k = a.next ? a.next.k : a.k;   // a 가 공유 끝점이면 조각은 다음 요소의 t=0 에서 시작
+      var s = ring[k].seg, t0 = a.next ? 0 : a.t, t1 = b.t;
+      if (s.kind !== "cubic") {
+        var tl = (axisX - s.from.x) / (s.to.x - s.from.x);   // 종전 식(직선 결과 불변)
+        hits.push({ k: k, t: tl, isLine: true, p: { x: axisX, y: s.from.y + (s.to.y - s.from.y) * tl } });
+        continue;
+      }
+      var f = function (t) { return cubicAt(s, t).x - axisX; }, lo = t0, hi = t1, flo = f(lo);
+      for (var it = 0; it < 200 && hi - lo > 1e-16; it++) { var mid = (lo + hi) / 2, fm = f(mid); if (fm === 0) { lo = hi = mid; break; } if (flo * fm < 0) hi = mid; else { lo = mid; flo = fm; } }
+      var tr = (lo + hi) / 2;
+      hits.push({ k: k, t: tr, isLine: false, p: cubicAt(s, tr) });
+    }
+    var first = ring[idxs[0]].seg.from, lastP = ring[idxs[idxs.length - 1]].seg.to;
+    var inner = hits.filter(function (h) { var p = h.p || h.bp.p; return h.along || h.tangent || (dist(p, first) > 1e-6 && dist(p, lastP) > 1e-6); });
+    if (!inner.length) fail("axis-outside-hem", { axisX: axisX });
+    if (inner.length > 1 || inner[0].along || inner[0].tangent) {
+      fail("hem-axis-multiple", { side: side, axisX: axisX, points: inner.map(function (h) { var p = h.p || h.bp.p;
+        return { x: +p.x.toFixed(4), y: +p.y.toFixed(4), kind: h.along ? "along" : h.tangent ? "tangent" : "cross" }; }) });
+    }
+    var hit = inner[0];
+    if (hit.bp) {   // 경계점에서 교차: 요소 내부 극점(굴곡 교차) 또는 공유 끝점(직선↔곡선 포함)
+      var e = hit.bp, sE = ring[e.k].seg, nx = e.next ? ring[e.next.k].seg : null;
+      if (e.next && sE.kind !== "cubic" && nx.kind === "cubic") return { k: e.next.k, t: 0, seg: nx, H: P(e.p), isLine: false, joint: true };
+      return { k: e.k, t: e.t, seg: sE, H: e.next ? P(e.p) : { x: axisX, y: e.p.y }, isLine: sE.kind !== "cubic", joint: !!e.next };
+    }
+    var seg = ring[hit.k].seg;
+    if (hit.isLine) return { k: hit.k, t: hit.t, seg: seg, H: { x: axisX, y: seg.from.y + (seg.to.y - seg.from.y) * hit.t }, isLine: true };
+    return { k: hit.k, t: hit.t, seg: seg, H: { x: axisX, y: hit.p.y }, isLine: false };
+  }
+  // 밑단 요소 하나를 절개점에서 둘로(끝에 닿으면 한쪽은 없음). cubic 은 subSegment 로 정확히 나누고 맞닿는 끝을 H 로 맞춘다.
+  function splitHemSeg(cut) {
+    var t = T(), s = cut.seg;
+    if (cut.isLine && cut.joint) { var aL = clone(s); aL.to = P(cut.H); return [aL, null]; }   // 직선↔직선 공유 끝점(t=1)
+    if (cut.isLine) return [t.subSegment(s, 0, cut.t), t.subSegment(s, cut.t, 1)];   // 종전과 같은 식(직선 결과 불변)
+    if (cut.t <= 1e-9) { var b0 = clone(s); b0.from = P(cut.H); return [null, b0]; }
+    if (cut.t >= 1 - 1e-9) { var a0 = clone(s); a0.to = P(cut.H); return [a0, null]; }
+    var A = t.subSegment(s, 0, cut.t), B = t.subSegment(s, cut.t, 1);
+    A.to = P(cut.H); B.from = P(cut.H);
+    return [A, B];
+  }
+  // 곡선 밑단 검산 메타: 절개점이 원곡선 위인지 · 평면에서 두 조각 밑단 접선이 한 방향(원곡선 그대로)인지 · 맞댈 때 이음선 끝 사잇각
+  function hemCurveMeta(cut, A, B, footC, footS, runLenCm, centerHem, sideHem, centerSegs, sideSegs) {
+    var onCurve = dist(segPointAt(cut.seg, cut.t), cut.H);
+    // 평면 접선: H 에서 끝나는 중심판 밑단 요소 · H 에서 시작하는 옆판 밑단 요소(공유 끝점 분할이면 이웃 요소)
+    var tanOf = function (s, atEnd) { return s.kind === "cubic" ? cubicD(s, atEnd ? 1 : 0) : { x: s.to.x - s.from.x, y: s.to.y - s.from.y }; };
+    var near = function (q) { return dist(q, cut.H) < 1e-6; };
+    var sa = A || (centerSegs || []).filter(function (s) { return s.edge === "hem" && near(s.to); })[0];
+    var sb = B || (sideSegs || []).filter(function (s) { return s.edge === "hem" && near(s.from); })[0];
+    var dA = sa ? tanOf(sa, true) : null, dB = sb ? tanOf(sb, false) : null;
+    var flat = (dA && dB) ? Math.abs(Math.atan2(dA.x * dB.y - dA.y * dB.x, dA.x * dB.x + dA.y * dB.y)) * 180 / Math.PI : 0;
+    var ang = function (p) { return Math.atan2(p.y - cut.H.y, p.x - cut.H.x); };
+    var sewn = Math.abs(ang(footC) - ang(footS)) * 180 / Math.PI; if (sewn > 180) sewn = 360 - sewn;
+    return { kind: "curve", t: cut.t, at: P(cut.H), onCurveGapCm: onCurve, flatTangentDeg: flat, seamEndAngleDeg: sewn,
+      runLenCm: runLenCm, centerHemCm: centerHem, sideHemCm: sideHem };
   }
   // 이음선 가장자리 한 줄: princess-seam 태그(조각 구분은 seam: center|side)
   var seamLine = function (a, b, which) { return line(a, b, { edge: "princess-seam", seam: which }); };
@@ -285,16 +439,15 @@
     if (!(ratio > 0 && ratio < 1) || !(bulge >= 0 && isFinite(bulge))) fail("invalid-option", { shoulderRatio: ratio, bulgeCm: bulge });
     var ahLegs = legsOf(piece, FRONT_AH, "front"), wLegs = legsOf(piece, FRONT_WAIST, "front");
     var BP = apexOfLegs(ahLegs, FRONT_AH);
-    var rb = t.buildPieceRing(t.outlinePrimsToSegs(piece.outline), ahLegs);
-    if (!rb.ok) fail("ring-failed", rb.reason);
+    var rb = orientedRing(piece.outline, ahLegs, "front");
     var ring = ringLegsLast(rb.ring, "front"), n = ring.length;
     var legL = ring[n - 2].seg, legU = ring[n - 1].seg;                       // M_l→BP, BP→M_u
     if (!near(legL.to, BP, 1e-6) || !near(legU.from, BP, 1e-6)) fail("dart-apex-mismatch", "front:ring");
     var Ml = P(legL.from), Mu = P(legU.to);
 
     // 어깨 한 점 S0(NP 에서 호길이 ratio) / 밑단 한 점 H(축 x)
-    var iSh = indexOfEdge(ring, "shoulder", "front"), iHem = indexOfEdge(ring, "hem", "front");
-    var sh = ring[iSh].seg, hemSeg = ring[iHem].seg;
+    var iSh = indexOfEdge(ring, "shoulder", "front"), hemIdx = hemRun(ring, "front");
+    var sh = ring[iSh].seg;
     if (sh.kind !== "line") fail("shoulder-not-line", "front");
     var npAtTo = !!(ring[(iSh + 1) % n].seg.edge === "neckline");
     if (!npAtTo && ring[(iSh + n - 1) % n].seg.edge !== "neckline") fail("shoulder-neck-adjacent", "front");
@@ -305,18 +458,20 @@
     ring.forEach(function (r) { if (r.source === "outline" && r.seg.edge === "center" && cxEdge == null) cxEdge = r.seg.from.x; });
     if (cxEdge == null) fail("center-edge-missing", "front");
     var axisX = BP.x;
-    if (Math.abs(hemSeg.from.y - hemSeg.to.y) > 1e-6) fail("hem-not-horizontal", "front");
-    var tH = (axisX - hemSeg.from.x) / (hemSeg.to.x - hemSeg.from.x);
-    if (!(tH > 1e-6 && tH < 1 - 1e-6)) fail("axis-outside-hem", { axisX: axisX });
-    var dia = waistDiamond(wLegs, axisX, cxEdge, hemSeg.from.y, "front");
+    if (!(hemIdx[0] > iSh)) fail("ring-layout", "front:hem");
+    var cut = hemCut(ring, hemIdx, axisX, "front"), iHem = cut.k, hemRunLen = hemIdx.reduce(function (a, i) { return a + arcLen(ring[i].seg); }, 0);
+    if (cut.isLine && !cut.joint && !(cut.t > 1e-6 && cut.t < 1 - 1e-6)) fail("axis-outside-hem", { axisX: axisX });
+    var dia = waistDiamond(wLegs, axisX, cxEdge, cut.H.y, "front");
     if (!(dia.apex.y > BP.y + 1e-6)) fail("waist-apex-above-bp", { bpY: BP.y, apexY: dia.apex.y });
     var H = dia.hem;
 
     // 링을 S0·H 에서 쪼갠다 → 중심 경로(S0→…→H)와 옆 경로(H→…→S0)
-    var shA = t.subSegment(sh, 0, tS), shB = t.subSegment(sh, tS, 1), hemA = t.subSegment(hemSeg, 0, tH), hemB = t.subSegment(hemSeg, tH, 1);
+    var shA = t.subSegment(sh, 0, tS), shB = t.subSegment(sh, tS, 1), hemAB = splitHemSeg(cut), hemA = hemAB[0], hemB = hemAB[1];
     var split = ring.slice(0, iSh).concat([{ seg: shA, source: "outline" }, { seg: shB, source: "outline" }]);
-    split = split.concat(ring.slice(iSh + 1, iHem), [{ seg: hemA, source: "outline" }, { seg: hemB, source: "outline" }], ring.slice(iHem + 1));
-    var iB = split.findIndex(function (r) { return r.seg === shB; }), iHB = split.findIndex(function (r) { return r.seg === hemB; });
+    var hemParts = [hemA, hemB].filter(Boolean).map(function (sg) { return { seg: sg, source: "outline" }; });
+    split = split.concat(ring.slice(iSh + 1, iHem), hemParts, ring.slice(iHem + 1));
+    var iB = split.findIndex(function (r) { return r.seg === shB; });
+    var iHB = hemB ? split.findIndex(function (r) { return r.seg === hemB; }) : split.findIndex(function (r) { return r.seg === hemA; }) + 1;
     var centerPath = split.slice(iB, iHB).map(function (r) { return r.seg; });
     var sidePath = split.slice(iHB).concat(split.slice(0, iB));
     if (!(iB >= 0 && iHB > iB)) fail("ring-layout", "front");
@@ -375,8 +530,9 @@
     var kink = Math.abs(Math.atan2(uC.x * uS.y - uC.y * uS.x, uC.x * uS.x + uC.y * uS.y)) * 180 / Math.PI;   // 같은 방향이면 0
     var shLenC = dist(centerSh[0].from, centerSh[0].to), shLenS = dist(shoulderSeg[0].from, shoulderSeg[0].to), shOrig = dist(sh.from, sh.to);
     if (!(Math.abs(shLenC + shLenS - shOrig) <= 1e-6) || !(kink <= 1e-6 || Math.abs(kink - 180) <= 1e-6)) fail("shoulder-continuity", { kinkDeg: kink, sumCm: shLenC + shLenS, originalCm: shOrig });
-    var hemW = function (segs) { return segs.filter(function (s) { return s.edge === "hem"; }).reduce(function (a, s) { return a + dist(s.from, s.to); }, 0); };
-    if (Math.abs(hemW(centerSegs) + hemW(sideSegs) - dist(hemSeg.from, hemSeg.to)) > 1e-6) fail("hem-width-changed", "front");
+    var hemW = function (segs) { return segs.filter(function (s) { return s.edge === "hem"; }).reduce(function (a, s) { return a + arcLen(s); }, 0); };
+    if (Math.abs(hemW(centerSegs) + hemW(sideSegs) - hemRunLen) > 1e-6) fail("hem-width-changed", "front");
+    var hemCurve = !hemIdx.some(function (i) { return ring[i].seg.kind === "cubic"; }) ? null : hemCurveMeta(cut, hemA, hemB, dia.footC, dia.footS, hemRunLen, hemW(centerSegs), hemW(sideSegs), centerSegs, sideSegs);
 
     var cons = distributeConstruction(piece, [FRONT_AH, FRONT_WAIST], dia, cxEdge, centerSegs, sideSegs);
     var meta = {
@@ -391,6 +547,7 @@
       areaCenterCm2: areaC, areaSideCm2: areaS, areaInputCm2: areaIn, areaDiamondCm2: diamond,
       droppedConstruction: cons.dropped
     };
+    if (hemCurve) meta.hemCurve = hemCurve;   // 곡선 밑단일 때만(직선 결과 불변)
     return {
       center: { outline: toPrims(centerSegs, piece.outline), construction: cons.center },
       side: { outline: toPrims(sideSegs, piece.outline), construction: cons.side },
@@ -405,31 +562,29 @@
     if (!piece || !Array.isArray(piece.outline) || !Array.isArray(piece.construction)) fail("invalid-geometry", "back");
     var shLegs = legsOf(piece, BACK_SH, "back"), wLegs = legsOf(piece, BACK_WAIST, "back");
     var A1 = apexOfLegs(shLegs, BACK_SH);
-    var rb = t.buildPieceRing(t.outlinePrimsToSegs(piece.outline), shLegs);
-    if (!rb.ok) fail("ring-failed", rb.reason);
+    var rb = orientedRing(piece.outline, shLegs, "back");
     var ring = ringLegsLast(rb.ring, "back"), n = ring.length;
     var legA = ring[n - 2].seg, legB = ring[n - 1].seg;                       // M_a→apex(진동 쪽 입구), apex→M_b(중심 쪽 입구)
     if (!near(legA.to, A1, 1e-6) || !near(legB.from, A1, 1e-6)) fail("dart-apex-mismatch", "back:ring");
     var Ma = P(legA.from), Mb = P(legB.to);
-    var iHem = indexOfEdge(ring, "hem", "back");
-    var hemSeg = ring[iHem].seg;
+    var hemIdx = hemRun(ring, "back");
     var cxEdge = null;
     ring.forEach(function (r) { if (r.source === "outline" && r.seg.edge === "center" && cxEdge == null) cxEdge = r.seg.from.x; });
     if (cxEdge == null) fail("center-edge-missing", "back");
     if (!(Math.abs(Mb.x - cxEdge) < Math.abs(Ma.x - cxEdge))) fail("dart-mouth-order", "back");   // 링 맨 앞 어깨가 중심 쪽 입구에서 시작해야 한다
     var axisX = A1.x;
-    if (Math.abs(hemSeg.from.y - hemSeg.to.y) > 1e-6) fail("hem-not-horizontal", "back");
-    var tH = (axisX - hemSeg.from.x) / (hemSeg.to.x - hemSeg.from.x);
-    if (!(tH > 1e-6 && tH < 1 - 1e-6)) fail("axis-outside-hem", { axisX: axisX });
-    var dia = waistDiamond(wLegs, axisX, cxEdge, hemSeg.from.y, "back");
+    if (!(hemIdx[hemIdx.length - 1] < n - 2)) fail("ring-layout", "back:hem");
+    var cut = hemCut(ring, hemIdx, axisX, "back"), iHem = cut.k, hemRunLen = hemIdx.reduce(function (a, i) { return a + arcLen(ring[i].seg); }, 0);
+    if (cut.isLine && !cut.joint && !(cut.t > 1e-6 && cut.t < 1 - 1e-6)) fail("axis-outside-hem", { axisX: axisX });
+    var dia = waistDiamond(wLegs, axisX, cxEdge, cut.H.y, "back");
     if (!(dia.apex.y > A1.y + 1e-6)) fail("waist-apex-above-shoulder-apex", { shoulderApexY: A1.y, apexY: dia.apex.y });
     var H = dia.hem;
     var lenA = dist(Ma, A1), lenB = dist(Mb, A1), legDiff = Math.abs(lenA - lenB);
     if (legDiff > LEG_TOL) fail("dart-leg-length-mismatch", { side: "back", legCm: [lenA, lenB] });
 
-    var hemA = t.subSegment(hemSeg, 0, tH), hemB = t.subSegment(hemSeg, tH, 1);
-    var split = ring.slice(0, iHem).concat([{ seg: hemA, source: "outline" }, { seg: hemB, source: "outline" }], ring.slice(iHem + 1));
-    var iHB = split.findIndex(function (r) { return r.seg === hemB; });
+    var hemAB = splitHemSeg(cut), hemA = hemAB[0], hemB = hemAB[1];
+    var split = ring.slice(0, iHem).concat([hemA, hemB].filter(Boolean).map(function (sg) { return { seg: sg, source: "outline" }; }), ring.slice(iHem + 1));
+    var iHB = hemB ? split.findIndex(function (r) { return r.seg === hemB; }) : split.findIndex(function (r) { return r.seg === hemA; }) + 1;
     var centerPath = split.slice(0, iHB).map(function (r) { return r.seg; });
     var sidePath = split.slice(iHB, split.length - 2).map(function (r) { return r.seg; });   // 다리 두 개 제외
     if (!centerPath.some(function (s) { return s.edge === "center"; }) || centerPath.some(function (s) { return s.edge === "armhole" || s.edge === "side-seam"; })) fail("ring-layout", "back:center");
@@ -451,8 +606,9 @@
     var diamond = 0.5 * dia.width * (H.y - A2.y);
     if (Math.abs(areaC + areaS - (areaIn - diamond)) > AREA_TOL) fail("area-not-conserved", { side: "back", centerCm2: areaC, sideCm2: areaS, inputCm2: areaIn, diamondCm2: diamond });
     if (piecesOverlap(centerSegs, sideSegs)) fail("pieces-overlap", "back");
-    var hemW = function (segs) { return segs.filter(function (s) { return s.edge === "hem"; }).reduce(function (a, s) { return a + dist(s.from, s.to); }, 0); };
-    if (Math.abs(hemW(centerSegs) + hemW(sideSegs) - dist(hemSeg.from, hemSeg.to)) > 1e-6) fail("hem-width-changed", "back");
+    var hemW = function (segs) { return segs.filter(function (s) { return s.edge === "hem"; }).reduce(function (a, s) { return a + arcLen(s); }, 0); };
+    if (Math.abs(hemW(centerSegs) + hemW(sideSegs) - hemRunLen) > 1e-6) fail("hem-width-changed", "back");
+    var hemCurve = !hemIdx.some(function (i) { return ring[i].seg.kind === "cubic"; }) ? null : hemCurveMeta(cut, hemA, hemB, dia.footC, dia.footS, hemRunLen, hemW(centerSegs), hemW(sideSegs), centerSegs, sideSegs);
     var shLen = function (segs) { return segs.filter(function (s) { return s.edge === "shoulder"; }).reduce(function (a, s) { return a + dist(s.from, s.to); }, 0); };
     var shOrig = ring.filter(function (r) { return r.source === "outline" && r.seg.edge === "shoulder"; }).reduce(function (a, r) { return a + dist(r.seg.from, r.seg.to); }, 0);
     if (Math.abs(shLen(centerSegs) + shLen(sideSegs) - shOrig) > 1e-6) fail("shoulder-length-changed", "back");
@@ -468,6 +624,7 @@
       areaCenterCm2: areaC, areaSideCm2: areaS, areaInputCm2: areaIn, areaDiamondCm2: diamond,
       droppedConstruction: cons.dropped
     };
+    if (hemCurve) meta.hemCurve = hemCurve;
     return {
       center: { outline: toPrims(centerSegs, piece.outline), construction: cons.center },
       side: { outline: toPrims(sideSegs, piece.outline), construction: cons.side },
@@ -488,5 +645,6 @@
 
   window.designPrincess = Object.freeze({ split: split, splitFront: splitFront, splitBack: splitBack,
     _selfIntersects: selfIntersects,   // 테스트 전용 — 폐곡선 자기교차·공선 되접힘 판정
+    _hemCut: hemCut, _splitHemSeg: splitHemSeg,   // 테스트 전용 — 밑단 × 절개축 교점(단조 조각 분할)·밑단 요소 분할
     SHOULDER_RATIO: SHOULDER_RATIO, BULGE_CM: BULGE_CM, DARTS: Object.freeze({ frontAh: FRONT_AH, backShoulder: BACK_SH, frontWaist: FRONT_WAIST, backWaist: BACK_WAIST }) });
 })();
