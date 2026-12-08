@@ -555,7 +555,7 @@
   var EDGE_NAME = { neckline: "목둘레", shoulder: "어깨", armhole: "진동", "side-seam": "옆선", hem: "밑단", waist: "허리", center: "중심",
     "placket-top": "여밈 윗변", "facing-edge": "안단 끝", cap: "소매산", "back-seam": "뒤 소매 옆선", "front-seam": "앞 소매 옆선",
     "attach-edge": "소매에 다는 변", "end-overlap": "겹침 쪽 끝", "outer-edge": "바깥 변", "end-plain": "반대쪽 끝",
-    "neck-seam": "목둘레에 다는 선", extension: "여밈분 아래", cf: "앞 끝", "top-extension": "여밈분 위", top: "윗변(칼라 다는 선)", "cb-fold": "뒤중심",
+    "neck-seam": "목둘레에 다는 선", "princess-seam": "프린세스 이음선", extension: "여밈분 아래", cf: "앞 끝", "top-extension": "여밈분 위", top: "윗변(칼라 다는 선)", "cb-fold": "뒤중심",
     attach: "밴드에 다는 선", "point-front": "칼라 끝", outer: "칼라 바깥선", all: "조각 전체",
     mouth: "입구(접어박기)", "pocket-side-r": "주머니 오른 옆", "pocket-side-l": "주머니 왼 옆", "pocket-bottom-r": "주머니 오른 아래 사선", "pocket-bottom-l": "주머니 왼 아래 사선" };
   var DART_VERTICAL = { shoulder: 1, waist: 1, neckline: 1, hem: 1 };   // 중심 쪽 다리가 분명한 다트(세로 다트) → 중심 쪽 조각이 위 겹
@@ -1074,6 +1074,13 @@
     if (A.piece === B.piece && A.edge === B.edge) return { ok: false, reason: t("err.cut-prep.pair-notches-2") };
     [A, B].forEach(function (x) { if (x.pair && sp.notches[x.pair]) delete sp.notches[x.pair].pair; });
     A.pair = b; B.pair = a; return { ok: true };
+  }
+  // 프린세스 상대 이음선(2026-12-08): 앞 중심판↔앞 옆판 · 뒤 중심판↔뒤 옆판 — 화면 이동·짝 후보 순서에만 쓴다(자동 너치·길이 차이 배분 없음)
+  var MATE_EDGES = { "princess-seam": { frontCenter: "frontSide", frontSide: "frontCenter", backCenter: "backSide", backSide: "backCenter" } };
+  function mateEdgeOf(d, pid, eid) {
+    var m = Object.prototype.hasOwnProperty.call(MATE_EDGES, eid) ? MATE_EDGES[eid] : null, other = m ? m[baseOf(pid)] : null;
+    if (!other || !d || d.state !== "ready") return null;
+    var f = findEdge(d, other, eid); return f ? { piece: other, id: eid, label: f.p.label, name: f.e.name } : null;
   }
   function setEaseSplit(split, proj) {
     proj = proj || project();
@@ -1697,7 +1704,7 @@
     var cx = (box.minX + box.maxX) / 2, cy = (box.minY + box.maxY) / 2, vcx = (vis.left + vis.right) / 2 - rect.left, vcy = (vis.top + vis.bottom) / 2 - rect.top;
     return { cam: { x: cx - vcx * s, y: cy - vcy * s, w: s * rect.width, h: s * rect.height }, cmPerPx: s, limited: limited };
   }
-  var model = { facedCollar: facedCollar, COLLAR_FACED_QTY: COLLAR_FACED_QTY, seamBandEdge: seamBandEdge, pairingOf: pairingOf, baseOf: baseOf, NOTCH_MAX_CM: NOTCH_MAX_CM, pieceCam: pieceCam, readDart: readDart, dartsOf: dartsOf, setDartMode: setDartMode, DART_MODES: DART_MODES, DART_MODE_LABEL: DART_MODE_LABEL, readGrain: readGrain, grainOf: grainOf, setGrain: setGrain, relinkGrain: relinkGrain, grainSig: grainSig, defaultGrain: defaultGrain, grainLine: grainLine, revealShift: revealShift, clickArc: clickArc,displayOf: displayOf, layoutOf: layoutOf, orderOf: orderOf, readQty: readQty, qtyOf: qtyOf, setQty: setQty, defaultQty: defaultQty, readNotchSpec: readNotchSpec, addNotch: addNotch, moveNotch: moveNotch, removeNotch: removeNotch, pairNotches: pairNotches, setEaseSplit: setEaseSplit, reconnectNotch: reconnectNotch, EASE_BOOK: EASE_BOOK, sewnChain: sewnChain, notchesOf: notchesOf, peek: peek, foldMeasure: foldMeasure, edgesOf: edgesOf, readSpec: readSpec, seam: seamOf, setEdge: setEdge, clearOrphans: clearOrphans, SEAM_DEFAULT_CM: SEAM_DEFAULT_CM, ventPieces: ventPieces, composePlacket: composePlacket, ringOf: ringOf, derive: derive, candidates: candidates, buildPieces: buildPieces, normOutline: normOutline, paperCheck: paperCheck, FAIL_TEXT: FAIL_TEXT, TAB_LABEL: TAB_LABEL };
+  var model = { facedCollar: facedCollar, COLLAR_FACED_QTY: COLLAR_FACED_QTY, seamBandEdge: seamBandEdge, pairingOf: pairingOf, baseOf: baseOf, NOTCH_MAX_CM: NOTCH_MAX_CM, pieceCam: pieceCam, readDart: readDart, dartsOf: dartsOf, setDartMode: setDartMode, DART_MODES: DART_MODES, DART_MODE_LABEL: DART_MODE_LABEL, readGrain: readGrain, grainOf: grainOf, setGrain: setGrain, relinkGrain: relinkGrain, grainSig: grainSig, defaultGrain: defaultGrain, grainLine: grainLine, revealShift: revealShift, clickArc: clickArc,displayOf: displayOf, layoutOf: layoutOf, orderOf: orderOf, readQty: readQty, qtyOf: qtyOf, setQty: setQty, defaultQty: defaultQty, readNotchSpec: readNotchSpec, addNotch: addNotch, moveNotch: moveNotch, removeNotch: removeNotch, pairNotches: pairNotches, mateEdgeOf: mateEdgeOf, setEaseSplit: setEaseSplit, reconnectNotch: reconnectNotch, EASE_BOOK: EASE_BOOK, sewnChain: sewnChain, notchesOf: notchesOf, peek: peek, foldMeasure: foldMeasure, edgesOf: edgesOf, readSpec: readSpec, seam: seamOf, setEdge: setEdge, clearOrphans: clearOrphans, SEAM_DEFAULT_CM: SEAM_DEFAULT_CM, ventPieces: ventPieces, composePlacket: composePlacket, ringOf: ringOf, derive: derive, candidates: candidates, buildPieces: buildPieces, normOutline: normOutline, paperCheck: paperCheck, FAIL_TEXT: FAIL_TEXT, TAB_LABEL: TAB_LABEL };
 
   // ══ 화면(읽기 전용 오버레이) ══ ─────────────────────────────────────
   var NS = "http://www.w3.org/2000/svg", GAP = 6;
@@ -1965,8 +1972,14 @@
             : "<span class=\"ci-bad\">" + globalThis.t("cut.ui.display-held") + esc(p.check.reason) + "</span>") +
           (p.note ? "<span class=\"ci-note\">" + esc(p.note) + "</span>" : "") + (p.check.ok && p.placket ? placketHtml(p) : "") + (p.check.ok && p.vent ? ventHtml(p) : "") + (p.check.ok ? seamHtml(p) : "");
         if (!p.check.ok) btn.disabled = true;
+        var qq = view.qty && view.qty.pieces[p.id], gq = view.grain && view.grain.pieces[p.id];
+        if (p.check.ok && (p.edges || []).some(function (x) { return !!mateEdgeOf(d, p.id, x.id); })) {   // 프린세스 네 조각: 식서·수량 지정값/미정을 이름 옆에서 바로(입력·저장은 아래 기존 칸 그대로)
+          var gSet = !!(gq && gq.angleDeg != null), qSet = !!(qq && qq.qty != null), su = document.createElement("span"); su.className = "ci-setup";
+          su.dataset.setup = p.id; su.dataset.grain = gSet ? "set" : "unset"; su.dataset.qty = qSet ? "set" : "unset";
+          su.textContent = globalThis.t("cut.ui.setup-summary", { grain: gSet ? gq.angleDeg + "°" : globalThis.t("cut.ui.setup-unset"), qty: qSet ? globalThis.t("cut.ui.setup-qty", { n: qq.qty }) : globalThis.t("cut.ui.setup-unset") });
+          btn.appendChild(su);
+        }
         item.appendChild(btn);
-        var qq = view.qty && view.qty.pieces[p.id];
         if (qq) {   // 재단 수량(버튼 밖 · 입력은 목록 위임 리스너가 받는다)
           var qd = document.createElement("div"); qd.className = "ci-qty";
           qd.innerHTML = "<label>" + globalThis.t("cut.ui.qty-label") + " <input type=\"number\" inputmode=\"numeric\" min=\"1\" max=\"99\" step=\"1\" data-qty=\"" + esc(p.id) + "\" value=\"" + (qq.qty == null ? "" : qq.qty) + "\"" + (view.qty.state === "invalid" ? " disabled" : "") + "> " + globalThis.t("cut.ui.qty-unit") + "</label>" +
@@ -1974,7 +1987,6 @@
             (qq.explicit ? "<button type=\"button\" class=\"btn ci-qty-reset\" data-qty-reset=\"" + esc(p.id) + "\">" + globalThis.t("cut.ui.default-btn") + "</button>" : "");
           item.appendChild(qd);
         }
-        var gq = view.grain && view.grain.pieces[p.id];
         if (gq) {   // 식서(올 방향) — 각도는 여기서, 자리는 화면의 화살표를 끌어서
           var glock = view.grain.state === "invalid" ? " disabled" : "", gd = document.createElement("div"); gd.className = "ci-qty ci-grain";
           var gheld = gq.held ? globalThis.t("cut.ui.grain-held", { why: gq.heldWhy, what: (gq.heldAngleDeg == null ? "" : globalThis.t("cut.ui.grain-held-angle", { deg: gq.heldAngleDeg })) + (gq.heldAngleDeg != null && gq.heldAt ? " · " : "") + (gq.heldAt ? globalThis.t("cut.ui.grain-held-at") : "") }) + (gq.tempDefault ? globalThis.t("cut.ui.grain-temp") : "") : "";
@@ -2074,11 +2086,18 @@
       var nlock = view.seam.notchSpec.state === "invalid", L = c.sm.edges && (function () { var f = c.piece.edges.filter(function (x) { return x.id === e.id; })[0]; return chainLen(sewnChain(c.piece, f)); })();
       var others = []; Object.keys(view.seam.pieces).forEach(function (pid) { (view.seam.pieces[pid].notches || []).forEach(function (n) { if (n.user) others.push(n); }); });
       var narrow = seamNarrow(e.widthCm), nTip = narrow ? narrowWhy(e.widthCm, e.kind) : "";   // 이 변의 좁은 시접 판정 — 한 번만 계산
-      var h = "<div class=\"cne-head\"><b>" + globalThis.t("cut.ui.user-notches") + "</b><button type=\"button\" class=\"btn\" data-act=\"nadd\" title=\"" + (narrow ? esc(nTip) : globalThis.t("cut.ui.notch-add-title")) + "\"" + (nlock || narrow ? " disabled aria-disabled=\"true\"" : "") + ">" + globalThis.t("cut.ui.notch-add") + "</button></div>";
+      var mate = mateEdgeOf(view.data, c.piece.id, e.id), mf = view.mateFrom, mBack = !!(mate && mf && mf.piece === mate.piece && mf.id === mate.id);
+      var isMate = function (o) { return !!mate && o.pieceId === mate.piece && o.edgeId === mate.id; }, mateName = mate ? uiText(mate.label) + " · " + uiText(mate.name) : "";
+      var mh = mate ? "<div class=\"cne-mate\" data-mate=\"" + esc(mate.piece + "|" + mate.id) + "\"><button type=\"button\" class=\"btn\" data-act=\"mate\" data-piece=\"" + esc(mate.piece) + "\" data-edge=\"" + esc(mate.id) + "\"" + (mBack ? " data-back=\"1\"" : "") + ">" +
+        esc(globalThis.t(mBack ? "cut.ui.mate-back" : "cut.ui.mate-go", { name: mateName })) + "</button>" +
+        (users.length && !others.some(isMate) ? "<span class=\"cne-note\" data-mate-empty=\"1\">" + esc(globalThis.t("cut.ui.mate-empty", { name: mateName })) + "</span>" : "") + "</div>" : "";
+      var h = mh + "<div class=\"cne-head\"><b>" + globalThis.t("cut.ui.user-notches") + "</b><button type=\"button\" class=\"btn\" data-act=\"nadd\" title=\"" + (narrow ? esc(nTip) : globalThis.t("cut.ui.notch-add-title")) + "\"" + (nlock || narrow ? " disabled aria-disabled=\"true\"" : "") + ">" + globalThis.t("cut.ui.notch-add") + "</button></div>";
       if (narrow) h += "<p class=\"cne-note\" data-notch-narrow=\"1\">" + esc(nTip) + globalThis.t("cut.ui.notch-narrow-block") + "</p><p class=\"cne-note\" data-notch-scope=\"1\">" + globalThis.t("cut.ui.notch-narrow-scope") + "</p>";
       if (nlock) h += "<p class=\"cne-note\">" + globalThis.t("cut.ui.notch-locked") + esc(view.seam.notchSpec.reason) + "</p>";
       users.forEach(function (n) {
-        var opts = "<option value=\"\">" + globalThis.t("cut.ui.pair-none") + "</option>" + others.filter(function (o) { return o.id !== n.id && !(o.pieceId === n.pieceId && o.edgeId === n.edgeId); }).map(function (o) { return "<option value=\"" + o.id + "\"" + (n.pairId === o.id ? " selected" : "") + ">" + esc(uiText(o.name) + " · " + uiText(o.side)) + "</option>"; }).join("");
+        var cand = others.filter(function (o) { return o.id !== n.id && !(o.pieceId === n.pieceId && o.edgeId === n.edgeId); }), opt = function (o) { return "<option value=\"" + o.id + "\"" + (n.pairId === o.id ? " selected" : "") + ">" + esc(uiText(o.name) + " · " + uiText(o.side)) + "</option>"; };
+        var mc = cand.filter(isMate), rest = cand.filter(function (o) { return !isMate(o); });   // 상대 이음선 후보를 먼저(묶음으로) — 나머지 후보도 그대로 고를 수 있다
+        var opts = "<option value=\"\">" + globalThis.t("cut.ui.pair-none") + "</option>" + (mate && mc.length ? "<optgroup label=\"" + esc(globalThis.t("cut.ui.mate-group", { name: mateName })) + "\" data-mate-group=\"1\">" + mc.map(opt).join("") + "</optgroup>" + (rest.length ? "<optgroup label=\"" + esc(globalThis.t("cut.ui.other-group")) + "\">" + rest.map(opt).join("") + "</optgroup>" : "") : cand.map(opt).join(""));
         h += "<div class=\"cne-row\" data-id=\"" + n.id + "\"><b>" + esc(uiText(n.name)) + "</b><label>" + globalThis.t("cut.ui.from-end", { end: esc(endA) }) + " <input type=\"number\" inputmode=\"decimal\" step=\"0.1\" min=\"0\" max=\"" + r4(L) + "\" value=\"" + n.atCm + "\" data-act=\"nmove\"" + (nlock || narrow ? " disabled aria-disabled=\"true\"" + (narrow ? " title=\"" + esc(nTip) + "\"" : "") : "") + "> cm</label>" +
           "<span class=\"cne-note\">" + globalThis.t("cut.ui.from-end", { end: esc(endB) }) + " " + c2s(r4(L - n.atCm)) + " · " + (n.to ? globalThis.t("cut.ui.inward", { cm: c2s(n.lenCm) }) + (n.narrow ? globalThis.t("cut.ui.notch-narrow-stop") : "") : esc(n.why || "")) + "</span>" +
           "<label>" + globalThis.t("cut.ui.pair") + " <select data-act=\"npair\"" + (nlock ? " disabled" : "") + ">" + opts + "</select></label><button type=\"button\" class=\"btn\" data-act=\"ndel\"" + (nlock ? " disabled" : "") + ">" + globalThis.t("cut.ui.delete") + "</button>" +
@@ -2106,6 +2125,8 @@
       var pe0 = c.piece.edges, k1 = pe0.map(function (x) { return x.id; }).indexOf(c.e.id), endA0 = k1 >= 0 ? uiText(pe0[(k1 - 1 + pe0.length) % pe0.length].name) : "";
       reseam(r.ok ? globalThis.t("cut.ui.notch-added", { end: endA0, cm: c2s(r4(at)), where: globalThis.t(ca && ca.at != null && ca.piece === c.piece.id && ca.edge === c.e.id ? "cut.ui.notch-at-pressed" : "cut.ui.notch-at-middle") }) : globalThis.t("cut.ui.notch-not-added", { reason: r.reason })); return;
     }
+    if (act === "mate") { var back = t.getAttribute("data-back") === "1", from = { piece: c.piece.id, id: c.e.id };
+      selectEdge(t.getAttribute("data-piece"), t.getAttribute("data-edge"), { mateFrom: back ? null : from }); return; }
     if (act === "ndel") { r = removeNotch(id, view.proj); reseam(r.ok ? globalThis.t("cut.ui.notch-deleted") : globalThis.t("cut.ui.notch-not-deleted", { reason: r.reason })); return; }
     if (act === "nmove") { var v = t.value === "" ? NaN : Number(t.value); r = moveNotch(id, v, view.proj); reseam(r.ok ? globalThis.t("cut.ui.notch-moved") : globalThis.t("cut.ui.notch-not-moved", { reason: r.reason })); return; }
     if (act === "npair") { r = pairNotches(id, t.value || null, view.proj); reseam(r.ok ? (t.value ? globalThis.t("cut.ui.paired") : globalThis.t("cut.ui.unpaired")) : globalThis.t("cut.ui.pair-not-changed", { reason: r.reason })); return; }
@@ -2116,8 +2137,8 @@
       reseam(r.ok ? globalThis.t("cut.ui.ease-changed") : globalThis.t("cut.ui.ease-not-changed", { reason: r.reason })); return;
     }
   }
-  function selectEdge(pid, eid) {
-    view.edge = { piece: pid, id: eid }; view.sel = pid; view.cardMsg = ""; view.manual = false;
+  function selectEdge(pid, eid, opt) {
+    view.edge = { piece: pid, id: eid }; view.sel = pid; view.cardMsg = ""; view.manual = false; view.mateFrom = (opt && opt.mateFrom) || null;   // mateFrom = 상대 이음선 단추로 왔을 때 돌아갈 변
     drawCanvas(); var box = $("cutList"); if (box) box.querySelectorAll(".cut-item-btn").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.piece === view.sel)); });
     syncFitSel(); syncCard(); revealSel();
   }
@@ -2179,7 +2200,7 @@
   }
   // 카드 내용이 바뀐 직후(시접 적용·너치 추가/이동/삭제·이즈 배분) 1회 — 사용자가 선택 뒤 직접 옮겼으면 하지 않는다.
   function cardChanged() { if (view.open && view.edge && !view.manual) revealSel(); }
-  function clearEdge() { if (!view.edge) return; view.edge = null; view.cardMsg = ""; drawCanvas(); syncCard(); }
+  function clearEdge() { if (!view.edge) return; view.edge = null; view.mateFrom = null; view.cardMsg = ""; drawCanvas(); syncCard(); }
   function refreshDisp() { if (view.data && view.data.state === "ready") { view.disp = displayOf(view.data, view.seam); view.qty = qtyOf(view.data, view.disp, view.proj); view.grain = grainOf(view.data, view.disp, view.proj); } }
   function reseam(msg) { var nd = derive(view.proj, true); if (nd.state === "ready" && nd.resultHash === view.data.resultHash) view.data = nd; view.seam = seamOf(view.data, view.proj); refreshDisp(); view.cardMsg = msg || ""; drawList(); drawCanvas(); syncCard(); syncFitSel(); cardChanged(); }
   function applyEdge() {

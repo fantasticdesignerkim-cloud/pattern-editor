@@ -575,6 +575,8 @@ html[data-cut-view="open"] .workspace > .canvas-wrap,html[data-cut-view="open"] 
 .cut-item-btn:disabled{cursor:default;opacity:1}
 .ci-name{font-size:14px;font-weight:600}
 .ci-size,.ci-note{font-size:12px;color:var(--ax-text2)}
+.ci-setup{display:block;font-size:12px;color:var(--ax-text2)}
+.ci-setup[data-grain="unset"],.ci-setup[data-qty="unset"]{color:var(--ax-orange)}
 .ci-ok{font-size:11px;color:var(--ax-green)}
 .ci-bad{font-size:12px;color:var(--ax-orange)}
 .ci-pl{font-size:12px;color:var(--ax-text)}
@@ -623,6 +625,7 @@ html[data-cut-view="open"] .workspace > .canvas-wrap,html[data-cut-view="open"] 
 .cut-seam-card .csc-notch-edit{flex:1 1 100%;display:flex;flex-direction:column;gap:6px;max-height:34vh;overflow-y:auto;font-size:12px}
 .cut-seam-card .csc-notch-edit[hidden]{display:none}
 .cne-head,.cne-row,.cne-ease{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.cne-mate{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-bottom:6px}
 .cne-row{padding:6px 8px;border-radius:8px;background:var(--ax-fill)}
 .cne-ease{padding:6px 8px;border-radius:8px;background:rgba(142,36,170,.08)}
 .cne-ease input{width:56px}
