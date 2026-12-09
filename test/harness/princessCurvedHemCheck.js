@@ -177,6 +177,7 @@ const META = { version: "vTEST", createdAt: "2026-12-08 00:00" };
 
 // ══ §1·§2 Ⓔ·Ⓕ 곡선 밑단 → 분할 → 완료 → 재단 → AAMA → 저장/열기 ══
 const STRAIGHT = {};
+const KINK0 = { front: 4.888, back: 6.303 };   // 기본 셔츠형 밑단의 정리 전 맞댐 꺾임(°) — 실측값
 for (const sym of ["E", "F"]) {
   const tag = sym + ": ";
   // 직선 기준(같은 세션 방식) — 재단 조각 수·블록 수 비교용
@@ -206,7 +207,7 @@ for (const sym of ["E", "F"]) {
     const seamEnds = segsOf(C.outline.filter(s => s.edge === "princess-seam")).concat(segsOf(Sd.outline.filter(s => s.edge === "princess-seam")));
     ok(seamEnds.filter(s => Math.hypot(s.from.x - H.x, s.from.y - H.y) < 1e-9 || Math.hypot(s.to.x - H.x, s.to.y - H.y) < 1e-9).length === 2, tag + "1: " + side + " 중심판·옆판 이음선 둘 다 H 에서 끝남");
     const hc = hemSegs(C.outline), hs = hemSegs(Sd.outline), worst = Math.max(...dense(hc.concat(hs), 200).map(p => dCurve(p, ref)));
-    const TRUED = sym === "E" && side === "front";   // 2026-12-08 master 승인: Ⓔ 앞판 곡선 밑단만 H 양쪽 가로 2cm 봉제 정리(§7 에서 상세)
+    const TRUED = sym === "E";   // 2026-12-08 앞판 · 2026-12-09 뒤판 master 승인: Ⓔ 곡선 밑단 H 양쪽 가로 2cm 봉제 정리(§7·§10 에서 상세) · Ⓕ 는 정리 없음
     if (!TRUED) {
       ok(worst < 1e-6, tag + "1: " + side + " 두 조각 밑단 = 원곡선 그대로(최대 이탈 " + (worst * 10).toExponential(1) + "mm)");
       ok(Math.abs(lenOf(hc) + lenOf(hs) - lenOf(ref)) < 1e-6, tag + "1: " + side + " 밑단 호 길이 보존 " + lenOf(ref).toFixed(4) + "cm");
@@ -224,7 +225,7 @@ for (const sym of ["E", "F"]) {
     const u = dirAt(tC), w = dirAt(tS), dot = u.x * w.x + u.y * w.y;
     if (!TRUED) ok(tC && tS && dot < -1 + 1e-9, tag + "1: " + side + " H 에서 두 밑단 접선이 정반대(꺾임 없이 한 곡선) dot=" + dot.toFixed(12));
     { const k = sewnHemKink(C.outline, Sd.outline, H); SEWN.push({ case: tag.trim() + " " + side + " 곡선", k }); ok(k && near(k.seamEndDeg, m.hemCurve.seamEndAngleDeg, 1e-6), tag + "1: " + side + " 맞댐 측정 = 이음선 끝 사잇각 일치");
-      if (TRUED) ok(k && Math.abs(k.kinkDeg) < 1e-6 && m.hemTrue && m.hemTrue.applied && near(m.hemTrue.kinkBeforeDeg, 4.888, 1e-3), tag + "1: " + side + " 맞댐 꺾임 " + (m.hemTrue && m.hemTrue.kinkBeforeDeg.toFixed(4)) + "° → " + (k && k.kinkDeg.toExponential(1)) + "°(독립 측정)");
+      if (TRUED) ok(k && Math.abs(k.kinkDeg) < 1e-6 && m.hemTrue && m.hemTrue.applied && near(m.hemTrue.kinkBeforeDeg, KINK0[side], 1e-3), tag + "1: " + side + " 맞댐 꺾임 " + (m.hemTrue && m.hemTrue.kinkBeforeDeg.toFixed(4)) + "° → " + (k && k.kinkDeg.toExponential(1)) + "°(독립 측정)");
       else ok(!m.hemTrue, tag + "1: " + side + " 봉제 정리 대상 아님(hemTrue 메타 없음)"); }
     ok(near(m.hemCurve.flatTangentDeg, 0, 1e-6) && m.hemCurve.onCurveGapCm < 1e-9, tag + "1: " + side + " 메타 평면 접선 " + m.hemCurve.flatTangentDeg.toExponential(1) + "° · 맞댐 사잇각 " + m.hemCurve.seamEndAngleDeg.toFixed(3) + "°(직선 밑단과 같은 마름모 규칙)");
   }
@@ -376,7 +377,12 @@ for (const sym of ["E", "F"]) {
   // 정리 전 = 같은 입력의 정확 분할(variant 표식만 F — 분할 규칙은 Ⓔ 와 같고 정리만 하지 않는다)
   const pieceOf = side => { const b = JSON.parse(J(g[side])); b.outline = P.working.designOutline[side].outline.map(sg => S.W.designJoin.toGeomPrim(sg)); return b; };
   const U = S.DPR.split({ front: pieceOf("front"), back: pieceOf("back") }, { variant: "F" });
-  ok(!U.meta.front.hemTrue && J(U.backCenter) === J(g.backCenter) && J(U.backSide) === J(g.backSide), "7: 뒤판 = 정리 없음 · 정확 분할 그대로");
+  ok(!U.meta.front.hemTrue && !U.meta.back.hemTrue, "7: Ⓕ 표식 분할 = 앞·뒤 모두 정리 없음");
+  // 뒤판(2026-12-09): 밑단 외 요소·이음선 길이·H 불변, 정리는 H 양쪽 가로 2cm 안만
+  { const mb = g.princess.back, hb = mb.hemTrue, nh = o => J(segsOf(o.filter(sg => sg.edge !== "hem")));
+    ok(hb && hb.applied && hb.kinkAfterDeg < 1e-4 && nh(g.backCenter.outline) === nh(U.backCenter.outline) && nh(g.backSide.outline) === nh(U.backSide.outline), "7: 뒤판 정리 " + (hb && hb.kinkBeforeDeg.toFixed(4)) + "° → " + (hb && hb.kinkAfterDeg.toExponential(1)) + "° · 밑단 외 요소 바이트 불변");
+    ok(near(mb.seamLenCenterCm, U.meta.back.seamLenCenterCm, 1e-12) && near(mb.seamLenSideCm, U.meta.back.seamLenSideCm, 1e-12) && J(mb.seamPoints.hem) === J(U.meta.back.seamPoints.hem), "7: 뒤 이음선 길이 " + mb.seamLenCenterCm.toFixed(4) + "/" + mb.seamLenSideCm.toFixed(4) + "cm · 끝점 H 불변");
+    ok(hb && hb.center.maxShiftCm < 0.045 && hb.side.maxShiftCm < 0.045 && Math.abs(hb.center.turnDeg - hb.side.turnDeg) < 1e-9, "7: 뒤 최대 이탈 " + (hb ? (Math.max(hb.center.maxShiftCm, hb.side.maxShiftCm) * 10).toFixed(3) : "?") + "mm · 양쪽 " + (hb && hb.center.turnDeg.toFixed(4)) + "° 씩 회전(이등분)"); }
   const nonHem = o => J(segsOf(o.filter(sg => sg.edge !== "hem")));
   ok(nonHem(g.frontCenter.outline) === nonHem(U.frontCenter.outline) && nonHem(g.frontSide.outline) === nonHem(U.frontSide.outline), "7: 이음선·어깨·옆선 등 밑단 외 요소 바이트 불변");
   ok(near(m.seamLenCenterCm, U.meta.front.seamLenCenterCm, 1e-12) && near(m.seamLenSideCm, U.meta.front.seamLenSideCm, 1e-12) && J(m.seamPoints.hem) === J(U.meta.front.seamPoints.hem), "7: 이음선 길이 " + m.seamLenCenterCm.toFixed(4) + "cm · 끝점 H 불변");
@@ -399,51 +405,62 @@ for (const sym of ["E", "F"]) {
   // 구간 밖: 정리 곡선의 먼 끝 Q 와 이웃 밑단 요소의 Q 를 함께 원곡선 바깥(가로 2.5cm)으로 옮긴다(연속은 유지)
   tamper(G => { const o = G.frontCenter.outline, pr = truedPrim(o), q = segsOf([pr])[0], atTo = Math.hypot(q.to.x - H.x, q.to.y - H.y) < 1e-9, far = atTo ? q.from : q.to, dx = far.x < H.x ? -0.5 : 0.5;
     o.forEach(x => { if (x.kind !== "path") return; x.commands.forEach(cm => cm.points.forEach(pt => { if (Math.hypot(pt.x - far.x, pt.y - far.y) < 1e-9) pt.x += dx; })); }); }, "구간 밖");
-  // 이전 버전 저장(정리 전 Ⓔ 앞판) = 통과 · 열 때 자동 변경 없음
-  { const S3 = makeSession(), P3 = startC(S3); shirtHem(S3, P3, "back", 50); shirtHem(S3, P3, "front", 50); applyBody(S3, P3, S3.BP.bodyParams("bunka-bodice-E"));
-    const G3 = P3.working.geometry; G3.frontCenter = JSON.parse(J(U.frontCenter)); G3.frontSide = JSON.parse(J(U.frontSide)); delete G3.princess.front.hemTrue;
-    const c3 = S3.BC.check(P3); ok(c3.fails.length === 0, "7: 정리 전 저장 상태 = 체크포인트 통과 (" + J(c3.fails) + ")");
+  // 이전 버전 저장 = 통과 · 열 때 자동 변경 없음: ① b687869 이전(앞·뒤 모두 정리 전) ② e5d7be6(앞판만 정리 · 뒤판 정리 전)
+  for (const [era, swap] of [["정리 전(앞·뒤)", ["frontCenter", "frontSide", "backCenter", "backSide"]], ["e5d7be6(앞만 정리)", ["backCenter", "backSide"]]]) {
+    const S3 = makeSession(), P3 = startC(S3); shirtHem(S3, P3, "back", 50); shirtHem(S3, P3, "front", 50); applyBody(S3, P3, S3.BP.bodyParams("bunka-bodice-E"));
+    const G3 = P3.working.geometry; swap.forEach(k => { G3[k] = JSON.parse(J(U[k])); });
+    if (swap.includes("frontCenter")) delete G3.princess.front.hemTrue;
+    delete G3.princess.back.hemTrue;
+    const c3 = S3.BC.check(P3); ok(c3.fails.length === 0, "7: " + era + " 저장 상태 = 체크포인트 통과 (" + J(c3.fails) + ")");
+    const want = {}; FOUR.forEach(k => { want[k] = J(G3[k]); });
     const ok3 = S3.BC.complete(P3).ok && S3.W.sleeveAApply.apply(P3, { sleeveLengthCm: 52, cuff: S3.DCF.defaults() }).ok && completeChain(S3, P3);
     const TEXT = S3.PF.buildFileText({ savedAt: "2026-12-08T00:00:00.000Z" }).text, S4 = makeSession(), v = S4.PF.verifyText(TEXT);
     if (v.ok) S4.PF.commitCandidate(v.candidate);
-    ok(ok3 && v.ok && J(S4.P().working.geometry.frontCenter) === J(U.frontCenter) && J(S4.P().working.geometry.frontSide) === J(U.frontSide) && !S4.P().working.geometry.princess.front.hemTrue, "7: 정리 전 파일 열기 = 앞판 조각 바이트 그대로(자동 정리 없음)"); }
+    const G4 = v.ok && S4.P().working.geometry;
+    ok(ok3 && v.ok && FOUR.every(k => J(G4[k]) === want[k]) && !G4.princess.back.hemTrue, "7: " + era + " 파일 열기 = 네 조각 바이트 그대로(자동 정리 없음)");
+  }
   // 완료 → 재단 시접 · AAMA 레이어 14 = 정리된 완성선
   const bodiceDone = S.BC.complete(P).ok;
   if (process.env.PCH_DUMP) fs.writeFileSync(process.env.PCH_DUMP, S.PF.buildFileText({ savedAt: "2026-12-08T00:00:00.000Z" }).text);   // 브라우저 실화면 확인용(몸판 완료 시점 · 테스트 판정과 무관)
   ok(bodiceDone && S.W.sleeveAApply.apply(P, { sleeveLengthCm: 52, cuff: S.DCF.defaults() }).ok && completeChain(S, P), "7: 몸판·소매·카라·Design 완료");
   const A = S.W.cutDxf.build(P, META, { format: "aama", collarFaces: false });
   const names = A.ok ? (A.dxf.match(/\r\nBLOCK\r\n8\r\n1\r\n2\r\n([A-Z0-9_]+)/g) || []).map(x => x.split("\r\n").pop()) : [];
-  const bn = names.find(n => /^FRONTCENTER/.test(n));
   const blk = name => { const a = A.dxf.indexOf("BLOCK\r\n8\r\n1\r\n2\r\n" + name), b = A.dxf.indexOf("ENDBLK", a); return A.dxf.slice(a, b); };
   const polys = (txt, layer) => txt.split("\r\n0\r\nPOLYLINE\r\n").slice(1).filter(x => x.startsWith("8\r\n" + layer + "\r\n")).map(x => x.split("\r\n0\r\nVERTEX\r\n").slice(1).map(v => { const mm = /10\r\n(-?[\d.]+)\r\n20\r\n(-?[\d.]+)/.exec(v); return { x: +mm[1] / 10, y: -mm[2] / 10 }; }));
-  // 레이어 폴리라인 → 조각 좌표: 좌우 반전 여부 두 후보 × (x 범위·최대 y 정렬) 중, 정리 구간 밖 밑단·이음선 점이 가장 잘 맞는 변환을 고른다.
-  const pcPts = dense(segsOf(g.frontCenter.outline.filter(sg => sg.edge !== "hem" || Math.abs(segsOf([sg])[0].from.x - H.x) > 3)), 200);
-  const toPiece = pl => { const pc = dense(segsOf(g.frontCenter.outline), 400), xs = pc.map(q => q.x), my = Math.max(...pc.map(q => q.y));
-    let best = null;
-    for (const mir of [false, true]) {
-      const q0 = pl.map(q => ({ x: mir ? -q.x : q.x, y: q.y })), dx = Math.min(...xs) - Math.min(...q0.map(q => q.x)), dy = my - Math.max(...q0.map(q => q.y));
-      const r = q0.map(q => ({ x: q.x + dx, y: q.y + dy })).concat([{ x: q0[0].x + dx, y: q0[0].y + dy }]);
-      const err = Math.max(...pcPts.filter((_, i) => i % 7 === 0).map(p => { let mn = Infinity; for (let i = 1; i < r.length; i++) mn = Math.min(mn, dSeg(p, r[i - 1], r[i])); return mn; }));
-      if (!best || err < best.err) best = { r, err, mir, dx, dy };
-    }
-    return best; };
-  // via: 변환을 다른 폴리라인(같은 블록의 레이어 14)에서 구해 쓴다 — 재단선(레이어 1)은 완성선과 모양이 달라 자체 정렬하면 안 된다
-  const shapeGap = (pl, segs, via) => { const T0 = toPiece(via || pl), ring2 = via ? pl.map(q => ({ x: (T0.mir ? -q.x : q.x) + T0.dx, y: q.y + T0.dy })).concat([{ x: (T0.mir ? -pl[0].x : pl[0].x) + T0.dx, y: pl[0].y + T0.dy }]) : T0.r;
-    return Math.max(...dense(segs, 60).map(p => { let mn = Infinity; for (let i = 1; i < ring2.length; i++) mn = Math.min(mn, dSeg(p, ring2[i - 1], ring2[i])); return mn; }));
+  // 조각 하나(key)의 AAMA 레이어 14 = 정리 완성선 · 레이어 1 시접이 정리 구간에도 같은 폭 — 앞판(2026-12-08)·뒤판(2026-12-09) 네 조각 모두
+  const aamaPiece = (key, Hp) => {
+    const bn = names.find(n => n === key.toUpperCase() + "_BASE");
+    const outl = g[key].outline, near3 = sg => Math.abs(segsOf([sg])[0].from.x - Hp.x) > 3;
+    // 레이어 폴리라인 → 조각 좌표: 좌우 반전 여부 두 후보 × (x 범위·최대 y 정렬) 중, 정리 구간 밖 밑단·이음선 점이 가장 잘 맞는 변환을 고른다.
+    const pcPts = dense(segsOf(outl.filter(sg => sg.edge !== "hem" || near3(sg))), 200);
+    const toPiece = pl => { const pc = dense(segsOf(outl), 400), xs = pc.map(q => q.x), my = Math.max(...pc.map(q => q.y));
+      let best = null;
+      // 골 재단 조각(뒤 중심판)은 펼친 한 장이라 블록이 두 배 폭 — 왼끝 정렬 외에 오른끝 정렬 후보도 본다
+      for (const mir of [false, true]) for (const right of [false, true]) {
+        const q0 = pl.map(q => ({ x: mir ? -q.x : q.x, y: q.y })), dx = right ? Math.max(...xs) - Math.max(...q0.map(q => q.x)) : Math.min(...xs) - Math.min(...q0.map(q => q.x)), dy = my - Math.max(...q0.map(q => q.y));
+        const r = q0.map(q => ({ x: q.x + dx, y: q.y + dy })).concat([{ x: q0[0].x + dx, y: q0[0].y + dy }]);
+        const err = Math.max(...pcPts.filter((_, i) => i % 7 === 0).map(p => { let mn = Infinity; for (let i = 1; i < r.length; i++) mn = Math.min(mn, dSeg(p, r[i - 1], r[i])); return mn; }));
+        if (!best || err < best.err) best = { r, err, mir, dx, dy };
+      }
+      return best; };
+    // via: 변환을 다른 폴리라인(같은 블록의 레이어 14)에서 구해 쓴다 — 재단선(레이어 1)은 완성선과 모양이 달라 자체 정렬하면 안 된다
+    const shapeGap = (pl, segs) => { const ring2 = toPiece(pl).r; return Math.max(...dense(segs, 60).map(p => { let mn = Infinity; for (let i = 1; i < ring2.length; i++) mn = Math.min(mn, dSeg(p, ring2[i - 1], ring2[i])); return mn; })); };
+    const L14 = bn ? polys(blk(bn), "14") : [], L1 = bn ? polys(blk(bn), "1") : [];
+    const at = q => Math.hypot(q.x - Hp.x, q.y - Hp.y) < 1e-9;
+    const tc = segsOf(outl.filter(pr => pr.edge === "hem")).find(sg => sg.kind === "cubic" && (at(sg.from) || at(sg.to)));
+    const uc = segsOf(U[key].outline.filter(sg => sg.edge === "hem"));
+    const gT = L14[0] && tc ? shapeGap(L14[0], [tc]) : NaN;
+    const ucZone = dense(uc, 400).filter(p => Math.abs(p.x - Hp.x) <= 2 && Math.abs(p.x - Hp.x) >= 0.3);
+    const gU = L14[0] ? Math.max(...ucZone.map(p => shapeGap(L14[0], [{ kind: "line", from: p, to: p }]))) : NaN;
+    ok(A.ok && bn && L14.length >= 1 && gT < 0.003 && gU > 0.006, "7: AAMA " + bn + " 레이어 14 = 정리 완성선(정리 곡선 거리 " + (gT * 10).toFixed(4) + "mm · 정리 전 곡선과는 " + (gU * 10).toFixed(4) + "mm)");
+    const hemFar = dense(segsOf(outl.filter(sg => sg.edge === "hem")), 200).filter(p => Math.abs(p.x - Hp.x) > 3);
+    const minGap = (pl, p, via) => { const T0 = toPiece(via), r = pl.map(q => ({ x: (T0.mir ? -q.x : q.x) + T0.dx, y: q.y + T0.dy })); let mn = Infinity; for (let i = 0; i < r.length; i++) mn = Math.min(mn, dSeg(p, r[i], r[(i + 1) % r.length])); return mn; };
+    const saZone = L1[0] && tc ? dense([tc], 40).map(p => minGap(L1[0], p, L14[0])) : [], saFar = L1[0] ? hemFar.filter((_, i) => i % 10 === 0).map(p => minGap(L1[0], p, L14[0])) : [];
+    const sa1 = Math.min(...saZone), sa1x = Math.max(...saZone), sa2 = Math.min(...saFar), sa2x = Math.max(...saFar);
+    ok(L1[0] && Math.abs(sa1 - sa2) < 0.01 && Math.abs(sa1x - sa2x) < 0.01 && sa1 > 0.3, "7: " + key + " 재단선(레이어 1) 시접이 정리된 완성선에 붙음(정리 구간 " + sa1.toFixed(3) + "~" + sa1x.toFixed(3) + "cm · 바깥 밑단 " + sa2.toFixed(3) + "~" + sa2x.toFixed(3) + "cm)");
   };
-
-  const L14 = bn ? polys(blk(bn), "14") : [], L1 = bn ? polys(blk(bn), "1") : [];
-  const tc = truedCub(g.frontCenter.outline), uc = segsOf(U.frontCenter.outline.filter(sg => sg.edge === "hem")).filter(sg => Math.abs(cubP(sg, 0.5).x - H.x) < 2 || Math.hypot(sg.to.x - H.x, sg.to.y - H.y) < 1e-9 || Math.hypot(sg.from.x - H.x, sg.from.y - H.y) < 1e-9);
-  const gT = L14[0] ? shapeGap(L14[0], [tc]) : NaN;
-  const ucZone = dense(uc, 400).filter(p => Math.abs(p.x - H.x) <= 2 && Math.abs(p.x - H.x) >= 0.3);
-  const gU = L14[0] ? Math.max(...ucZone.map(p => { const pl = L14[0]; return shapeGap(pl, [{ kind: "line", from: p, to: p }]); })) : NaN;
-  ok(A.ok && bn && L14.length >= 1 && gT < 0.003 && gU > 0.006, "7: AAMA " + bn + " 레이어 14 = 정리 완성선(정리 곡선 거리 " + (gT * 10).toFixed(4) + "mm · 정리 전 곡선과는 " + (gU * 10).toFixed(4) + "mm)");
-  // 레이어 1(재단선 = 시접 포함)은 완성선에서 일정 폭 바깥: 정리 곡선 점에서 재단선까지 거리가 구간 밖 밑단과 같은 시접 폭
-  const hemFar = dense(segsOf(g.frontCenter.outline.filter(sg => sg.edge === "hem")), 200).filter(p => Math.abs(p.x - H.x) > 3);
-  const minGap = (pl, p, via) => { const T0 = toPiece(via), r = pl.map(q => ({ x: (T0.mir ? -q.x : q.x) + T0.dx, y: q.y + T0.dy })); let mn = Infinity; for (let i = 0; i < r.length; i++) mn = Math.min(mn, dSeg(p, r[i], r[(i + 1) % r.length])); return mn; };
-  const saZone = L1[0] ? dense([tc], 40).map(p => minGap(L1[0], p, L14[0])) : [], saFar = L1[0] ? hemFar.filter((_, i) => i % 10 === 0).map(p => minGap(L1[0], p, L14[0])) : [];
-  const sa1 = Math.min(...saZone), sa1x = Math.max(...saZone), sa2 = Math.min(...saFar), sa2x = Math.max(...saFar);
-  ok(L1[0] && Math.abs(sa1 - sa2) < 0.01 && Math.abs(sa1x - sa2x) < 0.01 && sa1 > 0.3, "7: 재단선(레이어 1) 시접이 정리된 완성선에 붙음(정리 구간 " + sa1.toFixed(3) + "~" + sa1x.toFixed(3) + "cm · 바깥 밑단 " + sa2.toFixed(3) + "~" + sa2x.toFixed(3) + "cm)");
+  const Hb = g.princess.back.hemCurve.at;
+  aamaPiece("frontCenter", H); aamaPiece("frontSide", H); aamaPiece("backCenter", Hb); aamaPiece("backSide", Hb);
 }
 // §8 안전 거부(합성): 2cm 를 못 가는 짧은 밑단 · 되감는 밑단 = 원형 보존 + 사유
 {
@@ -513,6 +530,41 @@ for (const sym of ["E", "F"]) {
     ok(r.ok && ht && !ht.applied && ht.reason === why && same && c.fails.length === 0 && pf && !pf.hemTrue,
       "9c: 게이트 " + k + " → 원형 보존(" + (ht && ht.reason) + ") · 두 조각 정리 전 외곽 " + (same ? "동일" : "다름") + " · 완료 체크 " + J(c.fails));
   }
+}
+// §10 Ⓔ 뒤판 곡선 밑단 봉제 정리(2026-12-09 master 승인) — 브라우저 검수에서 그린 셔츠형 뒤 밑단 그대로 · 독립 완료 검사 · 변조 · 원형 보존
+{
+  const BACK = [{ x: 0, y: 58 }, { x: 12.5, y: 57 }, { x: 23.256, y: 50.026 }];
+  const build = gate => { const S = makeSession(), P = startC(S), keep = Object.assign({}, S.DPR.HEM_TRUE_GATE); if (gate) Object.assign(S.DPR.HEM_TRUE_GATE, gate);
+    const rb = shirtHem(S, P, "back", 50, BACK), rf = shirtHem(S, P, "front", 50), r = applyBody(S, P, S.BP.bodyParams("bunka-bodice-E")); Object.assign(S.DPR.HEM_TRUE_GATE, keep);
+    return { S, P, ok: rb.ok && rf.ok && r.ok }; };
+  const T = build(null), g = T.P.working.geometry, hb = g.princess.back.hemTrue, c = T.S.BC.check(T.P), pb = c.princess && c.princess.back;
+  const Hb = g.princess.back.hemCurve.at, kS = sewnHemKink(g.backCenter.outline, g.backSide.outline, Hb);
+  ok(T.ok && hb && hb.applied && kS && Math.abs(kS.kinkDeg) < 1e-6, "10: 브라우저 뒤 밑단(0,58→12.5,57→23.256,50.026) 정리 " + (hb && hb.kinkBeforeDeg.toFixed(4)) + "° → " + (kS && kS.kinkDeg.toExponential(1)) + "°(독립 측정)");
+  ok(hb && Math.max(hb.center.maxShiftCm, hb.side.maxShiftCm) < 0.045 && hb.center.boundaryTangentDeg < 1e-6 && hb.side.boundaryTangentDeg < 1e-6, "10: 뒤 최대 이탈 " + (hb ? (Math.max(hb.center.maxShiftCm, hb.side.maxShiftCm) * 10).toFixed(3) : "?") + "mm · 구간 끝 접선 연속");
+  ok(c.fails.length === 0 && pb && pb.hemTrue && pb.hemTrue.kinkDeg < 1e-3 && Math.abs(pb.areaDeltaCm2) <= 0.05, "10: 몸판 완료 체크포인트 통과 — 뒤 독립 꺾임 " + (pb && pb.hemTrue && pb.hemTrue.kinkDeg) + "° · 면적 오차(정리분 제외) " + (pb && pb.areaDeltaCm2) + " · 정리 면적 " + (pb && pb.hemTrue && pb.hemTrue.areaCm2) + "cm² (" + J(c.fails) + ")");
+  // 변조: 뒤 한쪽만 정리 · 뒤 정리 곡선 과다 이탈 → 거부(검사를 넓게 끄지 않았다)
+  const U = T.S.DPR.split({ front: (() => { const b = JSON.parse(J(g.front)); b.outline = T.P.working.designOutline.front.outline.map(sg => T.S.W.designJoin.toGeomPrim(sg)); return b; })(),
+    back: (() => { const b = JSON.parse(J(g.back)); b.outline = T.P.working.designOutline.back.outline.map(sg => T.S.W.designJoin.toGeomPrim(sg)); return b; })() }, { variant: "F" });
+  const tamper = (fn, name) => { const orig = T.P.working.geometry; T.P.working.geometry = JSON.parse(J(orig)); fn(T.P.working.geometry); const r = T.S.BC.check(T.P); T.P.working.geometry = orig;
+    ok(r.fails.indexOf("princess-hem-changed") >= 0, "10: 변조(" + name + ") → 거부 " + J(r.fails) + " · " + ((r.princess && r.princess.back && r.princess.back.hemTrueReason) || "")); };
+  tamper(G => { G.backSide = JSON.parse(J(U.backSide)); }, "뒤 한쪽만 정리");
+  tamper(G => { const pr = G.backCenter.outline.find(x => x.edge === "hem" && x.kind === "path" && x.commands.length === 2 && segsOf([x])[0] && [segsOf([x])[0].from, segsOf([x])[0].to].some(q => Math.hypot(q.x - Hb.x, q.y - Hb.y) < 1e-9));
+    const q = segsOf([pr])[0], i = Math.hypot(q.to.x - Hb.x, q.to.y - Hb.y) < 1e-9 ? 1 : 0; pr.commands[1].points[i].y += 0.3; }, "뒤 이탈 과다");
+  // 게이트(체크포인트 한계 안쪽)가 걸리면 앞·뒤 각각 두 조각 원형 보존 + 사유 · 완료 체크 통과
+  const K = build({ maxShiftCm: 1e-3 + 1e-4 }), gk = K.P.working.geometry, ck = K.S.BC.check(K.P);
+  ok(K.ok && gk.princess.back.hemTrue && !gk.princess.back.hemTrue.applied && gk.princess.back.hemTrue.reason === "gate:shift-too-large" && J(gk.backCenter.outline) === J(U.backCenter.outline) && J(gk.backSide.outline) === J(U.backSide.outline) && ck.fails.length === 0 && !(ck.princess.back.hemTrue),
+    "10: 뒤 게이트 초과 → 두 조각 정리 전 외곽 그대로(" + (gk.princess.back.hemTrue && gk.princess.back.hemTrue.reason) + ") · 완료 체크 " + J(ck.fails));
+  // 뒤 곡선 스윕: 라인 적용이 되면 완료 체크 통과(정리 또는 원형 보존)
+  const tally = { trued: 0, kept: 0 };
+  for (const [mx, my, ex] of [[12.5, 57, 0], [12.5, 57.4, 0], [10, 56.8, 0], [15, 57.2, 0], [12.5, 56.4, 0], [8, 57.5, 0]]) {
+    const S = makeSession(), P = startC(S), side = sideAt(P, "back", 50);
+    const rb = shirtHem(S, P, "back", 50, [{ x: 0, y: 58 }, { x: mx, y: my }, side]); shirtHem(S, P, "front", 50);
+    const r = rb.ok && applyBody(S, P, S.BP.bodyParams("bunka-bodice-E"));
+    if (!r || !r.ok) { ok(true, "10: 뒤 곡선 (" + mx + "," + my + ") 반영/적용 거부 — 정리와 무관한 단계"); continue; }
+    const h = P.working.geometry.princess.back.hemTrue, cc = S.BC.check(P); if (h && h.applied) tally.trued++; else tally.kept++;
+    ok(cc.fails.length === 0, "10: 뒤 곡선 (" + mx + "," + my + ") " + (h && h.applied ? "정리 " + h.kinkBeforeDeg.toFixed(3) + "° · 최대 " + (Math.max(h.center.maxShiftCm, h.side.maxShiftCm) * 10).toFixed(3) + "mm" : "원형 보존 " + (h && h.reason)) + " → 완료 체크 " + J(cc.fails));
+  }
+  ok(tally.trued >= 3, "10: 뒤 스윕 정리 " + tally.trued + " · 원형 보존 " + tally.kept);
 }
 // §6 직선 밑단 맞댐 꺾임(비교 기준 — 값만 기록, 제도/다트 규칙은 바꾸지 않는다)
 {

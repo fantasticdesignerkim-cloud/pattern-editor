@@ -773,6 +773,15 @@
     var shLen = function (segs) { return segs.filter(function (s) { return s.edge === "shoulder"; }).reduce(function (a, s) { return a + dist(s.from, s.to); }, 0); };
     var shOrig = ring.filter(function (r) { return r.source === "outline" && r.seg.edge === "shoulder"; }).reduce(function (a, r) { return a + dist(r.seg.from, r.seg.to); }, 0);
     if (Math.abs(shLen(centerSegs) + shLen(sideSegs) - shOrig) > 1e-6) fail("shoulder-length-changed", "back");
+    // Ⓔ 뒤판 곡선 밑단도 앞판과 같은 봉제 정리(2026-12-09 master 승인): 이음선 끝 H 에서 맞댄 밑단 꺾임을 가로 2cm 안에서 정리.
+    //   뒤판 조각의 방향 규약(중심 = 밑단이 H 로 들어오고 이음선이 H 에서 나감 · 옆 = 반대)이 앞판과 같아 trueFrontHem 을 그대로 쓴다.
+    //   위 검증은 정리 전 정확 분할에 대해 끝났고, 정리 결과는 trueFrontHem 안의 닫힘·겹침·게이트가 다시 본다(넘으면 원형 보존 + 사유).
+    var variantB = (opts && opts.variant != null) ? opts.variant : "E", hemTrueB = null;
+    if (hemCurve && variantB === "E") {
+      var trB = trueFrontHem(centerSegs, sideSegs, H);
+      hemTrueB = trB.meta;
+      if (trB.meta.applied) { centerSegs = trB.center; sideSegs = trB.side; areaC = Math.abs(signedArea(centerSegs)); areaS = Math.abs(signedArea(sideSegs)); }
+    }
 
     var cons = distributeConstruction(piece, [BACK_SH, BACK_WAIST], dia, cxEdge, centerSegs, sideSegs);
     var meta = {
@@ -786,6 +795,7 @@
       droppedConstruction: cons.dropped
     };
     if (hemCurve) meta.hemCurve = hemCurve;
+    if (hemTrueB) meta.hemTrue = hemTrueB;    // Ⓔ 뒤판 곡선 밑단 봉제 정리(applied=false 면 원형 보존 + reason)
     return {
       center: { outline: toPrims(centerSegs, piece.outline), construction: cons.center },
       side: { outline: toPrims(sideSegs, piece.outline), construction: cons.side },

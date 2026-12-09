@@ -1653,15 +1653,21 @@
       out.back.waistDartExtraCm = round4(widthE - xe.beforeCm); out.back.waistDartBeforeCm = round4(xe.beforeCm);
     }
     out.back.waistDartCm = round4(widthE); out.back.waistShiftCm = round4(A1.x - (fe1.x + fe2.x) / 2);
-    out.back.hemOnRefCm = round4(Math.max(princessHemOnRef(BC, refHemB), princessHemOnRef(BS, refHemB)));
-    if (!(Math.abs(hemWidth(BC) + hemWidth(BS) - princessHemLen(wBo)) <= 1e-6) || !(out.back.hemOnRefCm <= PRINCESS_POS_EPS)) return bad("princess-hem-changed", "back");
+    // Ⓔ 뒤판 곡선 밑단 봉제 정리(2026-12-09) — 앞판과 같은 독립 판정(국소 2cm · 이탈 상한 · Q 접선 연속 · 맞댐 꺾임 ≈0 · 정리 면적 분리)
+    var htB = princessHemTrue(BC, BS, refHemB, HcB, pv === "E" && refHemB.some(function (sg) { return sg.kind === "cubic"; }));
+    if (htB.bad) { out.back.hemTrueReason = htB.bad; return bad("princess-hem-changed", "back"); }
+    if (htB.trued) out.back.hemTrue = { kinkDeg: round4(htB.kinkDeg), maxShiftCm: round4(htB.maxShiftCm), boundaryTangentDeg: round4(htB.boundaryTangentDeg), zoneCm: PRINCESS_HEM_TRUE_ZONE_CM };
+    out.back.hemOnRefCm = round4(Math.max(princessHemOnRef(BC, refHemB, htB.offSegs), princessHemOnRef(BS, refHemB, htB.offSegs)));
+    if (!(Math.abs(hemWidth(BC) + hemWidth(BS) - princessHemLen(wBo)) <= (htB.trued ? PRINCESS_HEM_TRUE_LEN_EPS : 1e-6)) || !(out.back.hemOnRefCm <= PRINCESS_POS_EPS)) return bad("princess-hem-changed", "back");
     var shLenOf = function (pc) { var L = 0; pc.outline.forEach(function (sg) { if (sg && sg.edge === "shoulder") L += Math.hypot(sg.to.x - sg.from.x, sg.to.y - sg.from.y); }); return L; };
     out.back.shoulderTotalCm = round4(shLenOf(BC) + shLenOf(BS));
     if (!(Math.abs(shLenOf(BC) + shLenOf(BS) - shLenOf({ outline: wBo })) <= 1e-6)) return bad("princess-shoulder-kink", "back");
     var rwB = yokeOrderRing(ringSegs(wBo).concat(shLegs.map(function (sg) { return { kind: "line", from: cp(sg.from), to: cp(sg.to) }; })), YOKE_WHOLE_EPS);
     if (!rwB) return bad("princess-seam-missing", "back");
     var aWB = yokeRingMetrics(rwB).areaCm2, dB = 0.5 * widthE * (HcB.y - apexE.y);
-    out.back.areaDeltaCm2 = round4(mets.backCenter.areaCm2 + mets.backSide.areaCm2 - (aWB - dB));
+    var trueAreaB = htB.trued ? htB.areaCm2[0] + htB.areaCm2[1] : 0;
+    if (htB.trued) { out.back.hemTrue.areaCm2 = round4(trueAreaB); out.back.areaDeltaRawCm2 = round4(mets.backCenter.areaCm2 + mets.backSide.areaCm2 - (aWB - dB)); }
+    out.back.areaDeltaCm2 = round4(mets.backCenter.areaCm2 + mets.backSide.areaCm2 - trueAreaB - (aWB - dB));
     if (!(Math.abs(out.back.areaDeltaCm2) <= PRINCESS_AREA_EPS)) return bad("princess-area-mismatch", "back");
     if (princessOverlap(rings.backCenter, rings.backSide)) return bad("princess-pieces-overlap", "back");
     out.ok = true; out.reason = null;
