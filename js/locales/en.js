@@ -2948,6 +2948,7 @@
   "note.ui.bc-side-intent": "Side seam difference (back−front) {d} · saved ease intent target {target} · residual {res}cm ({st})",
   "note.ui.bc-side-diff": "Side seam difference {d}cm ({st})",
   "note.ui.bc-tail": " · armhole front {f}·back {b}cm · half-pattern neckline {neck}cm",
+  "note.ui.bc-princess-legacy-hem": " · These princess pieces were cut by an earlier version and differ from the applied hem (front {f}·back {b}cm). Apply the line again to recut them along the curved hem",
   "err.ui.body-reason-side-extension": "The side seam cannot be extended to this length",
   "err.ui.body-reason-length-ease": "Ease and length must be between 0 and 100",
   "err.ui.body-reason-side-offset": "Side seam shift must be between −30 and 30",

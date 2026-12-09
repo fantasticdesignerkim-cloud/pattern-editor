@@ -2947,6 +2947,7 @@
   "note.ui.bc-side-intent": "脇線の差(後ろ−前) {d} · 保存したゆとり意図の目標 {target} · 残差 {res}cm({st})",
   "note.ui.bc-side-diff": "脇線の差 {d}cm({st})",
   "note.ui.bc-tail": " · 袖ぐり 前 {f}・後ろ {b}cm · 半身パターンの衿ぐり {neck}cm",
+  "note.ui.bc-princess-legacy-hem": " · 以前のバージョンで切り分けたプリンセスパーツのため、反映した裾と異なります(前 {f}・後ろ {b}cm)。ラインを再適用すると曲線の裾で切り直されます",
   "err.ui.body-reason-side-extension": "この長さでは脇線を延長できません",
   "err.ui.body-reason-length-ease": "ゆとり量・丈は 0–100 の間にしてください",
   "err.ui.body-reason-side-offset": "脇線の移動は −30–30 の間にしてください",

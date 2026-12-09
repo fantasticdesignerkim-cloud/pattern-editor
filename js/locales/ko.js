@@ -2957,6 +2957,7 @@
   "note.ui.bc-side-intent": "옆선 차(뒤−앞) {d} · 저장된 여유 의도 목표 {target} · 잔차 {res}cm({st})",
   "note.ui.bc-side-diff": "옆선 차 {d}cm({st})",
   "note.ui.bc-tail": " · 진동 앞 {f}·뒤 {b}cm · 반패턴 목둘레 {neck}cm",
+  "note.ui.bc-princess-legacy-hem": " · 이전 버전에서 자른 프린세스 조각이라 반영한 밑단과 다릅니다(앞 {f}·뒤 {b}cm). 라인을 다시 적용하면 곡선 밑단으로 다시 잘립니다",
   "err.ui.body-reason-side-extension": "이 길이로는 옆선을 연장할 수 없습니다",
   "err.ui.body-reason-length-ease": "여유량·길이는 0–100 사이여야 합니다",
   "err.ui.body-reason-side-offset": "옆선 이동은 −30–30 사이여야 합니다",

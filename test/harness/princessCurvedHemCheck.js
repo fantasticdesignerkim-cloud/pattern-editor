@@ -294,10 +294,28 @@ for (const sym of ["E", "F"]) {
     else applyBody(S, P, S.BP.bodyParams("bunka-bodice-E"));
     return { S, P, cv, c: S.BC.check(P) };
   };
-  const L0 = manualE(true), N0 = manualE(false);
+  const L0 = manualE(true), N0 = manualE(false), S0notice = o => o.S.BC.princessLegacyHemNotice(o.P);
   ok(L0.cv.ok && L0.c.fails.length === 0 && L0.c.princess.reference === "geometry-legacy", "4: 이전 저장 상태(manual 목선 + Ⓔ, geometry 분할) = 통과 유지 · reference geometry-legacy (" + J(L0.c.fails) + ")");
   const neckOf = (o) => J(segsOf(o.filter(s => s.edge === "neckline")).map(s => [s.from, s.to].map(q => [+q.x.toFixed(6), +q.y.toFixed(6)])));
   ok(N0.c.fails.length === 0 && N0.c.princess.reference === "design-outline" && neckOf(N0.P.working.geometry.frontCenter.outline) === neckOf(N0.P.working.designOutline.front.outline), "4: 새 경로 = 반영 외곽(셔츠 목선) 분할 · 중심판 목선 = 화면 목선 (" + J(N0.c.fails) + ")");
+  // 옛 파일 안내(2026-12-09 master «안내만»): 곡선 밑단 반영 → 옛 버전 방식 Ⓔ(geometry 분할) = 체크·완료는 그대로 통과 · 안내 판정만 켜진다 · 파일 무변경
+  {
+    const S = makeSession(), P = startC(S); shirtHem(S, P, "back", 50); shirtHem(S, P, "front", 50);
+    const next = JSON.parse(J(P.working.parameters)); next.body = S.BP.bodyParams("bunka-bodice-E"); P.working.parameters = next;
+    P.working.geometry = Object.assign({}, S.DB.computeGeometry(P.referenceGeometry, next), { sleeve: P.working.geometry.sleeve }); S.DLT.recomposeDesignOutline();
+    const before = J(P), c = S.BC.check(P), lh = S.BC.princessLegacyHemNotice(P);
+    ok(J(P) === before, "4: 옛 곡선 밑단 파일 — 안내 판정이 프로젝트를 바꾸지 않는다");
+    ok(c.ok && c.fails.length === 0 && c.princess.reference === "geometry-legacy", "4: 옛 곡선 밑단 파일 = 체크 통과 유지(완료 막지 않음) (" + J(c.fails) + ")");
+    ok(lh && lh.front > 1 && lh.back > 1, "4: 옛 곡선 밑단 파일 = 안내 켜짐 · 앞·뒤 이탈 cm " + J(lh));
+    ok(S.BC.complete(P).ok, "4: 옛 곡선 밑단 파일 = 몸판 완료 가능");
+    const r = applyBody(S, P, S.BP.bodyParams("bunka-bodice-E")), c2 = S.BC.check(P);
+    ok(r.ok && c2.princess.reference === "design-outline" && S.BC.princessLegacyHemNotice(P) === null, "4: 라인 다시 적용 = 곡선 밑단으로 다시 잘림 · 안내 꺼짐");
+  }
+  ok(S0notice(L0) === null && S0notice(N0) === null, "4: 목선만 다른 옛 파일·새 경로 = 밑단 안내 없음");
+  { const S = makeSession(), P = startC(S); ok(S.BC.princessLegacyHemNotice(P) === null, "4: 프린세스 아님 = 안내 없음"); }
+  { const rd = f => fs.readFileSync(path.join(ROOT, "js", f), "utf8"), K = "note.ui.bc-princess-legacy-hem";
+    ok(["ko", "en", "ja"].every(lg => new RegExp('"' + K + '": " · [^"]*\\{f\\}[^"]*\\{b\\}').test(rd("locales/" + lg + ".js"))), "4: 안내 문구 ko/en/ja · {f}{b}");
+    ok(/princessLegacyHemNotice\(project\)/.test(rd("ui.js")) && rd("ui.js").includes('i18n.t("' + K + '"'), "4: ui.js 몸판 검사 요약에 안내 배선"); }
   const ui = fs.readFileSync(path.join(ROOT, "js", "ui.js"), "utf8"), rd = fs.readFileSync(path.join(ROOT, "js", "render.js"), "utf8"), html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
   const iC = ui.indexOf("composeReflected(project, nextGeometry)"), iP = ui.indexOf("princessOnOutlines(nextGeometry"), iCommit = ui.indexOf("// ── 유일한 commit 지점 ──", iC), iKeep = ui.indexOf("revalidate({ keepDesignOutline: keepOutline })");
   ok(iC > 0 && iP > iC && iCommit > iP && iKeep > iCommit, "4: ui.js 순서 = 계산 → 반영선 재합성 → 유효 외곽 분할 → 커밋 → 반영선 유지");

@@ -1087,7 +1087,9 @@
       return;
     }
     const c = window.bodiceCheckpoint.check(project);
-    if (checkNote) i18n.show(checkNote, i18n.lazy(() => (c.sideSeam.status === "unmeasured" ? i18n.t("note.ui.bc-side-unmeasured") + (c.sideSeam.unmeasuredReasons ? i18n.t("note.ui.bc-side-unmeasured-why") : "") : c.sideSeam.intent ? i18n.t("note.ui.bc-side-intent", { d: Math.round(c.sideSeam.signedDiff * 100) / 100, target: Math.round(c.sideSeam.targetDiff * 100) / 100, res: Math.round(c.sideSeam.residual * 100) / 100, st: bodiceStatusStr(c.sideSeam.status) }) : i18n.t("note.ui.bc-side-diff", { d: fmtL(c.sideSeam.diff), st: bodiceStatusStr(c.sideSeam.status) })) + i18n.t("note.ui.bc-tail", { f: fmtL(c.armhole.front), b: fmtL(c.armhole.back), neck: fmtL(c.neckline.half) })));
+    // 옛 버전이 geometry 원 외곽으로 자른 프린세스 조각 — 반영 밑단과 다르면 안내만(2026-12-09 master: 완료는 막지 않음 · 자동 변경 없음)
+    const lh = window.bodiceCheckpoint.princessLegacyHemNotice ? window.bodiceCheckpoint.princessLegacyHemNotice(project) : null;
+    if (checkNote) i18n.show(checkNote, i18n.lazy(() => (c.sideSeam.status === "unmeasured" ? i18n.t("note.ui.bc-side-unmeasured") + (c.sideSeam.unmeasuredReasons ? i18n.t("note.ui.bc-side-unmeasured-why") : "") : c.sideSeam.intent ? i18n.t("note.ui.bc-side-intent", { d: Math.round(c.sideSeam.signedDiff * 100) / 100, target: Math.round(c.sideSeam.targetDiff * 100) / 100, res: Math.round(c.sideSeam.residual * 100) / 100, st: bodiceStatusStr(c.sideSeam.status) }) : i18n.t("note.ui.bc-side-diff", { d: fmtL(c.sideSeam.diff), st: bodiceStatusStr(c.sideSeam.status) })) + i18n.t("note.ui.bc-tail", { f: fmtL(c.armhole.front), b: fmtL(c.armhole.back), neck: fmtL(c.neckline.half) }) + (lh ? i18n.t("note.ui.bc-princess-legacy-hem", { f: fmtL(lh.front), b: fmtL(lh.back) }) : "")));
     const latest = window.bodiceCheckpoint.latest(project);
     // 첫 건만 보이면 «옆선만 맞추면 완료»로 오해 — 전부 보인다(2026-11-07) · 변경됨 상태에서도 실제 차단 사유를 보인다(2026-11-11)
     const view = bodiceStatusView(c, !!latest, !!(latest && window.bodiceCheckpoint.isCurrentBodiceChanged(project)), bodiceFailStr, latest && latest.sourceVersion);
