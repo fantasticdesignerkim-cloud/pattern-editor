@@ -1365,7 +1365,7 @@
   function princessRot(p, o, th) { var c = Math.cos(th), s = Math.sin(th), dx = p.x - o.x, dy = p.y - o.y; return { x: o.x + dx * c - dy * s, y: o.y + dx * s + dy * c }; }
   function princessRotSeg(sg, o, th) { var q = { kind: sg.kind, from: princessRot(sg.from, o, th), to: princessRot(sg.to, o, th) }; if (sg.kind === "cubic") { q.c1 = princessRot(sg.c1, o, th); q.c2 = princessRot(sg.c2, o, th); } return q; }
   function princessSameSeg(a, b, eps) { return a.kind === b.kind && ["from", "to", "c1", "c2"].every(function (k) { return !a[k] || Math.hypot(a[k].x - b[k].x, a[k].y - b[k].y) <= eps; }); }
-  var PRINCESS_F_EXTRA = { a: 1, e: 1.5 };
+  var PRINCESS_F_EXTRA = { a: 1, e: 1.5 };   // Ⓕ(P.19) 인쇄값 — 책이 정한 절대 증가량(cm)
   // 밑단(직선·곡선) 계측 — 2026-12-08 곡선 밑단. 독립 계산(엔진 코드 미사용).
   function princessCubicAt(c, t) { var u = 1 - t; return { x: u * u * u * c.from.x + 3 * u * u * t * c.c1.x + 3 * u * t * t * c.c2.x + t * t * t * c.to.x, y: u * u * u * c.from.y + 3 * u * u * t * c.c1.y + 3 * u * t * t * c.c2.y + t * t * t * c.to.y }; }
   function princessArc(sg) {   // 직선 = 정확 · cubic = 2000 구간 Simpson 속도 적분
@@ -1397,7 +1397,7 @@
     var worst = 0;
     princessHemSegs(pc.outline).forEach(function (sg) { if (skip && skip.some(function (o) { return princessSameSeg(o, sg, 1e-12); })) return; [0, 0.25, 0.5, 0.75, 1].forEach(function (t) { var q = sg.kind === "cubic" ? princessCubicAt(sg, t) : { x: sg.from.x + (sg.to.x - sg.from.x) * t, y: sg.from.y + (sg.to.y - sg.from.y) * t }; worst = Math.max(worst, princessDistToSegs(q, refSegs)); }); });
     return worst;
-  }   // Ⓕ(P.19) 인쇄값 — 책이 정한 절대 증가량(cm)
+  }
   // Ⓔ 앞판 곡선 밑단 봉제 정리(2026-12-08) 독립 판정 — 엔진 메타는 믿지 않는다. 조각 밑단 요소 중 기준 밑단에서 벗어난 것(off)이 있으면
   //   그것이 «국소 정리»인지 확인한다: 조각마다 off 요소 ≤1 · 한 끝 = 이음선 끝 H · 다른 끝 Q = 기준 밑단 위 · 전부 H 에서 가로 2cm 안 ·
   //   기준에서의 최대 이탈 ≤ 상한 · Q 에서 이웃 밑단과 접선 연속 · 두 조각을 H 에서 이음선 방향으로 맞대면 밑단 꺾임 ≈0.
@@ -1489,6 +1489,24 @@
     if (b && b.ok) { b.reference = "geometry-legacy"; return b; }
     return a;
   }
+  // 옛 파일 안내(2026-12-09 master «안내만»): reference = geometry-legacy 인데 반영 외곽(designOutline) 밑단과 조각 밑단이 다르면
+  //   «라인을 다시 적용하면 곡선 밑단으로 다시 잘립니다» 를 보이기 위한 판정. 표시 전용 — check()/complete()/hash 무영향, 파일 자동 변경 없음.
+  //   돌려주는 값: null(해당 없음) | { front: 최대 이탈 cm | 0, back: 〃 }. 이탈 = 조각 밑단 끝·사분점 → 반영 밑단 최소 거리의 최댓값.
+  function princessLegacyHemNotice(proj) {
+    var dO = proj && proj.working && proj.working.designOutline, g = proj && proj.working && proj.working.geometry;
+    if (!dO || !g || !g.frontCenter || !g.frontSide || !g.backCenter || !g.backSide) return null;
+    var st = princessState(proj);
+    if (!st || !st.ok || st.reference !== "geometry-legacy") return null;
+    var res = { front: 0, back: 0 }, any = false;
+    ["front", "back"].forEach(function (side) {
+      var ref = dO[side] && dO[side].outline ? princessHemSegs(dO[side].outline) : [];
+      if (!ref.length) return;
+      var dev = Math.max(princessHemOnRef(g[side + "Center"], ref), princessHemOnRef(g[side + "Side"], ref));
+      if (dev > PRINCESS_LEGACY_HEM_EPS) { res[side] = round4(dev); any = true; }
+    });
+    return any ? res : null;
+  }
+  var PRINCESS_LEGACY_HEM_EPS = 0.01;   // cm — 이보다 작은 차이는 평탄화 오차로 본다
   function princessStateWith(proj, ref) {
     var g = proj && proj.working && proj.working.geometry;
     if (!g) return null;
@@ -2154,5 +2172,5 @@
     return currentSignature(proj) !== snapshotSignature(res);
   }
 
-  window.bodiceCheckpoint = Object.freeze({ girthMeasure: girthMeasure, waistSeamState: waistSeamState, yokeSeamState: yokeSeamState, princessState: princessState, flareSlashState: flareSlashState, neckTuckState: neckTuckState, neckGatherState: neckGatherState, neckGatherBandState: neckGatherBandState, measureSideSeam: measureSideSeam, sideSeamSegLen: segLen, effectiveOutline: effectiveOutline, setSideSeamIntent: setSideSeamIntent, sideSeamIntent: sideSeamIntent, closedOutlineWithDeclaredDartJunctions: closedOutlineWithDeclaredDartJunctions, evaluateSemantics: evaluateSemantics, makeBoundaryChain: makeBoundaryChain, check: check, complete: complete, latest: latest, isCurrentBodiceChanged: isCurrentBodiceChanged });
+  window.bodiceCheckpoint = Object.freeze({ girthMeasure: girthMeasure, waistSeamState: waistSeamState, yokeSeamState: yokeSeamState, princessState: princessState, princessLegacyHemNotice: princessLegacyHemNotice, flareSlashState: flareSlashState, neckTuckState: neckTuckState, neckGatherState: neckGatherState, neckGatherBandState: neckGatherBandState, measureSideSeam: measureSideSeam, sideSeamSegLen: segLen, effectiveOutline: effectiveOutline, setSideSeamIntent: setSideSeamIntent, sideSeamIntent: sideSeamIntent, closedOutlineWithDeclaredDartJunctions: closedOutlineWithDeclaredDartJunctions, evaluateSemantics: evaluateSemantics, makeBoundaryChain: makeBoundaryChain, check: check, complete: complete, latest: latest, isCurrentBodiceChanged: isCurrentBodiceChanged });
 })();
