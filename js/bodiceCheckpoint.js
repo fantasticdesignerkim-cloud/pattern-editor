@@ -1629,7 +1629,7 @@
     if (!(kinkDeg <= PRINCESS_KINK_EPS) || !(Math.abs(shLenC + shLenS - shWhole) <= 1e-6)) return bad("princess-shoulder-kink", "front");
     // 밑단 폭 보존 · 면적 보존 · 겹침 없음
     // Ⓔ 곡선 밑단 봉제 정리(국소 2cm) — 있으면 독립 판정으로 인정, 그 요소만 «기준 밑단 위» 검사에서 뺀다(나머지는 종전 그대로)
-    var htF = princessHemTrue(FC, FS, refHemF, Hc, pv === "E" && refHemF.some(function (sg) { return sg.kind === "cubic"; }));
+    var htF = princessHemTrue(FC, FS, refHemF, Hc, (pv === "E" || pv === "F") && refHemF.some(function (sg) { return sg.kind === "cubic"; }));
     if (htF.bad) { out.front.hemTrueReason = htF.bad; return bad("princess-hem-changed", "front"); }
     if (htF.trued) out.front.hemTrue = { kinkDeg: round4(htF.kinkDeg), maxShiftCm: round4(htF.maxShiftCm), boundaryTangentDeg: round4(htF.boundaryTangentDeg), zoneCm: PRINCESS_HEM_TRUE_ZONE_CM };
     out.front.hemOnRefCm = round4(Math.max(princessHemOnRef(FC, refHemF, htF.offSegs), princessHemOnRef(FS, refHemF, htF.offSegs)));
@@ -1671,8 +1671,8 @@
       out.back.waistDartExtraCm = round4(widthE - xe.beforeCm); out.back.waistDartBeforeCm = round4(xe.beforeCm);
     }
     out.back.waistDartCm = round4(widthE); out.back.waistShiftCm = round4(A1.x - (fe1.x + fe2.x) / 2);
-    // Ⓔ 뒤판 곡선 밑단 봉제 정리(2026-12-09) — 앞판과 같은 독립 판정(국소 2cm · 이탈 상한 · Q 접선 연속 · 맞댐 꺾임 ≈0 · 정리 면적 분리)
-    var htB = princessHemTrue(BC, BS, refHemB, HcB, pv === "E" && refHemB.some(function (sg) { return sg.kind === "cubic"; }));
+    // Ⓔ·Ⓕ 뒤판 곡선 밑단 봉제 정리(2026-12-09 · Ⓕ 같은 날 master 승인) — 앞판과 같은 독립 판정(길이 한도 0.1mm 공통)(국소 2cm · 이탈 상한 · Q 접선 연속 · 맞댐 꺾임 ≈0 · 정리 면적 분리)
+    var htB = princessHemTrue(BC, BS, refHemB, HcB, (pv === "E" || pv === "F") && refHemB.some(function (sg) { return sg.kind === "cubic"; }));
     if (htB.bad) { out.back.hemTrueReason = htB.bad; return bad("princess-hem-changed", "back"); }
     if (htB.trued) out.back.hemTrue = { kinkDeg: round4(htB.kinkDeg), maxShiftCm: round4(htB.maxShiftCm), boundaryTangentDeg: round4(htB.boundaryTangentDeg), zoneCm: PRINCESS_HEM_TRUE_ZONE_CM };
     out.back.hemOnRefCm = round4(Math.max(princessHemOnRef(BC, refHemB, htB.offSegs), princessHemOnRef(BS, refHemB, htB.offSegs)));

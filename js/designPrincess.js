@@ -382,6 +382,9 @@
   //   체크포인트 한계(최대 이탈 0.05 · 밑단 길이 0.01 · 맞댐 꺾임/경계 접선 1e-3°)보다 안쪽 여유를 둔다(측정 방식 차이 흡수).
   //   너무 작은 정리(한쪽 이탈 ≤ 1e-3cm)는 체크포인트가 «정리 없음»과 «정리»를 조각마다 다르게 볼 수 있어 하지 않는다.
   var HEM_TRUE_GATE = { maxShiftCm: 0.045, hemLenCm: 0.005, kinkDeg: 1e-4, g1Deg: 1e-4, minShiftCm: 1e-3 };
+  // Ⓕ 뒤판 전용 밑단 길이 변화 한도(2026-12-09 master 승인): 기본 셔츠형 Ⓕ 뒤 밑단(이음선 끝 사잇각 10.49°)은 정리 길이 변화가 0.052mm 라
+  //   공통 한도 0.05mm 를 넘는다. Ⓕ 뒤판만 0.099mm(체크포인트 한도 0.1mm 안쪽)를 쓰고, Ⓔ 앞·뒤·Ⓕ 앞은 공통 한도 그대로.
+  var HEM_TRUE_GATE_F_BACK = { hemLenCm: 0.0099 };
   var unit = function (v) { var L = Math.hypot(v.x, v.y); return L > 1e-12 ? { x: v.x / L, y: v.y / L } : null; };
   var rotV = function (v, th) { var c = Math.cos(th), s = Math.sin(th); return { x: v.x * c - v.y * s, y: v.x * s + v.y * c }; };
   var angOf = function (v) { return Math.atan2(v.y, v.x); };
@@ -459,7 +462,7 @@
     var phi = angOf(vC) - angOf(vS), uSr = rotV(uS, phi);
     return Math.acos(Math.max(-1, Math.min(1, -(uC.x * uSr.x + uC.y * uSr.y)))) * 180 / Math.PI;
   }
-  function trueFrontHem(centerSegs, sideSegs, H) {
+  function trueFrontHem(centerSegs, sideSegs, H, hemLenCm) {
     var res = { applied: false, zoneCm: HEM_TRUE_CM };
     var hc = hemFromH(centerSegs, H, false), hs = hemFromH(sideSegs, H, true);
     if (!hc || !hs) { res.reason = "hem-end-missing"; return { meta: res }; }
@@ -510,7 +513,7 @@
       var G = HEM_TRUE_GATE;
       if (Math.min(bc.dev, bs.dev) <= G.minShiftCm) return "kink-negligible";
       if (Math.max(bc.dev, bs.dev) > G.maxShiftCm) return "gate:shift-too-large";
-      if (Math.abs(bc.newLen - bc.zoneLen + bs.newLen - bs.zoneLen) > G.hemLenCm) return "gate:hem-length";
+      if (Math.abs(bc.newLen - bc.zoneLen + bs.newLen - bs.zoneLen) > (hemLenCm != null ? hemLenCm : G.hemLenCm)) return "gate:hem-length";
       if (!(kAfter <= G.kinkDeg)) return "gate:sewn-kink";
       if (!(Math.max(g1(bc), g1(bs)) <= G.g1Deg)) return "gate:boundary-tangent";
       return null;
@@ -686,9 +689,10 @@
     var hemW = function (segs) { return segs.filter(function (s) { return s.edge === "hem"; }).reduce(function (a, s) { return a + arcLen(s); }, 0); };
     if (Math.abs(hemW(centerSegs) + hemW(sideSegs) - hemRunLen) > 1e-6) fail("hem-width-changed", "front");
     var hemCurve = !hemIdx.some(function (i) { return ring[i].seg.kind === "cubic"; }) ? null : hemCurveMeta(cut, hemA, hemB, dia.footC, dia.footS, hemRunLen, hemW(centerSegs), hemW(sideSegs), centerSegs, sideSegs);
-    // Ⓔ 앞판 곡선 밑단만: 맞댄 밑단 꺾임을 H 양쪽 가로 2cm 안에서 정리(위 검증은 정리 전 정확 분할에 대해 이미 끝났다). Ⓕ·뒤·직선 밑단은 불변.
+    // Ⓔ·Ⓕ 앞판 곡선 밑단: 맞댄 밑단 꺾임을 H 양쪽 가로 2cm 안에서 정리(위 검증은 정리 전 정확 분할에 대해 이미 끝났다). 직선 밑단은 불변.
+    //   Ⓕ(2026-12-09 master 승인)는 Ⓔ 와 같은 이음선·봉제 방향이라 같은 정리를 쓴다 — 앞판 길이 한도는 공통 0.05mm.
     var variant = (opts && opts.variant != null) ? opts.variant : "E", hemTrue = null;
-    if (hemCurve && variant === "E") {
+    if (hemCurve && (variant === "E" || variant === "F")) {
       var tr = trueFrontHem(centerSegs, sideSegs, H);
       hemTrue = tr.meta;
       if (tr.meta.applied) { centerSegs = tr.center; sideSegs = tr.side; areaC = Math.abs(signedArea(centerSegs)); areaS = Math.abs(signedArea(sideSegs)); }
@@ -776,9 +780,10 @@
     // Ⓔ 뒤판 곡선 밑단도 앞판과 같은 봉제 정리(2026-12-09 master 승인): 이음선 끝 H 에서 맞댄 밑단 꺾임을 가로 2cm 안에서 정리.
     //   뒤판 조각의 방향 규약(중심 = 밑단이 H 로 들어오고 이음선이 H 에서 나감 · 옆 = 반대)이 앞판과 같아 trueFrontHem 을 그대로 쓴다.
     //   위 검증은 정리 전 정확 분할에 대해 끝났고, 정리 결과는 trueFrontHem 안의 닫힘·겹침·게이트가 다시 본다(넘으면 원형 보존 + 사유).
+    //   Ⓕ 뒤판(2026-12-09 master 승인)도 같은 정리 — 밑단 길이 변화 한도만 HEM_TRUE_GATE_F_BACK(0.099mm).
     var variantB = (opts && opts.variant != null) ? opts.variant : "E", hemTrueB = null;
-    if (hemCurve && variantB === "E") {
-      var trB = trueFrontHem(centerSegs, sideSegs, H);
+    if (hemCurve && (variantB === "E" || variantB === "F")) {
+      var trB = trueFrontHem(centerSegs, sideSegs, H, variantB === "F" ? HEM_TRUE_GATE_F_BACK.hemLenCm : null);
       hemTrueB = trB.meta;
       if (trB.meta.applied) { centerSegs = trB.center; sideSegs = trB.side; areaC = Math.abs(signedArea(centerSegs)); areaS = Math.abs(signedArea(sideSegs)); }
     }
@@ -816,7 +821,7 @@
 
   window.designPrincess = Object.freeze({ split: split, splitFront: splitFront, splitBack: splitBack,
     _selfIntersects: selfIntersects,   // 테스트 전용 — 폐곡선 자기교차·공선 되접힘 판정
-    _hemCut: hemCut, _splitHemSeg: splitHemSeg, _trueFrontHem: trueFrontHem, HEM_TRUE_GATE: HEM_TRUE_GATE,   // _trueFrontHem: Ⓔ 앞판 밑단 봉제 정리(테스트 전용 노출)
+    _hemCut: hemCut, _splitHemSeg: splitHemSeg, _trueFrontHem: trueFrontHem, HEM_TRUE_GATE: HEM_TRUE_GATE, HEM_TRUE_GATE_F_BACK: HEM_TRUE_GATE_F_BACK,   // _trueFrontHem: Ⓔ 앞판 밑단 봉제 정리(테스트 전용 노출)
     HEM_TRUE_CM: HEM_TRUE_CM,   // 테스트 전용 — 밑단 × 절개축 교점(단조 조각 분할)·밑단 요소 분할
     SHOULDER_RATIO: SHOULDER_RATIO, BULGE_CM: BULGE_CM, DARTS: Object.freeze({ frontAh: FRONT_AH, backShoulder: BACK_SH, frontWaist: FRONT_WAIST, backWaist: BACK_WAIST }) });
 })();
