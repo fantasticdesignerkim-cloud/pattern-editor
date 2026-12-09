@@ -252,6 +252,8 @@ const suites = [
   // UI 파일럿 1(2026-12-03): 시작 안내 스테퍼 — 단계·표시 모드·시작 버튼 표 · 기존 버튼 click() 만 · 관찰 노드 무기록 · 저장 키 하나
   { file: "onboardingStepperCheck.js", golden: false },
   { file: "checkBadgeCheck.js", golden: false },
+  // 마이크로 인터랙션(L-019, 2026-12-10): 표시 전용 — 블록 위치 · 새 색/변수 0 · 버튼 누름 결정 테이블 · 동작 줄이기
+  { file: "microInteractionCheck.js", golden: false },
 ];
 
 const tailLines = (buf, n) => (buf || "").toString().trim().split("\n").slice(-n).join("\n");

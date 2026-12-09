@@ -735,6 +735,18 @@ html[data-cut-view="open"] .workspace > .canvas-wrap,html[data-cut-view="open"] 
 }
 /* ── 검사 결과 배지 ── 끝 */
 
+/* ── 마이크로 인터랙션(L-019) ── 시작
+   표시 전용. 색은 기존 --ax-* 토큰만, 새 변수·색 리터럴 없음. 시간·이징은 리터럴.
+   스테퍼 블록이 파일 맨 끝이어야 하므로(onboardingStepperCheck) 이 블록은 배지 블록과 스테퍼 블록 사이에 둔다.
+   M4 버튼 누름: 활성 .btn 을 누르는 동안 살짝 작아짐(45ms). 기존 opacity:.8 은 그대로. */
+.btn{transition:scale 45ms ease-out}
+.btn:not(:disabled):active{scale:.97}
+@media (prefers-reduced-motion:reduce){
+  .btn{transition:none}
+  .btn:not(:disabled):active{scale:none}
+}
+/* ── 마이크로 인터랙션 ── 끝 */
+
 /* ── 시작 안내 스테퍼(UI 파일럿 1 · js/onboardingStepper.js · 2026-12-03) ── 시작
    캔버스 위 가운데에 뜨는 카드. 바깥(.onb)은 pointer-events:none — 카드·버튼만 눌린다(#cv 드래그·Space 이동·핀치를 막지 않음).
    색은 기존 --ax-* 토큰만(새 변수·색 리터럴 없음) · 다크는 위 [data-theme="dark"] :is(…,.onb) 범위가 토큰을 바꾼다. */
