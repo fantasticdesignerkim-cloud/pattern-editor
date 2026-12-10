@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title data-i18n="head.main.title">DOROBO — 문화식 원형 에디터</title>
-<link rel="stylesheet" href="css/style.css?v=2026112101">
+<link rel="stylesheet" href="css/style.css?v=2026121002">
 <!-- 라이트 테마 덮어쓰기(apple-light-ui · 2026-11-13 통합): style.css 원문은 그대로, 표시만 바꾼다. -->
-<link rel="stylesheet" href="css/apple.css?v=2026121001">
+<link rel="stylesheet" href="css/apple.css?v=2026121002">
 <!-- 화면 모드(시스템/밝게/어둡게): 첫 그리기 전에 data-theme 을 정해 깜빡임을 막는다. 저장 키 dorobo.ui.theme · 연결은 js/appleChrome.js -->
 <script>try{var t=localStorage.getItem('dorobo.ui.theme');var d=t==='dark'||(t!=='light'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.setAttribute('data-theme',d?'dark':'light')}catch(e){}</script>
 <!-- 언어(다국어 1단계): 첫 그리기 전에 html[lang]·data-lang 을 정한다. 저장 키 dorobo.ui.lang(메뉴에서 고를 때만 저장) · 없으면 브라우저 언어 ko*→ko · ja*→ja · 그 밖→en · 연결은 js/i18n.js -->
@@ -19,7 +19,7 @@
     <span class="app-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M5 19c3-1 4.5-13 8-13 2.6 0 3.4 4.6 6 5"/></svg></span>
     <span class="brand">DOROBO</span>
     <!-- 앱 버전 단일 원천: 배포할 때 이 번호만 올린다 (docs/STATUS.md § 앱 버전 표시) -->
-    <span class="brand-ver" id="appVersion" title="지금 이 화면에 불러온 앱 버전입니다. 다른 컴퓨터에서 이 번호가 같으면 같은 판입니다." aria-label="앱 버전 2026.12.09.4" data-i18n-attr="title:header.main.app-version.title">v2026.12.09.4</span>
+    <span class="brand-ver" id="appVersion" title="지금 이 화면에 불러온 앱 버전입니다. 다른 컴퓨터에서 이 번호가 같으면 같은 판입니다." aria-label="앱 버전 2026.12.10.2" data-i18n-attr="title:header.main.app-version.title">v2026.12.10.2</span>
     <span class="brand-sub" data-i18n="header.main.span-1">문화식 원형</span>
     <!-- 언어(2026-12-07): 보기 메뉴에서 머리줄 왼쪽(로고 옆)으로 옮김 — 메뉴를 열지 않고 한 번에 바꾼다. id·data-lang-pref·i18n.js 의 클릭·화살표·저장은 그대로.
          국기는 css/apple.css 의 data URI SVG(외부 통신 없음 · Windows 에서 국기 이모지가 글자로 보이는 문제 회피). -->
@@ -793,165 +793,165 @@
 
 <!-- JS 파일 순서 중요: 의존성 순서대로 로드 -->
 <!-- 다국어 틀(1단계): 한국어 사전은 늘 · en/ja 는 i18n.js 가 고른 언어만 끼워 넣는다 -->
-<script src="js/locales/ko.js?v=2026120901"></script>
-<script src="js/i18n.js?v=2026120901"></script>
-<script src="js/state.js?v=2026070731"></script>
-<script src="js/layer.js?v=2026070731"></script>
-<script src="js/draft.js?v=2026091910"></script>
-<script src="js/handles.js?v=2026120101"></script>
-<script src="js/draftI18n.js?v=2026120205"></script>
-<script src="js/render.js?v=2026120801"></script>
-<script src="js/sleeve.js?v=2026080911"></script>
-<script src="js/storage.js?v=2026120102"></script>
+<script src="js/locales/ko.js?v=2026121002"></script>
+<script src="js/i18n.js?v=2026121002"></script>
+<script src="js/state.js?v=2026121002"></script>
+<script src="js/layer.js?v=2026121002"></script>
+<script src="js/draft.js?v=2026121002"></script>
+<script src="js/handles.js?v=2026121002"></script>
+<script src="js/draftI18n.js?v=2026121002"></script>
+<script src="js/render.js?v=2026121002"></script>
+<script src="js/sleeve.js?v=2026121002"></script>
+<script src="js/storage.js?v=2026121002"></script>
 <script>const DEBUG_DART_MOVE = false;</script>
 <!-- TEMP: B83/W64/BL38 몸판 곡선 임시 기본값(저장값 없을 때만). 제거: 이 줄과 js/tempDefaultCurve.js 삭제.
      storage.js 이후·testSeed.js/init.js 이전(자동 복원이 실패한 뒤 initHandles 전에 채운다). -->
-<script src="js/tempDefaultCurve.js?v=2026100602"></script>
+<script src="js/tempDefaultCurve.js?v=2026121002"></script>
 <!-- 테스트 전용 read-only 곡선 fixture. 서비스 시작 전 이 줄과 js/testSeed.js 를 삭제한다.
      storage.js 이후(자동 복원·전역 함수 정의 뒤)·init.js 이전(generatePattern 전) 배치. -->
-<script src="js/testSeed.js?v=2026072306"></script>
-<script src="js/dartMove.js?v=2026120205"></script>
+<script src="js/testSeed.js?v=2026121002"></script>
+<script src="js/dartMove.js?v=2026121002"></script>
 <!-- 블록마스터(원형) 데이터 캡처 1단계: captureBlockSnapshot() 만 공개. -->
-<script src="js/blockMaster.js?v=2026092501"></script>
+<script src="js/blockMaster.js?v=2026121002"></script>
 <!-- 원형 완료 수명주기(세션 메모리): window.blockWorkflow. UI 는 아직 연결하지 않는다. -->
-<script src="js/blockWorkflow.js?v=2026111901"></script>
+<script src="js/blockWorkflow.js?v=2026121002"></script>
 <!-- 디자인 프로젝트 D1(세션 데이터): window.designWorkflow. UI·renderer·design 활성화 없음. -->
-<script src="js/designProject.js?v=2026111701"></script>
+<script src="js/designProject.js?v=2026121002"></script>
 <!-- 디자인 geometry renderer D2(builder만): window.designRenderer. render.js hook·append 없음. -->
-<script src="js/designRenderer.js?v=2026100303"></script>
+<script src="js/designRenderer.js?v=2026121002"></script>
 <!-- 앞중심 여밈 파생(computeGeometry 밖): window.designPlacket. 현재 유효 앞판 외곽에서 파생. -->
-<script src="js/designPlacket.js?v=2026082001"></script>
-<script src="js/designButtons.js?v=2026120101"></script>
+<script src="js/designPlacket.js?v=2026121002"></script>
+<script src="js/designButtons.js?v=2026121002"></script>
 <!-- 소매 모양 파생(S1 하부 실루엣): window.designSleeve. cap+진동밑 고정, 하부만 변형. -->
-<script src="js/designSleeve.js?v=2026102001"></script>
+<script src="js/designSleeve.js?v=2026121002"></script>
 <!-- 디자인 작업 화면 배치(piece layout): window.designLayout. 형상 불변, 표시 offset·카메라만. -->
 <!-- 페플럼 제작 정보 표시 모델(순수·표시 전용): window.peplumAnnotation. 형상·hash·hit 무관. -->
-<script src="js/peplumAnnotation.js?v=2026120208"></script>
+<script src="js/peplumAnnotation.js?v=2026121002"></script>
 <!-- 소매 Ⓐ/Ⓑ/Ⓒ 제작 정보 표시 모델(순수·표시 전용): window.sleeveAnnotation. 형상·hash·완료본·hit 무관. -->
-<script src="js/sleeveAnnotation.js?v=2026111304"></script>
-<script src="js/canvasPan.js?v=2026111802"></script>
-<script src="js/designLayout.js?v=2026120102"></script>
+<script src="js/sleeveAnnotation.js?v=2026121002"></script>
+<script src="js/canvasPan.js?v=2026121002"></script>
+<script src="js/designLayout.js?v=2026121002"></script>
 <!-- 디자인 패턴선 도구(1차: 직선). window.designLineTool. 소유권 기록 + offset 역변환 저장. -->
-<script src="js/designLineTool.js?v=2026120801"></script>
-<script src="js/sleeveSplit.js?v=2026120102"></script>
-<script src="js/sleeveOutlineEdit.js?v=2026113004"></script>
-<script src="js/designLineQuickBar.js?v=2026120403"></script>
+<script src="js/designLineTool.js?v=2026121002"></script>
+<script src="js/sleeveSplit.js?v=2026121002"></script>
+<script src="js/sleeveOutlineEdit.js?v=2026121002"></script>
+<script src="js/designLineQuickBar.js?v=2026121002"></script>
 <!-- 디자인 «완료» 표시(UI 전용 · js/designDoneMarks.js): 유효 완료본 = 소매·커프스·카라 외곽 녹색 + «소매/카라 완료» 글자. -->
-<script src="js/designDoneMarks.js?v=2026120101"></script>
+<script src="js/designDoneMarks.js?v=2026121002"></script>
 <!-- 처리 방법 157 맞댄다(순수): window.designJoin. designLineTool 다음. -->
-<script src="js/designJoin.js?v=2026092910"></script>
+<script src="js/designJoin.js?v=2026121002"></script>
 <!-- 허리 이음선 Ⓜ 조합(순수): window.designWaistSeam. designLineTool·designJoin 다음, designBodice 앞. -->
-<script src="js/designWaistSeam.js?v=2026093001"></script>
-<script src="js/designYokeSeam.js?v=2026112701"></script>
+<script src="js/designWaistSeam.js?v=2026121002"></script>
+<script src="js/designYokeSeam.js?v=2026121002"></script>
 <!-- 프린세스 라인 Ⓔ(P.18) 순수 조합: window.designPrincess. designLineTool·designJoin 다음, designBodice 앞. -->
-<script src="js/designPrincess.js?v=2026120903"></script>
+<script src="js/designPrincess.js?v=2026121002"></script>
 <!-- DB1a 몸판 grain-기준 길이 연장 순수 변환: window.designBodice.computeGeometry. 허리 이음선은 designWaistSeam 에 위임. -->
-<script src="js/designBodice.js?v=2026120801"></script>
-<script src="js/bodicePresets.js?v=2026120201"></script>
-<script src="js/designFlare.js?v=2026100404"></script>
+<script src="js/designBodice.js?v=2026121002"></script>
+<script src="js/bodicePresets.js?v=2026121002"></script>
+<script src="js/designFlare.js?v=2026121002"></script>
 <!-- 몸판 모양 완료 체크포인트: window.bodiceCheckpoint. 검사 + working.bodiceResult 세션 스냅샷. -->
-<script src="js/sideSeamMagnet.js?v=2026120403"></script>
-<script src="js/bodiceCheckpoint.js?v=2026120904"></script>
+<script src="js/sideSeamMagnet.js?v=2026121002"></script>
+<script src="js/bodiceCheckpoint.js?v=2026121002"></script>
 <!-- 소매산 봉제선 순수 측정(읽기 전용): window.sleeveMeasure. sleeve.js·형상·시접 무변경. -->
-<script src="js/sleeveMeasure.js?v=2026082011"></script>
+<script src="js/sleeveMeasure.js?v=2026121002"></script>
 <!-- 소매 모양 완료 체크포인트(S5): window.sleeveCheckpoint. 게이트 + working.sleeveResult 세션 스냅샷. -->
-<script src="js/sleeveCheckpoint.js?v=2026120101"></script>
+<script src="js/sleeveCheckpoint.js?v=2026121002"></script>
 <!-- 소매 Ⓐ(P.137–139 타입 4): window.designSleeveA 엔진 코어 · window.sleevePresets 카탈로그 · window.sleeveAApply 상태 연결(전부 순수·DOM 미접근). -->
-<script src="js/designSleeveA.js?v=2026120101"></script>
-<script src="js/sleevePresets.js?v=2026120201"></script>
-<script src="js/designCuff.js?v=2026120101"></script>
-<script src="js/sleeveAApply.js?v=2026120102"></script>
+<script src="js/designSleeveA.js?v=2026121002"></script>
+<script src="js/sleevePresets.js?v=2026121002"></script>
+<script src="js/designCuff.js?v=2026121002"></script>
+<script src="js/sleeveAApply.js?v=2026121002"></script>
 <!-- 소매 Ⓑ(P.41 타이트): window.designSleeveB 엔진 코어 · window.sleeveBApply 상태 연결(순수·DOM 미접근). Ⓐ 모듈 뒤에 로드. -->
-<script src="js/designSleeveB.js?v=2026100601"></script>
-<script src="js/sleeveBApply.js?v=2026120102"></script>
+<script src="js/designSleeveB.js?v=2026121002"></script>
+<script src="js/sleeveBApply.js?v=2026121002"></script>
 <!-- 소매 Ⓒ(P.41 하단 뒤 소맷부리 다트): window.designSleeveC 엔진 코어 · window.sleeveCApply 상태 연결(순수·DOM 미접근). Ⓐ 모듈 뒤에 로드. -->
-<script src="js/designSleeveC.js?v=2026120101"></script>
-<script src="js/sleeveCApply.js?v=2026120102"></script>
-<script src="js/designSleeveD.js?v=2026120101"></script>
-<script src="js/sleeveDApply.js?v=2026120102"></script>
-<script src="js/designSleeveE.js?v=2026120101"></script>
-<script src="js/sleeveEApply.js?v=2026120102"></script>
-<script src="js/designSleeveF.js?v=2026120101"></script>
-<script src="js/sleeveFApply.js?v=2026120102"></script>
-<script src="js/designSleeveG.js?v=2026120101"></script>
-<script src="js/sleeveGApply.js?v=2026120102"></script>
-<script src="js/designSleeveH.js?v=2026120101"></script>
-<script src="js/sleeveHApply.js?v=2026120102"></script>
-<script src="js/designSleeveI.js?v=2026120101"></script>
-<script src="js/sleeveIApply.js?v=2026120102"></script>
-<script src="js/designSleeveJ.js?v=2026120101"></script>
-<script src="js/sleeveJApply.js?v=2026120102"></script>
-<script src="js/designSleeveK.js?v=2026120101"></script>
-<script src="js/sleeveKApply.js?v=2026120102"></script>
-<script src="js/designSleeveL.js?v=2026120101"></script>
-<script src="js/sleeveLApply.js?v=2026120102"></script>
-<script src="js/designSleeveM.js?v=2026120101"></script>
-<script src="js/sleeveMApply.js?v=2026120102"></script>
-<script src="js/designSleeveN.js?v=2026120101"></script>
-<script src="js/sleeveNApply.js?v=2026120102"></script>
-<script src="js/designSleeveO.js?v=2026120101"></script>
-<script src="js/sleeveOApply.js?v=2026120102"></script>
-<script src="js/designSleeveP.js?v=2026120101"></script>
-<script src="js/sleevePApply.js?v=2026120102"></script>
-<script src="js/designSleeveQ.js?v=2026120101"></script>
-<script src="js/sleeveQApply.js?v=2026120102"></script>
-<script src="js/designSleeveR.js?v=2026120101"></script>
-<script src="js/sleeveRApply.js?v=2026120102"></script>
-<script src="js/designSleeveS.js?v=2026120101"></script>
-<script src="js/sleeveSApply.js?v=2026120102"></script>
+<script src="js/designSleeveC.js?v=2026121002"></script>
+<script src="js/sleeveCApply.js?v=2026121002"></script>
+<script src="js/designSleeveD.js?v=2026121002"></script>
+<script src="js/sleeveDApply.js?v=2026121002"></script>
+<script src="js/designSleeveE.js?v=2026121002"></script>
+<script src="js/sleeveEApply.js?v=2026121002"></script>
+<script src="js/designSleeveF.js?v=2026121002"></script>
+<script src="js/sleeveFApply.js?v=2026121002"></script>
+<script src="js/designSleeveG.js?v=2026121002"></script>
+<script src="js/sleeveGApply.js?v=2026121002"></script>
+<script src="js/designSleeveH.js?v=2026121002"></script>
+<script src="js/sleeveHApply.js?v=2026121002"></script>
+<script src="js/designSleeveI.js?v=2026121002"></script>
+<script src="js/sleeveIApply.js?v=2026121002"></script>
+<script src="js/designSleeveJ.js?v=2026121002"></script>
+<script src="js/sleeveJApply.js?v=2026121002"></script>
+<script src="js/designSleeveK.js?v=2026121002"></script>
+<script src="js/sleeveKApply.js?v=2026121002"></script>
+<script src="js/designSleeveL.js?v=2026121002"></script>
+<script src="js/sleeveLApply.js?v=2026121002"></script>
+<script src="js/designSleeveM.js?v=2026121002"></script>
+<script src="js/sleeveMApply.js?v=2026121002"></script>
+<script src="js/designSleeveN.js?v=2026121002"></script>
+<script src="js/sleeveNApply.js?v=2026121002"></script>
+<script src="js/designSleeveO.js?v=2026121002"></script>
+<script src="js/sleeveOApply.js?v=2026121002"></script>
+<script src="js/designSleeveP.js?v=2026121002"></script>
+<script src="js/sleevePApply.js?v=2026121002"></script>
+<script src="js/designSleeveQ.js?v=2026121002"></script>
+<script src="js/sleeveQApply.js?v=2026121002"></script>
+<script src="js/designSleeveR.js?v=2026121002"></script>
+<script src="js/sleeveRApply.js?v=2026121002"></script>
+<script src="js/designSleeveS.js?v=2026121002"></script>
+<script src="js/sleeveSApply.js?v=2026121002"></script>
 <!-- 소매 Ⓣ(P.50 셔츠 슬리브 — 몸판 Ⓐ 진동에 직접 제도, 시안): window.designSleeveT 엔진(순수) · window.sleeveTApply 상태 연결. 게이트는 designSleeveR · 높이 측정은 designSleeveA 를 쓴다. -->
-<script src="js/designSleeveT.js?v=2026120101"></script>
-<script src="js/sleeveTApply.js?v=2026120102"></script>
+<script src="js/designSleeveT.js?v=2026121002"></script>
+<script src="js/sleeveTApply.js?v=2026121002"></script>
 <!-- 소매 Ⓤ(P.51 «Ⓣ 와 같이», 시안): 엔진 = designSleeveT.draftSleeveU(같은 기하 · Ⓤ 기본값) · window.sleeveUApply 상태 연결. -->
-<script src="js/sleeveUApply.js?v=2026120102"></script>
+<script src="js/sleeveUApply.js?v=2026121002"></script>
 <!-- 소매 Ⓥ(P.52 래글런, 김님 확정 시안): 엔진 = designSleeveV.draftSleeveV(앞 AH 다트 이동만 designSleeveT.parts 재사용) · window.sleeveVApply 상태 연결. -->
-<script src="js/designSleeveV.js?v=2026120101"></script>
-<script src="js/sleeveVApply.js?v=2026120102"></script>
+<script src="js/designSleeveV.js?v=2026121002"></script>
+<script src="js/sleeveVApply.js?v=2026121002"></script>
 <!-- 소매 Ⓦ(P.53 래글런 시안): 엔진 = designSleeveW.draftSleeveW(designSleeveV.draftSleeveV 재사용 — SP 다듬기 없음 · 두 장 맞댐) · window.sleeveWApply 상태 연결. -->
-<script src="js/designSleeveW.js?v=2026120101"></script>
-<script src="js/sleeveWApply.js?v=2026120102"></script>
+<script src="js/designSleeveW.js?v=2026121002"></script>
+<script src="js/sleeveWApply.js?v=2026121002"></script>
 <!-- 소매 Ⓧ(P.54 기모노 시안): 엔진 = designSleeveX.draftSleeveX(몸판 일체형 뒤·앞 + 별도 덧천 · 앞 AH 다트 → 목둘레) · window.sleeveXApply 상태 연결. -->
-<script src="js/designSleeveX.js?v=2026120101"></script>
-<script src="js/sleeveXApply.js?v=2026120102"></script>
+<script src="js/designSleeveX.js?v=2026121002"></script>
+<script src="js/sleeveXApply.js?v=2026121002"></script>
 <!-- 소매 Ⓨ(P.55 위 프렌치 슬리브 시안): 엔진 = designSleeveY.draftSleeveY(몸판 일체형 뒤·앞만 · 별도 소매 조각 없음 · 앞 AH 다트 → 옆은 designSleeveT.parts 재사용) · window.sleeveYApply 상태 연결. -->
-<script src="js/designSleeveY.js?v=2026120101"></script>
-<script src="js/sleeveYApply.js?v=2026120102"></script>
+<script src="js/designSleeveY.js?v=2026121002"></script>
+<script src="js/sleeveYApply.js?v=2026121002"></script>
 <!-- 소매 Ⓩ(P.55 아래 프렌치 슬리브 소매길이 12 시안): 엔진 = designSleeveZ.draftSleeveZ(몸판 일체형 뒤·앞만 · 옆선에 연결 · 별도 소매 조각 없음 · 앞 AH 다트 → 옆은 designSleeveT.parts 재사용) · window.sleeveZApply 상태 연결. -->
-<script src="js/designSleeveZ.js?v=2026120101"></script>
-<script src="js/sleeveZApply.js?v=2026120102"></script>
+<script src="js/designSleeveZ.js?v=2026121002"></script>
+<script src="js/sleeveZApply.js?v=2026121002"></script>
 <!-- 카라 모양 파생(C1: 셔츠 칼라 스탠드): window.designCollar. bodiceResult → 직선 스탠드 밴드(순수). -->
-<script src="js/designCollar.js?v=2026112501"></script>
+<script src="js/designCollar.js?v=2026121002"></script>
 <!-- 카라 프리셋 registry(결정론 코드 데이터·단일 진실 원천): window.collarPresets. 선택 옵션·기본값·출처 메타. -->
-<script src="js/collarPresets.js?v=2026120201"></script>
+<script src="js/collarPresets.js?v=2026121002"></script>
 <!-- 카라 모양 완료 체크포인트: window.collarCheckpoint. 게이트 + working.collarResult 세션 스냅샷(형상 source=bodice, 소매=순서 게이트). -->
-<script src="js/collarCheckpoint.js?v=2026111901"></script>
+<script src="js/collarCheckpoint.js?v=2026121002"></script>
 <!-- 카라 제도 보조수치 표시 모델(순수·표시 전용): window.collarAnnotation. 형상·hash 무관. -->
-<script src="js/collarAnnotation.js?v=2026120206"></script>
+<script src="js/collarAnnotation.js?v=2026121002"></script>
 <!-- 디테일 «앞 주머니»(오각 패치): window.designPocket. 순수 기하·검증·세션 설정(working.pocket). designResult 보다 먼저. -->
-<script src="js/designPocket.js?v=2026120405"></script>
-<script src="js/designPocketEdit.js?v=2026120501"></script>
+<script src="js/designPocket.js?v=2026121002"></script>
+<script src="js/designPocketEdit.js?v=2026121002"></script>
 <!-- Design 형상 통합: window.designResult. 세 완료본 + structuralLines(유효 cut) 묶음. 재단 아님. -->
-<script src="js/designResult.js?v=2026120101"></script>
+<script src="js/designResult.js?v=2026121002"></script>
 <!-- 원형(draft) 작업 화면 카메라 배치: window.draftLayout. 형상·저장 불변, 카메라만(union-fit). -->
-<script src="js/draftLayout.js?v=2026080911"></script>
-<script src="js/init.js?v=2026111105"></script>
+<script src="js/draftLayout.js?v=2026121002"></script>
+<script src="js/init.js?v=2026121002"></script>
 <!-- UI 노출 상태 중앙화 (stage/tool). 기능 함수는 호출하지 않는다. -->
-<script src="js/projectFile.js?v=2026120701"></script>
-<script src="js/ui.js?v=2026120901"></script>
+<script src="js/projectFile.js?v=2026121002"></script>
+<script src="js/ui.js?v=2026121002"></script>
 <!-- 라이트 테마 크롬(UI 전용): 확대 알약 · 폰 하단 시트 · 화면 모드. 기존 전역 함수만 호출. -->
-<script src="js/appleChrome.js?v=2026111302"></script>
+<script src="js/appleChrome.js?v=2026121002"></script>
 <!-- 원형 이세 배지·계산 노트 · 원형/디자인 비교(읽기 전용 · UI 전용). -->
-<script src="js/inspectorInsights.js?v=2026120206"></script>
+<script src="js/inspectorInsights.js?v=2026121002"></script>
 <!-- 맞춤 길이 카드(읽기 전용 파생 표시 · UI 전용): 기존 측정 권위만 읽는다. -->
-<script src="js/seamMatch.js?v=2026120207"></script>
+<script src="js/seamMatch.js?v=2026121002"></script>
 <!-- 재단 준비 1단계(읽기 전용 파생 · UI 전용): designResult 권위만 읽는다. 저장 형식·stage 무변경. -->
-<script src="js/seamAllowance.js?v=2026120101"></script>
-<script src="js/cutPrep.js?v=2026120801"></script>
-<script src="js/cutPrint.js?v=2026120401"></script>
-<script src="js/cutDxf.js?v=2026112901"></script>
+<script src="js/seamAllowance.js?v=2026121002"></script>
+<script src="js/cutPrep.js?v=2026121002"></script>
+<script src="js/cutPrint.js?v=2026121002"></script>
+<script src="js/cutDxf.js?v=2026121002"></script>
 <!-- 시작 안내 스테퍼(UI 파일럿 1 · 표시 전용): 단계 판정은 기존 권위(isMeasureDirty · blockWorkflow · designWorkflow · cutPrep.peek)만 읽는다. -->
-<script src="js/onboardingStepper.js?v=2026120301"></script>
-<script src="js/checkBadge.js?v=2026120502"></script>
+<script src="js/onboardingStepper.js?v=2026121002"></script>
+<script src="js/checkBadge.js?v=2026121002"></script>
 
 </body>
 </html>
