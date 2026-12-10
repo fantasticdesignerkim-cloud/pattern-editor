@@ -16,6 +16,16 @@ function markDirty(ev){
     resetBodyCurveHandles();
   }
 }
+// 진동선 조절점 = 앵커 P 에서 이웃 앵커 Q 방향을 deg 만큼 돌리고, P–Q 거리 × ratio 만큼 떨어진 점.
+// 방향·비율은 형건님이 직접 편집한 진동선(B83·W64·BL38, armhole_data index 24)에서 잰 값이다.
+// 예전 기본값(다음 앵커 반대쪽 180° × 0.3)은 앵커마다 뾰족한 모서리를 만들어 프린세스 분할이
+// 자기교차로 막혔다. 같은 방향·비율을 모든 치수의 기본 앵커에 적용한다(앵커·h0·h4·hFb 는 그대로).
+function armholeHandleAt(P, Q, deg, ratio){
+  const a = deg*Math.PI/180, c = Math.cos(a), s = Math.sin(a);
+  const vx = (Q.x-P.x)*ratio, vy = (Q.y-P.y)*ratio;
+  return { x: P.x + vx*c - vy*s, y: P.y + vx*s + vy*c };
+}
+
 // ── 핸들 초기화 (render 밖에서 실행) ──────────────
 // render()는 state를 읽기만 하고, 핸들 초기화는 여기서만 한다.
 function initHandles(f, p, B){
@@ -54,7 +64,7 @@ function initHandles(f, p, B){
     state.fArmH = {
       hGa: { x: p.G.x,                    y: p.G.y - Math.hypot(GG.x-p.G.x,GG.y-p.G.y)*0.4 },
       hGb: { x: GG.x+(p.G.x-GG.x)*0.3,   y: GG.y+(p.G.y-GG.y)*0.3 },
-      hFa: { x: GG.x-(FSP.x-GG.x)*0.3,   y: GG.y-(FSP.y-GG.y)*0.3 },
+      hFa: armholeHandleAt(GG, FSP, 19.676103, 0.326998),
       hFb: { x: FSP.x+perpFx*dF,          y: FSP.y+perpFy*dF        },
     };
   }
@@ -89,12 +99,12 @@ function initHandles(f, p, B){
     const d34=Math.hypot(A4.x-A3.x,A4.y-A3.y)*0.4;
     state.armH = {
       h0:  { x: A0.x-perpX*d01,           y: A0.y-perpY*d01           },
-      h1a: { x: A1.x+perpX*d01,           y: A1.y+perpY*d01           },
-      h1b: { x: A1.x-(A2.x-A1.x)*0.3,    y: A1.y-(A2.y-A1.y)*0.3    },
-      h2a: { x: A2.x+(A1.x-A2.x)*0.3,    y: A2.y+(A1.y-A2.y)*0.3    },
-      h2b: { x: A2.x-(A3.x-A2.x)*0.3,    y: A2.y-(A3.y-A2.y)*0.3    },
-      h3a: { x: A3.x+(A2.x-A3.x)*0.3,    y: A3.y+(A2.y-A3.y)*0.3    },
-      h3b: { x: A3.x-(A4.x-A3.x)*0.3,    y: A3.y-(A4.y-A3.y)*0.3    },
+      h1a: armholeHandleAt(A1, A0, -38.788885, 0.344846),
+      h1b: armholeHandleAt(A1, A2,  21.137320, 0.451205),
+      h2a: armholeHandleAt(A2, A1, -26.853942, 0.331576),
+      h2b: armholeHandleAt(A2, A3,  23.573117, 0.402453),
+      h3a: armholeHandleAt(A3, A2, -22.180120, 0.296578),
+      h3b: armholeHandleAt(A3, A4,  16.942525, 0.484217),
       h4:  { x: A4.x,                     y: A4.y+d34                 },
       a1: {...A1}, a2: {...A2}, a3: {...A3},
     };

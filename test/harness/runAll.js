@@ -79,6 +79,8 @@ const suites = [
   { file: "princessPresetCheck.js",     golden: false },
   { file: "princessFPresetCheck.js",    golden: false },
   { file: "princessCurvedHemCheck.js",  golden: false },
+  // 기본 진동 곡선(handles.js C안) × 프린세스 Ⓔ/Ⓕ × 5치수 + 소매 총 이세 — 헤드리스 원형 그리기
+  { file: "armholeDefaultCurveCheck.js", golden: false },
   { file: "flareSlashPresetCheck.js",   golden: false },
   { file: "neckTuckPresetCheck.js",     golden: false },
   { file: "neckTuckJPresetCheck.js",    golden: false },
