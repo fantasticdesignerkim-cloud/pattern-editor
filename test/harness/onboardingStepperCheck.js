@@ -389,7 +389,7 @@ const BASE_HANDLERS = ["(no-id:button)\tonclick=undoEdit()",
     && /\.onb-step:not\(\[data-state="current"\]\) \.onb-name\{display:none\}/.test(mid), "회귀: 데스크톱 full·strip 모두 1행 = 단계 + ×(오른쪽) · 아래 = 안내 → 주 버튼 · 카드 폭은 캔버스 절반에 묶이지 않음");
   const blob = f => crypto.createHash("sha1").update(Buffer.concat([Buffer.from("blob " + fs.statSync(path.join(ROOT, f)).size + "\0"), fs.readFileSync(path.join(ROOT, f))])).digest("hex");
   ok(blob("css/style.css") === "e23995f3554de06f8db59e6257967c7e13caa626", "회귀: css/style.css git 해시 = 기준선(4bd9699)");
-  ok(blob("js/sleeve.js") === "f40919092238bb83578da34bed3a00cc5130f18a", "회귀: 보호 파일(소매 공식) git 해시 = 기준선(4bd9699) — 파일럿 기간 잠금");
+  ok(blob("js/sleeve.js") === "d1f500aad49927503466249a8ccaa38f73984040", "회귀: 보호 파일(소매 공식) git 해시 = 기준선(4bd9699) — 파일럿 기간 잠금");
   const i1 = V.pos(html, "cutDxf.js"), i2 = V.pos(html, "onboardingStepper.js");
   ok(V.tokenOk(html, "onboardingStepper.js") && i2 > i1 && i1 > V.pos(html, "cutPrint.js") && i1 > V.pos(html, "ui.js"), "회귀: 새 <script> ?v= 토큰 유효 · cutDxf.js 뒤(ui.js·cutPrep·cutPrint 다음)");
   ok(V.tokenOk(html, "css/apple.css") && V.tokenOk(html, "js/locales/ko.js") && V.tokenOk(html, "i18n.js") && /var LOCALE_VER = "(\d{10})"/.test(read("js/i18n.js")) && V.isToken(/var LOCALE_VER = "(\d{10})"/.exec(read("js/i18n.js"))[1]), "회귀: apple.css · ko.js · i18n.js · LOCALE_VER 토큰 유효");

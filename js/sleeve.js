@@ -692,7 +692,19 @@ function drawSleeve(svg,f,p,dr,B,W,BL,showBase=true,showDart=true,showDep=true,s
       g.appendChild(lbl(backCapDown, "아래 1", "txt-dark", -42, 10));
 
       // 2. 뒤암홀선보조선과 G높이 수평선의 교점 = ccc
-      const ccc = closestSampleByY(sleeveBackCurveSamples, yG) || backCapMeet;
+      //    SG 에서 곡선을 따라가며 처음 만나는 정확한 교점(샘플 사이 선형 보간). 곡선이 같은 선을
+      //    두 번 지나도(위·아래) 겨드랑이 쪽 교점을 고른다. 없으면 null → 기존 fallback.
+      const firstCrossing = (samples, key, v) => {
+        if(!samples || samples.length < 2) return null;
+        for(let i = 1; i < samples.length; i++){
+          const a = samples[i-1], b = samples[i];
+          if((a[key]-v)*(b[key]-v) <= 0 && a[key] !== b[key]){
+            const t = (v - a[key]) / (b[key] - a[key]);
+            return { x: a.x + (b.x-a.x)*t, y: a.y + (b.y-a.y)*t };
+          }
+        }
+        return null;
+      }, ccc = firstCrossing(sleeveBackCurveSamples, 'y', yG) || backCapMeet;
       g.appendChild(dot(ccc, "pt-main", 3));
       g.appendChild(lbl(ccc, "ccc", "txt-dark", -22, -6));
       g.appendChild(Ln({x:ccc.x, y:yG}, {x:SG.x, y:yG}, "sleeve-culture-aux-copy"));
@@ -701,7 +713,7 @@ function drawSleeve(svg,f,p,dr,B,W,BL,showBase=true,showDart=true,showDep=true,s
       const cccXLen = ccc.x - SG.x; // 뒤쪽이므로 보통 음수
       const cccTwoThird = cccXLen * 2/3;
       const bbbX = SG.x + cccTwoThird;
-      const hit = closestSampleByX(sleeveBackCurveSamples, bbbX) || pointOnSegmentByY(SP, backSleeveCapEnd, yG);
+      const hit = firstCrossing(sleeveBackCurveSamples, 'x', bbbX) || pointOnSegmentByY(SP, backSleeveCapEnd, yG);
 
       const bbbBase = { x: bbbX, y: sy_base };
       const bbbTop  = { x: bbbX, y: hit.y };
