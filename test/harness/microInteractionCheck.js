@@ -4,7 +4,8 @@
 //   ① 블록 위치(배지 블록 뒤 · 스테퍼 블록 앞 · 스테퍼 = 파일 끝) ② 새 변수·색 리터럴 0 · 허용 토큰만
 //   ③ 결정 테이블: 버튼 상태(활성/비활성) × 누름(:active) × 동작 줄이기(끔/켬) → 크기 변화 유무
 //   ④ 동작 줄이기에서 새 transition·animation 이 꺼지는지 본다.
-//   뒤 단계(M2·M3·M1)는 이 파일에 케이스를 더한다.
+//   3단계 M2 버튼 체크: 저장·DXF·AAMA DXF 성공/실패 × 시간 경계 × 다시 그리기 × 동작 줄이기 × 바이트 동일(아래 «3단계 M2» 절).
+//   뒤 단계(M3·M1)는 이 파일에 케이스를 더한다.
 //   node test/harness/microInteractionCheck.js
 // ══════════════════════════════════════════════
 "use strict";
@@ -40,6 +41,7 @@ const blk = raw.replace(/\/\*[\s\S]*?\*\//g, "");   // 주석 제외 본문
 }
 
 // ── 아주 작은 CSS 해석기: 블록 본문을 (media, selector, decls) 규칙 목록으로 ──
+const KF = {};   // @keyframes 이름 → 본문(M2)
 function parseRules(src) {
   const out = []; let i = 0;
   function rules(s, media) {
@@ -47,7 +49,12 @@ function parseRules(src) {
     while (j < s.length) {
       const open = s.indexOf("{", j); if (open < 0) break;
       const head = s.slice(j, open).trim();
-      if (head.startsWith("@media")) {
+      if (head.startsWith("@keyframes")) {
+        let depth = 1, k = open + 1;
+        while (k < s.length && depth > 0) { if (s[k] === "{") depth++; else if (s[k] === "}") depth--; k++; }
+        KF[head.replace(/^@keyframes\s*/, "")] = s.slice(open + 1, k - 1);
+        j = k;
+      } else if (head.startsWith("@media")) {
         let depth = 1, k = open + 1;
         while (k < s.length && depth > 0) { if (s[k] === "{") depth++; else if (s[k] === "}") depth--; k++; }
         rules(s.slice(open + 1, k - 1), head.replace(/^@media\s*/, "").replace(/\s+/g, ""));
@@ -85,7 +92,9 @@ function computed(prop, st) {
 const shrinks = st => { const s = computed("scale", st); return s != null && s !== "none" && s !== "1"; };
 
 {
-  ok(R.length > 0 && R.every(r => /^\.btn(:not\(:disabled\):active|:active)?$/.test(r.sel)), "회귀(정적): M4 규칙은 .btn 계열 선택자만(" + R.map(r => r.sel).join(" | ") + ")");
+  const R4 = R.filter(r => !/\.mi-/.test(r.sel));
+  ok(R4.length > 0 && R4.every(r => /^\.btn(:not\(:disabled\):active|:active)?$/.test(r.sel)), "회귀(정적): M4 규칙은 .btn 계열 선택자만(" + R4.map(r => r.sel).join(" | ") + ")");
+  ok(R.filter(r => /\.mi-/.test(r.sel)).every(r => /^(\.btn\.mi-ok(\.mi-ok-still)?::before|\.mi-shake)$/.test(r.sel)), "회귀(정적): M2 규칙은 .btn.mi-ok::before · .mi-shake 뿐");
   ok(R.every(r => r.media === null || r.media === "(prefers-reduced-motion:reduce)"), "회귀(정적): 미디어 쿼리는 prefers-reduced-motion 하나뿐");
   ok(!/\bopacity\b|\bfilter\b/.test(blk), "회귀(정적): 기존 :active opacity·filter 규칙은 건드리지 않음");
   ok(/\.btn:not\(:disabled\):active\{filter:none;opacity:\.8\}/.test(css), "회귀(정적): 기존 .btn:not(:disabled):active{filter:none;opacity:.8} 그대로");
@@ -116,7 +125,7 @@ const shrinks = st => { const s = computed("scale", st); return s != null && s !
 
 // ── 회귀 테스트(정적): 동작 줄이기 블록이 새 움직임을 모두 끈다 ──
 {
-  const motionProps = ["transition", "animation", "scale", "transform"];
+  const motionProps = ["transition", "animation", "scale"];   // 고정 transform(체크 모양의 회전)은 움직임이 아님 — 아래에서 transition/animation 대상이 아닌지 따로 본다
   const moving = R.filter(r => r.media === null && motionProps.some(p => p in r.decls && r.decls[p] !== "none"));
   const reduced = R.filter(r => r.media === "(prefers-reduced-motion:reduce)");
   ok(moving.every(m => motionProps.filter(p => p in m.decls).every(p => reduced.some(r => r.sel === m.sel && r.decls[p] === "none"))), "회귀(정적): 움직임을 주는 규칙마다 동작 줄이기에서 같은 선택자·속성으로 none");
@@ -125,6 +134,257 @@ const shrinks = st => { const s = computed("scale", st); return s != null && s !
 
 // ── 캐시 토큰 ──
 ok(V.isToken(V.assetToken(html, "css/apple.css")), "회귀(정적): css/apple.css ?v= 토큰 형식(YYYYMMDDNN)");
+
+// ══════════════════════════════════════════════
+// 3단계 M2 버튼 체크 — 저장 · DXF · AAMA DXF 성공이면 그 버튼에 체크(.mi-ok), 실패면 체크 지움 + 안내 줄 흔들림(.mi-shake)
+//   판정은 반환값·상태(r.ok · class)로만. 실제 js/projectFile.js · cutPrint.js · cutDxf.js · microFx.js 를 vm 에 올리고 가짜 타이머로 시간 경계를 본다.
+// ══════════════════════════════════════════════
+const m2src = read("js/microFx.js"), pfSrc = read("js/projectFile.js"), cpSrc = read("js/cutPrint.js");
+
+// ── 회귀 테스트(정적): M2 CSS ──
+{
+  const chk = R.find(r => r.sel === ".btn.mi-ok::before" && r.media === null) || { decls: {} };
+  ok(chk.decls.content === '""' && /var\(--ax-green\)/.test(chk.decls.border || ""), "회귀(정적): 체크 = .btn.mi-ok::before 가상 요소 · 선 색 --ax-green");
+  ok(/^mi-check-draw 350ms\b/.test(chk.decls.animation || ""), "결정 테이블: 체크 그리기 350ms (" + chk.decls.animation + ")");
+  ok(KF["mi-check-draw"] && /clip-path/.test(KF["mi-check-draw"]) && !/stroke-dash/.test(KF["mi-check-draw"]), "회귀(정적): 그리기 = clip-path 로 드러냄(가상 요소라 stroke-dashoffset 없음)");
+  const still = R.find(r => r.sel === ".btn.mi-ok.mi-ok-still::before" && r.media === null);
+  ok(still && still.decls.animation === "none", "회귀(정적): 다시 그린 새 버튼으로 옮긴 체크(.mi-ok-still)는 그리기 없이");
+  const red = m => R.find(r => r.media === "(prefers-reduced-motion:reduce)" && r.sel === m);
+  ok(red(".btn.mi-ok::before") && red(".btn.mi-ok::before").decls.animation === "none", "경계값 분석: 동작 줄이기 → 체크 그리기 없음(animation:none · 체크는 바로 보임)");
+  ok(red(".btn.mi-ok::before") && !("content" in red(".btn.mi-ok::before").decls) && !("display" in red(".btn.mi-ok::before").decls), "경계값 분석: 동작 줄이기에서도 체크 자체는 그대로(content·display 를 끄지 않음)");
+  ok(red(".mi-shake") && red(".mi-shake").decls.animation === "none", "결정 테이블: 동작 줄이기 → 흔들림 없음");
+  ok(KF["mi-shake"] && /translate/.test(KF["mi-shake"]), "회귀(정적): 흔들림 = translate 좌우");
+  ok(Object.keys(KF).every(k => !/transform|rotate|scale/.test(KF[k])), "회귀(정적): 체크의 고정 transform(회전)은 애니메이션 대상이 아님");
+}
+// ── 회귀 테스트(정적): 화면 계약 ──
+{
+  const notes = html.match(/<[^>]*id="projectFileNote"[^>]*>/g) || [];
+  ok(notes.length === 1 && (notes[0].match(/aria-live="polite"/g) || []).length === 1, "정적 분석: #projectFileNote 에 aria-live=\"polite\" 하나");
+  ok(/id="projectFileNote" aria-live="polite" data-i18n="header.menu-file.project-file-note">디자인 프로젝트 저장 범위:/.test(html), "정적 분석: #projectFileNote 의 id·data-i18n·처음 글자 그대로(속성 하나만 더함)");
+  ok(/id="btnSaveProject" onclick="projectFile\.onSave\(\)"/.test(html), "회귀(정적): 저장 버튼 inline onclick 그대로");
+  const iFx = html.indexOf('src="js/microFx.js?v='), iPf = html.indexOf('src="js/projectFile.js?v='), iCp = html.indexOf('src="js/cutPrint.js?v=');
+  ok(iFx > 0 && iFx < iPf && iFx < iCp && (html.match(/src="js\/microFx\.js/g) || []).length === 1, "회귀(정적): microFx.js 는 한 번 · projectFile.js·cutPrint.js 보다 먼저");
+  ["js/microFx.js", "js/projectFile.js", "js/cutPrint.js"].forEach(f => ok(V.isToken(V.assetToken(html, f)), "회귀(정적): " + f + " ?v= 토큰 형식"));
+  ok(!/textContent|innerHTML|setAttribute|appendChild|insertBefore/.test(m2src.replace(/\/\/.*$/gm, "")), "정적 분석: microFx 는 글자·속성·자식 요소를 바꾸지 않음(class 만)");
+  ok(!/matchMedia|localStorage|uiState|projectFile|cutDxf/.test(m2src.replace(/\/\/.*$/gm, "")), "정적 분석: microFx 는 동작 줄이기·저장·엔진을 읽지 않음");
+  ok((pfSrc.match(/microFx/g) || []).length > 0 && !/microFx[^\n]*(note\(|i18n|markSaved)/.test(pfSrc), "정적 분석: projectFile 의 microFx 호출 줄은 안내 문구·저장 상태를 건드리지 않음");
+}
+
+// ── 아주 작은 가짜 DOM(실제 cutPrint 패널 innerHTML 을 읽어 버튼·결과 줄을 만든다) ──
+const VOID = { input: 1, br: 1, img: 1, hr: 1, meta: 1, link: 1 };
+function El(tag) { this.tagName = String(tag).toUpperCase(); this.attrs = {}; this.children = []; this.parentNode = null; this.hidden = false; this._text = ""; this.listeners = {}; this.style = {}; this.reflows = 0;
+  const self = this; this.classList = {
+    _get() { return (self.attrs["class"] || "").split(/\s+/).filter(Boolean); }, _set(a) { self.attrs["class"] = a.join(" "); },
+    contains(c) { return this._get().indexOf(c) >= 0; }, add(...cs) { const a = this._get(); cs.forEach(c => { if (a.indexOf(c) < 0) a.push(c); }); this._set(a); },
+    remove(...cs) { this._set(this._get().filter(c => cs.indexOf(c) < 0)); } }; }
+El.prototype = {
+  get id() { return this.attrs.id || ""; }, set id(v) { this.attrs.id = String(v); },
+  get className() { return this.attrs["class"] || ""; }, set className(v) { this.attrs["class"] = String(v); },
+  get disabled() { return "disabled" in this.attrs; }, set disabled(v) { if (v) this.attrs.disabled = ""; else delete this.attrs.disabled; },
+  get offsetWidth() { this.reflows++; return 10; },
+  get isConnected() { let n = this; while (n.parentNode) n = n.parentNode; return n === DOC_ROOT.v; },
+  setAttribute(k, v) { this.attrs[k] = String(v); }, getAttribute(k) { return k in this.attrs ? this.attrs[k] : null; }, removeAttribute(k) { delete this.attrs[k]; },
+  appendChild(c) { if (c.parentNode) c.parentNode.removeChild(c); c.parentNode = this; this.children.push(c); return c; },
+  removeChild(c) { const i = this.children.indexOf(c); if (i >= 0) { this.children.splice(i, 1); c.parentNode = null; } return c; },
+  remove() { if (this.parentNode) this.parentNode.removeChild(this); },
+  addEventListener(k, f) { (this.listeners[k] = this.listeners[k] || []).push(f); },
+  get textContent() { return this.children.length ? this.children.map(c => c.textContent).join("") : this._text; },
+  set textContent(v) { this.children.forEach(c => { c.parentNode = null; }); this.children = []; this._text = String(v); },
+  set innerHTML(h) { this.textContent = ""; parseInto(this, String(h)); },
+  matches(sel) { let m;
+    if ((m = /^\[([\w-]+)="([^"]*)"\]$/.exec(sel))) return this.attrs[m[1]] === m[2];
+    if ((m = /^#([\w-]+)$/.exec(sel))) return this.attrs.id === m[1];
+    if ((m = /^\.([\w-]+)$/.exec(sel))) return this.classList.contains(m[1]);
+    if ((m = /^\[([\w-]+)\]$/.exec(sel))) return m[1] in this.attrs;
+    if ((m = /^input\[([\w-]+)\]$/.exec(sel))) return this.tagName === "INPUT" && m[1] in this.attrs;
+    return this.tagName === sel.toUpperCase(); },
+  querySelector(sel) { return this.querySelectorAll(sel)[0] || null; },
+  querySelectorAll(sel) { const out = []; (function walk(n) { n.children.forEach(c => { if (c.matches(sel)) out.push(c); walk(c); }); })(this); return out; },
+  closest(sel) { let n = this; while (n && n.matches) { if (n.matches(sel)) return n; n = n.parentNode; } return null; },
+  click() { if (this.onClicked) this.onClicked(); },
+};
+function parseInto(root, h) {
+  const re = /<!--[\s\S]*?-->|<(\/?)([a-zA-Z][\w-]*)((?:[^>"]|"[^"]*")*)>|[^<]+/g; let m, cur = root;
+  while ((m = re.exec(h))) {
+    if (!m[2]) { if (m[0][0] !== "<") { const t = new El("#text"); t._text = m[0].replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, "\"").replace(/&amp;/g, "&"); t.matches = () => false; cur.appendChild(t); } continue; }
+    const tag = m[2].toLowerCase();
+    if (m[1]) { if (cur !== root && cur.tagName.toLowerCase() === tag) cur = cur.parentNode; else { let n = cur; while (n !== root && n.tagName.toLowerCase() !== tag) n = n.parentNode; if (n !== root) cur = n.parentNode; } continue; }
+    const el = new El(tag), ar = /([\w:-]+)(?:="([^"]*)")?/g; let a;
+    while ((a = ar.exec(m[3]))) el.attrs[a[1]] = (a[2] == null ? "" : a[2]).replace(/&quot;/g, "\"").replace(/&amp;/g, "&");
+    cur.appendChild(el);
+    if (!VOID[tag] && !/\/\s*$/.test(m[3])) cur = el;
+  }
+}
+const DOC_ROOT = { v: null };
+
+// ── 가짜 시계: setTimeout/clearTimeout 을 손으로 진행 ──
+function makeClock() {
+  const C = { now: 0, q: [], id: 0 };
+  C.setTimeout = (f, ms) => { const id = ++C.id; C.q.push({ id, at: C.now + (ms || 0), f }); return id; };
+  C.clearTimeout = id => { C.q = C.q.filter(x => x.id !== id); };
+  C.advance = ms => { const end = C.now + ms; for (;;) { const due = C.q.filter(x => x.at <= end).sort((a, b) => a.at - b.at || a.id - b.id)[0]; if (!due) break; C.q = C.q.filter(x => x !== due); C.now = due.at; due.f(); } C.now = end; };
+  return C;
+}
+
+// ── 실제 엔진 세션(cutPrintCheck 와 같은 대표 동선 · 여밈 1.2/1.2) ──
+const vm = require("vm");
+require("./i18nT").patchVm();
+const J = JSON.stringify;
+const REF = JSON.parse(fs.readFileSync(path.join(__dirname, "fixtures", "blockReferenceGeometry.json"), "utf8"));
+const REFSLEEVE = () => {
+  const cap = { kind: "path", commands: [{ type: "M", points: [{ x: 5.53, y: 66.42 }] }, { type: "C", points: [{ x: 12, y: 56 }, { x: 18, y: 53 }, { x: 23.75, y: 53 }] }, { type: "C", points: [{ x: 29, y: 53 }, { x: 35, y: 56 }, { x: 39.29, y: 66.42 }] }] };
+  const line = (p, q) => ({ kind: "line", from: { x: p[0], y: p[1] }, to: { x: q[0], y: q[1] } });
+  return { outline: [cap, line([5.53, 66.42], [7.56, 105]), line([39.29, 66.42], [37.56, 105]), line([7.56, 105], [37.56, 105])], construction: [] };
+};
+const SNAPSHOT = () => ({ schemaVersion: 8,
+  source: { measurements: { B: 83, W: 64, BL: 38, SL: 52, Hem: 30, capAdj: 0, capFormula: "bunka", dartTotal: 12 }, handles: { armH: null, fArmH: null, bNeckH: null, fNeckH: null, sleeveH: null }, appliedDarts: { front: null, back: null } },
+  geometry: Object.assign(JSON.parse(J(REF)), { sleeve: REFSLEEVE() }) });
+const SLEEVE_EXTRA = []; "BCDEFGHIJKLMNOPQRSTUVWXYZ".split("").forEach(k => { if (fs.existsSync(path.join(ROOT, "js", "designSleeve" + k + ".js"))) SLEEVE_EXTRA.push("designSleeve" + k + ".js"); SLEEVE_EXTRA.push("sleeve" + k + "Apply.js"); });
+const ENGINE = ["blockWorkflow.js", "designProject.js", "sideSeamMagnet.js", "designLineTool.js", "sleeveSplit.js", "sleeveOutlineEdit.js", "designFlare.js", "designJoin.js", "designWaistSeam.js", "designYokeSeam.js", "designPrincess.js",
+  "designPlacket.js", "designBodice.js", "bodicePresets.js", "designLayout.js", "designRenderer.js", "bodiceCheckpoint.js", "peplumAnnotation.js", "designSleeve.js", "sleeveMeasure.js", "sleeveCheckpoint.js", "sleevePresets.js",
+  "designSleeveA.js", "designCuff.js", "sleeveAApply.js", "sleeveAnnotation.js", "designCollar.js", "collarPresets.js", "collarCheckpoint.js", "designResult.js", "projectFile.js", "seamMatch.js", "seamAllowance.js", "cutPrep.js", "cutPrint.js", "cutDxf.js"].concat(SLEEVE_EXTRA);
+const ESRC = {}; ENGINE.forEach(f => { ESRC[f] = read("js/" + f); });
+
+// withFx=false → microFx.js 를 올리지 않은 세션(표시 없는 기준 · 바이트 비교용)
+function makeM2(withFx) {
+  const clock = makeClock(), body = new El("body"), html0 = new El("html"); html0.appendChild(body); DOC_ROOT.v = html0;
+  ["btnSaveProject", "projectFileNote", "cutView", "appVersion"].forEach(id => { const e = new El(id === "btnSaveProject" ? "button" : "div"); e.id = id; if (id === "btnSaveProject") e.className = "btn"; body.appendChild(e); });
+  body.querySelector("#appVersion").textContent = "v2026.12.10.2";
+  const blobs = [];
+  let lastBlob = null, pending = null;
+  const document = { body, createElement: t => { const e = new El(t); if (t === "a") e.onClicked = () => { blobs.push({ name: e.download, text: pending }); }; return e; },
+    createElementNS: () => ({ setAttribute() {}, appendChild() {} }), getElementById: id => html0.querySelector("#" + id), addEventListener() {} };
+  const Blob = function (parts) { lastBlob = parts.join(""); }, URL = { createObjectURL: () => { pending = lastBlob; return "blob:" + blobs.length; }, revokeObjectURL() {} };
+  // 시각 고정(저장 파일의 savedAt·완료 시각) — 같은 동작이면 두 세션의 파일 바이트가 같아야 비교가 뜻이 있다
+  const T0 = Date.UTC(2026, 11, 10, 3, 0, 0), RD = Date;
+  const FixedDate = function (...a) { return a.length ? new RD(...a) : new RD(T0 + clock.now); };
+  FixedDate.now = () => T0 + clock.now; FixedDate.UTC = RD.UTC; FixedDate.parse = RD.parse; FixedDate.prototype = RD.prototype;
+  const sb = { window: {}, console: { log() {}, warn() {} }, Math, JSON, Object, Array, isFinite, structuredClone, Error, Date: FixedDate, Promise, Number, String, Map, Set, WeakMap,
+    setTimeout: clock.setTimeout, clearTimeout: clock.clearTimeout, Blob, URL,
+    c2p: (x, y) => [x * 10, y * 10], SC: 10, viewZ: 1, eventToPatternPoint: e => [e.px, e.py], render: () => {},
+    svg: { addEventListener() {}, setPointerCapture() {}, releasePointerCapture() {} }, document };
+  sb.globalThis = sb; vm.createContext(sb);
+  const W = sb.window; Object.assign(W, { document, Blob, URL, setTimeout: clock.setTimeout, isDesignStageActive: () => true, addEventListener() {}, refreshDesignResultUI() {} });
+  sb.captureBlockSnapshot = () => SNAPSHOT();
+  if (withFx) vm.runInContext(m2src, sb, { filename: "microFx.js" });
+  ENGINE.forEach(f => vm.runInContext(ESRC[f], sb, { filename: f }));
+  W.designLineQuickBar = { sync() {} };
+  W.projectSessionUI = { snapshot: () => ({ stage: "design", subtab: "collar" }), unfinished: () => [], afterRestore() {} };
+  const S = { W, sb, clock, blobs, doc: document, $: id => html0.querySelector("#" + id), BW: W.blockWorkflow, DW: W.designWorkflow, DB: W.designBodice, BP: W.bodicePresets, BC: W.bodiceCheckpoint, SC: W.sleeveCheckpoint,
+    DPL: W.designPlacket, DC: W.designCollar, CP: W.collarPresets, CC: W.collarCheckpoint, DR: W.designResult, DLy: W.designLayout, PF: W.projectFile, DCF: W.designCuff, CPR: W.cutPrint, DXF: W.cutDxf, FX: W.microFx };
+  // 대표 동선 완료(cutPrintCheck buildP 와 같은 조합)
+  let pid = null; for (const f of S.BP.families()) for (const v of f.variants) if (v.symbol === "A" && v.presetId) pid = pid || v.presetId;
+  const P = S.DW.startFromBlock(S.BW.complete()), bodyP = S.BP.bodyParams(pid);
+  P.working.parameters.neckline = { mode: "parametric", type: "original", parameters: {} }; P.working.parameters.body = bodyP;
+  P.working.geometry = Object.assign({}, S.DB.computeGeometry(P.referenceGeometry, { body: bodyP }), { sleeve: P.working.geometry.sleeve });
+  P.working.designOutline = null; P.working.frontPlacket = null; S.DLy.ensureLayout(P);
+  const pr = S.DPL.compute(S.BC.effectiveOutline(P, "front"), { overlapCm: 1.2, facingWidthCm: 1.2, lengthMode: "full" });
+  P.working.frontPlacket = { parameters: { overlapCm: 1.2, facingWidthCm: 1.2, lengthMode: "full" }, outline: pr.outline, construction: pr.construction };
+  const a = S.BC.complete(P).ok, ra = W.sleeveAApply.apply(P, { sleeveLengthCm: 52, cuff: JSON.parse(J(S.DCF.defaults())) });
+  const sc = S.SC.complete(P).ok, plan = S.CP.composeDraft("bunka-shirt-collar-M", S.BC.latest(P), S.DC); if (plan.ok) { P.working.collarDraft = plan.draft; P.working.collarResult = null; }
+  S.ready = a && ra && ra.ok && sc && plan.ok && S.CC.complete(P).ok && S.DR.complete(P).ok;
+  S.P = P;
+  return S;
+}
+const has = (el, c) => !!el && el.classList.contains(c);
+const panelBtn = (S, k) => { const p = S.$("cutPrintPanel"); return p ? p.querySelector("[data-cp=\"" + k + "\"]") : null; };
+const panelMsg = S => { const p = S.$("cutPrintPanel"); return p ? p.querySelector(".cut-print-msg") : null; };
+const clickCp = (S, k) => { const p = S.$("cutPrintPanel"), b = panelBtn(S, k); (p.listeners.click || []).forEach(f => f({ target: b })); };
+const dxfOff = S => { S.W.Blob = undefined; };   // 브라우저가 파일을 만들 수 없음 → cutDxf.download 가 r.ok=false
+const dxfOn = (S, B) => { S.W.Blob = B; };
+
+// ── 상태 전이 테스트: 프로젝트 저장 ──
+{
+  const S = makeM2(true), btn = S.$("btnSaveProject"), note = S.$("projectFileNote");
+  ok(S.ready && !!S.FX, "M2 세션: 대표 동선 완료 · microFx 로드");
+  S.PF.onSave();
+  ok(S.blobs.length === 1 && has(btn, "mi-ok") && !has(btn, "mi-ok-still"), "상태 전이 테스트: 저장 성공(다운로드 시작 1회) → 저장 버튼 체크");
+  ok(!has(note, "mi-shake") && /프로젝트 저장/.test(note.textContent), "상태 전이 테스트: 저장 성공 → 안내 줄 흔들림 없음 · 기존 문구(note-6) 그대로");
+  S.clock.advance(1599); ok(has(btn, "mi-ok"), "경계값 분석: 1599ms → 체크 있음");
+  S.clock.advance(1); ok(!has(btn, "mi-ok"), "경계값 분석: 1600ms → 체크 없음");
+  S.clock.advance(1); ok(!has(btn, "mi-ok"), "경계값 분석: 1601ms → 체크 없음");
+  // 연속 성공 → 타이머 다시 시작 · 체크 1개
+  S.PF.onSave(); S.clock.advance(1000); const r0 = btn.reflows; S.PF.onSave();
+  ok(btn.reflows === r0 + 1 && btn.className.split(" ").filter(c => c === "mi-ok").length === 1, "상태 전이 테스트: 성공 직후 다시 성공 → 체크 처음부터(다시 그리기) · 체크 1개");
+  S.clock.advance(1599); ok(has(btn, "mi-ok"), "상태 전이 테스트: 다시 성공 → 타이머 초기화(첫 성공 기준 2599ms 에도 체크 있음)");
+  S.clock.advance(1); ok(!has(btn, "mi-ok") && !S.FX.active("save-project"), "상태 전이 테스트: 다시 성공 기준 1600ms → 체크 없음 · 체크 상태 끝");
+  // 성공 → 실패
+  S.PF.onSave(); ok(has(btn, "mi-ok"), "상태 전이 테스트: 성공 → 체크");
+  const n0 = S.blobs.length; S.W.projectSessionUI.unfinished = () => ["테스트 미적용 입력"]; S.PF.onSave();
+  ok(S.blobs.length === n0 && !has(btn, "mi-ok") && has(note, "mi-shake") && /저장 안 됨/.test(note.textContent), "상태 전이 테스트: 성공 → 실패 → 체크 지움 · 안내 줄 흔들림 · 기존 문구(note-5) · 다운로드 없음");
+  S.clock.advance(359); ok(has(note, "mi-shake"), "경계값 분석: 흔들림 359ms → 있음");
+  S.clock.advance(1); ok(!has(note, "mi-shake"), "경계값 분석: 흔들림 360ms → 끝(짧게)");
+  S.PF.onSave(); S.clock.advance(100); const rr = note.reflows; S.PF.onSave();
+  ok(note.reflows === rr + 1 && has(note, "mi-shake"), "상태 전이 테스트: 실패 연타 → 흔들림 처음부터");
+  S.clock.advance(359); ok(has(note, "mi-shake"), "상태 전이 테스트: 실패 연타 → 흔들림 타이머도 처음부터");
+  S.W.projectSessionUI.unfinished = () => [];
+  const attrs = el => J(Object.keys(el.attrs).filter(k => k !== "class").sort().map(k => [k, el.attrs[k]])), a0 = attrs(btn), t0 = btn.textContent, nt0 = note.textContent;
+  S.FX.check(btn, { key: "save-project" }); S.FX.shake(note);
+  ok(attrs(btn) === a0 && btn.textContent === t0 && note.textContent === nt0 && note.attrs["aria-live"] === undefined, "회귀 테스트: 체크·흔들림은 class 만 — 버튼·안내 줄의 속성·글자 그대로");
+}
+// ── 회귀 테스트: 저장 파일 내용 = 표시 없는 세션과 같음 ──
+{
+  const A = makeM2(true), B = makeM2(false);
+  const tA0 = A.PF.buildFileText().text; A.PF.onSave(); const tA1 = A.PF.buildFileText().text; B.PF.onSave();
+  ok(A.blobs[0] && B.blobs[0] && A.blobs[0].text === B.blobs[0].text && A.blobs[0].text === tA0 && tA0 === tA1, "회귀 테스트: 프로젝트 저장 파일(buildFileText().text) = 체크 표시 전후 같음 · 표시 없는 세션과 바이트 같음 (" + (A.blobs[0] ? A.blobs[0].text.length : 0) + "자)");
+  ok(A.PF.hasUnsavedChanges() === B.PF.hasUnsavedChanges() && A.PF.hasUnsavedChanges() === false, "회귀 테스트: 저장 상태(markSaved) 표시 유무와 무관");
+  ok(A.$("projectFileNote").textContent === B.$("projectFileNote").textContent && A.blobs[0].name === B.blobs[0].name, "회귀 테스트: 저장 안내 글자·파일 이름 = 표시 없는 세션과 같음");
+}
+
+// ── 결정 테이블 + 상태 전이 테스트: 재단 DXF · AAMA DXF ──
+{
+  const S = makeM2(true), B0 = S.W.Blob;
+  ok(S.CPR.openPanel() === true && !!panelBtn(S, "dxf") && !panelBtn(S, "dxf").disabled && !!panelBtn(S, "dxf-aama"), "M2 세션: 재단 인쇄 패널 열림 · DXF 버튼 둘 활성");
+  const listBefore = S.$("cutPrintBody").querySelector(".cut-print-notes"), notesText0 = listBefore ? listBefore.textContent : "";
+  const T = [["dxf", true], ["dxf", false], ["dxf-aama", true], ["dxf-aama", false]];
+  T.forEach(([k, good]) => {
+    if (good) dxfOn(S, B0); else dxfOff(S);
+    const old = panelBtn(S, k); clickCp(S, k); const nb = panelBtn(S, k), other = panelBtn(S, k === "dxf" ? "dxf-aama" : "dxf"), msg = panelMsg(S);
+    const name = "결정 테이블: " + (k === "dxf" ? "일반 DXF" : "AAMA DXF") + " × " + (good ? "성공" : "실패") + " → ";
+    if (good) ok(nb !== old && has(nb, "mi-ok") && !has(nb, "mi-ok-still") && !has(other, "mi-ok") && !has(msg, "mi-shake") && /DXF/.test(msg.textContent), name + "다시 그린 새 버튼에 체크(그리기) · 다른 버튼·결과 줄 그대로");
+    else ok(!has(nb, "mi-ok") && !has(other, "mi-ok") && has(msg, "mi-shake") && /저장하지 않았|저장할 수 없/.test(msg.textContent), name + "체크 없음 · 결과 줄 흔들림 (" + msg.textContent.slice(0, 30) + ")");
+    S.clock.advance(2000);
+  });
+  dxfOn(S, B0);
+  // 경계값 + 다시 그리기 함정
+  clickCp(S, "dxf"); S.clock.advance(800);
+  S.CPR.closePanel(); S.CPR.openPanel();   // renderPanel 로 버튼이 새로 생김
+  const nb = panelBtn(S, "dxf");
+  ok(has(nb, "mi-ok") && has(nb, "mi-ok-still"), "회귀 테스트: 표시 시간 안에 패널을 다시 그려도 새 버튼에 체크(그리기 없이 · mi-ok-still)");
+  S.clock.advance(799); ok(has(panelBtn(S, "dxf"), "mi-ok"), "경계값 분석: DXF 1599ms → 체크 있음");
+  S.clock.advance(1); ok(!has(panelBtn(S, "dxf"), "mi-ok"), "경계값 분석: DXF 1600ms → 체크 없음");
+  S.CPR.closePanel(); S.CPR.openPanel(); ok(!has(panelBtn(S, "dxf"), "mi-ok"), "경계값 분석: 1600ms 뒤 다시 그리면 체크 없음");
+  // 연속 성공(일반 → AAMA) → 체크가 옮겨가고 타이머 다시 시작
+  clickCp(S, "dxf"); S.clock.advance(1000); clickCp(S, "dxf-aama");
+  ok(!has(panelBtn(S, "dxf"), "mi-ok") && has(panelBtn(S, "dxf-aama"), "mi-ok") && S.$("cutPrintBody").querySelectorAll(".mi-ok").length === 1, "상태 전이 테스트: 일반 DXF 성공 직후 AAMA 성공 → 체크 1개(AAMA 버튼)");
+  S.clock.advance(1599); ok(has(panelBtn(S, "dxf-aama"), "mi-ok"), "상태 전이 테스트: 연속 성공 → 타이머 다시 시작(1599ms 체크 있음)");
+  S.clock.advance(1); ok(!has(panelBtn(S, "dxf-aama"), "mi-ok"), "상태 전이 테스트: 연속 성공 기준 1600ms → 체크 없음");
+  // 성공 → 실패: 체크 지움 + 결과 줄만 흔들림
+  clickCp(S, "dxf"); dxfOff(S); clickCp(S, "dxf");
+  ok(S.$("cutPrintBody").querySelectorAll(".mi-ok").length === 0 && has(panelMsg(S), "mi-shake") && S.$("cutPrintBody").querySelectorAll(".mi-shake").length === 1, "상태 전이 테스트: DXF 성공 → 실패 → 체크 지움 · 결과 줄 하나만 흔들림");
+  S.CPR.closePanel(); S.CPR.openPanel(); ok(S.$("cutPrintBody").querySelectorAll(".mi-ok").length === 0, "상태 전이 테스트: 실패 뒤 다시 그려도 옛 체크가 돌아오지 않음");
+  dxfOn(S, B0);
+  const listAfter = S.$("cutPrintBody").querySelector(".cut-print-notes");
+  ok((listAfter ? listAfter.textContent : "") === notesText0, "회귀 테스트: 인쇄 패널 «확인할 것» 목록 글자 그대로");
+}
+// ── 회귀 테스트: DXF 바이트 = 표시 전후 같음 · 표시 없는 세션과 같음 ──
+{
+  const A = makeM2(true), B = makeM2(false), meta = { version: "v2026.12.10.2", createdAt: "2026-12-10 12:00" };
+  ["dxf", "aama"].forEach(fmt => {
+    const opt = fmt === "aama" ? { format: "aama" } : null, before = A.DXF.build(null, meta, opt).dxf;
+    A.CPR.openPanel(); clickCp(A, fmt === "aama" ? "dxf-aama" : "dxf"); B.CPR.openPanel(); clickCp(B, fmt === "aama" ? "dxf-aama" : "dxf");
+    const after = A.DXF.build(null, meta, opt).dxf, saved = A.blobs[A.blobs.length - 1], savedB = B.blobs[B.blobs.length - 1];
+    ok(typeof before === "string" && before.length > 1000 && before === after && saved && savedB && saved.text === savedB.text && saved.name === savedB.name, "회귀 테스트: " + (fmt === "aama" ? "AAMA " : "일반 ") + "DXF 바이트 = 체크 표시 전후 같음 · 내려받은 파일 = 표시 없는 세션과 같음 (" + before.length + "자)");
+  });
+}
+// ── microFx 단위: 없는 대상·carry 경계 ──
+{
+  const S = makeM2(true), FX = S.FX, el = new El("button");
+  FX.check(null); FX.shake(null); FX.clear("none"); ok(FX.carry("none", S.doc.body) === false, "결정 테이블: 대상 없음 → 아무것도 안 함");
+  FX.check(el, { key: "k" }); ok(FX.active("k") && has(el, "mi-ok"), "상태 전이 테스트: check → 활성");
+  const q0 = S.clock.q.length; FX.clear("k"); ok(!FX.active("k") && !has(el, "mi-ok") && S.clock.q.length === q0 - 1, "상태 전이 테스트: clear → 체크·타이머 지움");
+  ok(FX.HOLD_MS === 1600, "회귀(정적): 체크 유지 1600ms");
+}
 
 console.log("microInteractionCheck: " + PASS + " passed, " + FAIL + " failed");
 if (FAIL) { fails.forEach(f => console.log("  FAIL " + f)); process.exit(1); }

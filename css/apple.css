@@ -741,9 +741,32 @@ html[data-cut-view="open"] .workspace > .canvas-wrap,html[data-cut-view="open"] 
    M4 버튼 누름: 활성 .btn 을 누르는 동안 살짝 작아짐(45ms). 기존 opacity:.8 은 그대로. */
 .btn{transition:scale 45ms ease-out}
 .btn:not(:disabled):active{scale:.97}
+/* M2 버튼 체크(js/microFx.js check): .mi-ok 인 버튼 글자 앞에 체크를 가상 요소로 그린다(자식 요소 없음).
+   350ms 동안 왼쪽 짧은 획 → 긴 획 순서로 드러남(clip-path) · 1600ms 뒤 class 를 떼어 사라짐.
+   .mi-ok-still = 패널을 다시 그려 새 버튼으로 옮긴 체크(다시 그리지 않음).
+   실패 흔들림(microFx shake): .mi-shake 인 안내 줄을 좌우로 짧게(360ms) 흔든다. */
+.btn.mi-ok::before{content:"";display:inline-block;box-sizing:border-box;width:.62em;height:.34em;margin:0 .5em 0 .1em;
+  border:solid var(--ax-green);border-width:0 0 2px 2px;transform:translateY(-.22em) rotate(-45deg);
+  animation:mi-check-draw 350ms ease-out both}
+.btn.mi-ok.mi-ok-still::before{animation:none}
+@keyframes mi-check-draw{
+  0%{clip-path:inset(0 calc(100% - 2px) 100% 0)}
+  40%{clip-path:inset(0 calc(100% - 2px) 0 0)}
+  100%{clip-path:inset(0 0 0 0)}
+}
+.mi-shake{animation:mi-shake 360ms ease-in-out}
+@keyframes mi-shake{
+  0%,100%{translate:0}
+  20%{translate:-4px}
+  40%{translate:4px}
+  60%{translate:-3px}
+  80%{translate:2px}
+}
 @media (prefers-reduced-motion:reduce){
   .btn{transition:none}
   .btn:not(:disabled):active{scale:none}
+  .btn.mi-ok::before{animation:none}
+  .mi-shake{animation:none}
 }
 /* ── 마이크로 인터랙션 ── 끝 */
 

@@ -509,7 +509,9 @@
   function onSave() {
     var built;
     try { built = buildFileText(); }
-    catch (e) { note(i18n.msg("note.project-file.note-5", { reason: reasonText(e && e.reason, e && e.detail) })); sync(); return; }
+    catch (e) { note(i18n.msg("note.project-file.note-5", { reason: reasonText(e && e.reason, e && e.detail) })); sync();
+      if (window.microFx) { window.microFx.clear("save-project"); window.microFx.shake(document.getElementById("projectFileNote")); }   // M2 표시 전용: 실패 → 체크 지움 · 안내 줄 흔들림
+      return; }
     var s = built.summary;
     var name = "pattern-project_B" + s.B + "-W" + s.W + "-BL" + s.BL + "_" + stamp(new Date()) + ".json";
     var blob = new Blob([built.text], { type: "application/json" });
@@ -519,6 +521,7 @@
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
     markSaved(); markBlockFileBaseline();   // 파일 생성·다운로드 시작까지 성공한 뒤에만 «저장됨» 기준 이동(buildFileText 실패면 위에서 이미 return)
     note(i18n.msg("note.project-file.note-6", { name: name, status: statusLine(built.status) }));
+    if (window.microFx) window.microFx.check(document.getElementById("btnSaveProject"), { key: "save-project" });   // M2 표시 전용: 파일 생성·다운로드 시작 뒤에만 체크
   }
 
   var _pending = null;   // 검증 통과 · 확인 대기 후보

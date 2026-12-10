@@ -370,7 +370,8 @@
       else if (k === "print") doPrint();
       else if ((k === "dxf" || k === "dxf-aama") && W().cutDxf) { var now = new Date(), pad = function (v) { return (v < 10 ? "0" : "") + v; };
         var r = W().cutDxf.download(null, { version: versionNow(), createdAt: now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate()) + " " + pad(now.getHours()) + ":" + pad(now.getMinutes()) }, k === "dxf-aama" ? { format: "aama" } : null);
-        ui.msg = r.ok ? globalThis.t("cut.print.dxf-started", { file: r.fileName }) + (r.notes && r.notes.length ? " · " + r.notes.map(dxfText).join(" · ") : "") : globalThis.t("cut.print.dxf-not-saved", { reason: dxfText(r.reason) }); renderPanel(); }
+        ui.msg = r.ok ? globalThis.t("cut.print.dxf-started", { file: r.fileName }) + (r.notes && r.notes.length ? " · " + r.notes.map(dxfText).join(" · ") : "") : globalThis.t("cut.print.dxf-not-saved", { reason: dxfText(r.reason) }); renderPanel();
+        var fx = W().microFx; if (fx) { if (r.ok) fx.check(p.querySelector("[data-cp=\"" + k + "\"]"), { key: "cut-dxf", match: "[data-cp=\"" + k + "\"]" }); else { fx.clear("cut-dxf"); fx.shake(p.querySelector(".cut-print-msg")); } } }   // M2 표시 전용: 다시 그린 뒤 새 버튼에 체크 / 실패 → 체크 지움 · 결과 줄 흔들림
     });
     p.addEventListener("change", function (e) {
       var t = e.target; if (!t.matches || !t.matches("input[data-cp-opt]")) return;
@@ -412,6 +413,7 @@
       "<div class=\"cut-print-actions\"><button type=\"button\" class=\"btn\" data-cp=\"dxf\"" + (b.ok ? "" : " disabled aria-disabled=\"true\" title=\"" + esc(uiT((pre.blockers || [])[0]) || globalThis.t("cut.print.cannot-export")) + "\"") + ">" + esc(globalThis.t("cut.print.dxf-save")) + "</button><button type=\"button\" class=\"btn\" data-cp=\"dxf-aama\"" + (b.ok ? "" : " disabled aria-disabled=\"true\"") + ">" + esc(globalThis.t("cut.print.dxf-aama")) + "</button></div>" +
       "<div class=\"cut-print-foot\">" + esc(globalThis.t("cut.print.aama-desc")) + "</div>");
     body.innerHTML = o.join("");
+    if (W().microFx) W().microFx.carry("cut-dxf", body);   // M2 표시 전용: 체크 표시 시간 안에 다시 그리면 새 버튼으로 옮김(그리기 없이)
   }
   // <b> 만 허용하는 안내 문장: 사전 값의 <b>…</b> 를 표지로 바꿔 두고(사전 값에 HTML 태그 없음 · i18nKeysCheck §2) 글자를 escape 한 뒤 되돌린다
   function richT(k, p) { return esc(t(k, p)).replace(/\[\[b\]\]/g, "<b>").replace(/\[\[\/b\]\]/g, "</b>"); }
