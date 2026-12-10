@@ -128,7 +128,7 @@ for (const [B, W, BL] of SIZES) {
   const k = `B${B}·W${W}·BL${BL}`, r = renderBlock(B, W, BL), A = r.H.armH;
   ok(r.writes === 0, `${k}: 헤드리스 원형 그리기 · 저장소 쓰기 0`);
   const corners = [["a1", A.h1a, A.a1, A.h1b], ["a2", A.h2a, A.a2, A.h2b], ["a3", A.h3a, A.a3, A.h3b]].map(([n, i, p, o]) => [n, turnDeg(i, p, o)]);
-  corners.forEach(([n, d]) => ok(d <= 15, `${k}: §1 뒤진동 ${n} 꺾임 ${d.toFixed(1)}° ≤ 15°(예전 기본 곡선은 180° 반대 방향 조절점 → 뾰족한 모서리)`));
+  corners.forEach(([n, d]) => ok(d <= 15, `${k}: §1 ${n === "a3" ? "앞 아래 진동" : "뒤진동"} ${n} 꺾임 ${d.toFixed(1)}° ≤ 15°(예전 기본 곡선은 180° 반대 방향 조절점 → 뾰족한 모서리)`));
   ok(r.totalEase >= 1 && r.totalEase <= 5, `${k}: §3 소매 총 이세 ${r.totalEase}cm 가 +1 ~ +5cm`);
   const res = {};
   for (const sym of ["E", "F"]) { const p = princess(r.snap, sym); res[sym] = p; ok(p.applied, `${k}: §4 프린세스 ${sym} 적용(${p.why || ""})`); ok(p.applied && p.fails.length === 0, `${k}: §4 프린세스 ${sym} 몸판 완료 검사 통과 ${JSON.stringify(p.fails || [])}`); }
