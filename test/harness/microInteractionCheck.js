@@ -684,12 +684,16 @@ function makeGen(lang, reduce) {
     ok(bad ? (G.cnt.draft === 0 && G.cnt.init === 0 && G.ds.textContent === "치수를 먼저 입력해 주세요" && G.ds.style.color === "#e07800")
            : (G.cnt.draft === 1 && G.cnt.init === 1 && G.ds.textContent === "패턴 생성 완료" && G.ds.style.color === "#0F6E56"),
       "동등 분할: " + name + " → " + (bad ? "생성 안 함 · «치수를 먼저 입력해 주세요» · 인라인 색 그대로(치수 변경됨 #e07800)" : "정상 생성 · «패턴 생성 완료» · 인라인 #0F6E56") + " (" + G.ds.textContent + ")");
-    ok(G.cnt.render === 1 && G.sb.__g.dirty() === false, "회귀 테스트: " + name + " → render 1회 · isMeasureDirty=false 순서 그대로");
+    ok(bad ? (G.cnt.render === 0 && G.sb.__g.dirty() === true) : (G.cnt.render === 1 && G.sb.__g.dirty() === false),
+      "회귀 테스트: " + name + " → " + (bad ? "제도·렌더 0회 · isMeasureDirty=true 유지(원형 완료 잠금)" : "render 1회 · isMeasureDirty=false"));
   });
 }
-// ── 회귀 테스트: 직전 생성 성공(초록) 뒤 실패 → 성공 색이 실패 문구에 남지 않음 ──
+// ── 회귀 테스트: 직전 생성 성공(초록) 뒤 실패 → 성공 색이 실패 문구에 남지 않음 · dirty 다시 잠금 · 계산 0회 ──
 {
-  const G = makeGen("ko"); G.gen(); const green = G.ds.style.color;
+  const G = makeGen("ko"); G.gen(); const green = G.ds.style.color, c0 = J(G.cnt);
+  G.set({ inpB: "-1" }); G.gen();
+  ok(G.sb.__g.dirty() === true && J(G.cnt) === c0, "회귀 테스트: 성공 직후 B=-1 생성 → isMeasureDirty=true · createDraft·initHandles·render 추가 0회");
+  G.set({ inpB: "83" });
   G.set({ inpW: "" }); G.gen();
   ok(green === "#0F6E56" && G.ds.textContent === "치수를 먼저 입력해 주세요" && G.ds.style.color === "" && G.ds.style.fontWeight === "700", "회귀 테스트: 성공(#0F6E56) 직후 실패 → 성공 초록 지움(기본 안내 색) · 굵기 그대로");
   G.set({ inpW: "64" }); G.gen(); ok(G.ds.style.color === "#0F6E56" && G.ds.textContent === "패턴 생성 완료", "회귀 테스트: 다시 정상 생성 → 기존 초록·문구");
@@ -724,7 +728,7 @@ function makeGen(lang, reduce) {
 });
 
 // 몸판 적용 세션: ui.js 의 실제 onApplyBodyLength · onApplyBodicePreset · miBodyFail 을 M2 세션(실제 몸판 엔진·프로젝트) 위에서 돌린다
-const BODYFN = ["setBodyNote", "miBodyFail", "onApplyBodyLength", "onApplyBodicePreset"];
+const BODYFN = ["setBodyNote", "bodyInputErrOf", "showBodyInputErr", "miBodyFail", "onApplyBodyLength", "onApplyBodicePreset"];
 function makeBody(reduce) {
   const S = makeM2(true), sb = S.sb, note = new El("div");
   note.id = "designBodyNote"; note.className = "row note"; note.textContent = "허리선에서 엉덩이선까지 · 중심선 기준"; S.doc.body.appendChild(note);
@@ -743,7 +747,7 @@ function makeBody(reduce) {
   S.W.designLayout = { afterBodyLength: noop }; S.W.designLineTool = { revalidate: noop };
   S.W.bodicePresets = { resolve: () => ({ ok: true, presetId: "p" }), bodyParams: () => ({}) };
   const pend = ["Flare", "NeckTuck", "NeckGatherBand", "NeckGather", "FlareSlash", "WaistSeam", "PeplumCut", "PeplumFlare", "YokeSeam", "Princess", "DartExtra", "YokeGather", "DartScales"];
-  vm.runInContext(pend.map(p => "let pending" + p + ";").join("\n") + "\n" + BODYFN.map(f => extractFn(uiSrc, f)).join("\n") + "\nthis.__m1 = { " + BODYFN.map(f => f + ": " + f).join(", ") + " };", sb, { filename: "ui-m1.js" });
+  vm.runInContext(pend.map(p => "let pending" + p + ";").join("\n") + "\nlet bodyInputErrKey = null;\n" + BODYFN.map(f => extractFn(uiSrc, f)).join("\n") + "\nthis.__m1 = { " + BODYFN.map(f => f + ": " + f).join(", ") + " };", sb, { filename: "ui-m1.js" });
   S.H = sb.__m1; S.note = note;
   S.realCompute = S.W.designBodice.computeGeometry;
   S.kind = k => {   // 실패 종류 준비 → 되돌리기 함수
@@ -792,6 +796,54 @@ const NOTE_OF = { bothWaist: "note.ui.set-body-note-1", invalid: "note.ui.set-bo
   const S = makeBody(true); S.kind("bothWaist"); S.H.onApplyBodyLength();
   S.clock.advance(1199); const a = has(S.note, "mi-fail"); S.clock.advance(1);
   ok(a && !has(S.note, "mi-fail"), "경계값 분석: 동작 줄이기 → #designBodyNote 색 강조 1.2초 유지(1199 있음 · 1200 끝)");
+}
+// ── M1 보완: «적용»이 잠긴 동안 입력 오류 이유를 바로 읽기 — 실제 readBodyInputs·syncBodyButtons·onBodyInput 을 입력칸 위에서 ──
+//   (예전 테스트는 readBodyInputs 를 대체하고 onApplyBodyLength 를 직접 불러, 버튼이 잠겨 실패 분기에 못 가는 동선을 놓쳤다.)
+{
+  ok(/el\.addEventListener\("input", onBodyInput\)/.test(uiSrc) && !/el\.addEventListener\("input", syncBodyButtons\)/.test(uiSrc), "정적 분석: 몸판 입력칸 input 리스너 = onBodyInput(버튼 잠금 + 입력 오류 안내)");
+  const IFN = ["readNum", "readNumD", "readBodyInputs", "setBodyNote", "bodyInputErrOf", "showBodyInputErr", "miBodyFail", "committedBodyNote", "revealBodyNote", "syncBodyInputNote", "onBodyInput", "syncBodyButtons"];
+  ok(IFN.every(f => extractFn(uiSrc, f)), "회귀(정적): ui.js 에서 입력 동선 함수 " + IFN.length + "개 추출");
+  const S = makeM2(true), sb = S.sb, body = S.doc.body;
+  const IDS = ["inpBodyBustEase", "inpBodyHemExtension", "inpBodyWaistOffset", "inpBodyHemOffset", "inpBodySideCurve", "inpBodyWaistDartTotal", "inpBodyWaistTarget",
+    "inpNeckWidth", "inpNeckFrontDepth", "inpNeckBackDepth", "inpNeckCurveAmount", "inpNeckVDepth", "inpNeckSquareWidth", "inpNeckCornerRadius"];
+  IDS.forEach(id => { const e = new El("input"); e.id = id; e.value = ""; body.appendChild(e); });
+  ["btnApplyBodyLength", "btnResetBodyLength"].forEach(id => { const e = new El("button"); e.id = id; body.appendChild(e); });
+  const note = new El("div"); note.id = "designBodyNote"; note.className = "row note"; body.appendChild(note);
+  const D = DICT.ko, MSG = k => ({ key: k, toString: () => D[k] });
+  Object.assign(sb, { designProjectNow: () => S.P, currentNeckType: () => "original", committedNeckline: () => ({ mode: "parametric", type: "original" }),
+    committedBody: () => ({ E: 0, L: 0, W: 0, H: 0, Cv: 0, Dt: null, Wt: null }), bodyStatusNote: () => "원형 그대로", sewnDartTotal: () => null,
+    i18n: { show(el, m) { if (el) el.textContent = String(m); }, msg: MSG } });
+  vm.runInContext("let bodyInputErrKey = null;\n" + IFN.map(f => extractFn(uiSrc, f)).join("\n") + "\nthis.__in = { onBodyInput: onBodyInput, syncBodyInputNote: syncBodyInputNote, showBodyInputErr: showBodyInputErr, setBodyNote: setBodyNote };", sb, { filename: "ui-m1-input.js" });
+  const $ = id => S.doc.getElementById(id), btn = $("btnApplyBodyLength");
+  const type = (id, v) => { $(id).value = v; sb.__in.onBodyInput(); };   // 입력칸 input 이벤트 = onBodyInput
+  sb.__in.setBodyNote("원형 그대로"); sb.__in.onBodyInput();
+  ok(!btn.disabled && note.textContent === "원형 그대로", "입력 동선: 모두 빈칸(원형 그대로) → 적용 활성 · 안내 그대로");
+  const r0 = note.reflows;
+  type("inpBodyBustEase", "150");
+  ok(btn.disabled && note.textContent === D["note.ui.set-body-note-2"] && !has(note, "mi-fail") && note.reflows === r0, "입력 동선: 여유량 150(범위 밖) → 적용 잠금 유지 · 기존 실패 이유 즉시 표시 · 타이핑 중 흔들림 없음");
+  type("inpBodyBustEase", "1500");
+  ok(btn.disabled && note.textContent === D["note.ui.set-body-note-2"] && note.reflows === r0, "입력 동선: 계속 범위 밖 → 같은 안내 유지(다시 쓰지 않음)");
+  type("inpBodyBustEase", "8");
+  ok(!btn.disabled && note.textContent === "원형 그대로", "입력 동선: 유효한 값(8)으로 고침 → 적용 활성 · 입력 오류 안내 해제(committed 상태 문구)");
+  type("inpBodyWaistDartTotal", "6"); type("inpBodyWaistTarget", "70");
+  ok(btn.disabled && note.textContent === D["note.ui.set-body-note-1"], "입력 동선: 허리 다트량 6 + 목표 허리 70 동시 → 적용 잠금 · «함께 쓸 수 없습니다» 즉시 표시");
+  type("inpBodyWaistTarget", "500");
+  ok(btn.disabled && note.textContent === D["note.ui.set-body-note-1"], "입력 동선: 동시 입력이 남아 있으면 동시 사용 이유가 우선");
+  type("inpBodyWaistTarget", "");
+  ok(!btn.disabled && note.textContent === "원형 그대로", "입력 동선: 목표 허리 지움 → 적용 활성 · 안내 해제");
+  sb.__in.setBodyNote("허리 아래 2cm 적용 중"); type("inpBodyHemExtension", "3");
+  ok(note.textContent === "허리 아래 2cm 적용 중", "입력 동선: 입력 오류가 아닌 문구(적용 성공 등)는 유효 입력에서 지우지 않음");
+  type("inpNeckWidth", "99");
+  ok(btn.disabled && note.textContent === D["note.ui.set-body-note-2"], "입력 동선: 네크라인 칸 범위 밖도 같은 안내");
+  sb.__in.setBodyNote("새로 고친 상태 문구"); sb.__in.syncBodyInputNote();
+  ok(note.textContent === D["note.ui.set-body-note-2"], "입력 동선: 다른 문구가 덮어도(refresh) 여전히 범위 밖이면 다시 표시");
+  type("inpNeckWidth", "2");
+  ok(!btn.disabled && note.textContent === "원형 그대로", "입력 동선: 고치면 해제");
+  // Enter 로 실패 분기 → 기존 형상 계산 실패 강조와 별개로, 입력 오류 강조는 고치면 지움
+  sb.__in.showBodyInputErr("note.ui.set-body-note-2"); S.FX.fail(note);
+  ok(has(note, "mi-fail"), "입력 동선: (Enter 적용 실패) 입력 오류 안내 + 강조");
+  sb.__in.onBodyInput();
+  ok(!has(note, "mi-fail") && note.textContent === "원형 그대로", "입력 동선: 유효한 상태에서 입력 → 강조 즉시 지움 · 안내 해제");
 }
 // ── 회귀 테스트: M2·M3 표시는 M1 과 섞이지 않음 ──
 {

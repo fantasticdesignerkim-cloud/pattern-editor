@@ -705,7 +705,13 @@
     i18n.show(el, i18n.msg("note.ui.side-len", { f: fmtL(ss.front), b: fmtL(ss.back), d: fmtL(ss.diff) }));
     el.setAttribute("data-ok", ss.diff <= 1 ? "1" : "0");
   }
-  function setBodyNote(txt) { i18n.show(document.getElementById("designBodyNote"), txt); }
+  // 입력 오류 안내(M1 보완): 범위 밖 값·다트량+목표 허리 동시 입력이면 «적용»이 잠겨 실패 분기에 못 간다 —
+  //   입력하는 동안 같은 실패 이유를 note 에 바로 쓰고, 유효해지면 committed 상태 문구로 되돌린다.
+  //   bodyInputErrKey = 지금 note 가 입력 오류 안내일 때 그 키(다른 문구가 note 를 쓰면 null).
+  let bodyInputErrKey = null;
+  function setBodyNote(txt) { bodyInputErrKey = null; i18n.show(document.getElementById("designBodyNote"), txt); }
+  function bodyInputErrOf(st) { return st.bothWaist ? "note.ui.set-body-note-1" : (!st.valid ? "note.ui.set-body-note-2" : null); }
+  function showBodyInputErr(key) { setBodyNote(i18n.msg(key)); bodyInputErrKey = key; }
   // M1 실패 이유 강조(표시 전용 · L-019): 몸판 적용이 형상을 바꾸지 않고 돌아갈 때 #designBodyNote 를 흔들고 --ax-red(microFx.fail · class 만).
   //   true = 실패(다시 실패면 처음부터) / false = 정상 적용(남은 강조 즉시 지움). 문구는 위 setBodyNote 그대로.
   function miBodyFail(on) { const fx = window.microFx, el = document.getElementById("designBodyNote"); if (fx && el) { if (on) fx.fail(el); else fx.unfail(el); } }
@@ -859,6 +865,30 @@
         nW.valid && nF.valid && nB.valid && nCA.valid && nVD.valid && nSW.valid && nCR.valid
     };
   }
+  function committedBodyNote(project) {
+    const cb = committedBody(project), cn = committedNeckline(project);
+    return bodyStatusNote(cb.E, cb.L, cb.W, cb.H, cb.Cv, cn.type, cb.Dt, cb.Wt, sewnDartTotal(project));
+  }
+  // 입력 중 오류 안내: 버튼 잠금은 syncBodyButtons 가 그대로 하고, 여기선 note 만(흔들기 없음 — 타이핑 중 중간값마다 흔들지 않는다).
+  function syncBodyInputNote() {
+    const project = designProjectNow();
+    if (!project) return;
+    const key = bodyInputErrOf(readBodyInputs());
+    if (key) { if (bodyInputErrKey !== key) { showBodyInputErr(key); revealBodyNote(); } return; }
+    if (bodyInputErrKey) { miBodyFail(false); setBodyNote(committedBodyNote(project)); }   // 고치면 입력 오류 안내만 해제
+  }
+  // 안내 줄이 속성 패널 아래로 가려져 있으면 입력 중인 칸이 보이는 범위 안에서만 패널을 내려 보여 준다(오류가 새로 생길 때 한 번).
+  function revealBodyNote() {
+    const note = document.getElementById("designBodyNote"), box = note && note.closest ? note.closest(".inspector") : null;
+    if (!box || !note.getBoundingClientRect || !box.getBoundingClientRect) return;
+    const nr = note.getBoundingClientRect(), br = box.getBoundingClientRect();
+    let dy = nr.bottom - br.bottom;
+    if (!(dy > 0)) return;
+    const cur = document.activeElement;
+    if (cur && cur !== document.body && box.contains && box.contains(cur) && cur.getBoundingClientRect) dy = Math.min(dy, cur.getBoundingClientRect().top - br.top);
+    if (dy > 0) box.scrollTop += dy;
+  }
+  function onBodyInput() { syncBodyButtons(); syncBodyInputNote(); }
   // apply/reset 버튼 활성 상태만 갱신(값·note 미변경 — 성공/오류 문구 보존).
   function syncBodyButtons() {
     const project = designProjectNow();
@@ -4185,9 +4215,10 @@
     setIf("inpNeckWidth", cn.W); setIf("inpNeckFrontDepth", cn.F); setIf("inpNeckBackDepth", cn.B);
     setIf("inpNeckCurveAmount", cn.CA); setIf("inpNeckVDepth", cn.VD);
     setIf("inpNeckSquareWidth", cn.SW); setIf("inpNeckCornerRadius", cn.CR);
-    setBodyNote(bodyStatusNote(cb.E, cb.L, cb.W, cb.H, cb.Cv, cn.type, cb.Dt, cb.Wt, sewnDartTotal(project)));
+    setBodyNote(committedBodyNote(project));
     syncBodiceLineUI(); dartScaleNote(project); girthNote(project); sideLenNote(project); neckLenNote(project); syncYokeToolLock(project);
     syncBodyButtons();
+    syncBodyInputNote();   // 포커스 중 입력이 아직 범위 밖이면 refresh 가 오류 안내를 지우지 않게 다시 씀
     syncNecklineModeUI(project);
     bodyPanelProject = project;   // 프로젝트 저장: 이 project 의 committed 값으로 입력칸을 채웠다(미반영 입력 판정 기준)
     // 앞중심 여밈 입력·상태 복원(포커스 중 안 덮음)
@@ -4212,8 +4243,8 @@
     const project = designProjectNow();
     if (!project || !window.designBodice) return;
     const st = readBodyInputs();
-    if (st.bothWaist) { setBodyNote(i18n.msg("note.ui.set-body-note-1")); syncBodyButtons(); miBodyFail(true); return; }
-    if (!st.valid) { setBodyNote(i18n.msg("note.ui.set-body-note-2")); syncBodyButtons(); miBodyFail(true); return; }
+    if (st.bothWaist) { showBodyInputErr("note.ui.set-body-note-1"); syncBodyButtons(); miBodyFail(true); return; }
+    if (!st.valid) { showBodyInputErr("note.ui.set-body-note-2"); syncBodyButtons(); miBodyFail(true); return; }
     const E = st.ease.v, L = st.len.v, W = st.waist.v, H = st.hem.v, Cv = st.curve.v;
     const Dt = st.dart.v;   // null = 원형 다트 그대로
     const Wt = st.target.v; // null = 목표 허리 미사용
@@ -4441,7 +4472,7 @@
       "inpNeckWidth", "inpNeckFrontDepth", "inpNeckBackDepth", "inpNeckCurveAmount", "inpNeckVDepth", "inpNeckSquareWidth", "inpNeckCornerRadius"].forEach(id => {
       const el = document.getElementById(id);
       if (!el) return;
-      el.addEventListener("input", syncBodyButtons);
+      el.addEventListener("input", onBodyInput);
       el.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); onApplyBodyLength(); } });
     });
     // 네크라인 기본형 카드: 클릭 = 형태 선택(+형태별 입력 행 표시). 값은 적용 버튼에서 커밋.
@@ -4462,7 +4493,7 @@
             setV("inpNeckWidth", 1); setV("inpNeckFrontDepth", 1); setV("inpNeckBackDepth", 0); setV("inpNeckCurveAmount", 1);
           }
         }
-        syncBodyButtons();
+        onBodyInput();
       }));
     // 세부 수정(→manual boundary 변환) · 기본형으로 돌아가기(→parametric 복귀).
     const neckManual = document.getElementById("btnNeckManual");

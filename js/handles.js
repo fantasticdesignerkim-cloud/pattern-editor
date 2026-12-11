@@ -112,28 +112,31 @@ function initHandles(f, p, B){
 }
 
 function generatePattern(){
-  isMeasureDirty = false;
   // M1(L-019): B·W·BL 중 비었거나 0 이하이거나 숫자가 아닌 칸(n() = 0 · 음수) — 하나라도 있으면 생성하지 않고 «치수를 먼저 입력해 주세요».
+  //   실패는 **아무것도 계산하지 않는다**: dirty 를 유지(원형 완료 잠금)하고 createDraft·render 를 부르지 않는다
+  //   (render 는 음수를 막지 않아 createDraft(-1, …) 로 제도해 버린다). 화면·기존 완료본은 그대로 남는다.
   const missing = ["inpB", "inpW", "inpBL"].filter(id => !(n(id) > 0));
   const el = document.getElementById("dirtyState");
-  if(el){
-    if(missing.length){
+  if(window.microFx) ["inpB", "inpW", "inpBL"].forEach(id => { const f = document.getElementById(id); if(missing.includes(id)) window.microFx.fail(f); else window.microFx.unfail(f); });   // 해당 칸만 강조 · 정상 칸은 즉시 지움
+  if(missing.length){
+    isMeasureDirty = true;
+    if(el){
       if(typeof i18n !== "undefined" && i18n.show) i18n.show(el, i18n.msg("mi.measure-missing"));   // 성공 문구를 남기지 않음 · 언어 전환 때 다시 씀 · 인라인 색은 그대로
       else el.textContent = t("mi.measure-missing");
       if(/^(#0F6E56|rgb\(15, 110, 86\))$/i.test(el.style.color)) el.style.color = "";   // 성공 초록이 실패 문구에 남지 않게(«치수 변경됨» 주황은 그대로)
-    } else {
-      el.textContent = t("note.handles.generated");
-      el.style.color = "#0F6E56";
-      el.style.fontWeight = "700";
     }
+    return;
   }
-  if(window.microFx) ["inpB", "inpW", "inpBL"].forEach(id => { const f = document.getElementById(id); if(missing.includes(id)) window.microFx.fail(f); else window.microFx.unfail(f); });   // 해당 칸만 강조 · 정상 칸은 즉시 지움
+  isMeasureDirty = false;
+  if(el){
+    el.textContent = t("note.handles.generated");
+    el.style.color = "#0F6E56";
+    el.style.fontWeight = "700";
+  }
   // 치수가 바뀌었으면 핸들 리셋 후 재초기화
   const B=n("inpB"), W=n("inpW"), BL=n("inpBL");
-  if(!missing.length){
-    const d = createDraft(B, W, BL);
-    initHandles(d.formula, d.pts, B);
-  }
+  const d = createDraft(B, W, BL);
+  initHandles(d.formula, d.pts, B);
   render();
 }
 
