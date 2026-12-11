@@ -768,12 +768,25 @@ html[data-cut-view="open"] .workspace > .canvas-wrap,html[data-cut-view="open"] 
   60%{translate:-3px}
   80%{translate:2px}
 }
+/* M1 실패 이유 강조(js/microFx.js fail): 몸판 적용 실패의 #designBodyNote · 비었거나 0 이하인 B·W·BL 입력칸.
+   400ms 동안 좌우로 흔들림(−6 → 5 → −3 → 2 → 0px, ease-out) + 글자 --ax-red(색 전환 200ms). 입력칸은 테두리가 없어 1.5px 바깥선으로.
+   동작 줄이기: 흔들림 없이 색 강조만 1.2초(유지 시간은 microFx 가 정함). 글자·값·인라인 스타일은 바꾸지 않음. */
+.inspector .insp-body .row.note.mi-fail,.inspector .row input[type=number].mi-fail{color:var(--ax-red);transition:color 200ms;animation:mi-fail-shake 400ms ease-out}
+.inspector .row input[type=number].mi-fail{box-shadow:0 0 0 1.5px var(--ax-red)}
+@keyframes mi-fail-shake{
+  0%,100%{translate:0}
+  20%{translate:-6px}
+  40%{translate:5px}
+  60%{translate:-3px}
+  80%{translate:2px}
+}
 @media (prefers-reduced-motion:reduce){
   .btn{transition:none}
   .btn:not(:disabled):active{scale:none}
   .btn.mi-ok::before{animation:none}
   .row.note.mi-ok::before{animation:none}
   .mi-shake{animation:none}
+  .inspector .insp-body .row.note.mi-fail,.inspector .row input[type=number].mi-fail{animation:none;transition:none}
 }
 /* ── 마이크로 인터랙션 ── 끝 */
 

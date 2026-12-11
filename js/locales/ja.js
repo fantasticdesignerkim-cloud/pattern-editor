@@ -2712,6 +2712,7 @@
   "note.handles.edit-end": "編集終了",
   "note.handles.dirty": "寸法が変更されました · パターン生成ボタンを押してください",
   "note.handles.generated": "パターン生成完了",
+  "mi.measure-missing": "先に寸法を入力してください",
   "note.cut-prep.fit-sel-title": "«{label}» を作業領域に合わせて大きく表示します — 戻るには «全体表示»",
   "note.cut-prep.fit-sel-aria-1": "パーツ表示({why})",
   "note.cut-prep.fit-sel-aria-2": "«{label}» のパーツ表示",

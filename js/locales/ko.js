@@ -2722,6 +2722,7 @@
   "note.handles.edit-end": "편집 종료",
   "note.handles.dirty": "치수 변경됨 · 패턴 생성 버튼을 누르세요",
   "note.handles.generated": "패턴 생성 완료",
+  "mi.measure-missing": "치수를 먼저 입력해 주세요",
   "note.cut-prep.fit-sel-title": "«{label}»을(를) 작업 영역에 맞춰 크게 봅니다 — 돌아가려면 «전체 보기»",
   "note.cut-prep.fit-sel-aria-1": "조각 보기({why})",
   "note.cut-prep.fit-sel-aria-2": "«{label}» 조각 보기",

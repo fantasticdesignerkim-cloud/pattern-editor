@@ -706,6 +706,9 @@
     el.setAttribute("data-ok", ss.diff <= 1 ? "1" : "0");
   }
   function setBodyNote(txt) { i18n.show(document.getElementById("designBodyNote"), txt); }
+  // M1 실패 이유 강조(표시 전용 · L-019): 몸판 적용이 형상을 바꾸지 않고 돌아갈 때 #designBodyNote 를 흔들고 --ax-red(microFx.fail · class 만).
+  //   true = 실패(다시 실패면 처음부터) / false = 정상 적용(남은 강조 즉시 지움). 문구는 위 setBodyNote 그대로.
+  function miBodyFail(on) { const fx = window.microFx, el = document.getElementById("designBodyNote"); if (fx && el) { if (on) fx.fail(el); else fx.unfail(el); } }
   // 적용 중 상태 문구(여유량·길이·허리/밑단 옆선). 전부 0이면 기본 안내. 옆선은 부호 표시(안/밖).
   function offStr(v, inLabel, outLabel) { return (v < 0 ? inLabel + " " + fmtL(-v) : outLabel + " " + fmtL(v)) + "cm"; }
   // 현재 형상의 봉제 허리다트 합(목표 허리로 역산했을 때 "무엇이 나왔는지" 보여 주기 위해).
@@ -4209,8 +4212,8 @@
     const project = designProjectNow();
     if (!project || !window.designBodice) return;
     const st = readBodyInputs();
-    if (st.bothWaist) { setBodyNote(i18n.msg("note.ui.set-body-note-1")); syncBodyButtons(); return; }
-    if (!st.valid) { setBodyNote(i18n.msg("note.ui.set-body-note-2")); syncBodyButtons(); return; }
+    if (st.bothWaist) { setBodyNote(i18n.msg("note.ui.set-body-note-1")); syncBodyButtons(); miBodyFail(true); return; }
+    if (!st.valid) { setBodyNote(i18n.msg("note.ui.set-body-note-2")); syncBodyButtons(); miBodyFail(true); return; }
     const E = st.ease.v, L = st.len.v, W = st.waist.v, H = st.hem.v, Cv = st.curve.v;
     const Dt = st.dart.v;   // null = 원형 다트 그대로
     const Wt = st.target.v; // null = 목표 허리 미사용
@@ -4298,7 +4301,8 @@
         catch (e) { reason = (e && e.reason) || "princess-failed"; detail = e && e.detail; }
       }
     }
-    if (reason) { setBodyNote(i18n.lazy(() => noteForReason(reason, detail))); syncBodyButtons(); return; }  // 불변
+    if (reason) { setBodyNote(i18n.lazy(() => noteForReason(reason, detail))); syncBodyButtons(); miBodyFail(true); return; }  // 불변
+    miBodyFail(false);   // M1: 정상 적용 → 이전 실패 강조 바로 지움
     // ── 유일한 commit 지점 ──
     project.working.parameters = nextParameters;
     project.working.geometry = nextGeometry;

@@ -6,7 +6,7 @@
 //   ④ 동작 줄이기에서 새 transition·animation 이 꺼지는지 본다.
 //   3단계 M2 버튼 체크: 저장·DXF·AAMA DXF 성공/실패 × 시간 경계 × 다시 그리기 × 동작 줄이기 × 바이트 동일(아래 «3단계 M2» 절).
 //   4단계 M3 완료 체크: 원형·몸판·소매·칼라·Design × 새 완료/실패/같은 내용 다시 완료 · 프로젝트 열기 · 동작 줄이기(아래 «4단계 M3» 절).
-//   뒤 단계(M1)는 이 파일에 케이스를 더한다.
+//   5단계 M1 실패 이유 강조: 몸판 적용 실패 3종 × 버튼 2 · B·W·BL 동등 분할 · 시간 경계 · 동작 줄이기 · ko/en/ja(아래 «5단계 M1» 절).
 //   node test/harness/microInteractionCheck.js
 // ══════════════════════════════════════════════
 "use strict";
@@ -95,7 +95,7 @@ const shrinks = st => { const s = computed("scale", st); return s != null && s !
 {
   const R4 = R.filter(r => !/\.mi-/.test(r.sel));
   ok(R4.length > 0 && R4.every(r => /^\.btn(:not\(:disabled\):active|:active)?$/.test(r.sel)), "회귀(정적): M4 규칙은 .btn 계열 선택자만(" + R4.map(r => r.sel).join(" | ") + ")");
-  ok(R.filter(r => /\.mi-/.test(r.sel)).every(r => /^(\.btn\.mi-ok(\.mi-ok-still)?::before|\.mi-shake|\.row\.note\.mi-ok(::before)?)$/.test(r.sel)), "회귀(정적): M2·M3 규칙은 .btn.mi-ok::before · .mi-shake · .row.note.mi-ok 뿐");
+  ok(R.filter(r => /\.mi-/.test(r.sel)).every(r => /^(\.btn\.mi-ok(\.mi-ok-still)?::before|\.mi-shake|\.row\.note\.mi-ok(::before)?|\.inspector \.insp-body \.row\.note\.mi-fail|\.inspector \.row input\[type=number\]\.mi-fail)$/.test(r.sel)), "회귀(정적): M1·M2·M3 규칙은 .btn.mi-ok::before · .mi-shake · .row.note.mi-ok · (inspector) .mi-fail 뿐");
   ok(R.every(r => r.media === null || r.media === "(prefers-reduced-motion:reduce)"), "회귀(정적): 미디어 쿼리는 prefers-reduced-motion 하나뿐");
   ok(!/\bopacity\b|\bfilter\b/.test(blk), "회귀(정적): 기존 :active opacity·filter 규칙은 건드리지 않음");
   ok(/\.btn:not\(:disabled\):active\{filter:none;opacity:\.8\}/.test(css), "회귀(정적): 기존 .btn:not(:disabled):active{filter:none;opacity:.8} 그대로");
@@ -167,7 +167,7 @@ const m2src = read("js/microFx.js"), pfSrc = read("js/projectFile.js"), cpSrc = 
   ok(iFx > 0 && iFx < iPf && iFx < iCp && (html.match(/src="js\/microFx\.js/g) || []).length === 1, "회귀(정적): microFx.js 는 한 번 · projectFile.js·cutPrint.js 보다 먼저");
   ["js/microFx.js", "js/projectFile.js", "js/cutPrint.js"].forEach(f => ok(V.isToken(V.assetToken(html, f)), "회귀(정적): " + f + " ?v= 토큰 형식"));
   ok(!/textContent|innerHTML|setAttribute|appendChild|insertBefore/.test(m2src.replace(/\/\/.*$/gm, "")), "정적 분석: microFx 는 글자·속성·자식 요소를 바꾸지 않음(class 만)");
-  ok(!/matchMedia|localStorage|uiState|projectFile|cutDxf/.test(m2src.replace(/\/\/.*$/gm, "")), "정적 분석: microFx 는 동작 줄이기·저장·엔진을 읽지 않음");
+  ok(!/localStorage|uiState|projectFile|cutDxf/.test(m2src.replace(/\/\/.*$/gm, "")), "정적 분석: microFx 는 저장·엔진을 읽지 않음(동작 줄이기 matchMedia 는 M1 fail 유지 시간 한 곳 — 아래 M1 절)");
   ok((pfSrc.match(/microFx/g) || []).length > 0 && !/microFx[^\n]*(note\(|i18n|markSaved)/.test(pfSrc), "정적 분석: projectFile 의 microFx 호출 줄은 안내 문구·저장 상태를 건드리지 않음");
 }
 
@@ -617,6 +617,188 @@ function failOf(S, k) {
   ok(["bodice", "sleeve", "collar", "design"].every(k => { const f = extractFn(uiSrc, ({ bodice: "updateBodiceCheckpointUI", sleeve: "updateSleeveCheckpointUI", collar: "updateCollarCheckpointUI", design: "updateDesignResultUI" })[k]);
     const line = (f.match(/miKeep\("[a-z]+",[^\n]*/) ? f.match(/miKeep\("(?:bodice|sleeve|collar|design)",[^\n]*/g) : []).filter(l => !/, false, /.test(l));
     return line.length === 1 && !/isCurrent|invalidatedByBodice|sleeveStepChanged|\.check\(/.test(line[0]); }), "정적 분석: 몸판·소매·칼라·디자인 miKeep 은 문구 분기의 판정값만 받음(해시·검사 함수 재호출 없음)");
+}
+
+// ══════════════════════════════════════════════
+// 5단계 M1 실패 이유 강조 — 몸판 적용 실패 3종(bothWaist / invalid / reason) × 버튼 2개(라인 적용 / 아래 적용) → #designBodyNote 흔들림 + --ax-red(mi-fail)
+//   원형 생성: B·W·BL 중 비었거나 0 이하·숫자 아님인 칸만 mi-fail · #dirtyState = mi.measure-missing. 판정은 상태·입력값으로만.
+// ══════════════════════════════════════════════
+const hsSrc = read("js/handles.js");
+const M1SEL = [".inspector .insp-body .row.note.mi-fail", ".inspector .row input[type=number].mi-fail"];
+// ── 회귀 테스트(정적): M1 CSS ──
+{
+  const base = M1SEL.map(s => R.find(r => r.sel === s && r.media === null) || { decls: {} });
+  ok(base.every(r => r.decls.color === "var(--ax-red)" && /^mi-fail-shake 400ms ease-out$/.test(r.decls.animation || "") && r.decls.transition === "color 200ms"), "회귀(정적): M1 = --ax-red 글자 · 400ms ease-out 흔들림 · 색 전환 200ms (안내 줄·입력칸)");
+  ok(R.some(r => r.sel === M1SEL[1] && r.media === null && r.decls["box-shadow"] === "0 0 0 1.5px var(--ax-red)"), "회귀(정적): 입력칸 강조 = 바깥선 --ax-red(입력칸은 테두리 없음)");
+  const kf = (KF["mi-fail-shake"] || "").replace(/\s+/g, "");
+  ok(/20%\{translate:-6px\}40%\{translate:5px\}60%\{translate:-3px\}80%\{translate:2px\}/.test(kf) && /0%,100%\{translate:0\}/.test(kf), "회귀(정적): 흔들림 −6 → 5 → −3 → 2 → 0px");
+  ok(M1SEL.every(s => { const r = R.find(x => x.media === "(prefers-reduced-motion:reduce)" && x.sel === s); return r && r.decls.animation === "none" && !("color" in r.decls); }), "결정 테이블: 동작 줄이기 → 흔들림 없음 · 색 강조는 그대로");
+  ok(/@keyframes mi-shake\{[^}]*\}?[\s\S]*20%\{translate:-4px\}/.test(blk) && R.some(r => r.sel === ".mi-shake" && /^mi-shake 360ms/.test(r.decls.animation || "")), "회귀(정적): M2 흔들림(.mi-shake 360ms)은 그대로");
+  ok(m2src.replace(/\/\/.*$/gm, "").split("\n").filter(l => /matchMedia/.test(l)).every(l => /function reduced\(\)/.test(l)) && /function reduced\(\)[^\n]*matchMedia\("\(prefers-reduced-motion: reduce\)"\)/.test(m2src) && (m2src.match(/\breduced\(\)/g) || []).length === 2, "정적 분석: microFx 의 matchMedia 는 fail 유지 시간 판정 한 곳뿐");
+  ["js/handles.js", "js/ui.js", "js/microFx.js", "js/locales/ko.js", "js/i18n.js", "css/apple.css"].forEach(f => ok(V.isToken(V.assetToken(html, f)), "회귀(정적): " + f + " ?v= 토큰 형식"));
+  const LV = (read("js/i18n.js").match(/LOCALE_VER = "(\d{10})"/) || [])[1];
+  ok(V.isToken(LV) && LV === V.assetToken(html, "js/locales/ko.js") && LV === V.assetToken(html, "js/i18n.js"), "회귀(정적): LOCALE_VER = ko.js·i18n.js ?v= 토큰 (" + LV + ")");
+  const ob = extractFn(uiSrc, "onApplyBodyLength");
+  ok((ob.match(/\bmiBodyFail\(true\);\s*return;/g) || []).length === 3 && (ob.match(/\bmiBodyFail\(/g) || []).length === 4, "정적 분석: 몸판 적용 실패 return 3곳 바로 앞 + 커밋 직전 정상 1곳");
+  ok(!/textContent|i18n|msg\(/.test(extractFn(uiSrc, "miBodyFail")), "정적 분석: miBodyFail 은 문구를 읽거나 쓰지 않음");
+}
+// ── 로케일: ko / en / ja ──
+const DICT = (() => { const sb = { window: {} }; sb.globalThis = sb; vm.createContext(sb); ["ko", "en", "ja"].forEach(l => vm.runInContext(read("js/locales/" + l + ".js"), sb)); return sb.window.DOROBO_LOCALES; })();
+ok(DICT.ko["mi.measure-missing"] === "치수를 먼저 입력해 주세요" && DICT.en["mi.measure-missing"] === "Please enter your measurements first." && DICT.ja["mi.measure-missing"] === "先に寸法を入力してください", "정적 분석: mi.measure-missing 이 ko·en·ja 모두 있음(ko = 확정 문구 · en/ja = 지시서 §7 후보)");
+
+// 원형 생성 세션: handles.js 의 실제 generatePattern 을 vm 에서 돌린다(createDraft·initHandles·render 는 횟수만 셈)
+function makeGen(lang, reduce) {
+  const clock = makeClock(), body = new El("body"), root = new El("html"); root.appendChild(body); DOC_ROOT.v = root;
+  ["inpB", "inpW", "inpBL"].forEach((id, i) => { const e = new El("input"); e.id = id; e.value = ["83", "64", "38"][i]; body.appendChild(e); });
+  const ds = new El("div"); ds.id = "dirtyState"; ds.className = "row note"; body.appendChild(ds);
+  const D = DICT[lang || "ko"], cnt = { draft: 0, init: 0, render: 0 };
+  const doc = { getElementById: id => root.querySelector("#" + id), body };
+  const sb = { document: doc, setTimeout: clock.setTimeout, clearTimeout: clock.clearTimeout, console, J,
+    t: k => D[k], i18n: { show(el, m) { el.textContent = String(m); el.__msg = m; }, msg: k => ({ key: k, toString: () => D[k] }) },
+    createDraft: () => { cnt.draft++; return { formula: {}, pts: {} }; }, initHandles: () => { cnt.init++; }, render: () => { cnt.render++; } };
+  sb.window = { matchMedia: q => ({ matches: !!reduce && /prefers-reduced-motion: reduce/.test(q) }) };
+  sb.globalThis = sb; vm.createContext(sb);
+  vm.runInContext(m2src, sb, { filename: "microFx.js" });
+  vm.runInContext("function n(id){return+(document.getElementById(id)?.value||0);}\nlet isMeasureDirty = true;\n" + extractFn(hsSrc, "generatePattern") + "\nthis.__g = { gen: generatePattern, dirty: () => isMeasureDirty };", sb);
+  const $ = id => root.querySelector("#" + id);
+  return { sb, clock, cnt, $, ds, gen: () => sb.__g.gen(), set: o => Object.keys(o).forEach(k => { $(k).value = o[k]; }), red: () => ["inpB", "inpW", "inpBL"].filter(id => has($(id), "mi-fail")) };
+}
+// ── 동등 분할: 치수 입력 → 강조 칸 · 생성 여부 · #dirtyState ──
+{
+  const CASES = [
+    ["정상 B83·W64·BL38", { inpB: "83", inpW: "64", inpBL: "38" }, []],
+    ["B 빈칸", { inpB: "" }, ["inpB"]],
+    ["W 0", { inpW: "0" }, ["inpW"]],
+    ["BL 음수", { inpBL: "-38" }, ["inpBL"]],
+    ["B 숫자 아님", { inpB: "abc" }, ["inpB"]],
+    ["B·BL 빈칸", { inpB: "", inpBL: "" }, ["inpB", "inpBL"]],
+    ["셋 다 0 이하·빈칸", { inpB: "0", inpW: "-1", inpBL: "" }, ["inpB", "inpW", "inpBL"]],
+    ["B 0.5(작은 양수)", { inpB: "0.5" }, []],
+  ];
+  CASES.forEach(([name, set, want]) => {
+    const G = makeGen("ko"); G.set(set);
+    G.ds.style.color = "#e07800"; G.ds.style.fontWeight = "700";   // 치수 변경됨 상태(markDirty)
+    G.gen();
+    const red = G.red(), bad = want.length > 0;
+    ok(J(red) === J(want), "동등 분할: " + name + " → 강조 칸 " + (want.join("·") || "없음") + (J(red) === J(want) ? "" : " (실제 " + red.join("·") + ")"));
+    ok(bad ? (G.cnt.draft === 0 && G.cnt.init === 0 && G.ds.textContent === "치수를 먼저 입력해 주세요" && G.ds.style.color === "#e07800")
+           : (G.cnt.draft === 1 && G.cnt.init === 1 && G.ds.textContent === "패턴 생성 완료" && G.ds.style.color === "#0F6E56"),
+      "동등 분할: " + name + " → " + (bad ? "생성 안 함 · «치수를 먼저 입력해 주세요» · 인라인 색 그대로(치수 변경됨 #e07800)" : "정상 생성 · «패턴 생성 완료» · 인라인 #0F6E56") + " (" + G.ds.textContent + ")");
+    ok(G.cnt.render === 1 && G.sb.__g.dirty() === false, "회귀 테스트: " + name + " → render 1회 · isMeasureDirty=false 순서 그대로");
+  });
+}
+// ── 회귀 테스트: 직전 생성 성공(초록) 뒤 실패 → 성공 색이 실패 문구에 남지 않음 ──
+{
+  const G = makeGen("ko"); G.gen(); const green = G.ds.style.color;
+  G.set({ inpW: "" }); G.gen();
+  ok(green === "#0F6E56" && G.ds.textContent === "치수를 먼저 입력해 주세요" && G.ds.style.color === "" && G.ds.style.fontWeight === "700", "회귀 테스트: 성공(#0F6E56) 직후 실패 → 성공 초록 지움(기본 안내 색) · 굵기 그대로");
+  G.set({ inpW: "64" }); G.gen(); ok(G.ds.style.color === "#0F6E56" && G.ds.textContent === "패턴 생성 완료", "회귀 테스트: 다시 정상 생성 → 기존 초록·문구");
+}
+// ── 상태 전이 · 경계값: 입력칸 강조 ──
+{
+  const G = makeGen("ko"); G.set({ inpB: "" }); G.gen();
+  G.clock.advance(399); ok(has(G.$("inpB"), "mi-fail"), "경계값 분석: 입력칸 강조 399ms → 있음");
+  G.clock.advance(1); ok(!has(G.$("inpB"), "mi-fail"), "경계값 분석: 입력칸 강조 400ms → 끝");
+  G.clock.advance(1); ok(!has(G.$("inpB"), "mi-fail") && G.$("inpB").className === "", "경계값 분석: 401ms → 없음 · 입력칸 class 원래대로");
+  G.gen(); G.clock.advance(300); const r0 = G.$("inpB").reflows; G.gen();
+  ok(G.$("inpB").reflows === r0 + 1 && G.clock.q.length === 1, "상태 전이 테스트: 흔들리는 도중 다시 실패 → 처음부터 · 타이머 겹치지 않음(1개)");
+  G.clock.advance(399); ok(has(G.$("inpB"), "mi-fail"), "상태 전이 테스트: 다시 실패 기준 399ms → 있음(타이머 초기화)");
+  G.clock.advance(1); ok(!has(G.$("inpB"), "mi-fail") && G.clock.q.length === 0, "상태 전이 테스트: 다시 실패 기준 400ms → 끝 · 남은 타이머 0");
+  G.set({ inpB: "", inpW: "" }); G.gen(); G.clock.advance(100); G.set({ inpB: "83" }); G.gen();
+  ok(J(G.red()) === J(["inpW"]) && G.clock.q.length === 1, "상태 전이 테스트: B 를 채우고 다시 생성 → B 강조 즉시 지움 · W 만 남음 · 타이머 1개");
+  G.set({ inpW: "64" }); G.gen();
+  ok(G.red().length === 0 && G.clock.q.length === 0 && G.ds.textContent === "패턴 생성 완료" && G.cnt.draft === 1, "상태 전이 테스트: 정상 재시도 → 강조 즉시 모두 지움 · 남은 타이머 0 · «패턴 생성 완료» · 생성 1회");
+}
+// ── 결정 테이블: 동작 줄이기 ──
+{
+  const G = makeGen("ko", true); G.set({ inpW: "0" }); G.gen();
+  G.clock.advance(1199); ok(has(G.$("inpW"), "mi-fail"), "경계값 분석: 동작 줄이기 → 색 강조 1199ms 있음");
+  G.clock.advance(1); ok(!has(G.$("inpW"), "mi-fail"), "경계값 분석: 동작 줄이기 → 1200ms 끝");
+}
+// ── 동등 분할: 언어 ko / en / ja ──
+["ko", "en", "ja"].forEach(l => {
+  const G = makeGen(l); G.set({ inpBL: "" }); G.gen();
+  ok(G.ds.textContent === DICT[l]["mi.measure-missing"] && G.ds.__msg && G.ds.__msg.key === "mi.measure-missing", "동등 분할: " + l + " → #dirtyState = t(mi.measure-missing) «" + G.ds.textContent + "» (i18n.show 로 써서 언어 전환 때 다시 씀)");
+  G.set({ inpBL: "38" }); G.gen();
+  ok(G.ds.textContent === DICT[l]["note.handles.generated"], "동등 분할: " + l + " → 정상 재시도 «" + G.ds.textContent + "»(실패 문구가 남지 않음)");
+});
+
+// 몸판 적용 세션: ui.js 의 실제 onApplyBodyLength · onApplyBodicePreset · miBodyFail 을 M2 세션(실제 몸판 엔진·프로젝트) 위에서 돌린다
+const BODYFN = ["setBodyNote", "miBodyFail", "onApplyBodyLength", "onApplyBodicePreset"];
+function makeBody(reduce) {
+  const S = makeM2(true), sb = S.sb, note = new El("div");
+  note.id = "designBodyNote"; note.className = "row note"; note.textContent = "허리선에서 엉덩이선까지 · 중심선 기준"; S.doc.body.appendChild(note);
+  S.W.matchMedia = q => ({ matches: !!reduce && /prefers-reduced-motion: reduce/.test(q) });
+  const v = x => ({ v: x, input: null });
+  S.st = () => ({ bothWaist: false, valid: true, ease: v(0), len: v(0), waist: v(0), hem: v(0), curve: v(0), dart: v(null), target: v(null),
+    neckType: "original", nW: v(0), nF: v(0), nB: v(0), nCA: v(0), nVD: v(0), nSW: v(0), nCR: v(0) });
+  S.next = null; S.cnt = { render: 0, after: 0 };
+  const noop = () => {};
+  Object.assign(sb, { designProjectNow: () => S.P, readBodyInputs: () => (S.next || S.st)(), syncBodyButtons: noop, committedNeckline: () => ({ mode: "parametric" }),
+    noteForReason: r => "이유:" + r, refreshFrontPlacket: noop, refreshSleeve: noop, render: () => { S.cnt.render++; }, fmtL: x => String(x),
+    bodyStatusNote: () => "적용됨", sewnDartTotal: () => null, syncBodiceLineUI: noop, dartScaleNote: noop, girthNote: noop, sideLenNote: noop, neckLenNote: noop,
+    syncYokeToolLock: noop, syncNecklineModeUI: noop, updateBodiceCheckpointUI: noop,
+    selectedBodiceFamilyId: () => "fam", selectedBodiceVariantId: () => "var", bodiceSelectionStr: r => r,
+    i18n: { show(el, m) { if (el) el.textContent = String(m); }, msg: k => k, lazy: f => f() } });
+  S.W.designLayout = { afterBodyLength: noop }; S.W.designLineTool = { revalidate: noop };
+  S.W.bodicePresets = { resolve: () => ({ ok: true, presetId: "p" }), bodyParams: () => ({}) };
+  const pend = ["Flare", "NeckTuck", "NeckGatherBand", "NeckGather", "FlareSlash", "WaistSeam", "PeplumCut", "PeplumFlare", "YokeSeam", "Princess", "DartExtra", "YokeGather", "DartScales"];
+  vm.runInContext(pend.map(p => "let pending" + p + ";").join("\n") + "\n" + BODYFN.map(f => extractFn(uiSrc, f)).join("\n") + "\nthis.__m1 = { " + BODYFN.map(f => f + ": " + f).join(", ") + " };", sb, { filename: "ui-m1.js" });
+  S.H = sb.__m1; S.note = note;
+  S.realCompute = S.W.designBodice.computeGeometry;
+  S.kind = k => {   // 실패 종류 준비 → 되돌리기 함수
+    S.next = null; S.W.designBodice = Object.assign({}, S.W.designBodice, { computeGeometry: S.realCompute });
+    if (k === "bothWaist") S.next = () => Object.assign(S.st(), { bothWaist: true });
+    else if (k === "invalid") S.next = () => Object.assign(S.st(), { valid: false });
+    else if (k === "reason") S.W.designBodice = Object.assign({}, S.W.designBodice, { computeGeometry: () => { const e = new Error("x"); e.reason = "extension-intersection"; throw e; } });
+  };
+  return S;
+}
+const BTN = { "아래 적용": S => S.H.onApplyBodyLength(), "라인 적용": S => S.H.onApplyBodicePreset() };
+const NOTE_OF = { bothWaist: "note.ui.set-body-note-1", invalid: "note.ui.set-body-note-2", reason: "이유:extension-intersection" };
+// ── 결정 테이블: 실패 종류 3 × 버튼 2 (+ 성공) ──
+{
+  const S = makeBody();
+  ok(S.ready && !!S.H.onApplyBodyLength, "M1 세션: 대표 동선 완료 · ui.js 몸판 적용 함수 로드");
+  Object.keys(BTN).forEach(b => {
+    ["bothWaist", "invalid", "reason"].forEach(k => {
+      S.kind(k); S.clock.advance(5000);
+      const g0 = J(S.P.working.geometry), p0 = J(S.P.working.parameters), r0 = S.note.reflows, rc0 = S.cnt.render;
+      BTN[b](S);
+      ok(has(S.note, "mi-fail") && S.note.reflows === r0 + 1 && S.note.textContent === NOTE_OF[k], "결정 테이블: " + b + " × " + k + " → #designBodyNote 강조 1회 · 기존 문구 그대로 (" + S.note.textContent + ")");
+      ok(J(S.P.working.geometry) === g0 && J(S.P.working.parameters) === p0 && S.cnt.render === rc0, "회귀 테스트: " + b + " × " + k + " → working.geometry·parameters 그대로 · render 없음");
+    });
+    S.kind(null); S.clock.advance(5000); const r1 = S.note.reflows; BTN[b](S);
+    ok(!has(S.note, "mi-fail") && S.note.reflows === r1 && S.note.textContent === "note.ui.set-body-note-3", "결정 테이블: " + b + " × 성공 → 강조 0회 · 성공 문구");
+  });
+}
+// ── 상태 전이 테스트: 평소 → 실패 → 400ms → 다음 적용 성공 · 연타 · 정상 재시도 ──
+{
+  const S = makeBody(), seq = [];
+  seq.push(has(S.note, "mi-fail"));
+  S.kind("invalid"); S.H.onApplyBodyLength(); seq.push(has(S.note, "mi-fail"));
+  S.clock.advance(399); const at399 = has(S.note, "mi-fail"); S.clock.advance(1); seq.push(has(S.note, "mi-fail"));
+  S.kind(null); S.H.onApplyBodyLength(); seq.push(has(S.note, "mi-fail"));
+  ok(J(seq) === J([false, true, false, false]) && at399, "상태 전이 테스트: 평소 → 실패 → 400ms → 성공 = 없음 → 있음 → 없음 → 없음 (399ms 있음)");
+  S.kind("reason"); S.H.onApplyBodyLength(); S.clock.advance(250); const rr = S.note.reflows; S.kind("bothWaist"); S.H.onApplyBodicePreset();
+  ok(S.note.reflows === rr + 1 && has(S.note, "mi-fail"), "상태 전이 테스트: 흔들리는 도중 다시 실패 → 처음부터");
+  S.clock.advance(399); ok(has(S.note, "mi-fail"), "상태 전이 테스트: 다시 실패 기준 399ms → 있음(타이머 초기화 · 겹치지 않음)");
+  S.clock.advance(1); ok(!has(S.note, "mi-fail"), "상태 전이 테스트: 다시 실패 기준 400ms → 끝");
+  S.kind("invalid"); S.H.onApplyBodyLength(); S.clock.advance(100); S.kind(null); S.H.onApplyBodyLength();
+  ok(!has(S.note, "mi-fail"), "상태 전이 테스트: 강조 중 정상 재시도 → 즉시 지움");
+  S.clock.advance(1000); ok(!has(S.note, "mi-fail"), "상태 전이 테스트: 지운 뒤 옛 타이머가 다시 붙이지 않음");
+}
+{
+  const S = makeBody(true); S.kind("bothWaist"); S.H.onApplyBodyLength();
+  S.clock.advance(1199); const a = has(S.note, "mi-fail"); S.clock.advance(1);
+  ok(a && !has(S.note, "mi-fail"), "경계값 분석: 동작 줄이기 → #designBodyNote 색 강조 1.2초 유지(1199 있음 · 1200 끝)");
+}
+// ── 회귀 테스트: M2·M3 표시는 M1 과 섞이지 않음 ──
+{
+  const FX = makeM2(true).FX, a = new El("div"), b = new El("button");
+  FX.fail(a); FX.check(b, { key: "z" }); FX.shake(b);
+  ok(has(a, "mi-fail") && !has(a, "mi-shake") && !has(a, "mi-ok") && has(b, "mi-ok") && has(b, "mi-shake") && !has(b, "mi-fail"), "회귀 테스트: mi-fail 은 M2 체크·흔들림(mi-ok · mi-shake)과 별개 class");
+  FX.unfail(b); ok(has(b, "mi-ok") && has(b, "mi-shake"), "회귀 테스트: unfail 은 다른 표시를 건드리지 않음");
 }
 
 console.log("microInteractionCheck: " + PASS + " passed, " + FAIL + " failed");

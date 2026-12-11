@@ -2713,6 +2713,7 @@
   "note.handles.edit-end": "Stop editing",
   "note.handles.dirty": "Measurements changed · press Generate pattern",
   "note.handles.generated": "Pattern generated",
+  "mi.measure-missing": "Please enter your measurements first.",
   "note.cut-prep.fit-sel-title": "Shows «{label}» large, fitted to the work area — to go back, «View all»",
   "note.cut-prep.fit-sel-aria-1": "View piece ({why})",
   "note.cut-prep.fit-sel-aria-2": "View piece «{label}»",
