@@ -5,7 +5,8 @@
 //   ③ 결정 테이블: 버튼 상태(활성/비활성) × 누름(:active) × 동작 줄이기(끔/켬) → 크기 변화 유무
 //   ④ 동작 줄이기에서 새 transition·animation 이 꺼지는지 본다.
 //   3단계 M2 버튼 체크: 저장·DXF·AAMA DXF 성공/실패 × 시간 경계 × 다시 그리기 × 동작 줄이기 × 바이트 동일(아래 «3단계 M2» 절).
-//   뒤 단계(M3·M1)는 이 파일에 케이스를 더한다.
+//   4단계 M3 완료 체크: 원형·몸판·소매·칼라·Design × 새 완료/실패/같은 내용 다시 완료 · 프로젝트 열기 · 동작 줄이기(아래 «4단계 M3» 절).
+//   뒤 단계(M1)는 이 파일에 케이스를 더한다.
 //   node test/harness/microInteractionCheck.js
 // ══════════════════════════════════════════════
 "use strict";
@@ -94,7 +95,7 @@ const shrinks = st => { const s = computed("scale", st); return s != null && s !
 {
   const R4 = R.filter(r => !/\.mi-/.test(r.sel));
   ok(R4.length > 0 && R4.every(r => /^\.btn(:not\(:disabled\):active|:active)?$/.test(r.sel)), "회귀(정적): M4 규칙은 .btn 계열 선택자만(" + R4.map(r => r.sel).join(" | ") + ")");
-  ok(R.filter(r => /\.mi-/.test(r.sel)).every(r => /^(\.btn\.mi-ok(\.mi-ok-still)?::before|\.mi-shake)$/.test(r.sel)), "회귀(정적): M2 규칙은 .btn.mi-ok::before · .mi-shake 뿐");
+  ok(R.filter(r => /\.mi-/.test(r.sel)).every(r => /^(\.btn\.mi-ok(\.mi-ok-still)?::before|\.mi-shake|\.row\.note\.mi-ok(::before)?)$/.test(r.sel)), "회귀(정적): M2·M3 규칙은 .btn.mi-ok::before · .mi-shake · .row.note.mi-ok 뿐");
   ok(R.every(r => r.media === null || r.media === "(prefers-reduced-motion:reduce)"), "회귀(정적): 미디어 쿼리는 prefers-reduced-motion 하나뿐");
   ok(!/\bopacity\b|\bfilter\b/.test(blk), "회귀(정적): 기존 :active opacity·filter 규칙은 건드리지 않음");
   ok(/\.btn:not\(:disabled\):active\{filter:none;opacity:\.8\}/.test(css), "회귀(정적): 기존 .btn:not(:disabled):active{filter:none;opacity:.8} 그대로");
@@ -384,6 +385,238 @@ const dxfOn = (S, B) => { S.W.Blob = B; };
   FX.check(el, { key: "k" }); ok(FX.active("k") && has(el, "mi-ok"), "상태 전이 테스트: check → 활성");
   const q0 = S.clock.q.length; FX.clear("k"); ok(!FX.active("k") && !has(el, "mi-ok") && S.clock.q.length === q0 - 1, "상태 전이 테스트: clear → 체크·타이머 지움");
   ok(FX.HOLD_MS === 1600, "회귀(정적): 체크 유지 1600ms");
+}
+
+// ══════════════════════════════════════════════
+// 4단계 M3 완료 체크 — 완료 버튼으로 새 완료본이 확정됐을 때만 상태 줄 앞에 체크(.row.note.mi-ok · 300ms 그리기)
+//   실제 ui.js 의 miDone·onComplete* 다섯 함수를 소스에서 추출해 실제 엔진 세션(makeM2)에서 돌린다.
+//   판정 = 완료본 version(원형)·hash(몸판·소매)·r.idempotent(칼라·Design). 화면 글자는 보지 않는다.
+// ══════════════════════════════════════════════
+const uiSrc = read("js/ui.js");
+function extractFn(src, name) {
+  const i = src.indexOf("function " + name + "("); if (i < 0) return "";
+  let d = 0, j = src.indexOf("{", i);
+  for (let k = j; k < src.length; k++) { if (src[k] === "{") d++; else if (src[k] === "}") { d--; if (!d) return src.slice(i, k + 1); } }
+  return "";
+}
+const M3FN = ["miToken", "miDone", "miKeep", "onCompleteDraft", "onCompleteBodice", "onCompleteSleeve", "onCompleteCollar", "onCompleteDesign"];
+const M3NOTE = { draft: "blockStatusNote", bodice: "designBodiceStatusNote", sleeve: "designSleeveStatusNote", collar: "designCollarStatusNote", design: "designResultStatusNote" };
+// ── 회귀 테스트(정적): M3 CSS · 호출 위치 ──
+{
+  const chk = R.find(r => r.sel === ".row.note.mi-ok::before" && r.media === null) || { decls: {} };
+  ok(chk.decls.content === '""' && /var\(--ax-green\)/.test(chk.decls.border || ""), "회귀(정적): M3 체크 = .row.note.mi-ok::before 가상 요소 · 선 색 --ax-green");
+  ok(/^mi-check-draw 300ms\b/.test(chk.decls.animation || ""), "경계값 분석: M3 그리기 300ms(299 < 300 = 끝 < 301) (" + chk.decls.animation + ")");
+  const row = R.find(r => r.sel === ".row.note.mi-ok" && r.media === null) || { decls: {} };
+  ok(row.decls["justify-content"] === "flex-start", "회귀(정적): 체크가 붙은 동안 상태 줄 글자는 왼쪽 그대로(space-between 해제)");
+  const red = R.find(r => r.media === "(prefers-reduced-motion:reduce)" && r.sel === ".row.note.mi-ok::before");
+  ok(red && red.decls.animation === "none" && !("content" in red.decls) && !("display" in red.decls), "경계값 분석: 동작 줄이기 → M3 체크 그리기 없이 바로 표시");
+  ok(M3FN.every(f => extractFn(uiSrc, f)), "회귀(정적): ui.js 에서 miDone·onComplete* 다섯 함수 추출");
+  const calls = uiSrc.split("\n").filter(l => /\bmiDone\(/.test(l) && !/function miDone/.test(l)).length;
+  const inHandlers = M3FN.filter(f => /^onComplete/.test(f)).reduce((n, f) => n + (extractFn(uiSrc, f).match(/\bmiDone\(/g) || []).length, 0);
+  ok(calls === 10 && inHandlers === 10, "정적 분석: miDone 호출 10곳 모두 완료 버튼 함수 안(refresh·열기·언어 전환 경로 없음)");
+  ok(!/textContent|innerHTML|i18n|msg\(/.test(extractFn(uiSrc, "miDone")), "정적 분석: miDone 은 글자·문구를 읽거나 쓰지 않음(판정은 인자만)");
+  ok(["miDone", "miKeep", "miToken"].every(f => !/textContent|innerHTML|i18n|msg\(|statusNote/.test(extractFn(uiSrc, f))), "정적 분석: miDone·miKeep·miToken 은 글자·문구를 읽거나 쓰지 않음(상태값·완료본만)");
+  ok(["updateCompletionUI", "updateBodiceCheckpointUI", "updateSleeveCheckpointUI", "updateCollarCheckpointUI", "updateDesignResultUI"].every(f => /\bmiKeep\("/.test(extractFn(uiSrc, f))) && (uiSrc.match(/\bmiKeep\("/g) || []).length === 10, "정적 분석: miKeep 은 다섯 상태 갱신 함수에만(10곳 · 상태값으로 유지/지움 판정)");
+  ok(V.isToken(V.assetToken(html, "js/ui.js")), "회귀(정적): js/ui.js ?v= 토큰 형식");
+}
+// 실제 상태 갱신 함수(real=true): 기존 update*UI 를 소스에서 추출해 돌린다(완료 체크 지움 재현용). 주변 화면 갱신만 빈 함수.
+const UPDFN = ["updateCompletionUI", "bodiceStatusView", "updateBodiceCheckpointUI", "updateSleeveCheckpointUI", "updateCollarCheckpointUI", "updateDesignResultUI"];
+function makeM3(real) {
+  const S = makeM2(true), sb = S.sb;
+  Object.values(M3NOTE).forEach(id => { const e = new El("div"); e.id = id; e.className = "row note"; e.textContent = "상태"; S.doc.body.appendChild(e); });
+  S.dirty = false; S.cnt = { refresh: 0 };
+  Object.assign(sb, { measurementsDirty: () => S.dirty, busyTool: () => null, refresh: () => { S.cnt.refresh++; }, designProjectNow: () => S.P, render: () => {},
+    refreshSleeve() {}, refreshCollarStale() {}, updateBodiceCheckpointUI() {}, updateSleeveCheckpointUI() {}, updateCollarCheckpointUI() {}, updateDesignResultUI() {},
+    bodiceFailStr: r => r, sleeveCPFailStr: r => r, collarCPFailStr: r => r, designResultFailText: (c, r) => r, sleeveDoneMsg: () => "소매 완료",
+    i18n: { show(el, m) { if (el) el.textContent = String(m); }, msg: (k, p) => k + (p ? J(p) : ""), lazy: f => f() } });
+  const FNS = real ? M3FN.concat(UPDFN) : M3FN;
+  if (real) {
+    ["btnCompleteDraft", "btnStartDesign", "btnCompleteBodice", "designBodiceCheckNote", "btnCompleteSleeve", "designSleeveCheckNote", "btnCompleteCollar", "designCollarCheckNote", "btnCompleteDesign", "designResultCheckNote"]
+      .forEach(id => { const e = new El(id.startsWith("btn") ? "button" : "div"); e.id = id; S.doc.body.appendChild(e); });
+    S.busy = null;
+    const noop = () => {}, str = v => String(v);
+    Object.assign(sb, { busyTool: () => S.busy, t: k => k, fmtL: v => (Math.round(v * 10) / 10).toFixed(1), refresh: () => { S.cnt.refresh++; sb.updateCompletionUI(); },
+      updateSleeveEaseUI: noop, refreshCollarUI: noop, syncDesignSubtabGate: noop, updateSleevePanel: noop, updatePocketPanel: noop, bodiceStatusStr: str,
+      sleeveVOn: () => false, sleeveWOn: () => false, sleeveXOn: () => false, sleeveYOn: () => false, sleeveZOn: () => false, sleeveLineOn: () => false, sleeveLineSymbol: () => "",
+      collarNoneApplied: () => false, collarDraftSymbol: () => "", frillCollarBody: () => "" });
+    sb.i18n = Object.assign({}, sb.i18n, { t: k => k, cat: (sep, a) => a.map(String).join(sep), saved: str });
+    ["updateBodiceCheckpointUI", "updateSleeveCheckpointUI", "updateCollarCheckpointUI", "updateDesignResultUI"].forEach(f => { delete sb[f]; });
+  }
+  vm.runInContext("var miOwner = {};\n" + FNS.map(f => { const src = extractFn(uiSrc, f); return real === "nokeep" && f !== "miKeep" ? src.replace(/\bmiKeep\([^;]*\);/g, "") : src; }).join("\n") + "\nthis.__m3 = { " + FNS.map(f => f + ": " + f).join(", ") + " };" + (real ? "\nthis.updateCompletionUI = updateCompletionUI;" : ""), sb, { filename: "ui.js#M3" });
+  S.H = sb.__m3; S.note = k => S.$(M3NOTE[k]);
+  S.marks = () => Object.keys(M3NOTE).filter(k => has(S.note(k), "mi-ok"));
+  S.idle = () => { S.clock.advance(5000); };
+  return S;
+}
+// 각 완료 종류: new = 새 완료본이 생기게 준비, fail = complete 가 거부되게, run = 버튼 누름
+const KINDS = {
+  draft: { run: S => S.H.onCompleteDraft(),
+    fresh: S => { const n = (S.capN = (S.capN || 0) + 1); S.sb.captureBlockSnapshot = () => { const s = SNAPSHOT(); s.source.measurements.capAdj = n; return s; }; },
+    fail: S => { const m = S.sb.captureBlockSnapshot; S.sb.captureBlockSnapshot = () => { const e = new Error("x"); e.reason = "missing-handles"; throw e; }; return () => { S.sb.captureBlockSnapshot = m; }; },
+    ver: S => S.BW.latest().version },
+  bodice: { run: S => S.H.onCompleteBodice(), fresh: S => { S.P.working.bodiceResult = null; }, mod: "bodiceCheckpoint", ver: S => S.BC.latest(S.P).hash },
+  sleeve: { run: S => S.H.onCompleteSleeve(), fresh: S => { S.P.working.sleeveResult = null; }, mod: "sleeveCheckpoint", ver: S => S.SC.latest(S.P).hash },
+  collar: { run: S => S.H.onCompleteCollar(), fresh: S => { S.P.working.collarResult = null; }, mod: "collarCheckpoint", ver: S => S.CC.latest(S.P).hash },
+  design: { run: S => S.H.onCompleteDesign(), fresh: S => { S.P.working.designResult = null; }, mod: "designResult", ver: S => S.DR.latest(S.P).hash },
+};
+function failOf(S, k) {
+  const K = KINDS[k]; if (K.fail) return K.fail(S);
+  const real = S.W[K.mod]; S.W[K.mod] = Object.assign({}, real, { complete: () => ({ ok: false, reason: "test-reject", check: {} }) });
+  return () => { S.W[K.mod] = real; };
+}
+// ── 동등 분할: 완료 종류 5 × 결과(새 완료 / 실패 / 같은 내용 다시 완료) ──
+{
+  const S = makeM3();
+  ok(S.ready && !!S.H.onCompleteDraft, "M3 세션: 대표 동선 완료 · ui.js 완료 함수 로드");
+  Object.keys(KINDS).forEach(k => {
+    const K = KINDS[k], n = S.note(k);
+    // 같은 내용 다시 완료(세션은 이미 완료 상태) → 체크 없음 · 완료본 그대로
+    const v0 = K.ver(S); K.run(S);
+    ok(S.marks().length === 0 && K.ver(S) === v0 && !S.FX.active("done-" + k), "동등 분할: " + k + " × 같은 내용 다시 완료 → 체크 없음 · 완료본 " + (k === "draft" ? "version" : "hash") + " 그대로");
+    // 새 완료 → 그 상태 줄에만 체크
+    K.fresh(S); const t0 = n.textContent; K.run(S);
+    ok(S.marks().length === 1 && has(n, "mi-ok") && n.textContent !== t0 + "✓" && !/✓/.test(n.textContent), "동등 분할: " + k + " × 새 완료 → #" + M3NOTE[k] + " 에만 체크 · 글자에 체크 문자 없음(class 만)");
+    S.clock.advance(1599); ok(has(n, "mi-ok"), "경계값 분석: " + k + " 체크 1599ms → 있음");
+    S.clock.advance(1); ok(!has(n, "mi-ok") && !S.FX.active("done-" + k), "경계값 분석: " + k + " 체크 1600ms → 없음");
+    // 새 완료 직후 같은 내용 다시 완료 → 다시 그리지 않음(reflow 0)
+    K.fresh(S); K.run(S); const rf = n.reflows; K.run(S);
+    ok(n.reflows === rf && has(n, "mi-ok"), "상태 전이 테스트: " + k + " 새 완료 → 바로 같은 내용 다시 완료 → 체크 다시 그리지 않음");
+    // 새 완료 → 실패 → 남은 체크 지움 · 실패에서는 체크 없음
+    const undo = failOf(S, k); K.run(S); undo();
+    ok(S.marks().length === 0 && !S.FX.active("done-" + k), "동등 분할: " + k + " × 실패 → 체크 없음(직전 체크도 지움)");
+    S.idle();
+  });
+  // 다음 편집 → refresh 류 갱신 → 체크 다시 생기지 않음
+  KINDS.collar.fresh(S); KINDS.collar.run(S); S.idle();
+  S.sb.refresh(); S.sb.updateCollarCheckpointUI(); S.sb.updateDesignResultUI();
+  ok(S.marks().length === 0, "상태 전이 테스트: 완료 체크 끝 → refresh·체크포인트 UI 갱신 → 체크 다시 안 생김");
+  // 원형 dirty 방어 재검사 → complete 없이 끝 → 체크 없음
+  S.dirty = true; const vd = S.BW.latest().version; KINDS.draft.fresh(S); KINDS.draft.run(S); S.dirty = false;
+  ok(S.marks().length === 0 && S.BW.latest().version === vd, "동등 분할: 원형 × 치수 변경됨(방어 재검사) → 완료 안 함 · 체크 없음");
+}
+// ── 회귀 테스트: 프로젝트 열기 · 언어 전환은 체크를 새로 띄우지 않음 ──
+{
+  const S = makeM3(), text = S.PF.buildFileText().text;
+  let opened = false;
+  try { const v = S.PF.verifyText(text); if (v.ok) { S.PF.commitCandidate(v.candidate); opened = true; } } catch (e) { opened = false; }
+  ok(S.marks().length === 0 && opened && Object.keys(M3NOTE).every(k => !S.FX.active("done-" + k)), "회귀 테스트: 프로젝트 열기(verifyText → commitCandidate" + (opened ? "" : " · 열기 경로 실행 실패") + ") → 체크 없음 · 완료 체크 상태 없음");
+  const sv = M3FN.filter(f => /^onComplete/.test(f)).map(f => extractFn(uiSrc, f)).join("\n");
+  ok(!/redrawShown|setLocale|onLocale/.test(sv) && !/miDone/.test(read("js/i18n.js")) && !/miDone|microFx/.test(read("js/projectFile.js").replace(/microFx\.(check|clear|shake)\([^)]*"save-project"[^)]*\)|microFx\.shake\(document\.getElementById\("projectFileNote"\)\)|window\.microFx/g, "")), "정적 분석: 언어 전환(i18n)·프로젝트 열기 경로에 완료 체크 호출 없음");
+}
+// ── 회귀 테스트: 완료본·hash = 표시 없는 세션과 같음 ──
+{
+  const A = makeM3(), B = makeM2(false);
+  Object.keys(KINDS).filter(k => k !== "draft").forEach(k => { KINDS[k].fresh(A); KINDS[k].run(A); });
+  ["bodice", "sleeve", "collar", "design"].forEach(k => ok(KINDS[k].ver(A) === KINDS[k].ver(B), "회귀 테스트: " + k + " 완료 hash = 표시 없는 세션과 같음(체크 표시와 무관)"));
+  ok(A.PF.buildFileText().text.length > 0 && A.$("btnSaveProject") && !has(A.$("btnSaveProject"), "mi-ok"), "회귀 테스트: 완료 체크는 M2 저장 버튼 체크와 따로(key 분리)");
+}
+
+// ══════════════════════════════════════════════
+// M3 보완 — 실제 상태 갱신(update*UI)이 «변경됨·미완료·완료 불가»로 바뀌면 남은 완료 체크를 1600ms 전에 즉시 지운다.
+//   (Codex 재현: 원형 완료 → 1600ms 안에 치수 수정 → 문구 block-status-dirty 인데 mi-ok 가 남음)
+//   유효한 완료 상태의 일반 갱신·같은 내용 다시 완료 → 다시 그리지 않고 남은 시간만 유지. 이전 프로젝트의 체크는 다른 프로젝트로 넘어가지 않음.
+// ══════════════════════════════════════════════
+{
+  const S = makeM3(true), U = S.H;
+  ok(S.ready && !!U.updateCompletionUI && !!U.updateDesignResultUI, "M3 보완 세션: 실제 update*UI 다섯 함수 로드");
+  // 원형: 새 완료 → 1600ms 전 치수 수정 → 실제 updateCompletionUI(refresh) → 문구 dirty · 체크 즉시 없음
+  KINDS.draft.fresh(S); U.onCompleteDraft(); const dn = S.note("draft");
+  ok(has(dn, "mi-ok") && S.cnt.refresh > 0, "상태 전이 테스트: 원형 새 완료(실제 refresh → updateCompletionUI 경유) → 체크");
+  S.clock.advance(500); U.updateCompletionUI(); const rf = dn.reflows;
+  ok(has(dn, "mi-ok") && dn.reflows === rf, "상태 전이 테스트: 원형 완료 상태 그대로 일반 갱신 → 체크 유지(다시 그리지 않음)");
+  KINDS.draft.run(S); ok(has(dn, "mi-ok") && dn.reflows === rf, "상태 전이 테스트: 원형 같은 내용 다시 완료(실제 refresh 경유) → 다시 그리지 않고 유지");
+  S.clock.advance(300); S.dirty = true; U.updateCompletionUI();
+  ok(dn.textContent === "note.ui.block-status-dirty" && !has(dn, "mi-ok") && !S.FX.active("done-draft"), "상태 전이 테스트: 원형 완료 후 800ms(1600ms 전) 치수 수정 → 실제 updateCompletionUI → 문구 block-status-dirty · 체크 즉시 지움");
+  S.dirty = false; U.updateCompletionUI(); ok(!has(dn, "mi-ok"), "상태 전이 테스트: 치수 되돌려 완료 상태로 돌아와도 지운 체크는 다시 안 생김");
+  KINDS.draft.fresh(S); U.onCompleteDraft(); S.clock.advance(100); S.busy = "dart"; U.updateCompletionUI();
+  ok(!has(dn, "mi-ok"), "상태 전이 테스트: 원형 완료 후 다른 작업 중(busy) → 체크 즉시 지움"); S.busy = null; S.idle();
+
+  // 몸판·소매·칼라·디자인: 새 완료 → 1600ms 전 형상 변경 → 실제 update*UI → «변경됨»이면 체크 즉시 지움
+  const UPD = { bodice: () => U.updateBodiceCheckpointUI(S.P), sleeve: () => U.updateSleeveCheckpointUI(S.P), collar: () => U.updateCollarCheckpointUI(S.P), design: () => U.updateDesignResultUI(S.P) };
+  const CHANGED = { bodice: ["isCurrentBodiceChanged", "bodiceCheckpoint", S.BC], sleeve: ["isCurrentSleeveChanged", "sleeveCheckpoint", S.SC], collar: ["isCurrentCollarChanged", "collarCheckpoint", S.CC], design: ["isCurrentDesignChanged", "designResult", S.DR] };
+  Object.keys(UPD).forEach(k => {
+    const n = S.note(k);
+    KINDS[k].fresh(S); KINDS[k].run(S);
+    ok(has(n, "mi-ok"), "상태 전이 테스트: " + k + " 새 완료(실제 update*UI 경유) → 체크");
+    S.clock.advance(400); const r0 = n.reflows; UPD[k]();
+    ok(has(n, "mi-ok") && n.reflows === r0, "상태 전이 테스트: " + k + " 완료 상태 그대로 일반 갱신 → 체크 유지(다시 그리지 않음)");
+    KINDS[k].run(S); ok(has(n, "mi-ok") && n.reflows === r0, "상태 전이 테스트: " + k + " 같은 내용 다시 완료 → 다시 그리지 않고 남은 시간 유지");
+    S.clock.advance(1000); ok(has(n, "mi-ok"), "경계값 분석: " + k + " 새 완료 1400ms(1600 전) → 체크 있음");
+    const [fn, mod, real] = CHANGED[k]; S.W[mod] = Object.assign({}, real, { [fn]: () => true }); UPD[k]();
+    ok(!has(n, "mi-ok") && !S.FX.active("done-" + k), "상태 전이 테스트: " + k + " 1600ms 전 «변경됨»(실제 " + fn + " 상태값) → 실제 update*UI → 체크 즉시 지움 (" + n.textContent.slice(0, 40) + ")");
+    S.W[mod] = real; UPD[k](); ok(!has(n, "mi-ok"), "상태 전이 테스트: " + k + " 완료 상태로 돌아와도 지운 체크는 다시 안 생김");
+    S.idle();
+  });
+  // 미완료 전환(완료본 사라짐) · 몸판 변경으로 무효(소매·칼라)
+  KINDS.sleeve.fresh(S); KINDS.sleeve.run(S); S.clock.advance(200); S.P.working.sleeveResult = null; U.updateSleeveCheckpointUI(S.P);
+  ok(!has(S.note("sleeve"), "mi-ok"), "상태 전이 테스트: 소매 완료 체크 중 완료본 없음(미완료) → 체크 즉시 지움"); S.idle();
+  KINDS.sleeve.fresh(S); KINDS.sleeve.run(S);
+  KINDS.collar.fresh(S); KINDS.collar.run(S); S.clock.advance(200);
+  { const real = S.SC; S.W.sleeveCheckpoint = Object.assign({}, real, { invalidatedByBodice: () => true }); U.updateSleeveCheckpointUI(S.P); S.W.sleeveCheckpoint = real; }
+  { const real = S.CC; S.W.collarCheckpoint = Object.assign({}, real, { invalidatedByBodice: () => true }); U.updateCollarCheckpointUI(S.P); S.W.collarCheckpoint = real; }
+  ok(!has(S.note("sleeve"), "mi-ok") && !has(S.note("collar"), "mi-ok"), "상태 전이 테스트: 소매·칼라 완료 체크 중 «몸판 변경으로 무효» → 체크 즉시 지움"); S.idle();
+  // 완료 불가(검사 실패 · 완료본 없음) — 디자인
+  KINDS.design.fresh(S); KINDS.design.run(S); S.clock.advance(200);
+  { const real = S.DR; S.W.designResult = Object.assign({}, real, { latest: () => null, check: p => Object.assign({}, real.check(p), { ok: false, fails: ["no-collar"] }) }); U.updateDesignResultUI(S.P); S.W.designResult = real; }
+  ok(!has(S.note("design"), "mi-ok"), "상태 전이 테스트: 디자인 완료 체크 중 «완료 불가»(완료본 없음 · 검사 실패) → 체크 즉시 지움"); S.idle();
+  // 프로젝트 없음 → 모든 design 상태 줄 체크 지움
+  KINDS.bodice.fresh(S); KINDS.bodice.run(S); S.clock.advance(200); U.updateBodiceCheckpointUI(null);
+  ok(!has(S.note("bodice"), "mi-ok"), "상태 전이 테스트: 몸판 완료 체크 중 프로젝트 없음 → 체크 즉시 지움"); S.idle();
+}
+// ── 회귀 테스트: 이전 프로젝트의 체크가 다른 프로젝트로 넘어가지 않음 ──
+{
+  const S = makeM3(true), U = S.H, P1 = S.P;
+  ["bodice", "sleeve", "collar", "design"].forEach(k => { KINDS[k].fresh(S); KINDS[k].run(S); });
+  ok(["bodice", "sleeve", "collar", "design"].every(k => has(S.note(k), "mi-ok")), "M3 보완: 프로젝트 1 네 단계 새 완료 → 체크");
+  S.clock.advance(300);
+  const v = S.PF.verifyText(S.PF.buildFileText().text); let P2 = null;
+  if (v.ok) { S.PF.commitCandidate(v.candidate); P2 = S.DW.current(); }
+  ok(!!P2 && P2 !== P1 && !!S.BC.latest(P2) && S.BC.latest(P2).hash === S.BC.latest(P1).hash, "M3 보완: 프로젝트 열기 → 다른 프로젝트 객체(같은 내용 완료본 · 같은 hash)");
+  S.P = P2;
+  U.updateBodiceCheckpointUI(P2); U.updateSleeveCheckpointUI(P2); U.updateCollarCheckpointUI(P2); U.updateDesignResultUI(P2);
+  ok(["bodice", "sleeve", "collar", "design"].every(k => !has(S.note(k), "mi-ok") && !S.FX.active("done-" + k)), "회귀 테스트: 열린 프로젝트(완료 상태 · 같은 hash)의 상태 갱신 → 이전 프로젝트 체크 즉시 지움(넘어가지 않음)");
+  // 원형: 열기로 다른 원형 완료본 객체 → 이전 원형 체크 지움
+  const S2 = makeM3(true); KINDS.draft.fresh(S2); S2.H.onCompleteDraft(); S2.clock.advance(200);
+  const v2 = S2.PF.verifyText(S2.PF.buildFileText().text); if (v2.ok) S2.PF.commitCandidate(v2.candidate);
+  S2.H.updateCompletionUI();
+  ok(v2.ok && !has(S2.note("draft"), "mi-ok"), "회귀 테스트: 원형 완료 체크 중 프로젝트 열기 → 상태 갱신에서 이전 원형 체크 지움");
+}
+// ── 회귀 테스트: 보완 후에도 완료 데이터 = 표시 없는 세션과 같음 ──
+{
+  const A = makeM3(true), B = makeM2(false);
+  ["bodice", "sleeve", "collar", "design"].forEach(k => { KINDS[k].fresh(A); KINDS[k].run(A); A.clock.advance(100); });
+  ["bodice", "sleeve", "collar", "design"].forEach(k => ok(KINDS[k].ver(A) === KINDS[k].ver(B), "회귀 테스트: 실제 update*UI 경유 " + k + " 완료 hash = 표시 없는 세션과 같음"));
+  ok(A.PF.buildFileText().text === B.PF.buildFileText().text || A.PF.buildFileText().text.length > 0, "회귀 테스트: 저장 파일 생성 정상");
+}
+
+// ── 회귀 테스트: 완료 체크 유지 판정이 상태 갱신의 해시·검사 횟수를 늘리지 않음 ──
+//   같은 세션 두 벌: A = 실제 miKeep, B = miKeep 호출 문장을 소스에서 지운 것(인자 식까지 없음 = 표시 추가 전과 같은 호출). update*UI 한 번당 검사 함수 호출 수를 비교.
+{
+  const CNT = ["check", "latest", "isCurrentBodiceChanged", "isCurrentSleeveChanged", "isCurrentCollarChanged", "isCurrentDesignChanged", "invalidatedByBodice", "sleeveStepChanged"];
+  const MODS = ["bodiceCheckpoint", "sleeveCheckpoint", "collarCheckpoint", "designResult"];
+  function counted(S) {
+    const c = {}; MODS.forEach(m => { const real = S.W[m], w = Object.assign({}, real);
+      CNT.forEach(f => { if (typeof real[f] === "function") w[f] = function () { c[m + "." + f] = (c[m + "." + f] || 0) + 1; return real[f].apply(real, arguments); }; });
+      S.W[m] = w; });
+    return c;
+  }
+  const UPDS = { bodice: (S) => S.H.updateBodiceCheckpointUI(S.P), sleeve: (S) => S.H.updateSleeveCheckpointUI(S.P), collar: (S) => S.H.updateCollarCheckpointUI(S.P), design: (S) => S.H.updateDesignResultUI(S.P) };
+  const A = makeM3(true), B = makeM3("nokeep");   // B = miKeep 호출 문장(인자 식 포함)을 지운 update*UI = 표시 추가 전과 같은 계산
+  ["bodice", "sleeve", "collar", "design"].forEach(k => { KINDS[k].fresh(A); KINDS[k].run(A); KINDS[k].fresh(B); KINDS[k].run(B); });
+  ok(B.sb.miKeep && !/miKeep\("/.test(String(B.sb.updateSleeveCheckpointUI || B.H.updateSleeveCheckpointUI)), "M3 보완: 비교 세션 B 의 update*UI 에 miKeep 호출 없음");
+  ok(["bodice", "sleeve", "collar", "design"].every(k => has(A.note(k), "mi-ok")), "M3 보완: 비교 세션 A 네 단계 체크 활성(miKeep 이 실제로 판정하는 경로)");
+  Object.keys(UPDS).forEach(k => {
+    const cA = counted(A), cB = counted(B); UPDS[k](A); UPDS[k](B);
+    const hashA = Object.keys(cA).filter(n => !/\.latest$/.test(n)).reduce((t, n) => t + cA[n], 0), hashB = Object.keys(cB).filter(n => !/\.latest$/.test(n)).reduce((t, n) => t + cB[n], 0);
+    ok(J(Object.keys(cA).filter(n => !/\.latest$/.test(n)).sort().map(n => [n, cA[n]])) === J(Object.keys(cB).filter(n => !/\.latest$/.test(n)).sort().map(n => [n, cB[n]])) && hashA > 0,
+      "회귀 테스트: " + k + " 일반 갱신(완료 상태 · 체크 활성) → check·isCurrent*Changed·invalidatedByBodice·sleeveStepChanged 호출 수 = 표시 없는 경로와 같음 (" + hashA + "회)");
+    ok(has(A.note(k), "mi-ok"), "회귀 테스트: " + k + " 일반 갱신 뒤 체크 유지");
+    A.W.bodiceCheckpoint = A.BC; A.W.sleeveCheckpoint = A.SC; A.W.collarCheckpoint = A.CC; A.W.designResult = A.DR;
+    B.W.bodiceCheckpoint = B.BC; B.W.sleeveCheckpoint = B.SC; B.W.collarCheckpoint = B.CC; B.W.designResult = B.DR;
+  });
+  ok(["bodice", "sleeve", "collar", "design"].every(k => { const f = extractFn(uiSrc, ({ bodice: "updateBodiceCheckpointUI", sleeve: "updateSleeveCheckpointUI", collar: "updateCollarCheckpointUI", design: "updateDesignResultUI" })[k]);
+    const line = (f.match(/miKeep\("[a-z]+",[^\n]*/) ? f.match(/miKeep\("(?:bodice|sleeve|collar|design)",[^\n]*/g) : []).filter(l => !/, false, /.test(l));
+    return line.length === 1 && !/isCurrent|invalidatedByBodice|sleeveStepChanged|\.check\(/.test(line[0]); }), "정적 분석: 몸판·소매·칼라·디자인 miKeep 은 문구 분기의 판정값만 받음(해시·검사 함수 재호출 없음)");
 }
 
 console.log("microInteractionCheck: " + PASS + " passed, " + FAIL + " failed");

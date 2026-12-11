@@ -253,6 +253,7 @@
         : completed ? i18n.msg("note.ui.block-status-kept", { v: latestV })
         : i18n.msg("inspector.insp.block-status-note"));
     }
+    miKeep("draft", !dirty && !busy && completed, null);   // M3: 변경됨·작업 중·미완료면 완료 체크 즉시 지움
 
     // ── 디자인 시작/계속 버튼(D3b-1) ──
     // enabled = hasCompleted() && !busy. dirty 는 허용(기존 완료본으로 시작하므로).
@@ -282,14 +283,41 @@
   // 완료 버튼 클릭: dirty/busy 재검사 → blockWorkflow.complete() → 성공 refresh /
   // 실패 시 성공 상태를 바꾸지 않고 reason 별로 문구만 정직하게 안내(콘솔로 흘리지 않음).
   // stage 를 활성화하거나 자동 전환하지 않는다.
+  // M3 완료 체크(표시 전용 · L-019): 완료 버튼으로 새 완료본이 확정됐을 때만 상태 줄 앞에 체크(microFx.check · class 만).
+  //   isNew: true = 새 완료본 → 체크 / false = 같은 내용 다시 완료 → 새로 띄우지 않음 / null = 실패 → 남은 체크 지움.
+  //   판정은 완료본 버전·해시·r.idempotent 로만(화면 글자 아님). refresh·프로젝트 열기·언어 전환 경로에서는 부르지 않는다.
+  //   체크는 «어느 프로젝트의 어느 완료본» 것인지(miOwner) 기억한다. 기존 상태 갱신(update*UI)이 miKeep 으로
+  //   상태가 «완료»가 아니거나(변경됨·미완료·완료 불가) 프로젝트·완료본이 달라졌으면 즉시 지운다(남은 시간 무시).
+  //   유효한 완료 상태의 일반 갱신·같은 내용 다시 완료는 다시 그리지 않고 남은 시간만 유지한다.
+  const miOwner = {};
+  function miToken(key, project) {   // 완료본 식별: 원형 = 완료본 객체(같은 내용 다시 완료 시 같은 객체) · 나머지 = 해시(+출처)
+    if (key === "draft") { const wf = window.blockWorkflow; return (wf && wf.latest()) || null; }
+    const mod = { bodice: window.bodiceCheckpoint, sleeve: window.sleeveCheckpoint, collar: window.collarCheckpoint, design: window.designResult }[key];
+    const l = project && mod && mod.latest ? mod.latest(project) : null;
+    if (!l) return null;
+    return key === "bodice" ? l.hash + "|" + l.sourceVersion : key === "sleeve" ? l.hash + "|" + l.sourceBodiceHash : l.hash;
+  }
+  function miDone(key, id, isNew, project) {
+    const fx = window.microFx; if (!fx) return;
+    if (isNew === null) { fx.clear("done-" + key); delete miOwner[key]; }
+    else if (isNew) { fx.check(document.getElementById(id), { key: "done-" + key }); miOwner[key] = { project: project || null, token: miToken(key, project) }; }
+  }
+  function miKeep(key, valid, project) {
+    const fx = window.microFx; if (!fx) return;
+    if (!fx.active("done-" + key)) { delete miOwner[key]; return; }
+    const o = miOwner[key];
+    if (!valid || !o || o.project !== (project || null) || !o.token || o.token !== miToken(key, project)) { fx.clear("done-" + key); delete miOwner[key]; }
+  }
   function onCompleteDraft() {
     const wf = window.blockWorkflow;
     if (!wf) return;
     if (measurementsDirty() || busyTool()) { refresh(); return; }  // 방어 재검사
+    const prevVer = wf.latest() ? wf.latest().version : null;   // M3: 새 version 이 생겼을 때만 체크
     let ok = true, reason = null;
     try { wf.complete(); }
     catch (e) { ok = false; reason = e && e.reason; }
-    if (ok) { refresh(); return; }
+    if (ok) { refresh(); miDone("draft", "blockStatusNote", !!wf.latest() && wf.latest().version !== prevVer); return; }
+    miDone("draft", "blockStatusNote", null);
     const note = document.getElementById("blockStatusNote");
     if (note) {
       i18n.show(note, reason === "measure-dirty" ? i18n.msg("note.ui.block-status-dirty")
@@ -1073,7 +1101,7 @@
     else if (changed) text = ok ? i18n.msg("note.ui.bodice-status-changed-ok")
       : i18n.msg("note.ui.bodice-status-changed-blocked", why);
     else text = i18n.msg("note.ui.bodice-status-done", { v: sourceVersion });
-    return { canComplete: ok, text: text };
+    return { canComplete: ok, text: text, done: hasLatest && !changed };   // done = «완료됨» 문구 분기(M3 완료 체크 유지 판정이 같은 값을 쓴다)
   }
   // refresh 에서 읽기 전용 — check() 실행해 검사 요약·완료 버튼·상태(미완료/완료/변경됨) 갱신.
   function updateBodiceCheckpointUI(project) {
@@ -1084,6 +1112,7 @@
       if (btn) btn.disabled = true;
       if (checkNote) i18n.show(checkNote, "");
       if (statusNote) i18n.show(statusNote, i18n.msg("inspector.insp.design-bodice-status-note"));
+      miKeep("bodice", false, project);
       return;
     }
     const c = window.bodiceCheckpoint.check(project);
@@ -1095,6 +1124,7 @@
     const view = bodiceStatusView(c, !!latest, !!(latest && window.bodiceCheckpoint.isCurrentBodiceChanged(project)), bodiceFailStr, latest && latest.sourceVersion);
     if (btn) btn.disabled = !view.canComplete;   // = !c.ok (문구와 같은 값)
     if (statusNote) i18n.show(statusNote, view.text);
+    miKeep("bodice", view.done, project);   // view.done = 문구 분기의 «완료됨» 판정값(검사 추가 없음)   // M3: 완료 상태일 때만 체크 유지
     updateSleeveEaseUI(project);   // 소매산 봉제선 정합(읽기 전용) 갱신
     syncDesignSubtabGate(project); // 소매 탭 활성 게이트(몸판 완료·비스테일)
     updateSleevePanel(project);    // 소매 입력·버튼 상태
@@ -1103,14 +1133,16 @@
   function onCompleteBodice() {
     const project = designProjectNow();
     if (!project || !window.bodiceCheckpoint) return;
+    const prevB = window.bodiceCheckpoint.latest(project);   // M3: 기존 완료본과 해시·출처 버전이 같으면 같은 내용 다시 완료
     const r = window.bodiceCheckpoint.complete(project);
     const statusNote = document.getElementById("designBodiceStatusNote");
-    if (!r.ok) { if (statusNote) i18n.show(statusNote, i18n.msg("note.ui.status-cannot", { why: i18n.lazy(() => bodiceFailStr(r.reason)) })); updateBodiceCheckpointUI(project); return; }
+    if (!r.ok) { miDone("bodice", "designBodiceStatusNote", null); if (statusNote) i18n.show(statusNote, i18n.msg("note.ui.status-cannot", { why: i18n.lazy(() => bodiceFailStr(r.reason)) })); updateBodiceCheckpointUI(project); return; }
     refreshSleeve(project);   // 재완료 → sleeveDraft.sourceBodiceHash 를 새 완료본으로 갱신(S1 하부 설정 재사용)
     refreshCollarStale(project);   // 몸판 hash 변경 시 카라 geometry 숨김(높이 파라미터 보존, 재적용 필요)
     updateBodiceCheckpointUI(project);
     if (typeof render === "function") render();
     if (statusNote) i18n.show(statusNote, i18n.msg("note.ui.bodice-status-done", { v: r.result.sourceVersion }));
+    miDone("bodice", "designBodiceStatusNote", !prevB || prevB.hash !== r.result.hash || prevB.sourceVersion !== r.result.sourceVersion, project);
   }
 
   // ── 소매산 봉제선 정합 확인(읽기 전용) ── 완료 몸판 진동 ↔ 소매산 ↔ 이세. 소매 형상·시접 미변경.
@@ -2810,7 +2842,7 @@
     const checkNote = document.getElementById("designSleeveCheckNote");
     const statusNote = document.getElementById("designSleeveStatusNote");
     const btn = document.getElementById("btnCompleteSleeve");
-    if (!project || !window.sleeveCheckpoint) { if (btn) btn.disabled = true; if (checkNote) i18n.show(checkNote, ""); if (statusNote) i18n.show(statusNote, i18n.msg("inspector.insp.design-sleeve-status-note")); return; }
+    if (!project || !window.sleeveCheckpoint) { if (btn) btn.disabled = true; if (checkNote) i18n.show(checkNote, ""); if (statusNote) i18n.show(statusNote, i18n.msg("inspector.insp.design-sleeve-status-note")); miKeep("sleeve", false, project); return; }
     if (window.sleeveOutlineEdit) window.sleeveOutlineEdit.prune(project);   // 소매를 새로 적용했으면 낡은 수동 외곽 수정 해제(다른 형상에 옮기지 않음)
     const c = window.sleeveCheckpoint.check(project);
     const sgn = v => (v >= 0 ? "+" : "") + fmtL(v);
@@ -2837,6 +2869,7 @@
     }
     if (btn) btn.disabled = !c.ok;
     const latest = window.sleeveCheckpoint.latest(project);
+    let sleeveDone = false;   // 문구 분기에서 정한 «완료 상태» — 완료 체크가 같은 판정값을 쓴다(검사 추가 없음)
     if (statusNote) {
       let msg;
       // 흐름(2026-11-06 김님): 라인 적용 → 수정(필요한 만큼) → «소매 모양 완료» 한 번. 수정 전에 완료할 필요 없음.
@@ -2846,22 +2879,25 @@
       else if (window.sleeveCheckpoint.invalidatedByBodice(project)) msg = i18n.msg("note.ui.sleeve-status-invalidated");
       else if (window.sleeveCheckpoint.isCurrentSleeveChanged(project)) msg = ed ? i18n.msg("note.ui.sleeve-status-changed-edit", { n: ed.ops.length })
         : i18n.msg("note.ui.sleeve-status-changed");
-      else msg = sleeveDoneMsg(latest);
+      else { msg = sleeveDoneMsg(latest); sleeveDone = true; }
       i18n.show(statusNote, dropped && !ed ? i18n.cat("", [msg, i18n.msg("note.ui.sleeve-status-dropped", { n: dropped.count, reason: i18n.saved(dropped.reason) })]) : msg);
     }
+    miKeep("sleeve", sleeveDone, project);   // M3: 완료 상태일 때만 체크 유지(상태 줄이 없으면 체크도 없음)
     refreshCollarUI(project);   // 소매 완료/변경은 카라 탭 게이트에 영향 → 카라 UI 동기화(refresh 종점)
   }
   function onCompleteSleeve() {
     const project = designProjectNow();
     if (!project || !window.sleeveCheckpoint) return;
+    const prevS = window.sleeveCheckpoint.latest(project);   // M3: 기존 완료본과 해시·몸판 출처가 같으면 같은 내용 다시 완료
     const r = window.sleeveCheckpoint.complete(project);
     const statusNote = document.getElementById("designSleeveStatusNote");
-    if (!r.ok) { if (statusNote) i18n.show(statusNote, i18n.msg("note.ui.status-cannot", { why: i18n.lazy(() => sleeveCPFailStr(r.reason)) })); updateSleeveCheckpointUI(project); return; }
+    if (!r.ok) { miDone("sleeve", "designSleeveStatusNote", null); if (statusNote) i18n.show(statusNote, i18n.msg("note.ui.status-cannot", { why: i18n.lazy(() => sleeveCPFailStr(r.reason)) })); updateSleeveCheckpointUI(project); return; }
     project.working.sleeveEditDropped = null;
     updateSleeveCheckpointUI(project);
     if (window.designLineTool && window.designLineTool.syncCutStatus) window.designLineTool.syncCutStatus();   // 재완료 → 소매 절개선·외곽 판정이 새 완료본 기준으로
     if (typeof render === "function") render();
     if (statusNote) i18n.show(statusNote, sleeveDoneMsg(r.result));
+    miDone("sleeve", "designSleeveStatusNote", !prevS || prevS.hash !== r.result.hash || prevS.sourceBodiceHash !== r.result.sourceBodiceHash, project);
   }
 
   // ── 카라 모양(C1: 2피스 셔츠 칼라의 칼라 스탠드) ── designCollar.computeStand(bodiceResult) →
@@ -3877,11 +3913,12 @@
     const checkNote = document.getElementById("designCollarCheckNote");
     const statusNote = document.getElementById("designCollarStatusNote");
     const btn = document.getElementById("btnCompleteCollar");
-    if (!project || !window.collarCheckpoint) { if (btn) btn.disabled = true; if (checkNote) i18n.show(checkNote, ""); if (statusNote) i18n.show(statusNote, i18n.msg("inspector.insp.design-collar-status-note")); return; }
+    if (!project || !window.collarCheckpoint) { if (btn) btn.disabled = true; if (checkNote) i18n.show(checkNote, ""); if (statusNote) i18n.show(statusNote, i18n.msg("inspector.insp.design-collar-status-note")); miKeep("collar", false, project); return; }
     if (collarNoneApplied(project) && !project.working.collarDraft) {   // «카라 없음»: 카라 완료 단계 자체가 없다
       if (btn) btn.disabled = true;
       if (checkNote) i18n.show(checkNote, "");
       if (statusNote) i18n.show(statusNote, i18n.msg("note.ui.collar-status-none"));
+      miKeep("collar", false, project);
       updateDesignResultUI(project);
       return;
     }
@@ -3952,22 +3989,25 @@
     }
     if (btn) btn.disabled = !c.ok;
     const latest = window.collarCheckpoint.latest(project);
+    let collarDone = false;   // 문구 분기에서 정한 «완료 상태» — 완료 체크가 같은 판정값을 쓴다(검사 추가 없음)
     if (statusNote) {
       if (!latest) i18n.show(statusNote, c.ok ? i18n.msg("note.ui.status-ready") : i18n.msg("note.ui.status-check", { why: i18n.lazy(() => collarCPFailStr(c.fails[0])) }));
       else if (window.collarCheckpoint.invalidatedByBodice(project)) i18n.show(statusNote, i18n.msg("note.ui.collar-status-invalidated"));
       else if (window.collarCheckpoint.isCurrentCollarChanged(project)) i18n.show(statusNote, i18n.msg("note.ui.collar-status-changed"));
       else if (window.collarCheckpoint.sleeveStepChanged(project)) i18n.show(statusNote, i18n.msg("note.ui.collar-status-sleeve-step"));
-      else i18n.show(statusNote, i18n.msg("note.ui.collar-status-done", { v: latest.sourceBlock.version != null ? latest.sourceBlock.version : "?" }));
+      else { i18n.show(statusNote, i18n.msg("note.ui.collar-status-done", { v: latest.sourceBlock.version != null ? latest.sourceBlock.version : "?" })); collarDone = true; }
     }
+    miKeep("collar", collarDone, project);   // M3: 완료 상태일 때만 체크 유지(상태 줄이 없으면 체크도 없음)
     updateDesignResultUI(project);   // 카라 완료 상태는 Design 통합 게이트에 영향 → 함께 갱신
   }
   function onCompleteCollar() {
     const project = designProjectNow(); if (!project || !window.collarCheckpoint) return;
     const r = window.collarCheckpoint.complete(project);
     const statusNote = document.getElementById("designCollarStatusNote");
-    if (!r.ok) { if (statusNote) i18n.show(statusNote, i18n.msg("note.ui.status-cannot", { why: i18n.lazy(() => collarCPFailStr(r.reason)) })); updateCollarCheckpointUI(project); return; }
+    if (!r.ok) { miDone("collar", "designCollarStatusNote", null); if (statusNote) i18n.show(statusNote, i18n.msg("note.ui.status-cannot", { why: i18n.lazy(() => collarCPFailStr(r.reason)) })); updateCollarCheckpointUI(project); return; }
     updateCollarCheckpointUI(project);
     if (statusNote) i18n.show(statusNote, r.idempotent ? i18n.msg("note.ui.collar-status-done-same") : i18n.msg("note.ui.collar-status-done", { v: r.result.sourceBlock.version != null ? r.result.sourceBlock.version : "?" }));
+    miDone("collar", "designCollarStatusNote", !r.idempotent, project);
   }
 
   // ── Design 형상 통합 완료(designResult) — 몸판+소매+카라 형상 패키지. 재단 패턴 아님. ──
@@ -4097,17 +4137,19 @@
     const checkNote = document.getElementById("designResultCheckNote");
     const statusNote = document.getElementById("designResultStatusNote");
     const btn = document.getElementById("btnCompleteDesign");
-    if (!project || !window.designResult) { if (btn) btn.disabled = true; if (checkNote) i18n.show(checkNote, ""); if (statusNote) i18n.show(statusNote, i18n.msg("inspector.insp.design-result-status-note")); return; }
+    if (!project || !window.designResult) { if (btn) btn.disabled = true; if (checkNote) i18n.show(checkNote, ""); if (statusNote) i18n.show(statusNote, i18n.msg("inspector.insp.design-result-status-note")); miKeep("design", false, project); return; }
     const c = window.designResult.check(project);
     if (window.designDoneMarks) window.designDoneMarks.update(project, c);   // 완료 표시 캐시(같은 권위 검사 결과 · render 매 프레임 재검사 없음)
     if (checkNote) i18n.show(checkNote, c.ok ? i18n.msg(c._collarNone ? "note.ui.design-done-check-none" : "note.ui.design-done-check", { n: c._cuts.length }) : i18n.msg("note.ui.status-check", { why: i18n.lazy(() => designResultFailText(c, c.fails[0])) }));
     if (btn) btn.disabled = !c.ok;
     const latest = window.designResult.latest(project);
+    let designDone = false;   // 문구 분기에서 정한 «완료 상태» — 완료 체크가 같은 판정값을 쓴다(검사 추가 없음)
     if (statusNote) {
       if (!latest) i18n.show(statusNote, c.ok ? i18n.msg("note.ui.design-status-ready") : i18n.msg("note.ui.status-check", { why: i18n.lazy(() => designResultFailText(c, c.fails[0])) }));
       else if (window.designResult.isCurrentDesignChanged(project)) i18n.show(statusNote, i18n.msg("note.ui.design-status-changed"));
-      else i18n.show(statusNote, i18n.msg("note.ui.design-status-done", { v: latest.sourceBlock.version != null ? latest.sourceBlock.version : "?", n: latest.structuralLines.cut.length }));
+      else { i18n.show(statusNote, i18n.msg("note.ui.design-status-done", { v: latest.sourceBlock.version != null ? latest.sourceBlock.version : "?", n: latest.structuralLines.cut.length })); designDone = true; }
     }
+    miKeep("design", designDone, project);   // M3: 완료 상태일 때만 체크 유지(상태 줄이 없으면 체크도 없음)
     // 몸판 탭 절개선 상태도 같은 최종 몸판 기준으로 다시 맞춘다(소매 완료·전환·탭 이동 뒤 이전 문구를 남기지 않음 · 선택한 절개선이 없으면 즉시 끝).
     if (window.designLineTool && window.designLineTool.syncCutStatus) window.designLineTool.syncCutStatus();
   }
@@ -4115,9 +4157,10 @@
     const project = designProjectNow(); if (!project || !window.designResult) return;
     const r = window.designResult.complete(project);
     const statusNote = document.getElementById("designResultStatusNote");
-    if (!r.ok) { if (statusNote) i18n.show(statusNote, i18n.msg("note.ui.status-cannot", { why: i18n.lazy(() => designResultFailText(r.check, r.reason)) })); updateDesignResultUI(project); return; }
+    if (!r.ok) { miDone("design", "designResultStatusNote", null); if (statusNote) i18n.show(statusNote, i18n.msg("note.ui.status-cannot", { why: i18n.lazy(() => designResultFailText(r.check, r.reason)) })); updateDesignResultUI(project); return; }
     updateDesignResultUI(project);
     if (statusNote) i18n.show(statusNote, r.idempotent ? i18n.msg("note.ui.design-status-done-same") : i18n.msg("note.ui.design-status-done", { v: r.result.sourceBlock.version != null ? r.result.sourceBlock.version : "?", n: r.result.structuralLines.cut.length }));
+    miDone("design", "designResultStatusNote", !r.idempotent, project);
   }
 
   // refresh 훅: design 진입/재진입 시 committed 값을 표시(포커스 중 입력은 안 덮음) + 버튼 상태 +

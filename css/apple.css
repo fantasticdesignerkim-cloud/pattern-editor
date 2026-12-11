@@ -749,6 +749,12 @@ html[data-cut-view="open"] .workspace > .canvas-wrap,html[data-cut-view="open"] 
   border:solid var(--ax-green);border-width:0 0 2px 2px;transform:translateY(-.22em) rotate(-45deg);
   animation:mi-check-draw 350ms ease-out both}
 .btn.mi-ok.mi-ok-still::before{animation:none}
+/* M3 완료 체크(ui.js miDone → microFx.check): 새 완료본이 확정된 상태 줄(.row.note) 글자 앞에 같은 체크를 300ms 동안 그린다.
+   상태 줄은 .row(flex · space-between)라 체크가 붙은 동안만 왼쪽 정렬로 묶는다(글자 위치 그대로). 글자·자식 요소는 바꾸지 않음. */
+.row.note.mi-ok{justify-content:flex-start;gap:.4em}
+.row.note.mi-ok::before{content:"";flex:none;display:inline-block;box-sizing:border-box;width:.62em;height:.34em;margin:0 .1em;
+  border:solid var(--ax-green);border-width:0 0 2px 2px;transform:translateY(-.1em) rotate(-45deg);
+  animation:mi-check-draw 300ms ease-out both}
 @keyframes mi-check-draw{
   0%{clip-path:inset(0 calc(100% - 2px) 100% 0)}
   40%{clip-path:inset(0 calc(100% - 2px) 0 0)}
@@ -766,6 +772,7 @@ html[data-cut-view="open"] .workspace > .canvas-wrap,html[data-cut-view="open"] 
   .btn{transition:none}
   .btn:not(:disabled):active{scale:none}
   .btn.mi-ok::before{animation:none}
+  .row.note.mi-ok::before{animation:none}
   .mi-shake{animation:none}
 }
 /* ── 마이크로 인터랙션 ── 끝 */
