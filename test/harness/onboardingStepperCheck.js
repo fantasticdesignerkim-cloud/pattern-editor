@@ -144,6 +144,10 @@ function makeEnv(opt) {
   const ch = (i, step, s) => { const x = O.chipOf(i, step, s || {}); return x.state + "/" + x.go; };
   ok(ch(1, 3) === "done/draft" && ch(2, 3) === "done/draft" && ch(3, 3, { hasProject: false }) === "current/start" && ch(4, 3) === "todo/null", "결정 테이블 2: 칸 — 끝남·지금은 이동, 앞 칸은 잠김");
   ok(ch(3, 4, { hasProject: true }) === "done/design" && ch(4, 4) === "current/cut", "결정 테이블 2: 칸 3(project 있음) = 디자인 탭 · 칸 4 = 재단 화면");
+  // 원형 완료 → 디자인 시작 사이 안내(2026-12-11): 3단계 첫 도달은 자동 strip 이므로 strip 에서도 그 구간에만 보인다
+  ok(O.noteOf(2, {}, "full") === "onb.hint.step2" && O.noteOf(2, {}, "strip") === null, "결정 테이블 2: 단계 2 안내 = full 에서만(기준 원형 보관)");
+  ok(O.noteOf(3, { hasProject: false }, "strip") === "onb.hint.design" && O.noteOf(3, { hasProject: false }, "full") === "onb.hint.design", "결정 테이블 2: 단계 3 · project 없음 → full·strip 모두 «기준 원형 바탕 · 파일 메뉴 저장» 안내");
+  ok(O.noteOf(3, { hasProject: true }, "strip") === null && O.noteOf(4, { hasProject: true }, "strip") === null && O.noteOf(3, { hasProject: false }, "hidden") === null, "결정 테이블 2: project 생긴 뒤 strip · hidden → 안내 없음");
   ok(O.closeTo("full") === "seen" && O.closeTo("strip") === "hidden" && O.closeTo("hidden") === null, "결정 테이블 2: × — full→seen · strip→hidden");
 }
 
@@ -158,7 +162,10 @@ function makeEnv(opt) {
   E.st.dirty = true; E.els.inpB.fire("input"); rec();                            // 다시 입력
   E.els.onbCta.click(); rec();                                                   // 생성(시작 버튼 = #btnGenerate)
   E.els.onbCta.click(); rec();                                                   // 원형 완료(시작 버튼 = #btnCompleteDraft)
+  const pre = { mode: E.S().mode, hidden: E.els.onbHint.hidden, text: E.els.onbHint.textContent, cta: E.els.onbCta.hidden };
   E.els.onbCta.click(); rec();                                                   // 디자인 시작(시작 버튼 = #btnStartDesign)
+  ok(pre.mode === "strip" && pre.hidden === false && pre.text === "«onb.hint.design»" && pre.cta === false, "표시: 원형 완료 직후(3단계 strip) → 기준 원형·파일 저장 안내 + 디자인 시작 버튼 함께 보임 ");
+  ok(E.els.onbHint.hidden === true && E.els.onbHint.textContent === "", "표시: 디자인 시작 뒤(project 있음) strip → 안내 숨김");
   E.st.design = true; E.appRefresh(); rec();                                     // Design 완료
   E.st.design = false; E.appRefresh(); rec();                                    // 디자인 수정(changed)
   E.st.design = true; E.appRefresh(); rec();                                     // 다시 완료
@@ -253,8 +260,9 @@ const ONB = {
   "onb.step.locked": ["앞 단계를 먼저 끝내 주세요", "Finish the earlier steps first", "先に前の手順を終えてください"],
   "onb.hint.step1": ["샘플 치수로 원형이 먼저 그려져 있어요. 내 치수를 넣어 보세요.", "A sample block is already drawn. Try entering your own measurements.", "サンプル寸法で原型が先に描かれています。ご自身の寸法を入れてみましょう。"],
   "onb.hint.dirty": ["치수를 바꿨어요. 원형을 다시 만들어요.", "You changed the measurements. Create the block again.", "寸法を変更しました。原型を作り直しましょう。"],
-  "onb.hint.step2": ["패턴이 만들어졌어요. 괜찮으면 «원형 완료»를 눌러 디자인으로 넘어가요.", "The pattern is ready. If it looks right, press “Complete block” to move on to design.", "パターンができました。よければ「原型を完了」を押してデザインへ進みます。"],
+  "onb.hint.step2": ["패턴이 만들어졌어요. 괜찮으면 «원형 완료»를 눌러요. 디자인에 쓸 기준 원형을 보관해요.", "The pattern is ready. If it looks right, press “Complete block” to keep it as the base block for design.", "パターンができました。よければ「原型を完了」を押して、デザインに使う基準原型を保管します。"],
   "onb.hint.step3": ["디자인에서 몸판·소매·칼라를 정하고 «Design 형상 완료»를 눌러요.", "In Design, set the bodice, sleeve and collar, then press “Complete design shape”.", "デザインで身頃・袖・衿を決め、「デザイン形状を完了」を押します。"],
+  "onb.hint.design": ["디자인은 보관한 기준 원형을 바탕으로 작업해요. 나중에 이어 하려면 디자인을 시작한 뒤 «파일» 메뉴의 «프로젝트 저장 · 파일로 저장»을 누르세요.", "Design works from the base block you kept. To continue later, start design, then use “Save project · Save to file” in the “File” menu.", "デザインは保管した基準原型をもとに作業します。あとで続けるには、デザインを始めてから「ファイル」メニューの「プロジェクトの保存・ファイルに保存」を押してください。"],
   "onb.hint.step4": ["재단 화면에서 인쇄와 DXF 저장을 할 수 있어요.", "Print or save DXF from the cutting view.", "裁断画面から印刷とDXF保存ができます。"],
   "onb.cta.start": ["치수 넣고 원형 만들기", "Enter measurements and create the block", "寸法を入れて原型を作る"],
   "onb.cta.generate": ["원형 만들기", "Create the block", "原型を作る"],

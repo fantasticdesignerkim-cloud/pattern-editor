@@ -57,7 +57,15 @@
   function reachTo(stored, step) { stored = norm(stored); return stored === null && step >= 3 ? "seen" : stored; }
   function hintKey(step, s) {
     if (step === 1) return s && s.dirty ? "onb.hint.dirty" : "onb.hint.step1";
+    if (step === 3 && !(s && s.hasProject)) return "onb.hint.design";
     return step === 2 ? "onb.hint.step2" : step === 3 ? "onb.hint.step3" : "onb.hint.step4";
+  }
+  // 보이는 안내 키 또는 null: full = 단계 안내 · strip = 원형 완료 → 디자인 시작 사이(3단계 · project 없음)에만
+  // «기준 원형 바탕 · 파일 메뉴에서 저장» 안내(처음 3단계 도달은 자동으로 strip 이라 full 안내로는 읽히지 않는다).
+  function noteOf(step, s, mode) {
+    if (mode === "full") return hintKey(step, s);
+    if (mode === "strip" && step === 3 && !(s && s.hasProject)) return "onb.hint.design";
+    return null;
   }
   var STEP_KEY = { 1: "onb.step1", 2: "onb.step2", 3: "onb.step3", 4: "onb.step4" };
 
@@ -179,7 +187,8 @@
       if (num) num.textContent = c.state === "done" ? "✓" : String(k + 1);
     });
     var hint = $("onbHint");
-    if (hint) { hint.hidden = mode !== "full"; hint.textContent = mode === "full" ? tr(hintKey(step, s)) : ""; }
+    var note = noteOf(step, s, mode);
+    if (hint) { hint.hidden = !note; hint.textContent = note ? tr(note) : ""; }
     var b = $("onbCta");
     if (b) {
       b.hidden = !cta;
@@ -198,7 +207,7 @@
   }
 
   W.onboardingStepper = Object.freeze({
-    KEY: KEY, stepOf: stepOf, modeOf: modeOf, ctaOf: ctaOf, chipOf: chipOf, closeTo: closeTo, reachTo: reachTo, hintKey: hintKey,
+    KEY: KEY, stepOf: stepOf, modeOf: modeOf, ctaOf: ctaOf, chipOf: chipOf, closeTo: closeTo, reachTo: reachTo, hintKey: hintKey, noteOf: noteOf,
     readStore: readStore, writeStore: writeStore, snapshot: snapshot, init: init, render: render, schedule: schedule,
     state: function () { return S ? S.last : null; }
   });
