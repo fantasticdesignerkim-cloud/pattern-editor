@@ -34,6 +34,8 @@
     if (touches.has(e.pointerId)) touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pinch && touches.size >= 2) { pinchMove(); return; }
     if (!pend || e.pointerId !== pend.id) return;
+    // 안전망(2026-12-13): 마우스 버튼이 이미 떨어졌는데(pointerup 을 놓침) 후보가 남아 있으면 끝낸다 — 클릭 아님·화면 불변.
+    if (e.pointerType === "mouse" && e.buttons === 0) { cancel(); return; }
     const dx = e.clientX - pend.x, dy = e.clientY - pend.y;
     if (!pend.panning) { if (Math.hypot(dx, dy) < pend.thr) return; pend.panning = true; setCursor("grabbing"); }
     view.x = pend.vx + dx; view.y = pend.vy + dy; redraw();
@@ -95,8 +97,19 @@
     const drop = e => { if (e.pointerType !== "touch" || !touches.has(e.pointerId)) return; touches.delete(e.pointerId); if (touches.size < 2) pinch = null; if (pend && pend.id === e.pointerId) cancel(); };
     if (window.addEventListener) {
       window.addEventListener("pointerup", drop); window.addEventListener("pointercancel", drop);
-      window.addEventListener("blur", () => { touches.clear(); pinch = null; });   // 창을 떠나면 손가락 기록을 남기지 않는다
+      // 창을 떠나면(Alt+Tab 등) 손가락 기록·핀치·팬/클릭 후보를 남기지 않는다(2026-12-13: 팬 후보도) — 돌아와 버튼 없이 움직여도 화면이 끌려가지 않고 클릭도 없다.
+      window.addEventListener("blur", () => { touches.clear(); pinch = null; cancel(); });
     }
+    // 캔버스가 잡은 포인터의 capture 를 잃음 = 그 포인터의 팬/클릭 후보·손가락 기록만 정리(클릭 아님).
+    //   · 다른 포인터의 capture 해제는 무시(id 일치만) · 캔버스 자식이 잃은 것(버블)은 무시.
+    //   · 도구가 놓고 핀치가 곧바로 다시 잡은 경우(편집점 → 캔버스 capture 넘김)는 캔버스가 여전히 잡고 있으므로 무시.
+    s.addEventListener("lostpointercapture", e => {
+      if (e.target && e.target !== s) return;
+      const id = e.pointerId;
+      try { if (s.hasPointerCapture && s.hasPointerCapture(id)) return; } catch (_) {}
+      if (touches.delete(id) && touches.size < 2) pinch = null;
+      if (pend && pend.id === id) cancel();
+    });
     // 어떤 도구도 잡지 않은 누름(전파가 래퍼까지 옴): Space = 즉시 팬(모든 stage) · 디자인 stage 의 빈 곳 = 팬 후보.
     const wrap = s.parentElement;
     if (wrap) wrap.addEventListener("pointerdown", e => {

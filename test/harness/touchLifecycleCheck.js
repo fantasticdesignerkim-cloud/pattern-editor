@@ -125,6 +125,19 @@ function rotTarget(T, frac) {   // 손잡이를 피벗 둘레로 최대각 × fr
   T.dispatch("pointerup", T.P(1, g.to.x, g.to.y));
   ok(tc(T) === 0, "4: 그 뒤 떼기도 기록 정리");
 }
+// ══ §4b 손잡이 → 캔버스 capture 넘김 뒤 뒤늦은 lostpointercapture = 핀치 유지 · 실제로 잃으면 그 손가락만 정리(2026-12-13) ══
+{
+  const T = setup(); intoDrag(T); const ds = T.E.dartMoveState, g = rotTarget(T, 0.3);
+  T.down(1, g.handle.x, g.handle.y, T.handleT); T.dispatch("pointermove", T.P(1, g.to.x, g.to.y)); T.st.frame();
+  T.down(2, 600, 400, T.lineT, { isPrimary: false });
+  ok(!ds.dragging && T.CP.pinching() && T.cap.has(1), "4b: 두 번째 손가락 = 회전 취소 · 핀치 · 첫 손가락은 캔버스가 다시 잡음");
+  T.dispatch("lostpointercapture", T.P(1, g.to.x, g.to.y)); T.dispatch("lostpointercapture", T.P(33, 0, 0));
+  ok(T.CP.pinching() && tc(T) === 2, "4b: capture 넘김 뒤 lost · 다른 포인터 lost = 핀치 유지");
+  T.cap.delete(2); (T.svgEl.H.bub.lostpointercapture || []).forEach(f => f(Object.assign(T.P(2, 600, 400), { target: T.svgEl })));   // lost 의 대상 = capture 를 잃은 캔버스
+  ok(!T.CP.pinching() && tc(T) === 1, "4b: 핀치 손가락이 실제로 capture 를 잃음 = 핀치 끝 · 그 손가락 기록만 정리");
+  T.dispatch("pointerup", T.P(1, g.to.x, g.to.y)); T.dispatch("pointerup", T.P(2, 600, 400));
+  ok(tc(T) === 0 && ds.userAngle === 0, "4b: 떼기 = 기록 0 · 각도 섞이지 않음");
+}
 // ══ §5 따라오는 클릭 한 번만 ══
 {
   const T = setup(); intoDrag(T); const ds = T.E.dartMoveState, g = rotTarget(T, 0.5), cut0 = JSON.stringify(ds.cutPoint);

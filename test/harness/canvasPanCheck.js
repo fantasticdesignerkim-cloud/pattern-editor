@@ -5,6 +5,7 @@
 //   §3 두 손가락: 두 번째 손가락 = 한 손가락 팬/클릭 후보 취소 · 도구 되돌리기 훅 호출 · 도구로 전파 차단 ·
 //      벌림 = 확대(중점 기준) · 중점 이동 = 팬 · 손 떼기는 클릭 아님 · 뷰 변환만(형상 미접촉)
 //   §4 init.js Space: 입력칸·키보드 포커스 컨트롤은 가로채지 않음 · blur/visibilitychange 해제(복귀 후 먹통 방지)
+//   §5 팬 종료(2026-12-13): 창 blur · 그 포인터의 lostpointercapture = 팬/클릭 후보 끝 · 다른 포인터·capture 넘김은 무시
 //   node test/harness/canvasPanCheck.js
 // ══════════════════════════════════════════════
 const vm = require("vm");
@@ -22,15 +23,20 @@ function mkTarget() {
 function load(design) {
   const wrap = mkTarget(), svgEl = mkTarget();
   svgEl.parentElement = wrap; svgEl.style = {}; svgEl.captured = [];
-  svgEl.setPointerCapture = id => svgEl.captured.push(id);
+  svgEl.held = new Set();   // 지금 캔버스가 잡은 포인터(hasPointerCapture)
+  svgEl.setPointerCapture = id => { svgEl.captured.push(id); svgEl.held.add(id); };
+  svgEl.releasePointerCapture = id => { svgEl.held.delete(id); };
+  svgEl.hasPointerCapture = id => svgEl.held.has(id);
   svgEl.getBoundingClientRect = () => ({ left: 0, top: 0, width: 800, height: 600 });
   svgEl.contains = t => t === svgEl || (t && t.inSvg);
   const st = { renders: 0, design: design };
-  const sb = { window: {}, Math, Map, Array, Object, view: { x: 0, y: 0, z: 1, MX: 80, MY: 100, SC: 11 }, svg: svgEl,
+  const win = mkTarget();
+  const sb = { window: win, Math, Map, Array, Object, view: { x: 0, y: 0, z: 1, MX: 80, MY: 100, SC: 11 }, svg: svgEl,
     render: () => { st.renders++; }, syncViewVars: () => {}, spaceDown: false };
   sb.window.isDesignStageActive = () => st.design;
   vm.createContext(sb);
-  vm.runInContext(fs.readFileSync(path.join(ROOT, "js", "canvasPan.js"), "utf8"), sb, { filename: "canvasPan.js" });
+  // CPC_CANVASPAN = 다른 판 파일로 같은 검사를 돌려 «고치기 전엔 실패»를 확인할 때만(기본 = 지금 파일)
+  vm.runInContext(fs.readFileSync(process.env.CPC_CANVASPAN || path.join(ROOT, "js", "canvasPan.js"), "utf8"), sb, { filename: "canvasPan.js" });
   const CP = sb.window.canvasPan;
   // 이벤트 디스패치: svg 캡처 → svg 버블(도구 대역) → 래퍼 버블(전파가 막히지 않았을 때)
   function fire(type, e, toolBubble) {
@@ -43,7 +49,8 @@ function load(design) {
     if (!e.stopped) for (const f of (wrap.H.bub[type] || [])) f(e);
     return e;
   }
-  return { CP, sb, st, fire, svgEl };
+  const winFire = (type, e) => { (win.H.bub[type] || []).forEach(f => f(e || {})); };
+  return { CP, sb, st, fire, svgEl, winFire };
 }
 const M = (id, x, y, extra) => Object.assign({ pointerId: id, pointerType: "mouse", button: 0, clientX: x, clientY: y }, extra || {});
 const T = (id, x, y) => ({ pointerId: id, pointerType: "touch", button: 0, clientX: x, clientY: y });
@@ -117,6 +124,63 @@ const T = (id, x, y) => ({ pointerId: id, pointerType: "touch", button: 0, clien
   const mz = load(true); mz.sb.view.z = 9;
   mz.fire("pointerdown", T(1, 0, 0)); mz.fire("pointerdown", T(2, 100, 0)); mz.fire("pointermove", T(2, 1000, 0));
   ok(mz.sb.view.z === 10, "3i: 확대 상한 10(휠과 같은 범위)");
+}
+// §5 팬 종료 보완(2026-12-13): 창 blur · 그 포인터의 lostpointercapture = 팬/클릭 후보 끝(클릭 아님 · 화면 불변)
+{
+  // 재현: 마우스 팬으로 view.x=20 → pointerup 없이 blur → 버튼 없는 이동이 화면을 끌고 가면 안 된다
+  const { CP, sb, fire, svgEl, winFire } = load(true);
+  let taps = 0;
+  const a = M(1, 100, 100, { buttons: 1 }); fire("pointerdown", a); CP.press(a, () => taps++);
+  fire("pointermove", M(1, 120, 100, { buttons: 1 }));
+  ok(sb.view.x === 20 && CP.panning() && svgEl.style.cursor === "grabbing", "5a: 마우스 팬 view.x=20");
+  winFire("blur");
+  ok(!CP.pending() && svgEl.style.cursor === "", "5b: 창 blur = 팬 후보 끝 · 커서 정리");
+  fire("pointermove", M(1, 160, 100, { buttons: 0 }));
+  ok(sb.view.x === 20, "5c: blur 뒤 버튼 없는 이동 = 화면 불변(" + sb.view.x + ")");
+  fire("pointerup", M(1, 160, 100));
+  ok(taps === 0, "5d: blur 뒤 떼기도 클릭 아님");
+  // 클릭 후보(움직이기 전)도 blur 로 끝 → 클릭 없음
+  const b = M(2, 300, 300, { buttons: 1 }); CP.press(b, () => taps++); winFire("blur"); fire("pointerup", M(2, 300, 300));
+  ok(taps === 0 && !CP.pending(), "5e: 클릭 후보 중 blur = 클릭 아님");
+  // pointerup 을 놓친 마우스(blur 없이) = 버튼 없는 첫 이동에서 끝
+  const c = M(3, 100, 100, { buttons: 1 }); CP.press(c, () => taps++); fire("pointermove", M(3, 150, 100, { buttons: 0 }));
+  ok(sb.view.x === 20 && !CP.pending() && taps === 0, "5f: 버튼 없는 이동 = 후보 끝(화면 불변 · 클릭 아님)");
+  // 그 뒤 새 팬 · 일반 탭 정상
+  const d = M(4, 100, 100, { buttons: 1 }); CP.press(d, () => taps++); fire("pointermove", M(4, 130, 100, { buttons: 1 })); fire("pointerup", M(4, 130, 100));
+  ok(sb.view.x === 50 && taps === 0, "5g: blur 뒤 새 팬 정상(+30 → " + sb.view.x + ")");
+  const t = M(5, 200, 200, { buttons: 1 }); CP.press(t, () => taps++); fire("pointerup", M(5, 201, 200));
+  ok(taps === 1, "5h: 일반 탭 정상(클릭 1회)");
+}
+{
+  // 그 포인터의 capture 를 잃음 = 끝 · 다른 포인터의 capture 해제 = 영향 없음
+  const { CP, sb, fire, svgEl } = load(true);
+  let taps = 0;
+  const a = T(1, 100, 100); fire("pointerdown", a); CP.press(a, () => taps++); fire("pointermove", T(1, 120, 100));
+  ok(sb.view.x === 20 && CP.panning(), "5i: 터치 팬 view.x=20");
+  fire("lostpointercapture", Object.assign(T(7, 0, 0), { target: svgEl }));
+  ok(CP.panning(), "5j: 다른 포인터의 capture 해제 = 팬 유지");
+  fire("lostpointercapture", Object.assign(T(1, 120, 100), { target: { inSvg: true } }));
+  ok(CP.panning(), "5k: 캔버스 자식이 잃은 capture(버블) = 팬 유지");
+  svgEl.held.delete(1); fire("lostpointercapture", Object.assign(T(1, 120, 100), { target: svgEl }));
+  ok(!CP.pending() && svgEl.style.cursor === "" && CP.touchCount() === 0, "5l: 그 포인터의 capture 를 잃음 = 팬 끝 · 커서·손가락 기록 정리");
+  fire("pointermove", T(1, 160, 100)); fire("pointerup", T(1, 160, 100));
+  ok(sb.view.x === 20 && taps === 0, "5m: 그 뒤 이동·떼기 = 화면 불변 · 클릭 아님");
+}
+{
+  // 핀치: 편집점 → 캔버스 capture 넘김(도구가 놓고 핀치가 다시 잡음)은 끊지 않는다 · 다른 포인터 해제도 무시
+  const { CP, sb, fire, svgEl } = load(true);
+  let hooks = 0;
+  CP.onMultiTouch(() => { hooks++; svgEl.releasePointerCapture(1); });   // 편집점 끌기 취소 = 그 포인터 capture 를 놓음
+  fire("pointerdown", T(1, 300, 300), () => svgEl.setPointerCapture(1));   // 편집점이 첫 손가락을 잡음
+  fire("pointerdown", T(2, 500, 300));
+  ok(hooks === 1 && CP.pinching() && svgEl.held.has(1) && svgEl.held.has(2), "5n: 두 번째 손가락 = 편집 취소 훅 · 핀치 시작 · 두 손가락 다시 캔버스가 잡음");
+  fire("lostpointercapture", Object.assign(T(1, 300, 300), { target: svgEl }));   // 놓았던 capture 의 뒤늦은 lost
+  fire("lostpointercapture", Object.assign(T(9, 0, 0), { target: svgEl }));
+  ok(CP.pinching() && CP.touchCount() === 2, "5o: capture 넘김 뒤 lost · 다른 포인터 lost = 핀치 유지");
+  const z0 = sb.view.z; fire("pointermove", T(2, 700, 300));
+  ok(near(sb.view.z, z0 * 2), "5p: 핀치 계속 동작(배율 ×2)");
+  svgEl.held.delete(2); fire("lostpointercapture", Object.assign(T(2, 700, 300), { target: svgEl }));
+  ok(!CP.pinching() && CP.touchCount() === 1, "5q: 핀치 손가락이 실제로 capture 를 잃음 = 핀치 끝 · 그 손가락 기록만 정리");
 }
 // §4 init.js Space
 {
