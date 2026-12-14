@@ -538,13 +538,34 @@
     return Object.freeze({ familyLabel: f.label, symbol: (v && v.symbol) || f.symbol,
       page: (v && isNum(v.page)) ? v.page : f.page, variantId: v ? v.id : null });
   }
+  // 저장된 몸판 body → 메뉴 선택(종류·세부) 역추적(2026-12-14 · 파일 열기 뒤 메뉴가 기본 박시로 남던 문제). 읽기 전용 · 추정 금지:
+  //   ① 사용 가능한 프리셋 중 bodyParams 가 body 와 **정확히 같은 것이 하나**면 그것 ② 아니면 body.princess = "E"|"F" 면 프린세스 라인의 그 변형
+  //   (프린세스는 조각 자체가 라인을 말한다) ③ 그 밖(직접 고친 값·여러 개 일치)은 null — 호출부는 메뉴를 그대로 둔다.
+  function canonJSON(v) {
+    if (Array.isArray(v)) return "[" + v.map(canonJSON).join(",") + "]";
+    if (v && typeof v === "object") return "{" + Object.keys(v).sort().map(function (k) { return JSON.stringify(k) + ":" + canonJSON(v[k]); }).join(",") + "}";
+    return JSON.stringify(v);
+  }
+  function selectionForBody(body) {
+    if (!body || typeof body !== "object") return null;
+    var want = canonJSON(body), hits = [];
+    families().forEach(function (f) { f.variants.forEach(function (v) {
+      if (v.availability === "available" && v.presetId && canonJSON(bodyParams(v.presetId)) === want) hits.push({ familyId: f.id, variantId: v.id });
+    }); });
+    if (hits.length === 1) return Object.freeze(hits[0]);
+    if (hits.length === 0 && (body.princess === "E" || body.princess === "F")) {
+      var pf = null; families().forEach(function (f) { f.variants.forEach(function (v) { if (!pf && v.availability === "available" && v.presetId && v.symbol === body.princess) { var b = bodyParams(v.presetId); if (b && b.princess === body.princess) pf = { familyId: f.id, variantId: v.id }; } }); });
+      if (pf) return Object.freeze(pf);
+    }
+    return null;
+  }
   var DEFAULT_FAMILY_ID = "boxy-line";
   var DEFAULT_ID = "bunka-bodice-A";
 
   window.bodicePresets = Object.freeze({
     families: families, family: family, variants: variants, variant: variant,
     get: get, familyOptions: familyOptions, variantOptions: variantOptions,
-    resolve: resolve, bodyParams: bodyParams, yokeVariantSymbol: yokeVariantSymbol, displayTitle: displayTitle,
+    resolve: resolve, bodyParams: bodyParams, selectionForBody: selectionForBody, yokeVariantSymbol: yokeVariantSymbol, displayTitle: displayTitle,
     fields: function () { return clone(BODY_FIELDS); },
     validateRecord: validateRecord,
     get PENDING_NOTE() { return pendingNote(); }, DEFAULT_ID: DEFAULT_ID, DEFAULT_FAMILY_ID: DEFAULT_FAMILY_ID

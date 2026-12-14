@@ -573,6 +573,16 @@
     el.textContent = parts.join(" · ");
     el.setAttribute("data-ok", (v && v.availability === "available") ? "1" : "0");
   }
+  // 프로젝트 body → 몸판 라인 메뉴(종류·세부). 표시 전용 — 프로젝트·입력칸 무변경. 역추적이 안 되면(직접 고친 값) 메뉴를 그대로 둔다.
+  function syncBodiceMenuFromProject(project) {
+    const BP = window.bodicePresets, fam = document.getElementById("selBodiceFamily"), vr = document.getElementById("selBodicePreset");
+    if (!BP || !BP.selectionForBody || !fam || !vr || !project || !project.working) return;
+    const s = BP.selectionForBody(project.working.parameters && project.working.parameters.body);
+    if (!s) return;
+    rebuildBodiceFamilyOptions();
+    fam.value = s.familyId; rebuildBodiceVariantOptions(); vr.value = s.variantId;
+    syncBodiceLineUI();
+  }
   function syncBodiceLineUI() {
     rebuildBodiceFamilyOptions(); rebuildBodiceVariantOptions(); bodiceLineNote();
     const btn = document.getElementById("btnApplyBodicePreset");
@@ -4784,6 +4794,8 @@
     try { refresh(); } catch (e) { ok = false; }
     setDesignSubtab(c.subtab);
     c.inputs.forEach(x => { x.el.value = x.value; x.el.checked = x.checked; });   // refresh 가 덮은 입력칸(미적용 값 포함) 원래대로
+    { const vx = c.inputs.find(x => x.el.id === "selBodicePreset");   // 몸판 종류를 되돌렸으면 세부 목록도 그 종류로 다시 만든 뒤 세부 값을 되돌린다(열기 메뉴 동기화 2026-12-14)
+      if (vx) { try { rebuildBodiceVariantOptions(); vx.el.value = vx.value; bodiceLineNote(); } catch (e) { ok = false; } } }
     c.neckCards.forEach(x => { if (x.pressed == null) x.el.removeAttribute("aria-pressed"); else x.el.setAttribute("aria-pressed", x.pressed); });
     try { syncBodyButtons(); if (typeof render === "function") render(); } catch (e) { ok = false; }
     if (!ok) throw new Error("ui-rollback-partial");
@@ -4803,12 +4815,15 @@
         if (uiState.stage !== "design") setWorkspaceStage("design");
         else { refresh(); if (window.designLayout) window.designLayout.enterDesign(); }
         setDesignSubtab(u.subtab);
+        syncBodiceMenuFromProject(designProjectNow());   // 열린 파일의 몸판 라인을 메뉴에 되살린다(2026-12-14 · 기본 박시로 남아 «라인 적용»이 박시로 바꾸던 문제)
         refresh();   // 서브탭 게이트(소매·카라)는 기존 규칙 그대로 — 게이트가 닫혀 있으면 몸판으로 되돌아간다
         if (typeof render === "function") render();
       } else {
         if (uiState.stage !== "draft") setWorkspaceStage("draft");
         else refresh();
         setDesignSubtab(u.subtab);
+        // 원형 화면으로 저장된 파일도 디자인 프로젝트가 있으면 메뉴를 맞춰 둔다 — 나중에 디자인에 들어가면 그 라인이 보인다(designProjectNow 는 원형 화면에서 null)
+        syncBodiceMenuFromProject(window.designWorkflow && window.designWorkflow.current());
       }
       const DLT = window.designLineTool;
       if (DLT && DLT.setMode && DLT.getMode() !== "off") { DLT.setMode("off"); if (typeof render === "function") render(); }
