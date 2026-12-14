@@ -368,6 +368,20 @@
 
   function sleeveSym(res) { var o = res && res.origin; return (o && (o.symbol || o.sym)) || null; }
 
+  // 소매 파생 앞판 위 여밈(Ⓣ 전용 · 읽기 전용): 완료본 여밈 매개변수 → 파생 앞판에서 다시 산출. 앞중심·목/밑단 앞중심 점이 원래 여밈과 다르면 거부(단춧구멍 기준선 보존).
+  var PLACKET_SLEEVE_OK = { "bunka-sleeve-T": 1 };
+  function derivedPlacket(R, fin, pl) {
+    var o = R.sleeve && R.sleeve.origin, DP = W().designPlacket;
+    if (!o || !PLACKET_SLEEVE_OK[o.presetId]) return { ok: false, reason: t("err.cut-prep.candidates-1") };
+    if (!DP || !DP.compute) return { ok: false, reason: t("err.cut-prep.derived-placket-1", { why: "designPlacket" }) };
+    var pm = pl.parameters || {}, po = pl.outline, front = fin.front && fin.front.outline;
+    var r = DP.compute(front, { overlapCm: pm.overlapCm, facingWidthCm: pm.facingWidthCm, lengthMode: pm.lengthMode });
+    if (!r.ok) return { ok: false, reason: t("err.cut-prep.derived-placket-1", { why: r.reason }) };
+    var o0 = Array.isArray(po) && po[0] && po[0].from, ob = Array.isArray(po) && po[1] && po[1].to;
+    if (!o0 || !ob || Math.abs(r.cfX - o0.x) > PL_EPS || Math.abs(r.topY - o0.y) > PL_EPS || Math.abs(r.botY - ob.y) > PL_EPS) return { ok: false, reason: t("err.cut-prep.derived-placket-2") };
+    return { ok: true, placket: { parameters: pm, outline: r.outline, construction: r.construction, source: "designResult.bodice.placket → designPlacket.compute(designResult.sleeve.derivedBodice.front)" } };
+  }
+
   function candidates(R) {
     var out = [], missing = [], info = [], holeWhy = [], DR = W().designResult;   // holeWhy = 단춧구멍을 내보내지 못한 사유(막는 문제가 아니라 알림 — 구멍만 빠진다)
     function add(group, id, label, source, outline, extra) { out.push(Object.assign({ group: group, id: id, label: label, source: source, outline: outline }, extra || {})); }
@@ -380,9 +394,15 @@
           { note: a.notes.length ? t("note.cut-prep.piece-note-2", { notes: a.notes.join(" · ") }) : t("note.cut-prep.piece-note-1"), construction: a.construction, labelSuffix: "" });
       });
       info.push(globalThis.t("cut.model.info-derived"));
-      // 소매 Ⓡ~Ⓩ 엔진은 여밈 붙은 몸판을 받지 않는다(bodice-not-a) — 이 조합은 실제 엔진이 만들지 않는 경로라 합성 근거가 없다.
-      if (b && b.placket) missing.push({ id: "placket", label: "앞 여밈·컷온 안단", reason: t("err.cut-prep.candidates-1") });
-      if (R.buttonholes) holeWhy.push(t("note.cut-prep.why-hole-derived"));
+      // 소매 Ⓡ~Ⓩ 엔진은 여밈 붙은 몸판을 받지 않는다(bodice-not-a) — 단, 승인된 조합 Ⓣ + 몸판 Ⓐ 전체 길이 여밈은 Ⓣ 엔진이 받는다:
+      //   완료본 placket 기록(매개변수)으로 **현재 파생 앞판** 위에 같은 규칙(designPlacket.compute)으로 여밈을 다시 산출해 합성 대상으로 넘긴다
+      //   (합성·폐곡선·교차 검사 = buildPieces 의 composePlacket·paperCheck 그대로). 다른 소매 라인은 종전대로 이유만.
+      var dpl = b && b.placket ? derivedPlacket(R, fin, b.placket) : null;
+      if (dpl && dpl.ok) out.forEach(function (c) { if (c.id === "front") { c.placket = dpl.placket; if (R.buttonholes) c.buttons = R.buttonholes; } });
+      else {
+        if (dpl) missing.push({ id: "placket", label: "앞 여밈·컷온 안단", reason: dpl.reason });
+        if (R.buttonholes) holeWhy.push(t("note.cut-prep.why-hole-derived"));
+      }
     } else if (b) {
       var yoke = !!(b.frontYoke && b.frontBody && b.backYoke && b.backBody), sYoke = !!(b.shoulderYoke && b.frontBody && b.backBody),
         princess = !!(b.frontCenter && b.frontSide && b.backCenter && b.backSide), peplum = !!(b.frontPeplum || b.backPeplum);

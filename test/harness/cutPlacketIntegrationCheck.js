@@ -232,8 +232,8 @@ const N0 = build(false, 0, 0), NC = build(true, 0, 0);
 // ══ §7 미지원 경로 = 이유만 ══
 {
   const s = makeSession(), p = start(s); setPlacket(s, 1.2, 1.2); s.BC.complete(p);
-  const rr = "RSTUVWXYZ".split("").map(k => { const x = s.W["sleeve" + k + "Apply"].apply(p, defs(s, k)); return x && x.ok ? "ok" : (x && x.reason); });
-  ok(rr.every(x => x === "bodice-not-a"), "7: 소매 Ⓡ~Ⓩ 엔진은 여밈 붙은 몸판을 받지 않는다 → 파생 몸판 + 여밈은 실제로 생기지 않는 조합 (" + Array.from(new Set(rr)).join() + ")");
+  const rr = "RSUVWXYZ".split("").map(k => { const x = s.W["sleeve" + k + "Apply"].apply(p, defs(s, k)); return x && x.ok ? "ok" : (x && x.reason); });
+  ok(rr.every(x => x === "bodice-not-a"), "7: 소매 Ⓡ·Ⓢ·Ⓤ~Ⓩ 엔진은 여밈 붙은 몸판을 받지 않는다(Ⓣ 만 승인 조합 — cutPlacketSleeveTCheck) (" + Array.from(new Set(rr)).join() + ")");
   // 합성 완료본으로만 만들 수 있는 조합: 파생 몸판/나뉜 앞판에 placket 이 들어 있어도 합치지 않고 이유만
   const base = build(false, 1.2, 1.2), R = JSON.parse(J(base.P.working.designResult));
   const Rp = JSON.parse(J(R)); Rp.bodice.frontPeplum = { outline: [{ kind: "line", from: { x: 30, y: 60 }, to: { x: 40, y: 60 } }, { kind: "line", from: { x: 40, y: 60 }, to: { x: 40, y: 70 } }, { kind: "line", from: { x: 40, y: 70 }, to: { x: 30, y: 60 } }] };

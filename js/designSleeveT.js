@@ -394,7 +394,11 @@
     if (!(p.slopeRunCm > 0) || !(p.backSlopeDropCm > 0) || !(p.frontSlopeDropCm > 0) || !(p.capHeightRatio > 0) || !(p.cuffRatio > 0) || !(p.cuffRatio <= 1)) return fail("input-out-of-range", { rule: "경사 8 · 뒤/앞 직각 > 0 · 소매산 높이 비율 > 0 · 0 < 소맷부리 비율 ≤ 1" });
     if (p.capOutCm < 0 || p.frontCapInCm < 0) return fail("input-out-of-range", { rule: "소매산 차이 ≥ 0" });
     if (!(p.backStar > 0 && p.backStar < 1 && p.frontStar1 > 0 && p.frontStar1 < p.frontStar2 && p.frontStar2 < 1)) return fail("input-out-of-range", { rule: "★ 위치(진동 호 비율): 0 < 뒤 ★ < 1 · 0 < 앞 ★1 < 앞 ★2 < 1" });
-    var g = SR.gateBodiceA(bodice, aGeometry); if (!g.ok) return g;
+    // 앞 여밈·컷온 안단(Ⓣ 만 · 승인된 조합): 여밈 기록은 몸판 외곽을 바꾸지 않는 별도 파생이라, 그 기록만 빼고 같은 Ⓐ 형상 게이트를 돌린다.
+    //   페플럼·이음선 등 다른 기록과 Ⓐ 와 다른 외곽·제도선은 그대로 거부된다. 완료 몸판·여밈 기록은 읽기만 한다.
+    var plk = (V.allowPlacket && bodice && bodice.placket) ? bodice.placket : null, gb = bodice;
+    if (plk) { gb = {}; Object.keys(bodice).forEach(function (k) { if (k !== "placket") gb[k] = bodice[k]; }); }
+    var g = SR.gateBodiceA(gb, aGeometry); if (!g.ok) return g;
     var rb = SA.readBodiceArmhole(bodice); if (!rb || !rb.ok) return fail("bodice-read-failed", rb && rb.reason);
     // ◉ = 평균 어깨 길이 × 3/4 (P.137 1·2 — 다트를 닫은 봉제 상태의 SP → 진동 아랫점 수직 거리)
     var avg = (rb.back.heightCm + rb.front.heightCm) / 2, capH = avg * p.capHeightRatio;
@@ -433,6 +437,18 @@
     var fl = orderLoop(mf.outline);
     if (!fl.ok) return fail("discontinuous", { front: fl.gapCm });
     if (loopSelfIntersects(fl.loop)) return fail("bodice-self-intersection", { front: true });
+    var plMeta = null;
+    if (plk) {   // 여밈을 파생 앞판 위에 같은 규칙(designPlacket.compute)으로 다시 산출 — 앞중심·목/밑단 앞중심 점이 원래 여밈과 같아야 한다(단춧구멍 기준선 보존)
+      var DPm = window.designPlacket, pm = plk.parameters || {}, po = plk.outline;
+      if (!DPm || !DPm.compute) return fail("no-module");
+      var pr = DPm.compute(mf.outline, { overlapCm: pm.overlapCm, facingWidthCm: pm.facingWidthCm, lengthMode: pm.lengthMode });
+      if (!pr.ok) return fail("placket-on-derived-failed", { why: pr.reason });
+      var o0 = Array.isArray(po) && po[0] && po[0].from, ob = Array.isArray(po) && po[1] && po[1].to;
+      if (!o0 || !ob || Math.abs(pr.cfX - o0.x) > 1e-6 || Math.abs(pr.topY - o0.y) > 1e-6 || Math.abs(pr.botY - ob.y) > 1e-6)
+        return fail("placket-on-derived-failed", { why: "cf-moved", derived: { cfX: pr.cfX, topY: pr.topY, botY: pr.botY } });
+      plMeta = { source: "bodiceResult.placket", overlapCm: pm.overlapCm, facingWidthCm: pm.facingWidthCm, lengthMode: pm.lengthMode || "full",
+        cfX: pr.cfX, foldX: pr.foldX, cutX: pr.cutX, topY: pr.topY, botY: pr.botY };
+    }
     var construction = [
       { kind: "line", from: { x: 0, y: 0 }, to: cp(Eb), role: "center-line" },                       // ◎ 앞뒤 중심선 맞댐(한 장 — 솔기 아님)
       { kind: "line", from: cp(Ub), to: cp(Uf), role: "width-line" },                                  // 소매 폭선(SP 에서 ◉)
@@ -498,9 +514,10 @@
       sourceBodiceHash: bodice.hash || null
     };
     if (V.lineage) out.meta.lineage = clone(V.lineage);
+    if (plMeta) out.meta.placket = plMeta;   // 여밈 없는 Ⓣ 는 meta 무변경
     return out;
   }
-  var VARIANT_T = Object.freeze({ defaults: DEFAULTS, rule: "pattern-school-p50-shirt-sleeve-T(2026-10-28 draft)",
+  var VARIANT_T = Object.freeze({ allowPlacket: true, defaults: DEFAULTS, rule: "pattern-school-p50-shirt-sleeve-T(2026-10-28 draft)",
     capNote: i18n.ko("note.design-sleeve-t.cap-note-1"),
     unconfirmed: Object.freeze([i18n.ko("note.design-sleeve-t.unconfirmed-1"),
       i18n.ko("note.design-sleeve-t.unconfirmed-2")]) });
