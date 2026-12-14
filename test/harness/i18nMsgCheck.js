@@ -69,8 +69,8 @@ ok(e3.textContent === "앱이 직접 바꾼 글자" && e5.textContent === "다",
   ok(x1.textContent === "나(다)" && x2.textContent === "⚠ 다", "5: ko 로 돌리면 원래대로");
   ok(J2.isMsg(J2.lazy(() => "")) && J2.isMsg(J2.saved("")), "5: lazy·saved 도 show 가 기억하는 값");
   const APPLY = fs.readdirSync(path.join(ROOT, "js")).filter(f => /^sleeve[A-Z]Apply\.js$/.test(f));
-  ok(APPLY.length === 26 && APPLY.every(f => /"⚠ 차단: " \+ i18n\.fromKo\(s\.blocked\.text\)/.test(read("js/" + f))), "5: 소매 정보 줄 26개 «⚠ 차단» = fromKo");
-  ok(!/\.blocked\.text/.test(read("js/ui.js").replace(/i18n\.saved\(s[a-z]\.blocked\.text\)/g, "")) && !/statusNote\.textContent/.test(read("js/ui.js")), "5: ui.js 저장 사유 = saved · 상태 안내 줄은 i18n.show 만");
+  ok(APPLY.length === 26 && APPLY.every(f => /"⚠ 차단: " \+ i18n\.fromKo\(s\.blocked\.text\)/.test(read("js/" + f)) || (f === "sleeveTApply.js" && /i18n\.t\("note\.sleeve-t\.info-blocked", \{ reason: viewText\(s\.blocked\.text, s\.blocked\.reason\) \}\)/.test(read("js/" + f)) && /function viewText\([^)]*\) \{[\s\S]{0,400}?return i18n\.fromKo\(text\);/.test(read("js/" + f)))), "5: 소매 정보 줄 26개 «⚠ 차단» = fromKo(Ⓣ 는 viewText — bodice-not-a 정정 표시 키 · 나머지 fromKo)");
+  ok(!/\.blocked\.text/.test(read("js/ui.js").replace(/i18n\.saved\(s[a-z]\.blocked\.text\)/g, "").replace(/i18n\.lazy\(\(\) => window\.sleeveTApply\.viewText\(st\.blocked\.text, st\.blocked\.reason\)\)/g, "")) && !/statusNote\.textContent/.test(read("js/ui.js")), "5: ui.js 저장 사유 = saved(Ⓣ 는 lazy viewText — 정정 표시 키) · 상태 안내 줄은 i18n.show 만");
   ok(!/fromKo|i18n\.saved|i18n\.lazy/.test(read("js/projectFile.js") + read("js/cutDxf.js") + read("js/blockMaster.js")), "5: 저장·DXF 파일은 화면 번역 함수를 쓰지 않는다");
 }
 

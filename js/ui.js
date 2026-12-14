@@ -1422,14 +1422,15 @@
   }
   function applySleeveT(project) {   // Ⓣ 적용 — 완료 몸판(Ⓐ 형상만)의 진동에 소매를 겹쳐 제도(앞 AH 다트 → 옆 · bodiceResult 무변경)
     const inp = readSleeveTInputs();
-    const rejectT = (text, reason, pre) => {
+    const rejectT = (text, reason, unable) => {
       if (sleeveTOn(project)) { window.sleeveTApply.reject(project, { reason: reason || "invalid-input", text: text, attemptedInputs: inp.raw }); syncSleeveLineUI(project); }
-      setSleeveNote(sleeveTOn(project) ? i18n.cat("", ["소매 Ⓣ 차단: ", i18n.saved(text), " · 완료 불가"]) : i18n.cat("", [pre || "", i18n.saved(text), " · 이전 소매 유지"]));
+      const view = i18n.lazy(() => window.sleeveTApply.viewText(text, reason));   // 화면 전용 — 저장 문구(text)는 그대로, 거부 사유는 정정된 표시 키로
+      setSleeveNote(i18n.msg(sleeveTOn(project) ? "note.ui.sleeve-t-reject-blocked" : unable ? "note.ui.sleeve-t-reject-unable" : "note.ui.sleeve-t-reject-keep", { reason: view }));
       return false;
     };
     if (inp.bad) return rejectT(i18n.ko("err.ui.apply-sleeve-t-1", { bad: inp.bad }), "invalid-input");
     const r = window.sleeveTApply.apply(project, inp.values);
-    if (!r.ok) return rejectT(r.text, r.reason, sleeveTOn(project) ? "" : "소매 Ⓣ 적용 불가: ");
+    if (!r.ok) return rejectT(r.text, r.reason, !sleeveTOn(project));
     clearOtherSleeveLines(project, "T");
     relayoutSleeve();
     if (typeof render === "function") render();
@@ -2090,13 +2091,14 @@
   //   실패한 선택 기호와, 그대로 남은 활성 소매(= «소매 모양 완료» 가 완료할 대상)를 실제 기호로 덧붙인다. 같은 계열의 실패(차단 표시)는 기존 문구 그대로.
   function sleeveKeptSuffix(selSym, keptSym) {
     if (!selSym || selSym === keptSym) return "";
-    const kept = keptSym ? "소매 " + keptSym : "원형 소매 기준";
-    return " — 선택한 " + selSym + " 적용 실패 · 현재 " + kept + " 유지 · 완료 대상 " + kept;
+    const kept = keptSym ? t("note.ui.sleeve-kept-line", { sym: keptSym }) : t("note.ui.sleeve-kept-base");   // 화면 전용 — 그때 언어(ko 바이트는 원문 그대로)
+    return " — " + t("note.ui.sleeve-kept-suffix", { sel: selSym, kept: kept });
   }
   function noteSleeveKept(project, selSym) {
     const n = document.getElementById("designSleeveNote"); if (!n) return;
+    const keptSym = sleeveLineOn(project) ? sleeveLineSymbol(project) : null;   // 실패 시점의 활성 소매 — 꼬리말은 언어 전환 때 이 기호로 다시 그린다
     // 앞 안내가 기억한 키면 이어 붙여도 기억을 지킨다(언어 전환 때 사유가 바로 바뀜 · 2c)
-    i18n.show(n, i18n.cat("", [n.__i18nMsg !== undefined && n.textContent === n.__i18nMsgText ? n.__i18nMsg : n.textContent, sleeveKeptSuffix(selSym, sleeveLineOn(project) ? sleeveLineSymbol(project) : null)]));
+    i18n.show(n, i18n.cat("", [n.__i18nMsg !== undefined && n.textContent === n.__i18nMsgText ? n.__i18nMsg : n.textContent, i18n.lazy(() => sleeveKeptSuffix(selSym, keptSym))]));
   }
   function onApplySleevePreset() {
     const project = designProjectNow(); if (!project || !window.sleevePresets || !window.sleeveAApply) return;
@@ -2691,7 +2693,7 @@
       const st = project.working.sleeveT, src = st.blocked && st.blocked.attemptedInputs ? st.blocked.attemptedInputs : st.parameters;
       (window.sleeveTApply ? window.sleeveTApply.keys() : []).forEach(k => { const el = document.getElementById(k === "sleeveLengthCm" ? "inpSleeveLength" : "inpSleeveT_" + k); if (el && document.activeElement !== el && src && src[k] != null) el.value = String(src[k]); });
       if (!st.blocked) { setIf("inpSleeveCuff", st.meta.cuff.totalCm); setIf("inpSleeveBicep", st.meta.widthCm); setIf("inpSleeveCapHeight", st.meta.capHeight.cm); }
-      setSleeveNote(st.blocked ? i18n.msg("note.ui.sleeve-blocked-1", { sym: "Ⓣ", reason: i18n.saved(st.blocked.text) }) : i18n.msg("note.ui.set-sleeve-note-50"));
+      setSleeveNote(st.blocked ? i18n.msg("note.ui.sleeve-blocked-1", { sym: "Ⓣ", reason: i18n.lazy(() => window.sleeveTApply.viewText(st.blocked.text, st.blocked.reason)) }) : i18n.msg("note.ui.set-sleeve-note-50"));
     }
     else if (sleeveSOn(project)) {   // 소매 Ⓢ: Ⓡ 설정값 칸 + Ⓢ 칸(입력 원문) · 부리 완성둘레 = 소맷부리 곡선 실측(읽기 전용)
       const ss = project.working.sleeveS, src = ss.blocked && ss.blocked.attemptedInputs ? ss.blocked.attemptedInputs : ss.parameters;
