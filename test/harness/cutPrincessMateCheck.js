@@ -27,7 +27,7 @@ const SLEEVE_EXTRA = (() => { const fs0 = require("fs"), p0 = require("path"), o
   return out; })();
 const FILES = ["blockWorkflow.js", "designProject.js", "sideSeamMagnet.js", "designLineTool.js", "sleeveSplit.js", "sleeveOutlineEdit.js", "designFlare.js", "designJoin.js", "designWaistSeam.js", "designYokeSeam.js", "designPrincess.js",
   "designPlacket.js", "designBodice.js", "bodicePresets.js", "designLayout.js", "designRenderer.js", "bodiceCheckpoint.js", "peplumAnnotation.js", "designSleeve.js", "sleeveMeasure.js", "sleeveCheckpoint.js", "sleevePresets.js",
-  "designSleeveA.js", "designCuff.js", "sleeveAApply.js", "sleeveAnnotation.js", "designCollar.js", "collarPresets.js", "collarCheckpoint.js", "designResult.js", "projectFile.js", "seamMatch.js", "seamAllowance.js", "cutPrep.js"].concat(SLEEVE_EXTRA);
+  "designSleeveA.js", "designCuff.js", "sleeveAApply.js", "sleeveAnnotation.js", "designCollar.js", "collarPresets.js", "collarCheckpoint.js", "designResult.js", "projectFile.js", "seamMatch.js", "seamAllowance.js", "cutPrep.js", "cutPrint.js", "cutDxf.js"].concat(SLEEVE_EXTRA);
 const SRC = {}; FILES.forEach(f => { SRC[f] = fs.readFileSync(path.join(ROOT, "js", f), "utf8"); });
 
 function makeSession() {
@@ -138,6 +138,99 @@ for (const id of ["bunka-bodice-E", "bunka-bodice-F"]) {
 {
   const { S, P, okc } = ready(presetOf(makeSession(), "A")), d = S.CUT.derive(P, true);
   ok(okc && d.state === "ready" && d.pieces.every(p => (p.edges || []).every(e => S.CUT.mateEdgeOf(d, p.id, e.id) === null)), "A: 일반 몸판 = 상대 이음선 없음(이동 단추·후보 묶음 안 나옴)");
+}
+// §5 프린세스 Ⓔ·Ⓕ 가슴선·허리선(2026-12-15) — 원형 기준 형상 높이 · 조각별 최종 외곽 안쪽만 · 뒤중심 골 펼침 연속 · 화면/DXF 같은 좌표 · 일반 몸판 무변경
+// 독립 기대값: 기준 형상 outline 의 side-seam 위끝(BL)·waist 변(WL) — cutPrep 코드 미사용
+const refYs = P => { const o = k => P.referenceGeometry[k].outline, side = k => Math.min(...o(k).filter(g => g.edge === "side-seam").flatMap(g => [g.from.y, g.to.y])), wl = k => o(k).filter(g => g.edge === "waist")[0].from.y;
+  return { bust: { front: side("front"), back: side("back") }, waist: { front: wl("front"), back: wl("back") } }; };
+const pinPoly = (q, pts) => { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const a = pts[i], b = pts[j]; if ((a.y > q.y) !== (b.y > q.y) && q.x < (b.x - a.x) * (q.y - a.y) / (b.y - a.y) + a.x) c = !c; } return c; };
+const dSegP = (p, a, b) => { const vx = b.x - a.x, vy = b.y - a.y, L2 = vx * vx + vy * vy, t = L2 ? Math.max(0, Math.min(1, ((p.x - a.x) * vx + (p.y - a.y) * vy) / L2)) : 0; return Math.hypot(p.x - a.x - vx * t, p.y - a.y - vy * t); };
+const dPoly = (p, pts) => { let m = Infinity; for (let k = 0; k < pts.length; k++) m = Math.min(m, dSegP(p, pts[k], pts[(k + 1) % pts.length])); return m; };
+function parseEnts(text) { const raw = text.split("\r\n"), ents = []; let cur = null;
+  for (let i = 0; i + 1 < raw.length; i += 2) { const c = parseInt(raw[i].trim(), 10), v = raw[i + 1];
+    if (c === 0) { if (cur) ents.push(cur); cur = { type: v }; continue; } if (!cur) continue;
+    if (c === 8) cur.layer = v; else if (c === 10) cur.x = +v; else if (c === 20) cur.y = +v; else if (c === 11) cur.x2 = +v; else if (c === 21) cur.y2 = +v; else if (c === 1) cur.text = v; }
+  if (cur) ents.push(cur); return ents; }
+function guideChecks(tag, S, P) {
+  const C = S.CUT, d = C.derive(P, true), D = C.displayOf(d, C.seam(d, P)), R = refYs(P), side = k => /^front/.test(k) ? "front" : "back";
+  ok(d.state === "ready" && FOUR.every(k => D[k]), tag + "5: 재단 ready · 네 조각 표시");
+  FOUR.forEach(k => {
+    const r = D[k], gs = r.guides || [], pts = ptsInd(r.outline);
+    ["bust", "waist"].forEach(kind => {
+      const g = gs.filter(x => x.kind === kind), want = R[kind][side(k)];
+      ok(g.length === 1 && g[0].line === true && near(g[0].a.y, want, 1e-9) && near(g[0].b.y, want, 1e-9), tag + "5: " + k + " " + kind + " 1개 · y = 원형 기준 " + want + " (" + J(g.map(x => [x.a, x.b])) + ")");
+      if (g.length !== 1) return;
+      const a = g[0].a, b = g[0].b, mid = { x: (a.x + b.x) / 2, y: want };
+      ok(dPoly(a, pts) < 0.02 && dPoly(b, pts) < 0.02 && b.x - a.x > 1, tag + "5: " + k + " " + kind + " 양 끝 = 최종 완성 외곽 위 (" + dPoly(a, pts).toFixed(4) + "," + dPoly(b, pts).toFixed(4) + ")");
+      ok([0.1, 0.3, 0.5, 0.7, 0.9].every(t => pinPoly({ x: a.x + (b.x - a.x) * t, y: want }, pts)) && pinPoly({ x: g[0].tx, y: g[0].ty }, pts), tag + "5: " + k + " " + kind + " 선·글자 = 조각 안쪽");
+      ok(g[0].text === (kind === "bust" ? "BUST LINE" : "WAIST LINE"), tag + "5: " + k + " " + kind + " 라벨");
+    });
+  });
+  // 같은 쪽 중심판·옆판 = 같은 y · 서로 다른 조각을 잇는 선 없음(허리 = 다트량만큼 벌어짐)
+  [["frontCenter", "frontSide"], ["backCenter", "backSide"]].forEach(([c, s]) => ["bust", "waist"].forEach(kind => {
+    const gc = D[c].guides.filter(x => x.kind === kind)[0], gsd = D[s].guides.filter(x => x.kind === kind)[0];
+    ok(gc && gsd && gc.a.y === gsd.a.y, tag + "5: " + c + "·" + s + " " + kind + " 같은 높이");
+  }));
+  const fw = ["frontCenter", "frontSide"].map(k => D[k].guides.filter(x => x.kind === "waist")[0]);
+  ok(fw[1].b.x < fw[0].a.x - 0.5, tag + "5: 앞 허리선 = 옆판 끝 < 중심판 시작(다트 사이 건너지 않음) (" + fw[1].b.x.toFixed(2) + " < " + fw[0].a.x.toFixed(2) + ")");
+  // 뒤중심 골 펼침 = 한 선이 뒤중심을 가로질러 양쪽으로 이어진다
+  const bc = D.backCenter;
+  ok(bc.unfolded && ["bust", "waist"].every(kind => { const g = bc.guides.filter(x => x.kind === kind); return g.length === 1 && g[0].a.x < -1 && g[0].b.x > 1 && near(g[0].a.x, -g[0].b.x, 0.02); }), tag + "5: 뒤 중심판 골 펼침 = 가슴·허리선 양쪽 대칭 연속");
+  ok(!FOUR.some(k => D[k].guides.some(x => x.kind === "cf" || x.kind === "cb")), tag + "5: 중심선 표시 = 종전대로 없음(가슴·허리선만 추가)");
+  // DXF: 일반 INTERNAL · AAMA 8 — 같은 모델 좌표(길이 · 글자-선 간격 · Y 뒤집기)
+  const want = FOUR.flatMap(k => D[k].guides.filter(x => x.kind === "bust" || x.kind === "waist"));
+  const sm = C.seam(d, P); if (!FOUR.every(k => sm.pieces[k] && sm.pieces[k].ok)) { console.log("  (참고) " + tag + "시접선 미완 조각 " + FOUR.filter(k => !(sm.pieces[k] && sm.pieces[k].ok)).join(",") + " — DXF 는 생성되지 않으므로 DXF 좌표 검사 생략(표시선과 무관한 기존 시접 한계)"); return D; }
+  [["generic", "INTERNAL", "TEXT"], ["aama", "8", "15"]].forEach(([fmt, ly, tly]) => {
+    const b = S.W.cutDxf.build(P, { version: "vTEST", createdAt: "2026-12-15 00:00" }, { collarFaces: false, format: fmt === "aama" ? "aama" : undefined });
+    if (!b || !b.ok) { ok(false, tag + "5: DXF " + fmt + " 생성 (" + (b && b.reason) + ")"); return; }
+    const E = parseEnts(b.dxf), L = E.filter(e => e.type === "LINE" && e.layer === ly && Math.abs(e.y - e.y2) < 1e-6), T = E.filter(e => e.type === "TEXT" && e.layer === tly);
+    const tb = T.filter(e => e.text === "BUST LINE"), tw = T.filter(e => e.text === "WAIST LINE");
+    ok(tb.length >= 4 && tw.length >= 4, tag + "5: DXF " + fmt + " 글자 BUST " + tb.length + " · WAIST " + tw.length);
+    const hit = want.every(g => L.some(e => near(Math.abs(e.x2 - e.x), (g.b.x - g.a.x) * 10, 2e-3) &&
+      (g.text === "BUST LINE" ? tb : tw).some(t => near(t.y - e.y, -(g.ty - g.a.y) * 10, 2e-3) && near(t.x - Math.min(e.x, e.x2), (g.tx - g.a.x) * 10, 2e-3))));
+    ok(hit, tag + "5: DXF " + fmt + " LINE(" + ly + ")·TEXT = 모델 좌표(길이·글자 위치)");
+  });
+  return D;
+}
+{
+  const E0 = ready("bunka-bodice-E"); ok(E0.okc, "E: 5: 체인 완료(geometry 분할 경로)");
+  guideChecks("E(geometry): ", E0.S, E0.P);
+  // 저장 → 복원(encodeGraph) 후에도 같은 표시선
+  const D0 = E0.S.CUT.displayOf(E0.S.CUT.derive(E0.P, true), E0.S.CUT.seam(E0.S.CUT.derive(E0.P, true), E0.P));
+  const S2 = makeSession(), v2 = S2.PF.verifyText(E0.S.PF.buildFileText({ savedAt: "2026-12-15T00:00:00.000Z" }).text);
+  ok(v2.ok, "E: 5: 저장 파일 열기 검증 (" + (v2.reason || "") + ")");
+  if (v2.ok) { S2.PF.commitCandidate(v2.candidate);
+    const P2 = S2.P(), d2 = S2.CUT.derive(P2, true), D2 = d2.state === "ready" ? S2.CUT.displayOf(d2, S2.CUT.seam(d2, P2)) : null;
+    ok(D2 && FOUR.every(k => J(D2[k].guides) === J(D0[k].guides)), "E: 5: 저장·복원 = 가슴·허리선 동일"); }
+  // 반영 외곽(designOutline) 분할 경로 = 새 Ⓔ 적용 방식(manual 목선 + Ⓔ)
+  const S = makeSession(), P = S.DW.startFromBlock(S.BW.complete());
+  P.working.parameters.neckline = { mode: "parametric", type: "shirt", parameters: { neckWidthCm: 1, frontDepthCm: 1, backDepthCm: 0 } };
+  P.working.parameters.body = S.BP.bodyParams(presetOf(S, "A"));
+  P.working.geometry = Object.assign({}, S.DB.computeGeometry(P.referenceGeometry, P.working.parameters), { sleeve: P.working.geometry.sleeve });
+  P.working.designOutline = null; P.working.frontPlacket = null; S.DLy.ensureLayout(P);
+  const cv = S.DLT.convertNecklineToBoundary(P.working.parameters.neckline);
+  const next = JSON.parse(J(P.working.parameters)); next.body = S.BP.bodyParams("bunka-bodice-E");
+  let g = S.DB.computeGeometry(P.referenceGeometry, next), keep = null;
+  const comp = P.working.designOutline ? S.DLT.composeReflected(P, g) : { ok: true };
+  if (comp.ok && comp.designOutline) { g = S.DB.princessOnOutlines(g, comp.designOutline, "E"); keep = comp.designOutline; }
+  P.working.parameters = next; P.working.geometry = Object.assign({}, g, { sleeve: P.working.geometry.sleeve });
+  if (keep) S.DLT.revalidate({ keepDesignOutline: keep }); else S.DLT.revalidate();
+  const okN = cv.ok && comp.ok && !!keep && S.BC.check(P).princess.reference === "design-outline" && S.BC.complete(P).ok && S.W.sleeveAApply.apply(P, { sleeveLengthCm: 52, cuff: S.DCF.defaults() }).ok && completeChain(S, P);
+  ok(okN, "E: 5: 체인 완료(반영 외곽 분할 경로 · design-outline)");
+  if (okN) guideChecks("E(design-outline): ", S, P);
+}
+{
+  const F = ready("bunka-bodice-F"), d = F.S.CUT.derive(F.P, true);
+  ok(F.okc && d.princessGuideY && d.princessGuideY.variant === "F", "F: 5: 체인 완료 · Ⓕ 표시선 높이 실림");
+  const DF = guideChecks("F: ", F.S, F.P);
+  // Ⓕ 는 Ⓔ 와 같은 높이(같은 원형 기준) · 허리 폭만 다르다(다트 a +1 · e +1.5 · 옆 −1.5)
+  const E1 = ready("bunka-bodice-E"), dE = E1.S.CUT.derive(E1.P, true), DE = E1.S.CUT.displayOf(dE, E1.S.CUT.seam(dE, E1.P));
+  ok(FOUR.every(k => ["bust", "waist"].every(kind => DF[k].guides.filter(x => x.kind === kind)[0].a.y === DE[k].guides.filter(x => x.kind === kind)[0].a.y)), "F: 5: Ⓕ 가슴·허리선 높이 = Ⓔ 와 같음");
+  const wF = DF.frontCenter.guides.filter(x => x.kind === "waist")[0], wE = DE.frontCenter.guides.filter(x => x.kind === "waist")[0];
+  ok(wF.a.x > wE.a.x + 0.4, "F: 5: Ⓕ 앞 중심판 허리선 = 다트 a 가 넓어진 만큼 짧다 (" + wF.a.x.toFixed(2) + " > " + wE.a.x.toFixed(2) + ")");
+  const A = ready(presetOf(makeSession(), "A")), dA = A.S.CUT.derive(A.P, true), DA = A.S.CUT.displayOf(dA, A.S.CUT.seam(dA, A.P));
+  ok(A.okc && dA.princessGuideY === undefined && J(DA.front.guides.map(x => x.kind)) === J(["cf", "bust", "waist"]) && J(DA.back.guides.map(x => x.kind)) === J(["cb", "bust", "waist"]) &&
+    near(DA.front.guides[1].a.x, 23.05, 0.01) && near(DA.back.guides[2].a.x, -23.05, 0.01), "A: 5: 일반 몸판 표시선 = 종전 그대로");
 }
 // §4 배선(소스)
 {

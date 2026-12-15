@@ -1256,8 +1256,31 @@
   //   모델은 조각 좌표의 {kind, a, b, line, ko, en, tx, ty, th} — 화면·인쇄·DXF 가 같은 값을 읽는다(글자 중심 tx,ty · 높이 th cm). 중심선은 이미 그려지는 선(여밈 «앞중심» 표시 · 골선)이 있으면 line:false(글자만).
   var GUIDE_TEXT_CM = 0.4, CENTER_TEXT_CM = 0.9;   // 앞중심·뒤중심 글자는 Optitex 에서 읽기 좋게 크게(실척 9mm)
   function hChord(pts, y) { var xs = []; for (var i = 0; i < pts.length; i++) { var a = pts[i], b = pts[(i + 1) % pts.length]; if ((a.y - y) * (b.y - y) < 0 || (a.y === y && b.y !== y)) { var t = (y - a.y) / (b.y - a.y); xs.push(a.x + (b.x - a.x) * t); } } return xs.length >= 2 ? { x0: Math.min.apply(null, xs), x1: Math.max.apply(null, xs) } : null; }
-  function guidesOf(p, r, refY) {
+  // 수평선 y 가 닫힌 외곽 안쪽에 드는 구간들(교차점 정렬 → 짝). hChord 와 달리 오목한 외곽에서 바깥을 건너지 않는다.
+  function hSpans(pts, y) {
+    var xs = []; for (var i = 0; i < pts.length; i++) { var a = pts[i], b = pts[(i + 1) % pts.length]; if ((a.y - y) * (b.y - y) < 0 || (a.y === y && b.y !== y)) xs.push(a.x + (b.x - a.x) * (y - a.y) / (b.y - a.y)); }
+    xs.sort(function (u, v) { return u - v; });
+    var out = []; for (var k = 0; k + 1 < xs.length; k += 2) out.push({ x0: xs[k], x1: xs[k + 1] });
+    return xs.length % 2 ? [] : out;   // 홀수 교차 = 외곽 판정 불가 → 지어내지 않음
+  }
+  // 프린세스 Ⓔ·Ⓕ 네 조각: 원형 기준 형상의 가슴선·허리선 높이(앞 = front · 뒤 = back)를 그 조각의 최종 완성 외곽(r.outline · 골 펼침이면 펼친 한 장) 안쪽 구간에만.
+  //   조각마다 따로 계산하므로 다른 조각으로 건너가는 선은 생기지 않는다. 같은 쪽 중심판·옆판은 같은 y 를 읽는다.
+  var PRINCESS_SIDE = { frontCenter: "front", frontSide: "front", backCenter: "back", backSide: "back" };
+  function princessGuidesOf(p, r, pg) {
+    var out = [], k = PRINCESS_SIDE[p.id], th = GUIDE_TEXT_CM; if (!k || !r || !p.check || !p.check.ok) return out;
+    var pts = sample(r.outline, 24);
+    [["bust", pg.bust && pg.bust[k], "가슴선", "BUST LINE"], ["waist", pg.waist && pg.waist[k], "허리선", "WAIST LINE"]].forEach(function (g) {
+      if (g[1] == null || !isFinite(g[1])) return;
+      hSpans(pts, g[1]).forEach(function (ch) {
+        if (!(ch.x1 - ch.x0 > 1)) return;
+        out.push({ kind: g[0], a: { x: ch.x0, y: g[1] }, b: { x: ch.x1, y: g[1] }, line: true, ko: g[2], en: g[3], text: g[3], tx: ch.x0 + 0.5 + g[3].length * th * 0.3, ty: g[1] + th * 1.4, th: th });
+      });
+    });
+    return out;
+  }
+  function guidesOf(p, r, refY, pg) {
     var out = [];
+    if (pg && PRINCESS_SIDE[p.id]) return princessGuidesOf(p, r, pg);
     if (r && p.id === "sleeve-sleeve" && p.edges && p.check && p.check.ok) {
       // 소매산 시작선 = 소매산 변(cap)의 양 끝(뒤·앞 진동 밑점)을 잇는 선. 소매 형상(designSleeve)이 이미 가진 두 점뿐이라 새 위치를 만들지 않는다.
       var cp0 = p.edges.filter(function (e) { return e.label === "cap"; })[0];
@@ -1363,7 +1386,7 @@
       out[p.id] = r;
     });
     // 기본 표시선(자르지 않음): 앞중심 C.F · 뒤중심 C.B · 가슴선 · 허리선 — 거울 쪽은 같은 변환으로 옮긴다
-    (d.pieces || []).forEach(function (p) { if (out[p.id]) out[p.id].guides = guidesOf(p, out[p.id], d.refY); });
+    (d.pieces || []).forEach(function (p) { if (out[p.id]) out[p.id].guides = guidesOf(p, out[p.id], d.refY, d.princessGuideY); });
     var prs = m && m.pairing && m.pairing.all;   // ⑦ 좌우 한 쌍(앞판·소매·커프스 — 조건은 pairOne · 어긋나면 아무것도 하지 않는다)
     Object.keys(prs || {}).forEach(function (bk) {
       var pr = prs[bk];
@@ -1677,6 +1700,16 @@
     var rg = proj && proj.referenceGeometry, ry = {};   // 허리선 높이 = 원형 기준 형상 앞·뒤 outline 의 waist 변 y(그대로 읽는다)
     ["front", "back"].forEach(function (k) { var o = rg && rg[k] && Array.isArray(rg[k].outline) ? rg[k].outline : [], w = o.filter(function (g) { return g && g.edge === "waist" && g.from && g.to && isFinite(g.from.y) && Math.abs(g.from.y - g.to.y) < 1e-6; })[0]; if (w) ry[k] = w.from.y; });
     out.refY = ry;
+    // 프린세스 Ⓔ·Ⓕ 가슴선 높이 = 원형 기준 형상 앞·뒤 outline 의 side-seam 변 위끝 y(= 일반 몸판 blYOf 와 같은 정의 · 그대로 읽는다). 프린세스일 때만 싣는다(일반 몸판 출력 무변경).
+    var bpr = latest.bodice && latest.bodice.princess, four = ["frontCenter", "frontSide", "backCenter", "backSide"].every(function (k) { return b.pieces.some(function (p) { return p.id === k; }); });
+    var pvar = bpr && bpr.variant != null ? bpr.variant : "E";   // 변형 표식이 없는 저장본 = designPrincess.split 기본값 Ⓔ
+    if (four && (pvar === "E" || pvar === "F")) {
+      var rbl = {};
+      ["front", "back"].forEach(function (k) { var o = rg && rg[k] && Array.isArray(rg[k].outline) ? rg[k].outline : [], ys = [];
+        o.forEach(function (g) { if (g && g.edge === "side-seam" && g.from && g.to && isFinite(g.from.y) && isFinite(g.to.y)) ys.push(g.from.y, g.to.y); });
+        if (ys.length) rbl[k] = Math.min.apply(null, ys); });
+      out.princessGuideY = { variant: pvar, bust: rbl, waist: ry };
+    }
     if (withEdges) { var nsp = readNotchSpec(proj); out.notches = notchesOf(latest, b.pieces, nsp.split); }   // 맞춤 표시는 요청할 때만(기본 derive 출력은 그대로)
     return deepFreeze(out);
   }
