@@ -214,6 +214,7 @@ const suites = [
   // 재단 준비 1단계(2026-11-13): Design 완료본 → 읽기 전용 재단 조각(시접 전) · 폐곡선 검사 · 누락 이유 · 무효화 · 저장 복원 · 소매 파생/분리 중복 방지.
   { file: "cutPrepIntegrationCheck.js", golden: false },
   { file: "cutPlacketSleeveTCheck.js",  golden: false },
+  { file: "dartObserverLangCheck.js",  golden: false },
   // 1차 디자인 UI ①~④(2026-11-19): 공통 «Design 형상 완료» 위치 · 명시 «카라 없음» 완료→재단→저장/열기→카라 전환 · 버튼 문구 · 선택 화면 동명 없음.
   { file: "collarNoneCheck.js", golden: false },
   { file: "cutPlacketIntegrationCheck.js", golden: false },

@@ -1605,12 +1605,12 @@
     const inp = readSleeveRInputs();
     const rejectR = (text, reason, pre) => {
       if (sleeveROn(project)) { window.sleeveRApply.reject(project, { reason: reason || "invalid-input", text: text, attemptedInputs: inp.raw }); syncSleeveLineUI(project); }
-      setSleeveNote(sleeveROn(project) ? i18n.cat("", ["소매 Ⓡ 차단: ", i18n.saved(text), " · 완료 불가"]) : i18n.cat("", [pre || "", i18n.saved(text), " · 이전 소매 유지"]));
+      setSleeveNote(i18n.msg(sleeveROn(project) ? "note.ui.sleeve-reject-blocked" : pre ? "note.ui.sleeve-reject-unable" : "note.ui.sleeve-reject-keep", { sym: "Ⓡ", reason: i18n.saved(text) }));   // 화면 전용 공용 키 — ko 바이트는 이전 문구 그대로
       return false;
     };
     if (inp.bad) return rejectR(i18n.ko("err.ui.apply-sleeve-t-1", { bad: inp.bad }), "invalid-input");
     const r = window.sleeveRApply.apply(project, inp.values);
-    if (!r.ok) return rejectR(r.text, r.reason, sleeveROn(project) ? "" : "소매 Ⓡ 적용 불가: ");
+    if (!r.ok) return rejectR(r.text, r.reason, !sleeveROn(project));
     clearOtherSleeveLines(project, "R");
     relayoutSleeve();
     if (typeof render === "function") render();
@@ -4693,7 +4693,17 @@
     // polling·rAF 루프·document 전역 Observer 는 쓰지 않는다.
     const dart = document.getElementById("btnDartMove");
     if (dart) {
-      new MutationObserver(refresh)
+      // 언어 전환(i18n 이 버튼 글자를 번역)도 이 감시를 깨워 refresh 가 돈다 — refresh 가 t() 로 쓰는 글자(원형 완료·디자인 시작·칼라 적용 등)를
+      // 새 언어로 다시 쓰므로 그대로 돌린다. 다만 전환은 프로젝트 상태를 바꾸지 않으니, 그 안의 updateSleevePanel 이 소매 안내를 상태 안내로
+      // 덮어쓰면(2026-12-14: 적용 실패 즉시 안내가 사라짐) 전환 전에 기억한 안내(이미 새 언어로 다시 그려짐)를 되돌린다.
+      // 표지: onChange 는 번역 직후 동기로 불려 이 콜백보다 먼저 끝나고, 그 뒤 microtask 에서 지운다(번역이 버튼을 안 바꿨어도 다음 실제 전이에 남지 않음).
+      let i18nSwitch = false;
+      i18n.onChange(() => { i18nSwitch = true; Promise.resolve().then(() => { i18nSwitch = false; }); });
+      new MutationObserver(() => {
+        const sn = i18nSwitch ? document.getElementById("designSleeveNote") : null, keep = sn ? sn.__i18nMsg : undefined;
+        refresh();
+        if (keep !== undefined && sn.__i18nMsg !== keep) i18n.show(sn, keep);
+      })
         .observe(dart, { childList: true, characterData: true, subtree: true });
     }
     const hint = document.getElementById("dartMoveHint");
