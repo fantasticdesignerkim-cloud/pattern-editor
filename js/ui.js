@@ -4335,12 +4335,12 @@
     catch (e) { reason = (e && e.reason) || "compute-failed"; detail = e && e.detail; }
     // 프린세스 Ⓔ·Ⓕ × 반영된 외곽(곡선 밑단 등, 2026-12-08): 반영된 선을 **새 geometry 로 먼저 재합성·검증**하고 그 외곽을 자른다.
     //   재합성 실패(앵커가 새 몸판 외곽 위에 없음) · 분할 실패면 커밋하지 않는다(반영선·designOutline·완료본 그대로) — 사유만 표시.
-    let keepOutline = null;
+    let keepOutline = null, keepLines = null;
     if (!reason && nextGeometry && nextGeometry.princess && project.working.designOutline && window.designLineTool && window.designLineTool.composeReflected && window.designBodice.princessOnOutlines) {
       const comp = window.designLineTool.composeReflected(project, nextGeometry);
       if (!comp.ok) { reason = "princess-outline-anchor"; detail = (comp.piece ? comp.piece + " · " : "") + comp.reason; }
       else if (comp.designOutline) {
-        try { nextGeometry = window.designBodice.princessOnOutlines(nextGeometry, comp.designOutline, nextParameters.body.princess); keepOutline = comp.designOutline; }
+        try { nextGeometry = window.designBodice.princessOnOutlines(nextGeometry, comp.designOutline, nextParameters.body.princess); keepOutline = comp.designOutline; keepLines = comp.patternLines || null; }
         catch (e) { reason = (e && e.reason) || "princess-failed"; detail = e && e.detail; }
       }
     }
@@ -4349,6 +4349,7 @@
     // ── 유일한 commit 지점 ──
     project.working.parameters = nextParameters;
     project.working.geometry = nextGeometry;
+    if (keepLines) project.working.patternLines = keepLines;   // 자동 생성·미편집 뒤 목선을 프린세스 중심판 어깨선 기준으로 바꾼 목록(composeReflected)
     // 몸판 형상 변경: auto 면 소매 재배치+fit, manual 이면 카메라·offset 유지(자동 이동 안 함).
     if (window.designLayout) window.designLayout.afterBodyLength();
     // geometry 재계산됨. manual 네크라인이면 boundary 를 새 geometry 로 재합성(designOutline 유지),

@@ -2142,7 +2142,7 @@
     const p = project(); if (!p || !window.designBodice) return { ok: false, reason: "no-project" };
     if (!neckline || neckline.mode !== "parametric" || neckline.type === "original") return { ok: false, reason: "no-parametric-neckline" };
     let segsByPiece;
-    try { segsByPiece = window.designBodice.necklineSegments(p.referenceGeometry, neckline); }
+    try { segsByPiece = window.designBodice.necklineSegments(p.referenceGeometry, neckline, { shoulderRef: neckShoulderRef(p.working.parameters && p.working.parameters.body) }); }
     catch (e) { return { ok: false, reason: (e && e.reason) || "neckline-failed" }; }
     if (!segsByPiece) return { ok: false, reason: "no-parametric-neckline" };
     // manual 로 되돌린 candidate geometry(원본 목선 복귀) — boundary 가 원본 arc 를 대체하게.
@@ -2210,21 +2210,49 @@
   }
   // 몸판 형상 적용(엉덩이 길이 등)으로 geometry 가 바뀐 뒤 manual 네크라인 유지용: 기존 patternLines 를
   // 현재 geometry 로 재합성. 실패하면 designOutline 을 건드리지 않고 사유 반환(호출부가 판단).
+  //   자동 생성·미편집 뒤 목선은 현재 geometry 의 봉제 어깨선 기준으로 맞춰 함께 커밋한다(retargetedNeckBack — 프린세스 → 일반 몸판 역방향).
   function recomposeDesignOutline() {
     const p = project(); if (!p) return { ok: false, reason: "no-project" };
-    const comp = composeWith(p.working.geometry, p.working.patternLines);
+    const rt = retargetedNeckBack(p, p.working.geometry);
+    const lines = rt ? (p.working.patternLines || []).map(l => l.id === rt.id ? Object.assign({}, l, { segments: rt.segments }) : l) : p.working.patternLines;
+    const comp = composeWith(p.working.geometry, lines);
+    if (comp.ok && rt) p.working.patternLines = lines;
     p.working.parts = []; p.working.boundaryPreview = null;
     p.working.designOutline = comp.ok ? comp.designOutline : null;   // 실패 시 stale 유지 금지(null)
     return comp.ok ? { ok: true } : { ok: false, reason: comp.reason };
   }
   // 프린세스(2026-12-08 곡선 밑단): **이미 반영된**(designOutline[piece].lineIds) boundary 선만 주어진 geometry 로 재합성(순수, p 미변경).
   //   반영 안 된 boundary 를 몰래 반영하지 않는다. 반영된 선이 없거나 사라졌으면 그 피스는 빠진다. {ok, designOutline|null, reason?, piece?}.
+  // 셔츠·라운드 목선의 봉제 어깨선 기준(designBodice.necklineSegments opts.shoulderRef) — 프린세스 Ⓔ·Ⓕ = 중심판 어깨선.
+  function neckShoulderRef(body) { return body && (body.princess === "E" || body.princess === "F") ? "piece" : "dart-closed"; }
+  // 수동(세부 수정) 목선의 자동 생성 뒤 목선을 대상 geometry 의 봉제 어깨선 기준으로 바꿀 새 segments — **자동 생성·미편집**일 때만.
+  //   대상 = geometry.princess 있으면 "piece"(중심판 어깨선) · 없으면 "dart-closed"(어깨 다트 접어 정리한 선). 양방향 대칭(Ⓐ→Ⓔ · Ⓔ→Ⓐ).
+  //   판별: parameters.neckline.boundaryLineIds.back 의 선이 같은 수치 목선을 **반대 기준**으로 다시 만든 결과와
+  //   kind·좌표가 모두 같다(1e-9). 다르면(손으로 고친 선 · 종전 생성식 선 · 이미 대상 기준) null — 그대로 둔다. 좌표 외 필드(edge·boundary)는 원래 선 것을 잇는다.
+  function retargetedNeckBack(p, geometry) {
+    const nk = p.working.parameters && p.working.parameters.neckline, bid = nk && nk.mode === "manual" && nk.boundaryLineIds && nk.boundaryLineIds.back;
+    if (!bid || !geometry || !window.designBodice || !window.designBodice.necklineSegments) return null;
+    const toRef = geometry.princess ? "piece" : "dart-closed", fromRef = toRef === "piece" ? "dart-closed" : "piece";
+    const line = (p.working.patternLines || []).find(l => l.id === bid && l.role === "boundary" && l.piece === "back"); if (!line) return null;
+    const pn = { mode: "parametric", type: nk.type, parameters: nk.parameters };
+    let was, now;
+    try { was = window.designBodice.necklineSegments(p.referenceGeometry, pn, { shoulderRef: fromRef }); now = window.designBodice.necklineSegments(p.referenceGeometry, pn, { shoulderRef: toRef }); }
+    catch (e) { return null; }
+    if (!was || !now) return null;
+    const A = geomToPatternSegments(was.back), B = geomToPatternSegments(now.back), segs = line.segments || [];
+    const same = (u, v) => u.length === v.length && u.every((x, i) => x.kind === v[i].kind && ["from", "c1", "c2", "to"].every(k => (!x[k] && !v[i][k]) || (x[k] && v[i][k] && Math.abs(x[k].x - v[i][k].x) <= 1e-9 && Math.abs(x[k].y - v[i][k].y) <= 1e-9)));
+    if (!same(segs, A) || same(segs, B) || B.length !== segs.length) return null;
+    return { id: bid, segments: B.map((x, i) => { const o = structuredClone(segs[i]); ["from", "c1", "c2", "to"].forEach(k => { if (x[k]) o[k] = { x: x[k].x, y: x[k].y }; }); return o; }) };
+  }
+  //   반환 patternLines(있을 때) = 자동 생성 뒤 목선을 프린세스 기준으로 바꾼 새 목록 — 호출부가 성공 커밋 때 함께 쓴다(입력 불변).
   function composeReflected(p, geometry) {
     const dO = p && p.working && p.working.designOutline; if (!dO) return { ok: true, designOutline: null };
+    const rt = retargetedNeckBack(p, geometry);
+    const lines = rt ? (p.working.patternLines || []).map(l => l.id === rt.id ? Object.assign({}, l, { segments: rt.segments }) : l) : (p.working.patternLines || []);
     const result = {};
     for (const pc of ["front", "back"]) {
       const ent = dO[pc]; if (!ent) continue;
-      const bl = (ent.lineIds || []).map(id => (p.working.patternLines || []).find(l => l.id === id)).filter(l => l && l.role === "boundary" && l.piece === pc);
+      const bl = (ent.lineIds || []).map(id => lines.find(l => l.id === id)).filter(l => l && l.role === "boundary" && l.piece === pc);
       if (!bl.length) continue;
       const keys = PIECE_GEOM_KEYS[pc] || [pc];
       const rb = buildPieceRing(outlineSegsOf(geometry, keys), constrLinesOf(geometry, keys));
@@ -2233,7 +2261,7 @@
       if (!res.ok) return { ok: false, reason: res.reason, piece: pc };
       result[pc] = { outline: res.outline, lineIds: bl.map(l => l.id) };
     }
-    return { ok: true, designOutline: Object.keys(result).length ? result : null };
+    return rt ? { ok: true, designOutline: Object.keys(result).length ? result : null, patternLines: lines } : { ok: true, designOutline: Object.keys(result).length ? result : null };
   }
   // 자동 생성된 네크라인 전용선(boundaryLineIds) 여부. 역할 변경·개별 삭제 금지(제거는 기본형으로
   // 돌아가기로만). anchor·핸들 형상 편집은 허용.

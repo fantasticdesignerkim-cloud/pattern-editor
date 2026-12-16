@@ -454,10 +454,33 @@
     var neckSeg = null, SNP = null;
     outline.forEach(function (pr) { if (isStructEdge(pr)) return; var e = endpts(pr); if (near2(e[0], FNP)) { neckSeg = pr; SNP = e[1]; } else if (near2(e[1], FNP)) { neckSeg = pr; SNP = e[0]; } });
     if (!neckSeg) fail("neckline-not-found");
-    var shoulderTip = null;
-    outline.forEach(function (pr) { if (isStructEdge(pr) || pr === neckSeg) return; var e = endpts(pr); if (near2(e[0], SNP)) shoulderTip = e[1]; else if (near2(e[1], SNP)) shoulderTip = e[0]; });
+    var shoulderTip = null, shoulderSeg = null;
+    outline.forEach(function (pr) { if (isStructEdge(pr) || pr === neckSeg) return; var e = endpts(pr); if (near2(e[0], SNP)) { shoulderTip = e[1]; shoulderSeg = pr; } else if (near2(e[1], SNP)) { shoulderTip = e[0]; shoulderSeg = pr; } });
     if (!shoulderTip) fail("shoulder-not-found");
-    return { FNP: FNP, neckSeg: neckSeg, SNP: SNP, shoulderDir: norm(sub(shoulderTip, SNP)) };
+    return { FNP: FNP, neckSeg: neckSeg, SNP: SNP, shoulderDir: norm(sub(shoulderTip, SNP)), shoulderTip: shoulderTip, shoulderSeg: shoulderSeg };
+  }
+  // 옆목점에서 실제로 봉제되는 어깨선 방향(SNP' → 어깨 쪽 단위벡터) — 셔츠·라운드 뒤 목선 접선 연속(2026-12-15)용.
+  //   ref "piece"       = 옆목점에 붙은 어깨 조각 그대로(프린세스 Ⓔ·Ⓕ: 어깨 다트가 이음선으로 들어가 중심판 어깨선이 이 선이다).
+  //   ref "dart-closed" = 어깨 다트가 있으면 재단 기본 center-chord(seamAllowance.trueDart "chord")와 같은 순수 기하로 접어 정리한 선:
+  //     SNP 쪽 다리에 맞춰 어깨끝 쪽을 다트 꼭짓점 기준으로 돌려 닫고, SNP' 에서 돌린 어깨끝까지 직선. 재단 설정은 읽지 않는다.
+  //     다트가 없거나 양옆 변이 직선이 아니거나(재단도 chord 를 못 쓴다) 다트 각이 0·90° 이상이면 조각 그대로.
+  function shoulderSeamDir(piece, info, SNPn, ref) {
+    var plain = info.shoulderDir;
+    if (ref !== "dart-closed") return plain;
+    var legs = {}, ids = [];
+    (piece.construction || []).forEach(function (sg) { if (sg.kind !== "line" || !sg.dart || sg.dart.boundary !== "shoulder" || !sg.dart.id) return; if (!legs[sg.dart.id]) { legs[sg.dart.id] = []; ids.push(sg.dart.id); } legs[sg.dart.id].push(sg); });
+    var mA = info.shoulderTip, dart = null;
+    ids.forEach(function (id) { var g = legs[id]; if (g.length !== 2 || dart) return; var m0 = dartMouthPt(g[0]), m1 = dartMouthPt(g[1]);
+      if (near2(m0, mA)) dart = { apex: dartApexPt(g[0]), mB: m1 }; else if (near2(m1, mA)) dart = { apex: dartApexPt(g[1]), mB: m0 }; });
+    if (!dart || !info.shoulderSeg || info.shoulderSeg.kind !== "line") return plain;
+    var far = null;
+    piece.outline.forEach(function (pr) { if (far || pr.kind !== "line" || pr === info.shoulderSeg || isStructEdge(pr)) return; if (near2(pr.from, dart.mB)) far = pr.to; else if (near2(pr.to, dart.mB)) far = pr.from; });
+    if (!far) return plain;
+    var dT = norm(sub(mA, dart.apex)), dU = norm(sub(dart.mB, dart.apex)), th = Math.atan2(dU.x * dT.y - dU.y * dT.x, dot(dU, dT));
+    if (Math.abs(th) < 1e-6 || Math.abs(th) > Math.PI / 2) return plain;
+    var v = sub(far, dart.apex), c = Math.cos(th), s = Math.sin(th), farClosed = add(dart.apex, { x: v.x * c - v.y * s, y: v.x * s + v.y * c });
+    var d = norm(sub(farClosed, SNPn));
+    return len(d) > 0 ? d : plain;
   }
   // 라운드넥: 목너비(SNP 를 shoulder 방향)·앞/뒤목 깊이(FNP 를 grain 아래) 이동 후, FNP'(수평 접선)→
   // SNP'(수직 접선) 사분타원 scoop 으로 네크라인 교체. center/shoulder 의 FNP/SNP 끝점도 함께 이동.
@@ -466,7 +489,7 @@
   var _line = function (a, b) { return { kind: "line", from: { x: a.x, y: a.y }, to: { x: b.x, y: b.y } }; };
   // 형태별 네크라인 세그먼트 + CF 접점(cfPt, center 끝점이 여기로 이동) 반환. g=아래 grain, p=cross(→side).
   //   공통(FNPn=CF 깊이, SNPn=목너비)은 이미 반영. 형태별 입력은 그 위에 추가.
-  function buildNecklineShape(type, FNPn, SNPn, g, p, params) {
+  function buildNecklineShape(type, FNPn, SNPn, g, p, params, backTan) {
     var W = dot(sub(SNPn, FNPn), p), D = dot(sub(FNPn, SNPn), g);   // cross·down 거리
     var K = 0.5523;
     if (type === "v") {
@@ -498,21 +521,36 @@
     if (type === "round" || type === "shirt" || type === "stand-f") {
       var caR = params.curveAmountNorm != null ? num0(params.curveAmountNorm) : 1;
       var kk = K * caR;
-      var c1 = add(FNPn, mul(p, kk * W)), c2 = add(SNPn, mul(g, kk * D));
+      // 뒤 셔츠·라운드(backTan): SNP' 핸들 = 앞 목선 접선의 연장 방향(봉제 어깨선 기준) · 길이 = 뒤깊이 D×curveAmountNorm(중심 높이를 넘지 않음).
+      var c1 = add(FNPn, mul(p, kk * W)), c2 = backTan ? add(SNPn, mul(backTan, caR * D)) : add(SNPn, mul(g, kk * D));
       return { cfPt: FNPn, segs: [_pathC(FNPn, c1, c2, SNPn)] };
     }
     fail("unknown-neckline-type", type);
   }
   // 네크라인 적용: 공통(목너비·깊이) 이동 후 형태별 seg 로 네크라인 교체. center/shoulder 끝점 함께
   // 이동(FNP→cfPt, SNP→SNP'). construction(다트) 불변. 원본 geometry 불변(clone 작업본).
-  function applyNeckline(piece, side, type, params) {
+  //   ctx(선택) = { shoulderRef:"dart-closed"|"piece", frontAngleDeg } — 셔츠·라운드 뒤 목선의 옆목점 접선을 앞 목선 접선과 한 직선으로.
+  //     앞: 반환 snpAngleDeg = 봉제 어깨선과 앞 목선 접선 사이 각. 뒤: 접선 = 봉제 어깨선에서 (180° − 앞 각)만큼 목 쪽으로 돈 방향.
+  var TANGENT_CONT = { round: 1, shirt: 1, "stand-f": 1 };
+  function applyNeckline(piece, side, type, params, ctx) {
     var neckW = num0(params.neckWidthCm), depth = num0(side === "front" ? params.frontDepthCm : params.backDepthCm);
     var fr = pieceFrame(piece.outline), g = fr.g, p = fr.p;
     var info = necklineInfo(piece.outline);
     var FNP = info.FNP, SNP = info.SNP;
     var SNPn = add(SNP, mul(info.shoulderDir, neckW));
     var FNPn = add(FNP, mul(g, depth));
-    var shape = buildNecklineShape(type, FNPn, SNPn, g, p, params);
+    var backTan = null, snpAngleDeg = null;
+    var caT = params.curveAmountNorm != null ? num0(params.curveAmountNorm) : 1;   // 0 이면 앞 SNP' 핸들이 없어 접선이 g 가 아니다 → 종전 형상
+    if (TANGENT_CONT[type] && ctx && caT > 0) {
+      var sd = shoulderSeamDir(piece, info, SNPn, ctx.shoulderRef);
+      if (side === "front") snpAngleDeg = Math.acos(Math.max(-1, Math.min(1, dot(sd, g)))) * 180 / Math.PI;   // 앞 SNP' 접선 = g(수직 핸들)
+      else if (typeof ctx.frontAngleDeg === "number" && isFinite(ctx.frontAngleDeg)) {
+        var n = { x: -sd.y, y: sd.x }; if (dot(n, g) < 0) n = mul(n, -1);
+        var th = (180 - ctx.frontAngleDeg) * Math.PI / 180;
+        backTan = add(mul(sd, Math.cos(th)), mul(n, Math.sin(th)));
+      }
+    }
+    var shape = buildNecklineShape(type, FNPn, SNPn, g, p, params, backTan);
     // SV3: 새로 만든 네크라인 span 은 이 함수가 "목선을 만든다"는 작업 의미를 알고 있으므로
     // neckline role 을 **명시적으로** 부여한다(좌표 추론 아님). 다세그먼트(스퀘어)도 전부 같은 role.
     shape.segs.forEach(function (s) { s.edge = "neckline"; });
@@ -524,17 +562,20 @@
     piece.outline.forEach(function (pr) { if (pr === info.neckSeg) shape.segs.forEach(function (s) { outline.push(s); }); else outline.push(movePrimPoints(pr, moves)); });
     // 네크라인 길이는 방금 만든 세그먼트를 바로 측정(순수). primitive 에 표식을 남기지 않는다 —
     // 남기면 boundary/designOutline 복제 시 파생 geometry 로 내부 표식이 누출된다.
-    return { outline: outline, construction: piece.construction.map(function (pr) { return deepClone(pr); }), necklineLenCm: measureNeckline(shape.segs), necklineSegs: shape.segs };
+    return { outline: outline, construction: piece.construction.map(function (pr) { return deepClone(pr); }), necklineLenCm: measureNeckline(shape.segs), necklineSegs: shape.segs, snpAngleDeg: snpAngleDeg };
   }
   // parametric 네크라인 세그먼트만(geometry 포맷, referenceGeometry 좌표)을 앞·뒤로 반환 — 증분 3
   // 세부 수정(→boundary patternLine 변환)이 소비. computeGeometry 와 같은 검증. 입력 불변.
-  function necklineSegments(referenceGeometry, neckline) {
+  //   opts.shoulderRef = "dart-closed"(기본 — 어깨 다트 접어 정리한 봉제선) | "piece"(프린세스 Ⓔ·Ⓕ 중심판 어깨선).
+  function necklineSegments(referenceGeometry, neckline, opts) {
     if (!validGeometry(referenceGeometry)) fail("invalid-geometry");
     if (!neckline || !NECK_TYPES[neckline.type]) return null;   // original/none = 세그먼트 없음
     var params = neckline.parameters || {};
     ["neckWidthCm", "frontDepthCm", "backDepthCm", "vPointDepthCm", "squareWidthCm", "cornerRadiusCm", "curveAmountNorm"].forEach(function (k) { var v = params[k]; if (v != null && (typeof v !== "number" || !isFinite(v))) fail("invalid-neckline-param", k); });
     var src = deepClone(referenceGeometry);
-    return { front: applyNeckline(src.front, "front", neckline.type, params).necklineSegs, back: applyNeckline(src.back, "back", neckline.type, params).necklineSegs };
+    var ref = opts && opts.shoulderRef === "piece" ? "piece" : "dart-closed";
+    var fr = applyNeckline(src.front, "front", neckline.type, params, { shoulderRef: ref });
+    return { front: fr.necklineSegs, back: applyNeckline(src.back, "back", neckline.type, params, { shoulderRef: ref, frontAngleDeg: fr.snpAngleDeg }).necklineSegs };
   }
   // buildNecklineShape 가 만든 네크라인 세그먼트의 봉제 호 길이(순수). flattenPrim(공용 adaptive
   // de Casteljau)으로 line·cubic 모두 측정.
@@ -785,7 +826,9 @@
     var front = src.front, back = src.back;
     // 순서: 네크라인(위, 원본에서) → 몸판 형상(아래). 서로 disjoint 라 순서 무관하지만 네크라인을
     // 먼저 해 pieceFrame(center/waist/side)이 hem 전 단일 center edge 에서 동작하게 한다.
-    if (applyNeck) { front = applyNeckline(front, "front", neckline.type, neckline.parameters || {}); back = applyNeckline(back, "back", neckline.type, neckline.parameters || {}); }
+    if (applyNeck) { var nref = applyPrincess ? "piece" : "dart-closed";   // 봉제 어깨선: 프린세스 = 중심판 어깨선 · 그 밖 = 어깨 다트 접어 정리한 선
+      front = applyNeckline(front, "front", neckline.type, neckline.parameters || {}, { shoulderRef: nref });
+      back = applyNeckline(back, "back", neckline.type, neckline.parameters || {}, { shoulderRef: nref, frontAngleDeg: front.snpAngleDeg }); }
     // 네크라인 길이(측정값)는 shapePiece(몸판 변형은 네크라인을 안 건드림) 전에 확보해 최종 piece 의
     // 스칼라 필드로 싣는다 — primitive 가 아니라 piece 레벨이라 boundary/designOutline 복제로 안 샌다.
     var fLen = front.necklineLenCm, bLen = back.necklineLenCm;

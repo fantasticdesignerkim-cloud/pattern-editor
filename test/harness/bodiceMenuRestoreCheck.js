@@ -52,7 +52,7 @@ const BP = sb.window.bodicePresets;
   const rb = U.split("function rollbackSessionUI(c) {")[1].split("\n  }\n")[0];
   ok(/x\.el\.id === "selBodicePreset"/.test(rb) && /rebuildBodiceVariantOptions\(\); vx\.el\.value = vx\.value;/.test(rb), "2: 열기 실패 롤백 = 종류 복원 뒤 세부 목록 재생성 · 세부 값 복원");
   const H = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
-  ok(/js\/bodicePresets\.js\?v=2026121401/.test(H) && /js\/ui\.js\?v=2026121404/.test(H), "2: 캐시 토큰(bodicePresets·ui)");
+  ok(require("./versionHelper").tokensOk(H, ["js/bodicePresets.js", "js/ui.js"]), "2: 캐시 토큰(bodicePresets·ui)");
 }
 
 console.log("══════════════════════════════════════════════");

@@ -232,6 +232,94 @@ function guideChecks(tag, S, P) {
   ok(A.okc && dA.princessGuideY === undefined && J(DA.front.guides.map(x => x.kind)) === J(["cf", "bust", "waist"]) && J(DA.back.guides.map(x => x.kind)) === J(["cb", "bust", "waist"]) &&
     near(DA.front.guides[1].a.x, 23.05, 0.01) && near(DA.back.guides[2].a.x, -23.05, 0.01), "A: 5: 일반 몸판 표시선 = 종전 그대로");
 }
+// §6 셔츠·라운드 뒤 목선 옆목점 접선 연속(2026-12-15) — 앞·뒤 실제 어깨 봉제선을 맞대면 앞뒤 목선 접선이 한 직선(꺾임 0°)
+//   Ⓐ = 뒤 어깨 다트를 접어 정리한(center-chord) 재단 어깨선 · Ⓔ = 분할 후 앞·뒤 중심판 어깨선. 목점·앞목선·어깨·다트 불변 · 1cm 시접 폐합 · DXF
+//   수동 목선 Ⓔ: 자동 생성·미편집 목선만 Ⓔ 기준으로 바뀐다(편집·구형 목선은 그대로)
+{
+  const NK = { neckWidthCm: 1, frontDepthCm: 1, backDepthCm: 0 };
+  const FRONT_NECK = { from: { x: 39.71448281209989, y: -3.908726739917423 }, c1: { x: 39.71448281209989, y: 0.5006855385389697 }, c2: { x: 43.20005885712277, y: 4.074999999999999 }, to: { x: 47.5, y: 4.074999999999999 } };
+  const BACK_SNP = { x: 8.009389849628485, y: -2.043760783402831 }, BACK_CB = { x: 0, y: 0 }, BACK_CB_HANDLE = { x: 4.423586013949812, y: 0 };
+  const OLD_SNP_HANDLE = { x: 8.009389849628485, y: -0.9149917027294474 };   // 종전 생성식(옆목점 수직 접선) 핸들
+  const P2d = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), nearP = (a, b, e) => P2d(a, b) <= (e || 1e-9);
+  const angAt = (o, a, b) => { const u = { x: a.x - o.x, y: a.y - o.y }, v = { x: b.x - o.x, y: b.y - o.y }; return Math.acos(Math.max(-1, Math.min(1, (u.x * v.x + u.y * v.y) / Math.hypot(u.x, u.y) / Math.hypot(v.x, v.y)))) * 180 / Math.PI; };
+  // 재단 조각의 옆목점: 목선 접선 · 재단 화면 외곽(다트 접어 정리한 완성선)의 어깨 방향
+  function snpOf(d, D, id) {
+    const p = d.pieces.find(x => x.id === id), segs = e => p.edges.find(x => x.id === e).segs.map(i => p.segs[i]);
+    const nk = segs("neckline"), sh = segs("shoulder"), ends = [nk[0].from, nk[nk.length - 1].to];
+    const S0 = ends.find(e => sh.some(s => nearP(s.from, e, 1e-6) || nearP(s.to, e, 1e-6)));
+    const g = nearP(nk[0].from, S0, 1e-6) ? nk[0] : nk[nk.length - 1], atFrom = nearP(g.from, S0, 1e-6);
+    const tp = g.kind === "cubic" ? (atFrom ? (P2d(g.c1, S0) > 1e-9 ? g.c1 : g.c2) : (P2d(g.c2, S0) > 1e-9 ? g.c2 : g.c1)) : (atFrom ? g.to : g.from);
+    let sd = null; D[id].outline.forEach(s => { if (s.kind !== "line" || sd) return; if (nearP(s.from, S0, 1e-6) && P2d(s.to, S0) > 0.5) sd = s.to; else if (nearP(s.to, S0, 1e-6) && P2d(s.from, S0) > 0.5) sd = s.from; });
+    return { SNP: S0, other: atFrom ? g.to : g.from, nk, g, ang: sd ? angAt(S0, sd, tp) : NaN };
+  }
+  function tangentChecks(tag, S, P, fid, bid, collarHalf) {
+    const d = S.CUT.derive(P, true), sm = d.state === "ready" ? S.CUT.seam(d, P) : null; if (!sm) { ok(false, tag + "재단 준비"); return null; }
+    const D = S.CUT.displayOf(d, sm), f = snpOf(d, D, fid), b = snpOf(d, D, bid), kink = f.ang + b.ang - 180;
+    ok(Math.abs(kink) < 0.01, tag + "앞·뒤 목선 접선 꺾임 0° (앞 " + f.ang.toFixed(4) + "° + 뒤 " + b.ang.toFixed(4) + "° − 180 = " + kink.toFixed(4) + "°)");
+    const fg = f.nk[0], rv = { from: "to", c1: "c2", c2: "c1", to: "from" };   // 수동(경계) 경로는 같은 곡선을 CF→SNP 방향으로 싣는다
+    ok(f.nk.length === 1 && (["from", "c1", "c2", "to"].every(k => nearP(fg[k], FRONT_NECK[k], 1e-9)) || ["from", "c1", "c2", "to"].every(k => nearP(fg[k], FRONT_NECK[rv[k]], 1e-9))), tag + "앞목선 그대로");
+    const bg = b.g; ok(nearP(b.SNP, BACK_SNP, 1e-9) && nearP(b.other, BACK_CB, 1e-9) && bg.kind === "cubic" && [bg.c1, bg.c2].some(c => nearP(c, BACK_CB_HANDLE, 1e-9)), tag + "뒤 목점·뒤중심 핸들 그대로");
+    ok(sm.pieces[fid].ok && sm.pieces[bid].ok, tag + "앞·뒤 1cm 시접 폐합 (" + J((sm.pieces[bid].refusals || []).map(r => r.code)) + ")");
+    const rB = sm.pieces[bid].stats && sm.pieces[bid].stats.minConcaveRadiusCm; ok(rB >= 1, tag + "뒤 최소 오목 반경 ≥ 1cm (" + rB + ")");
+    ["generic", "aama"].forEach(fmt => { const x = S.W.cutDxf.build(P, { version: "vTEST", createdAt: "2026-12-15 00:00" }, { collarFaces: false, format: fmt === "aama" ? "aama" : undefined }); ok(x.ok, tag + fmt + " DXF 성공 (" + (x.reason || "") + ")"); });
+    const nl = S.BC.latest(P).necklineLengths, cr = P.working.collarResult;
+    ok(cr && near(cr.stand.lengths.lowerNeckSeam, nl.half, 1e-4) && near(nl.half, collarHalf, 0.002), tag + "M 밴드 달림선 = 반목둘레 (" + (cr && cr.stand.lengths.lowerNeckSeam.toFixed(4)) + " · " + nl.half + " · 기준 " + collarHalf + ")");
+    console.log("  (참고) " + tag + "꺾임 " + kink.toExponential(2) + "° · 반목둘레 " + nl.half + " · 밴드 " + (cr ? cr.stand.lengths.lowerNeckSeam.toFixed(4) : "-") + " · 뒤 최소 반경 " + rB + "cm");
+    return { kink, half: nl.half, rB };
+  }
+  const plainA = type => { const S = makeSession(), P = S.DW.startFromBlock(S.BW.complete());
+    P.working.parameters.neckline = { mode: "parametric", type, parameters: NK }; P.working.parameters.body = S.BP.bodyParams(presetOf(S, "A"));
+    P.working.geometry = Object.assign({}, S.DB.computeGeometry(P.referenceGeometry, P.working.parameters), { sleeve: P.working.geometry.sleeve });
+    P.working.designOutline = null; P.working.frontPlacket = null; S.DLy.ensureLayout(P);
+    const okc = S.BC.complete(P).ok && S.W.sleeveAApply.apply(P, { sleeveLengthCm: 52, cuff: S.DCF.defaults() }).ok && completeChain(S, P);
+    return { S, P, okc }; };
+  ["shirt", "round"].forEach(type => { const A = plainA(type); ok(A.okc, "A " + type + ": 6: 체인 완료"); if (A.okc) tangentChecks("A " + type + ": 6: ", A.S, A.P, "front", "back", 20.973); });
+  // 수동 목선(세부 수정 변환) → Ⓔ — ui.js 몸판 적용과 같은 순서(반영 외곽 재합성 → 분할 · 바뀐 자동 목선 커밋)
+  const reflectE = (edit) => { const S = makeSession(), P = S.DW.startFromBlock(S.BW.complete());
+    P.working.parameters.neckline = { mode: "parametric", type: "shirt", parameters: NK }; P.working.parameters.body = S.BP.bodyParams(presetOf(S, "A"));
+    P.working.geometry = Object.assign({}, S.DB.computeGeometry(P.referenceGeometry, P.working.parameters), { sleeve: P.working.geometry.sleeve });
+    P.working.designOutline = null; P.working.frontPlacket = null; S.DLy.ensureLayout(P);
+    const cv = S.DLT.convertNecklineToBoundary(P.working.parameters.neckline), bl = () => P.working.patternLines.find(l => l.id === cv.backId);
+    if (cv.ok && edit) { edit(bl().segments[0]); S.DLT.recomposeDesignOutline(); }
+    const before = J(bl()), fBefore = J(P.working.patternLines.find(l => l.id === cv.frontId));
+    const next = JSON.parse(J(P.working.parameters)); next.body = S.BP.bodyParams("bunka-bodice-E");
+    let g = S.DB.computeGeometry(P.referenceGeometry, next), keep = null;
+    const comp = S.DLT.composeReflected(P, g);
+    if (comp.ok && comp.designOutline) { g = S.DB.princessOnOutlines(g, comp.designOutline, "E"); keep = comp.designOutline; }
+    P.working.parameters = next; P.working.geometry = Object.assign({}, g, { sleeve: P.working.geometry.sleeve });
+    if (comp.ok && comp.patternLines) P.working.patternLines = comp.patternLines;
+    if (keep) S.DLT.revalidate({ keepDesignOutline: keep }); else S.DLT.revalidate();
+    const okc = cv.ok && comp.ok && !!keep && S.BC.complete(P).ok && S.W.sleeveAApply.apply(P, { sleeveLengthCm: 52, cuff: S.DCF.defaults() }).ok && completeChain(S, P);
+    return { S, P, okc, cv, before, after: J(bl()), fSame: J(P.working.patternLines.find(l => l.id === cv.frontId)) === fBefore }; };
+  const E = reflectE(null);
+  ok(E.okc, "E(수동 목선): 6: 체인 완료");
+  ok(E.after !== E.before && E.fSame, "E(수동 목선): 6: 자동 생성·미편집 뒤 목선만 Ⓔ 기준으로 바뀜 · 앞 목선 그대로");
+  if (E.okc) tangentChecks("E(수동 목선): 6: ", E.S, E.P, "frontCenter", "backCenter", 20.906);
+  // 편집한(=구형 생성식과 같은) 자동 목선은 손대지 않는다
+  const Eo = reflectE(s => { s.c2 = { x: OLD_SNP_HANDLE.x, y: OLD_SNP_HANDLE.y }; });
+  ok(Eo.cv.ok && Eo.after === Eo.before && Eo.fSame, "E(편집·구형 목선): 6: 뒤 목선 그대로 보존");
+  // 저장 → 열기: 같은 목선·같은 판정
+  if (E.okc) { const S2 = makeSession(), v2 = S2.PF.verifyText(E.S.PF.buildFileText({ savedAt: "2026-12-15T00:00:00.000Z" }).text);
+    ok(v2.ok, "E(수동 목선): 6: 저장 파일 열기 검증 (" + (v2.reason || "") + ")");
+    if (v2.ok) { S2.PF.commitCandidate(v2.candidate); const P2 = S2.P();
+      ok(J(P2.working.patternLines) === J(E.P.working.patternLines) && J(P2.working.geometry.backCenter) === J(E.P.working.geometry.backCenter), "E(수동 목선): 6: 저장·복원 = 목선·조각 동일");
+      tangentChecks("E(복원): 6: ", S2, P2, "frontCenter", "backCenter", 20.906); } }
+  // 역방향 Ⓔ → Ⓐ(ui.js 몸판 적용: 프린세스 아님 + 수동 목선 = recomposeDesignOutline) — 미편집 자동 목선은 일반 몸판 기준으로 되돌아온다 · 편집·구형 목선 보존
+  const backToA = R => { const S = R.S, P = R.P, next = JSON.parse(J(P.working.parameters)); next.body = S.BP.bodyParams(presetOf(S, "A"));
+    const g = S.DB.computeGeometry(P.referenceGeometry, next); P.working.parameters = next; P.working.geometry = Object.assign({}, g, { sleeve: P.working.geometry.sleeve });
+    const rc = S.DLT.recomposeDesignOutline();
+    const okc = rc.ok && S.BC.complete(P).ok && S.W.sleeveAApply.apply(P, { sleeveLengthCm: 52, cuff: S.DCF.defaults() }).ok && completeChain(S, P);
+    return { okc, line: J(P.working.patternLines.find(l => l.id === R.cv.backId)) }; };
+  { const E2 = reflectE(null), r = backToA(E2);
+    ok(r.okc, "E→A(수동 목선): 6: 체인 완료");
+    ok(r.line === E2.before, "E→A(수동 목선): 6: 미편집 자동 뒤 목선 = 처음 변환한 일반 몸판 기준 형상");
+    if (r.okc) tangentChecks("E→A(수동 목선): 6: ", E2.S, E2.P, "front", "back", 20.970); }   // 수동(경계) 목선 Ⓐ 의 반목둘레(변환만 한 Ⓐ 와 같음)
+  { const Eo2 = reflectE(s => { s.c2 = { x: OLD_SNP_HANDLE.x, y: OLD_SNP_HANDLE.y }; }), r = backToA(Eo2);
+    ok(r.line === Eo2.before, "E→A(편집·구형 목선): 6: 뒤 목선 그대로 보존"); }
+  // 원형 목선(original)은 그대로
+  { const S = makeSession(), P = start(S), nb = P.working.geometry.back.outline.find(s => s.edge === "neckline"), nf = P.working.geometry.front.outline.find(s => s.edge === "neckline");
+    ok(J(nb) === J(REF.back.outline.find(s => s.edge === "neckline")) && J(nf) === J(REF.front.outline.find(s => s.edge === "neckline")), "A original: 6: 원형 목선 그대로"); }
+}
 // §4 배선(소스)
 {
   const cp = fs.readFileSync(path.join(ROOT, "js", "cutPrep.js"), "utf8"), html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8"), i18 = fs.readFileSync(path.join(ROOT, "js", "i18n.js"), "utf8");
