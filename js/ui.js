@@ -512,6 +512,8 @@
     each(CP, "selCollarFamily", "selCollarPreset", selectedCollarFamilyId(), CP ? CP.PENDING_SHORT : "");
     { const fs = document.getElementById("selCollarFamily"), none = fs && Array.prototype.find.call(fs.options || [], op => op.value === "none");   // «카라 없음»(COLLAR_NONE · catalog 밖 옵션)
       if (none && none.textContent !== i18n.t("note.ui.collar-none")) none.textContent = i18n.t("note.ui.collar-none"); }
+    { const ss = document.getElementById("selSleeveFamily"), base = ss && Array.prototype.find.call(ss.options || [], op => op.value === SLEEVE_BASE);   // 원형 소매 기준 옵션(catalog 밖 · 값 그대로)
+      if (base && base.textContent !== i18n.t("note.ui.sleeve-family-base")) base.textContent = i18n.t("note.ui.sleeve-family-base"); }
     // 안내 줄은 이미 그린 것만 다시 쓴다(빈 줄을 새로 채우지 않는다). 프로젝트·입력값은 건드리지 않는다.
     const drawn = id => { const el = document.getElementById(id); return !!(el && el.textContent); };
     if (drawn("designBodiceLineNote")) bodiceLineNote();
@@ -1950,7 +1952,7 @@
   function rebuildSleeveFamilyOptions() {
     const sel = document.getElementById("selSleeveFamily"); if (!sel || !window.sleevePresets) return;
     if (sel.options.length) return;                       // 한 번만 만든다(innerHTML 재생성 금지 원칙)
-    const base = document.createElement("option"); base.value = SLEEVE_BASE; base.textContent = "원형 소매 기준 (기본)"; sel.appendChild(base);
+    const base = document.createElement("option"); base.value = SLEEVE_BASE; base.textContent = i18n.t("note.ui.sleeve-family-base"); sel.appendChild(base);   // 글자만 번역(값·선택 동작 그대로) — 언어 전환은 redrawPresetTexts
     const SPx = window.sleevePresets, fopts = SPx.familyOptions(), fnames = presetDisplayLabels(fopts, id => { const f = SPx.family(id); return f ? f.label : null; });
     fopts.forEach((o, i) => {
       const el = document.createElement("option");

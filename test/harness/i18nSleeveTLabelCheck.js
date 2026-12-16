@@ -1,0 +1,130 @@
+// ══════════════════════════════════════════════
+// i18nSleeveTLabelCheck.js — 소매 Ⓣ 도면 라벨·계산 설명 영·일 표시(2026-12-16 · 표시 전용 · 실제 엔진 · 실제 ko/en/ja 사전)
+//   B83/W64/BL38 · 박시 몸판 Ⓐ · 소매 52 · 여밈 있음/없음.
+//   §1 새 키: ko/en/ja 모두 있음 · 자리표시자 같음
+//   §2 Ⓣ 몸판 위 제도 라벨(shirtAnno) · 한 장 소매(buildModelT) · 배치(layout — 큰 배율·작은 배율 번호 설명) · 계산 설명(infoLines):
+//      en/ja 한글 0 · ko→en→ja→ko 뒤 ko 글자 그대로 · ko = 종전 표기(대표 줄 원문 비교)
+//      ko 허용 차이(2026-12-16 master 결정)는 확정 용어 정리 하나뿐: 소매 폭 치수 · 소맷부리 설명 줄 · 계산 설명 소매 폭 줄의 «소매 폭» → «소매통» (치수·형상 무관)
+//   §3 형상·상태 불변: 언어를 바꿔도 표시 모델의 좌표(글자 제외)·working.sleeveT·geometry 바이트 동일
+//   §4 Ⓤ(같은 함수 사용)는 모든 언어에서 기존 한국어 그대로(«소매 폭» 포함 — 범위 밖)
+//   §5 소매 라인 목록 «원형 소매 기준 (기본)» 옵션 키(ko 원문 · en/ja 한글 없음)
+//   node test/harness/i18nSleeveTLabelCheck.js
+// ══════════════════════════════════════════════
+"use strict";
+require("./i18nT").patchVm();
+const vm = require("vm"), fs = require("fs"), path = require("path");
+let PASS = 0, FAIL = 0; const fails = [];
+function ok(c, n) { if (c) PASS++; else { FAIL++; fails.push(n); } }
+process.on("uncaughtException", e => { console.log("i18nSleeveTLabelCheck: 예외 — " + (e && e.stack || e).toString().split("\n").slice(0, 4).join(" | ")); process.exit(1); });
+const J = JSON.stringify, ROOT = path.join(__dirname, "..", ".."), HANGUL = /[가-힣ㄱ-ㆎ]/;
+const REF = JSON.parse(fs.readFileSync(path.join(__dirname, "fixtures", "blockReferenceGeometry.json"), "utf8"));
+const REFSLEEVE = () => {
+  const cap = { kind: "path", commands: [{ type: "M", points: [{ x: 5.53, y: 66.42 }] }, { type: "C", points: [{ x: 12, y: 56 }, { x: 18, y: 53 }, { x: 23.75, y: 53 }] }, { type: "C", points: [{ x: 29, y: 53 }, { x: 35, y: 56 }, { x: 39.29, y: 66.42 }] }] };
+  const line = (a, b) => ({ kind: "line", from: { x: a[0], y: a[1] }, to: { x: b[0], y: b[1] } });
+  return { outline: [cap, line([5.53, 66.42], [7.56, 105]), line([39.29, 66.42], [37.56, 105]), line([7.56, 105], [37.56, 105])], construction: [] };
+};
+const SNAPSHOT = () => ({ schemaVersion: 8,
+  source: { measurements: { B: 83, W: 64, BL: 38, SL: 52, Hem: 30, capAdj: 0, capFormula: "bunka", dartTotal: 12 }, handles: { armH: null, fArmH: null, bNeckH: null, fNeckH: null, sleeveH: null }, appliedDarts: { front: null, back: null } },
+  geometry: Object.assign(JSON.parse(J(REF)), { sleeve: REFSLEEVE() }) });
+const SLEEVE_EXTRA = (() => { const out = []; "BCDEFGHIJKLMNOPQRSTUVWXYZ".split("").forEach(k => { if (fs.existsSync(path.join(ROOT, "js", "designSleeve" + k + ".js"))) out.push("designSleeve" + k + ".js"); out.push("sleeve" + k + "Apply.js"); }); return out; })();
+const FILES = ["blockWorkflow.js", "designProject.js", "sideSeamMagnet.js", "designLineTool.js", "sleeveSplit.js", "sleeveOutlineEdit.js", "designFlare.js", "designJoin.js", "designWaistSeam.js", "designYokeSeam.js", "designPrincess.js",
+  "designPlacket.js", "designButtons.js", "designBodice.js", "bodicePresets.js", "designLayout.js", "designRenderer.js", "bodiceCheckpoint.js", "peplumAnnotation.js", "designSleeve.js", "sleeveMeasure.js", "sleeveCheckpoint.js", "sleevePresets.js",
+  "designSleeveA.js", "designCuff.js", "sleeveAApply.js", "sleeveAnnotation.js"].concat(SLEEVE_EXTRA);
+const SRC = {}; FILES.forEach(f => { SRC[f] = fs.readFileSync(path.join(ROOT, "js", f), "utf8"); });
+
+function boot3() {
+  const el = { setAttribute() {} };
+  const sb = { window: {}, navigator: { languages: ["ko"] }, Intl, Object, Array, String, Number, Math, isFinite,
+    localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+    document: { documentElement: el, readyState: "complete", addEventListener() {}, querySelectorAll: () => [], getElementById: () => null, createElement: () => ({}), head: { appendChild() {} } } };
+  sb.globalThis = sb; vm.createContext(sb);
+  ["ko", "en", "ja"].forEach(L => vm.runInContext(fs.readFileSync(path.join(ROOT, "js", "locales", L + ".js"), "utf8"), sb, { filename: L + ".js" }));
+  vm.runInContext(fs.readFileSync(path.join(ROOT, "js", "i18n.js"), "utf8"), sb, { filename: "i18n.js" });
+  return { I: sb.window.i18n, D: sb.window.DOROBO_LOCALES };
+}
+const { I, D } = boot3();
+function makeSession() {
+  const ELS = {};
+  const el = id => { if (!ELS[id]) ELS[id] = { id, textContent: "", value: "", hidden: false, attrs: {}, setAttribute(k, v) { this.attrs[k] = String(v); }, removeAttribute(k) { delete this.attrs[k]; }, getAttribute(k) { return this.attrs[k]; }, classList: { add() {}, remove() {}, toggle() {}, contains() { return false; } }, addEventListener() {}, appendChild() {}, querySelectorAll: () => [], querySelector: () => null, style: {} }; return ELS[id]; };
+  const sb = { window: {}, console: { log() {}, warn() {} }, Math, JSON, Object, Array, isFinite, structuredClone, Error, Date, Promise, Number, String, Map, Set, WeakMap,
+    setTimeout: () => 0, clearTimeout: () => {}, c2p: (x, y) => [x * 10, y * 10], SC: 10, viewZ: 1, eventToPatternPoint: e => [e.px, e.py], render: () => {},
+    svg: { addEventListener() {}, setPointerCapture() {}, releasePointerCapture() {} },
+    document: { createElementNS: () => ({ setAttribute() {}, appendChild() {} }), getElementById: el, addEventListener() {} } };
+  sb.i18n = I; sb.t = I.t; sb.globalThis = sb; vm.createContext(sb);
+  sb.window.isDesignStageActive = () => true; sb.window.addEventListener = () => {}; sb.window.refreshDesignResultUI = () => {};
+  sb.captureBlockSnapshot = () => SNAPSHOT();
+  FILES.forEach(f => vm.runInContext(SRC[f], sb, { filename: f }));
+  const W = sb.window; W.designLineQuickBar = { sync() {} };
+  return { W, BW: W.blockWorkflow, DW: W.designWorkflow, DB: W.designBodice, BP: W.bodicePresets, BC: W.bodiceCheckpoint, DLy: W.designLayout };
+}
+const presetOf = (S, sym) => { for (const f of S.BP.families()) for (const v of f.variants) if (v.symbol === sym && v.presetId) return v.presetId; return null; };
+function build(line, placket) {
+  const S = makeSession(), P = S.DW.startFromBlock(S.BW.complete()), body = S.BP.bodyParams(presetOf(S, "A"));
+  P.working.parameters.neckline = { mode: "parametric", type: "original", parameters: {} };
+  P.working.parameters.body = body;
+  P.working.geometry = Object.assign({}, S.DB.computeGeometry(P.referenceGeometry, { body }), { sleeve: P.working.geometry.sleeve });
+  P.working.designOutline = null; P.working.frontPlacket = null; S.DLy.ensureLayout(P);
+  if (placket) { const pp = { overlapCm: 1.2, facingWidthCm: 1.2, lengthMode: "full" }, r = S.W.designPlacket.compute(S.BC.effectiveOutline(P, "front"), pp); if (r.ok) P.working.frontPlacket = { parameters: pp, outline: r.outline, construction: r.construction }; }
+  const c = S.BC.complete(P).ok, r = S.W["sleeve" + line + "Apply"].apply(P, { sleeveLengthCm: 52 });
+  S.DLy.ensureLayout(P);
+  return { S, P, ok: c && r && r.ok };
+}
+const SA = S => S.W.sleeveAnnotation;
+const texts = (o, acc) => { if (Array.isArray(o)) o.forEach(x => texts(x, acc)); else if (o && typeof o === "object") { if (typeof o.text === "string") acc.push(o.text); if (typeof o.title === "string" && o.title) acc.push(o.title); Object.keys(o).forEach(k => texts(o[k], acc)); } return acc; };
+const noText = o => J(o, (k, v) => (k === "text" || k === "title" || k === "i18n") ? undefined : v);
+function view(S, P, line, lang) {
+  I.setLang(lang, false);
+  const m = SA(S).buildModel(P, { pieces: true }), db = SA(S).dolmanBodice(P), annos = ["back", "front"].map(pc => db[pc].anno);
+  const out = { m, annos, lay: [10, 2].map(sc => [SA(S).layout(m, sc)].concat(annos.map(a => SA(S).layout(a, sc)))), info: S.W["sleeve" + line + "Apply"].infoLines(P) };
+  out.texts = texts([out.m, out.annos, out.lay], []).concat(out.info);
+  return out;
+}
+
+(function main() {
+  // §1 키
+  const KEYS = Object.keys(D.ko).filter(k => k.indexOf("note.sleeve-t-anno.") === 0 || /^note\.sleeve-t\.info-(slope|cap-height|cap|width|seams|dart)$/.test(k));
+  ok(KEYS.length === 35, "1: 새 키 35개 (" + KEYS.length + ")");
+  const ph = s => (String(s).match(/\{[A-Za-z0-9_]+\}/g) || []).sort().join();
+  KEYS.forEach(k => ok(typeof D.en[k] === "string" && typeof D.ja[k] === "string" && ph(D.en[k]) === ph(D.ko[k]) && ph(D.ja[k]) === ph(D.ko[k]) && !HANGUL.test(D.en[k]) && !HANGUL.test(D.ja[k]), "1: " + k + " en/ja 있음 · 자리표시자 같음 · 한글 없음"));
+
+  // §2·§3 Ⓣ
+  [false, true].forEach(pk => {
+    const tag = pk ? "Ⓣ+여밈" : "Ⓣ", B = build("T", pk);
+    ok(B.ok, "2: " + tag + " 적용"); if (!B.ok) return;
+    const { S, P } = B, st0 = J(P.working.sleeveT), g0 = J(P.working.geometry);
+    const ko1 = view(S, P, "T", "ko"), en = view(S, P, "T", "en"), ja = view(S, P, "T", "ja"), ko2 = view(S, P, "T", "ko");
+    ok(ko1.lay.some(r => r.some(l => l.compact)), "2: " + tag + " 작은 배율에서 번호 설명이 생김(머리글 검사 대상)");
+    [["en", en], ["ja", ja]].forEach(([L, v]) => { const h = v.texts.filter(t => HANGUL.test(t)); ok(!h.length && v.texts.length > 40, "2: " + tag + " " + L + " 한글 0 (" + h.slice(0, 3).join(" | ") + ")"); });
+    ok(J(ko1.texts) === J(ko2.texts) && J(ko1.lay) === J(ko2.lay), "2: " + tag + " ko→en→ja→ko 뒤 ko 글자·배치 그대로");
+    const KO = ko1.texts;
+    ["셔츠 슬리브 Ⓣ 한 장 소매(시안) — 몸판 Ⓐ 진동에 겹쳐 제도한 앞·뒤 반쪽을 중심선에서 맞댐(P.50 · P.157)",
+      "남색 실선 = 재단선 · 청록 점선 = 기준선(소매 폭선 · 소매 밑 안내선 · 소맷부리선 — 재단선 아님) · ‖ | = 몸판과 맞춤",
+      "◎ 앞뒤 중심 맞댐선 — 솔기 아님(한 장)", "SP · 결(중심)", "⑥ 소맷부리선 ⟂", "⑧ 소매 아랫점 · 안내선 ⟂ 폭선", "뒤", "앞"].forEach(s => ok(KO.indexOf(s) >= 0, "2: " + tag + " ko 종전 표기 «" + s.slice(0, 24) + "»"));
+    ok(KO.some(t => /^배율이 작아 일부 설명을 번호\([①-⑳0-9]+\)로 모았습니다 — 확대하면 제자리에 표시됩니다$/.test(t)), "2: " + tag + " ko 번호 설명 머리글 종전 표기");
+    ok(KO.some(t => /^소매산 높이 ◉ \d+\.\d\d = 평균 어깨 길이 \d+\.\d\d × \d+\.\d\d · 경사 뒤 8:\d+\.\d\d \/ 앞 8:\d+\.\d\d$/.test(t)), "2: " + tag + " ko 소매산 높이 줄 종전 표기");
+    ok(KO.some(t => /^경사: 어깨선 연장 \d+\.\d\d 에서 직각 뒤 \d+\.\d\d \/ 앞 \d+\.\d\d → 중심선 · 소매길이 52\.00$/.test(t)) && KO.some(t => /^앞 AH 다트 → 옆\(진동 아랫점 아래 3\.00\) \d+\.\d\d° · 입구 \d+\.\d\d · 뒤 어깨 다트 그대로 · 원본 몸판 완료본 무변경 · 미확인: 소매산 곡선 구성/.test(t)), "2: " + tag + " ko 계산 설명 종전 표기");
+    ok(KO.some(t => /^소매통 \d+\.\d\d \(뒤 \d+\.\d\d · 앞 \d+\.\d\d\)$/.test(t)) && KO.some(t => /^소맷부리: 뒤 = 뒤 소매통 × \d+\.\d\d · ● = 잘라 낸 분량 · 앞 = 앞 소매통 − ●\(뒤와 같은 분량\) → 밑선 앞뒤 /.test(t))
+      && KO.some(t => /^소매통 뒤 \d+\.\d\d · 앞 \d+\.\d\d = \d+\.\d\d · 소맷부리 뒤 /.test(t)), "2: " + tag + " ko 용어 정리 3곳 «소매통»");
+    ok(!KO.some(t => /소매 폭(?!선)/.test(t)), "2: " + tag + " ko 에 옛 표기 «소매 폭» 없음(«소매 폭선» 은 대상 아님)");
+    ok(noText(ko1.m) === noText(en.m) && noText(ko1.m) === noText(ja.m) && noText(ko1.annos) === noText(en.annos) && noText(ko1.annos) === noText(ja.annos), "3: " + tag + " 표시 모델 좌표·구성 언어 무관(글자만 다름)");
+    ok(J(P.working.sleeveT) === st0 && J(P.working.geometry) === g0, "3: " + tag + " 언어 전환 뒤 working.sleeveT·geometry 바이트 동일");
+  });
+
+  // §4 Ⓤ 기존 한국어 그대로
+  const U = build("U", false);
+  ok(U.ok, "4: Ⓤ 적용");
+  if (U.ok) { const k = view(U.S, U.P, "U", "ko"), e = view(U.S, U.P, "U", "en"), j = view(U.S, U.P, "U", "ja");
+    const drawn = v => J([v.m, v.annos, v.lay]);
+    ok(drawn(k) === drawn(e) && drawn(k) === drawn(j), "4: Ⓤ 도면 글자·배치 ko/en/ja 동일(기존 표시 유지)");
+    ok(k.texts.some(t => /^소매 폭 \d/.test(t)) && k.texts.some(t => /^소맷부리: 뒤 = 뒤 소매 폭 × /.test(t)), "4: Ⓤ 는 종전 «소매 폭» 표기 그대로");
+    ok(k.texts.some(t => /^셔츠 슬리브 Ⓤ /.test(t)) && k.texts.indexOf("⑥ 소맷부리선 ⟂") >= 0 && k.texts.indexOf("접점") >= 0, "4: Ⓤ ko 종전 표기"); }
+  // §5
+  ok(D.ko["note.ui.sleeve-family-base"] === "원형 소매 기준 (기본)" && ["en", "ja"].every(L => typeof D[L]["note.ui.sleeve-family-base"] === "string" && !HANGUL.test(D[L]["note.ui.sleeve-family-base"])), "5: «원형 소매 기준 (기본)» 옵션 키 ko 원문 · en/ja 한글 없음");
+  const UI = fs.readFileSync(path.join(ROOT, "js", "ui.js"), "utf8");
+  ok(/base\.value = SLEEVE_BASE; base\.textContent = i18n\.t\("note\.ui\.sleeve-family-base"\)/.test(UI) && /op\.value === SLEEVE_BASE\)[^\n]*\n[^\n]*base\.textContent = i18n\.t\("note\.ui\.sleeve-family-base"\)/.test(UI) && UI.indexOf("원형 소매 기준 (기본)") < 0, "5: 옵션 값 SLEEVE_BASE 그대로 · 처음 만들 때와 언어 전환 때 같은 키");
+  I.setLang("ko", false);
+})();
+process.on("exit", code => {
+  console.log(`i18nSleeveTLabelCheck: ${PASS} pass, ${FAIL} fail`);
+  if (FAIL) { console.log(fails.join("\n")); if (!code) process.exitCode = 1; }
+});

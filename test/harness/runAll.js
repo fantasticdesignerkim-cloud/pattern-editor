@@ -253,6 +253,7 @@ const suites = [
   { file: "i18nPresetCheck.js",     golden: false },   // 다국어 3-3b: 프리셋 글자가 파일 읽을 때 굳지 않음
   { file: "i18nSavedBytesCheck.js", golden: false },   // 저장 JSON·지문·완료 hash 가 언어와 무관(en 표지 · 기준 372b994)
   { file: "i18nSeamPocketCheck.js",  golden: false },   // 리뷰 A(2026-12-04): 옆선·주머니·패턴선 선택 팝업 영·일 표시 · ko→en→ja→ko · 저장값 불변
+  { file: "i18nSleeveTLabelCheck.js", golden: false },  // 2026-12-16: 소매 Ⓣ 도면 라벨·계산 설명 영·일 · ko 종전 표기 · 좌표·상태 불변 · Ⓤ 기존 표시 유지
   // UI 파일럿 1(2026-12-03): 시작 안내 스테퍼 — 단계·표시 모드·시작 버튼 표 · 기존 버튼 click() 만 · 관찰 노드 무기록 · 저장 키 하나
   { file: "onboardingStepperCheck.js", golden: false },
   { file: "checkBadgeCheck.js", golden: false },
