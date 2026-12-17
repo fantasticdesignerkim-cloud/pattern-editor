@@ -100,12 +100,12 @@ const seamsOf = (pc) => segsOf(pc.outline.filter(s => s.edge === "princess-seam"
   const ends = [top.from, top.to];
   ok(ends.some(q => D(q, S0) < 1e-9) && ends.some(q => D(q, BPt) < 1e-9), "3: 곡선은 어깨 시작점 ↔ BP");
   const cx = wF.outline.filter(s => s.edge === "center")[0].from.x;
-  const Ls = D(S0, BPt); let nx = -(BPt.y - S0.y) / Ls, ny = (BPt.x - S0.x) / Ls; if (nx * (cx - S0.x) > 0) { nx = -nx; ny = -ny; }
+  const Ls = D(S0, BPt); let nx = -(BPt.y - S0.y) / Ls, ny = (BPt.x - S0.x) / Ls; if (nx * (cx - S0.x) < 0) { nx = -nx; ny = -ny; }   // 앞중심 쪽(2026-12-16 master)
   let dMax = -9, dMin = 9, tAt = 0;
   for (let i = 0; i <= 400; i++) { const t = i / 400, u = 1 - t, c = top.from.x === S0.x ? top : T.reverseSeg(top);
     const x = u * u * u * c.from.x + 3 * u * u * t * c.c1.x + 3 * u * t * t * c.c2.x + t * t * t * c.to.x, y = u * u * u * c.from.y + 3 * u * u * t * c.c1.y + 3 * u * t * t * c.c2.y + t * t * t * c.to.y;
     const d = (x - S0.x) * nx + (y - S0.y) * ny; if (d > dMax) { dMax = d; tAt = t; } if (d < dMin) dMin = d; }
-  ok(near(dMax, 0.5, 1e-4) && dMin > -1e-9, "3: 어깨→BP 곡선 = 기준 직선에서 앞중심 반대(진동) 쪽으로 최대 0.5cm(" + dMax.toFixed(5) + "), 반대편 편차 0");
+  ok(near(dMax, 0.5, 1e-4) && dMin > -1e-9, "3: 어깨→BP 곡선 = 기준 직선에서 앞중심 쪽으로 최대 0.5cm(교재 P.18 · 2026-12-16 master)(" + dMax.toFixed(5) + "), 반대편 편차 0");
   ok(near(tAt, 0.5, 0.01), "3: 최대 편차는 곡선 중점에서(완만한 대칭 곡선)");
   ok(near(M.front.bulge.maxCm, dMax, 1e-4), "3: 메타 bulge = 재계산");
   // 허리 다트 a 마름모: 축 x = BP.x
@@ -131,9 +131,18 @@ const seamsOf = (pc) => segsOf(pc.outline.filter(s => s.edge === "princess-seam"
   const cxB = wB.outline.filter(s => s.edge === "center")[0].from.x;
   const Mb = Math.abs(mouths[0].x - cxB) < Math.abs(mouths[1].x - cxB) ? mouths[0] : mouths[1], Ma = Mb === mouths[0] ? mouths[1] : mouths[0];
   const bC = seamsOf(GE.backCenter), bS = seamsOf(GE.backSide), ends4 = (ls) => ls.flatMap(s => [s.from, s.to]);
-  ok(bC.length === 4 && bS.length === 4 && bC.concat(bS).every(s => s.kind === "line"), "3: 뒤 이음선 = 직선 4(입구→다트 끝, 다트 끝→e 끝, e 끝→WL, WL→밑단)");
+  const nCub = (ls) => ls.filter(s => s.kind === "cubic").length;
+  ok(bC.length === 5 && bS.length === 5 && nCub(bC) === 1 && nCub(bS) === 1, "3: 뒤 이음선 = 직선(입구→) + 다트 끝 곡선 1 + 직선 3(→e 끝, e 끝→WL, WL→밑단)(2026-12-17 master 시안 B)");
   ok(ends4(bC).some(q => D(q, Mb) < 1e-9) && ends4(bS).some(q => D(q, Ma) < 1e-9), "3: 뒤 이음선은 기존 어깨 다트 입구에서 시작(중심 조각=중심 쪽 다리, 옆 조각=진동 쪽 다리)");
-  ok(ends4(bC).some(q => D(q, A1) < 1e-9) && ends4(bS).some(q => D(q, A1) < 1e-9), "3: 두 조각 모두 어깨 다트 끝을 지난다");
+  // 어깨 다트 끝 A1 의 꺾임을 위아래 2cm 안에서만 접선 연속 3차 곡선으로 정리(시안 B): P1 = 다리 위 A1 에서 2cm, P2 = 축 위 A1 아래 2cm, 핸들 = 2cm×0.55.
+  const R_TIP = 2, K_TIP = 0.55, down = { x: 0, y: 1 }, P2 = { x: A1.x, y: A1.y + R_TIP };
+  const filletOk = (ls, M0) => { const L = D(M0, A1), u = { x: (A1.x - M0.x) / L, y: (A1.y - M0.y) / L }, P1 = { x: A1.x - u.x * R_TIP, y: A1.y - u.y * R_TIP };
+    const c = ls.filter(s => s.kind === "cubic")[0]; if (!c) return false; const f = D(c.from, P1) < 1e-9 ? c : T.reverseSeg(c);
+    return D(f.from, P1) < 1e-9 && D(f.to, P2) < 1e-9 && D(f.c1, { x: P1.x + u.x * R_TIP * K_TIP, y: P1.y + u.y * R_TIP * K_TIP }) < 1e-9 && D(f.c2, { x: P2.x, y: P2.y - R_TIP * K_TIP }) < 1e-9
+      && ends4(ls.filter(s => s.kind === "line")).some(q => D(q, P1) < 1e-9); };
+  ok(filletOk(bC, Mb) && filletOk(bS, Ma), "3: 다트 끝 곡선 = 다리 위 2cm 점 → 축 위 2cm 점, 시작 접선 = 다트 다리 · 끝 접선 = 수직(꺾임 0)");
+  ok(ends4(bC).some(q => D(q, P2) < 1e-9) && ends4(bS).some(q => D(q, P2) < 1e-9) && !ends4(bC).concat(ends4(bS)).some(q => D(q, A1) < 1e-9), "3: 두 조각은 다트 끝 아래 2cm 점에서 다시 만나고, 꺾인 다트 끝 점은 이음선에 남지 않는다");
+  ok(M.back.tipFillet && M.back.tipFillet.radiusCm === R_TIP && near(M.back.tipFillet.gapAtApexCm, 0.119, 2e-3), "3: 메타 tipFillet(반경 2cm · 다트 끝 높이 벌어짐 " + (M.back.tipFillet && M.back.tipFillet.gapAtApexCm) + "cm)");
   const eLegs = legsOf(wB, "back-waist-e"), fe1 = footOf(eLegs[0]), fe2 = footOf(eLegs[1]), apE = apexOf(eLegs[0]);
   const eC = ends4(bC).filter(q => near(q.y, fe1.y, 1e-9))[0], eS = ends4(bS).filter(q => near(q.y, fe1.y, 1e-9))[0];
   ok(near((eC.x + eS.x) / 2, A1.x, 1e-9) && near(Math.abs(eC.x - eS.x), Math.abs(fe1.x - fe2.x), 1e-9), "3: e 마름모 중심 = 이음선 축(어깨 다트 끝 x) · 폭 = e 폭");
@@ -160,14 +169,19 @@ const seamsOf = (pc) => segsOf(pc.outline.filter(s => s.edge === "princess-seam"
   ok(near(lf[0], lf[1], 1e-9), "4: 앞 이음선 길이 정확히 같다(강체 회전) " + lf[0].toFixed(4) + " / " + lf[1].toFixed(4));
   const shLegs = legsOf(wB, "back-shoulder"), farB = (l) => l.dart.apexAt === "to" ? l.from : l.to, A1 = apexOf(shLegs[0]);
   const legDiff = Math.abs(D(farB(shLegs[0]), A1) - D(farB(shLegs[1]), A1));
-  ok(near(Math.abs(lb[0] - lb[1]), legDiff, 1e-9) && legDiff < 0.2, "4: 뒤 이음선 길이 차 = 어깨 다트 두 다리 길이 차(" + legDiff.toFixed(4) + "cm, 문서화된 잔여)");
+  ok(near(lb[0] - lb[1], M.back.seamDeltaCm, 1e-6) && Math.abs(lb[0] - lb[1]) < 0.2 && legDiff < 0.2 && Math.abs(lb[0] - lb[1]) > legDiff, "4: 뒤 이음선 길이 차 " + (lb[0] - lb[1]).toFixed(4) + "cm < 0.2(다리 차 " + legDiff.toFixed(4) + " + 다트 끝 곡선 단축 차)");
   // 면적 보존
   const lgA = legsOf(wF, "front-bust").map(l => ({ kind: "line", from: l.from, to: l.to })), wholeF = ringOf(wF.outline.concat(legsOf(wF, "front-bust").map(l => ({ kind: "line", from: l.from, to: l.to }))), 0.02);
   const wholeB = ringOf(wB.outline.concat(legsOf(wB, "back-shoulder").map(l => ({ kind: "line", from: l.from, to: l.to }))), 0.02);
   const dia = (w, id, hy) => { const l = legsOf(w, id), f1 = footOf(l[0]), f2 = footOf(l[1]), ap = apexOf(l[0]); return 0.5 * Math.abs(f1.x - f2.x) * (hy - ap.y); };
   const hemY = wF.outline.filter(s => s.edge === "hem")[0].from.y;
   ok(wholeF && near(areaOf(rings.frontCenter) + areaOf(rings.frontSide), areaOf(wholeF) - dia(wF, "front-waist-a", hemY), 0.05), "4: 앞 면적 보존(중심+옆 = 전체 − 마름모 a)");
-  ok(wholeB && near(areaOf(rings.backCenter) + areaOf(rings.backSide), areaOf(wholeB) - dia(wB, "back-waist-e", hemY), 0.05), "4: 뒤 면적 보존(중심+옆 = 전체 − 마름모 e)");
+  // 다트 끝 곡선(시안 B) 사이 가는 틈 = 중심 곡선 → (옆 곡선 역) → 다리 따라 A1 → 중심 다리. 면적 보존은 이 틈을 빼고 본다.
+  const tipC = seamsOf(GE.backCenter).filter(s => s.kind === "cubic")[0], tipS = seamsOf(GE.backSide).filter(s => s.kind === "cubic")[0];
+  const fw = (c) => (c.to.y > c.from.y ? c : T.reverseSeg(c)), fC = tipC && fw(tipC), fS = tipS && fw(tipS);
+  const sliver = !(fC && fS) ? NaN : areaOf([fC, T.reverseSeg(fS), { kind: "line", from: fS.from, to: A1 }, { kind: "line", from: A1, to: fC.from }]);
+  ok(sliver > 0.01 && sliver < 0.5, "4: 다트 끝 곡선 사이 틈 면적 " + sliver.toFixed(4) + "cm²(다트가 2cm 아래까지 가늘게 이어짐)");
+  ok(wholeB && near(areaOf(rings.backCenter) + areaOf(rings.backSide), areaOf(wholeB) - dia(wB, "back-waist-e", hemY) - sliver, 0.05), "4: 뒤 면적 보존(중심+옆 = 전체 − 마름모 e − 다트 끝 틈)");
   // 밑단 폭·옆선·진동선 길이 보존
   const hem = (pcs) => pcs.reduce((t, k) => t + arcLen(segsOf(GE[k].outline).filter(s => s.edge === "hem")), 0);
   ok(near(hem(["frontCenter", "frontSide"]), arcLen(segsOf(wF.outline).filter(s => s.edge === "hem")), 1e-9) && near(hem(["backCenter", "backSide"]), arcLen(segsOf(wB.outline).filter(s => s.edge === "hem")), 1e-9), "4: 밑단 폭 보존(마름모는 밑단에서 닫힌다)");
@@ -258,6 +272,21 @@ const chk = (p) => { PROJECT = p; return BC.check(p); };
   ok(tamper(regen({ bulgeCm: 0 })) === "princess-seam-bulge", "6: 곡선 0cm(직선)도 거부");
   ok(tamper(regen({ shoulderRatio: 0.3 })) === "princess-seam-position-mismatch", "6: 어깨 시작점을 30% 로 일관되게 다시 만들어도 거부(50% 요구)");
   ok(tamper(regen({})) === null, "6: 같은 옵션(기본)으로 다시 만든 조각은 통과(대조군)");
+  // 옛 저장본(2026-12-16 이전 엔진 = 진동 쪽 0.5cm): 저장된 조각은 다시 자르지 않으므로 체크포인트가 그대로 받아들여야 한다.
+  const mirrorTop = (pc) => { const c = seamPath(pc), p0 = c.commands[0].points[0], p3 = c.commands[1].points[2], dx = p3.x - p0.x, dy = p3.y - p0.y, L2 = dx * dx + dy * dy;
+    c.commands[1].points = c.commands[1].points.map((q, i) => { if (i === 2) return q; const t = ((q.x - p0.x) * dx + (q.y - p0.y) * dy) / L2, fx = p0.x + dx * t, fy = p0.y + dy * t; return { x: 2 * fx - q.x, y: 2 * fy - q.y }; }); };
+  { const g = clone(GE); mirrorTop(g.frontCenter); mirrorTop(g.frontSide); const c = chk(mk(g, E_BODY));
+    ok(c.ok && c.princess.front.bulgeSide === "armhole-legacy" && near(c.princess.front.bulgeMaxCm, 0.5, 2e-3), "6: 옛 저장본(진동 쪽 0.5cm)은 그대로 통과하고 bulgeSide=armhole-legacy 로 구분(" + J(c.fails) + ")");
+    ok(chk(mk(clone(GE), E_BODY)).princess.front.bulgeSide === "center", "6: 새 조각은 bulgeSide=center"); }
+  { const g = clone(GE); mirrorTop(g.frontCenter); ok(chk(mk(g, E_BODY)).ok === false, "6: 중심 조각만 진동 쪽으로 뒤집으면(옆 조각과 불일치) 거부"); }
+  // 뒤 다트 끝 곡선(2026-12-17 master 시안 B): 옛 저장본(꺾인 다트 끝)은 그대로 받고, 반경·핸들이 다르거나 한쪽만 바뀌면 거부.
+  { const c = chk(mk((() => { const g = clone(GE); regen({ backTipFilletCm: 0 })(g); return g; })(), E_BODY));
+    ok(c.ok && c.princess.back.tipFillet === "legacy-corner", "6: 옛 저장본(뒤 다트 끝 꺾임)은 그대로 통과하고 tipFillet=legacy-corner 로 구분(" + J(c.fails) + ")"); }
+  { const c = chk(mk(clone(GE), E_BODY)); ok(c.ok && c.princess.back.tipFillet === "r2", "6: 새 조각은 tipFillet=r2"); }
+  ok(tamper(regen({ backTipFilletCm: 1 })) === "princess-seam-position-mismatch", "6: 다트 끝 곡선 반경 1cm 로 일관되게 다시 만들어도 거부(2cm 요구)");
+  { const g = clone(GE); const r0 = DP.split({ front: GC.front, back: GC.back }, { backTipFilletCm: 0 }); g.backSide = r0.backSide;
+    ok(chk(mk(g, E_BODY)).ok === false, "6: 옆 조각만 옛 꺾인 다트 끝(중심 조각과 불일치)이면 거부"); }
+  ok(tamper(g => { const p = g.backCenter.outline.filter(x => x.edge === "princess-seam" && x.kind === "path")[0]; if (!p) return; p.commands[1].points[0] = { x: p.commands[1].points[0].x + 0.05, y: p.commands[1].points[0].y }; }) !== null, "6: 다트 끝 곡선 핸들을 비틀면(접선 연속 위반) 거부");
   ok(tamper(g => { const sh = g.front.outline.filter(x => x.edge === "shoulder")[0]; sh.to.x += 0.3; }) !== null, "6: 전체 몸판 어깨가 바뀌어 50% 지점이 달라지면 거부");
   ok(tamper(g => { const d = seamPath(g.frontSide); d.commands.forEach(c => { c.points = c.points.map(q => ({ x: q.x + 0.1, y: q.y })); }); }) !== null, "6: 옆 조각 이음 곡선이 BP 회전 위치에서 벗어나면 거부");
   ok(tamper(g => { g.frontSide.outline.filter(x => x.edge === "shoulder").forEach(s => { s.to.y += 0.4; }); }) !== null, "6: 옆 조각 어깨를 비틀면(직선 연속·길이 합 위반) 거부");

@@ -1328,6 +1328,8 @@
   var PRINCESS_BULGE_EPS = 2e-3;    // 최대 편차 0.5cm 허용(cm)
   var PRINCESS_KINK_EPS = 1e-4;     // 봉제 정렬 프레임에서 어깨선 꺾임(도)
   var PRINCESS_AREA_EPS = 0.05;
+  var PRINCESS_BACK_TIP_CM = 2;      // Ⓔ 뒤 어깨 다트 끝 꺾임 정리 반경(cm) — 2026-12-17 master 시안 B(엔진 값을 읽지 않고 독립 고정)
+  var PRINCESS_BACK_TIP_HANDLE = 0.55;   // 핸들 = 반경 × 0.55, 접선 = 다트 다리 · 축 수직
   var PRINCESS_DARTS = ["front-bust", "front-waist-a", "back-shoulder", "back-waist-e"];
   function princessMode(g) { return !!(g && g.frontCenter && g.frontSide && g.backCenter && g.backSide); }
   function princessFlat(segs) { var L = 0, pts = []; segs.forEach(function (sg) { yokeFlatSeg(sg).forEach(function (ab) { L += Math.hypot(ab[1].x - ab[0].x, ab[1].y - ab[0].y); }); }); return L; }
@@ -1576,17 +1578,21 @@
     if (Math.min(dFrom, dTo) > PRINCESS_POS_EPS) return bad("princess-seam-position-mismatch", "front");   // 어깨 시작점 = 목점에서 어깨 호길이 50%
     var Cs = dFrom <= dTo ? CC : { kind: "cubic", from: CC.to, c1: CC.c2, c2: CC.c1, to: CC.from };   // S0→BP 방향
     if (Math.hypot(Cs.to.x - BP.x, Cs.to.y - BP.y) > PRINCESS_POS_EPS) return bad("princess-seam-position-mismatch", "front");
-    // 최대 0.5cm 곡선: 기준 직선에서 앞중심 반대(진동) 쪽으로 볼록, 반대편 편차 0
+    // 최대 0.5cm 곡선: 기준 직선에서 앞중심 쪽으로 볼록, 반대편 편차 0(2026-12-16 master · 교재 P.18).
+    //   옛 저장본(2026-12-16 이전 엔진 = 진동 쪽 0.5cm)은 저장 조각을 다시 자르지 않으므로 그대로 받고 bulgeSide 로만 구분한다.
     var cxF = cxOf(wF), dx = BP.x - S0.x, dy = BP.y - S0.y, Lc = Math.hypot(dx, dy), nx = -dy / Lc, ny = dx / Lc;
-    if (nx * (cxF - S0.x) > 0) { nx = -nx; ny = -ny; }
+    if (nx * (cxF - S0.x) < 0) { nx = -nx; ny = -ny; }
     var dMax = -Infinity, dMin = Infinity;
     for (var bi = 0; bi <= 200; bi++) {
       var bt = bi / 200, bu = 1 - bt;
       var bx = bu * bu * bu * Cs.from.x + 3 * bu * bu * bt * Cs.c1.x + 3 * bu * bt * bt * Cs.c2.x + bt * bt * bt * Cs.to.x, by = bu * bu * bu * Cs.from.y + 3 * bu * bu * bt * Cs.c1.y + 3 * bu * bt * bt * Cs.c2.y + bt * bt * bt * Cs.to.y;
       var dv = (bx - S0.x) * nx + (by - S0.y) * ny; if (dv > dMax) dMax = dv; if (dv < dMin) dMin = dv;
     }
-    out.front.bulgeMaxCm = round4(dMax);
-    if (!(Math.abs(dMax - 0.5) <= PRINCESS_BULGE_EPS) || !(dMin >= -1e-9)) return bad("princess-seam-bulge", "front");
+    var bulgeOk = function (mx, mn) { return Math.abs(mx - 0.5) <= PRINCESS_BULGE_EPS && mn >= -1e-9; };
+    //   Ⓕ(P.19)는 이번 정정 범위 밖 — 종전대로 진동 쪽만 받는다.
+    if (pv === "E" && bulgeOk(dMax, dMin)) { out.front.bulgeMaxCm = round4(dMax); out.front.bulgeSide = "center"; }
+    else if (bulgeOk(-dMin, -dMax)) { out.front.bulgeMaxCm = round4(-dMin); out.front.bulgeSide = pv === "E" ? "armhole-legacy" : "armhole"; }
+    else { out.front.bulgeMaxCm = round4(dMax); return bad("princess-seam-bulge", "front"); }
     // 옆 조각 윗부분 = 중심 곡선을 BP 축으로 AH 다트각만큼 회전(닫는다). 각은 전체 몸판의 두 다리에서 다시 계산한다.
     var farOf = function (sg) { return sg.dart.apexAt === "to" ? sg.from : sg.to; };
     var m0 = { x: farOf(ahLegs[0]).x - BP.x, y: farOf(ahLegs[0]).y - BP.y }, m1 = { x: farOf(ahLegs[1]).x - BP.x, y: farOf(ahLegs[1]).y - BP.y };
@@ -1646,17 +1652,40 @@
 
     // ── 뒤 ──
     var bSeamC = ringSegs(seamOf(BC)), bSeamS = ringSegs(seamOf(BS));
-    if (bSeamC.length !== 4 || bSeamS.length !== 4 || !bSeamC.concat(bSeamS).every(function (sg) { return sg.kind === "line"; })) return bad("princess-seam-missing", "back");
+    // 꺾인 다트 끝(직선 4 — Ⓕ · Ⓔ 옛 저장본) 또는 Ⓔ 다트 끝 곡선(직선 + 곡선 1 + 직선 3). 두 조각은 같은 형식이어야 한다.
+    var cornerB = function (ls) { return ls.length === 4 && ls.every(function (sg) { return sg.kind === "line"; }); };
+    var tipFmtB = function (ls) { return pv === "E" && ls.length === 5 && ls.filter(function (sg) { return sg.kind === "cubic"; }).length === 1; };
+    if (!(cornerB(bSeamC) && cornerB(bSeamS)) && !(tipFmtB(bSeamC) && tipFmtB(bSeamS))) return bad("princess-seam-missing", "back");
+    var tipB = tipFmtB(bSeamC);
     var shLegs = wholeLegs(wB, "back-shoulder"), weLegs = wholeLegs(wB, "back-waist-e");
     if (shLegs.length !== 2 || weLegs.length !== 2) return bad("princess-seam-missing", "back");
     var A1 = apexOfLeg(shLegs[0]), mouths = shLegs.map(farOf), cxB = cxOf(wB);
     var Mb = Math.abs(mouths[0].x - cxB) <= Math.abs(mouths[1].x - cxB) ? mouths[0] : mouths[1], Ma = Mb === mouths[0] ? mouths[1] : mouths[0];
     var endsOf = function (ls) { var o = []; ls.forEach(function (sg) { o.push(sg.from, sg.to); }); return o; };
     var hasPt = function (ls, q) { return endsOf(ls).some(function (e) { return Math.hypot(e.x - q.x, e.y - q.y) <= PRINCESS_POS_EPS; }); };
-    if (!hasPt(bSeamC, Mb) || !hasPt(bSeamS, Ma) || !hasPt(bSeamC, A1) || !hasPt(bSeamS, A1)) return bad("princess-seam-position-mismatch", "back");   // 어깨 다트 입구에서 시작
+    if (!hasPt(bSeamC, Mb) || !hasPt(bSeamS, Ma)) return bad("princess-seam-position-mismatch", "back");   // 어깨 다트 입구에서 시작
+    // 다트 끝: 꺾임이면 두 조각 모두 A1 을 지난다. 곡선이면 다리 위 2cm 점 → 축(A1→e 끝) 위 2cm 점, 핸들 0.55 를 독립 재계산해 대조한다.
+    var tipCurveOf = function (ls, M0) {
+      var apY = apexOfLeg(weLegs[0]).y, dL = Math.abs(apY - A1.y), L = Math.hypot(A1.x - M0.x, A1.y - M0.y), r = PRINCESS_BACK_TIP_CM, h = r * PRINCESS_BACK_TIP_HANDLE;
+      if (!(dL > r && L > r)) return null;
+      var u = { x: (A1.x - M0.x) / L, y: (A1.y - M0.y) / L }, dn = { x: 0, y: (apY - A1.y) / dL };
+      var P1 = { x: A1.x - u.x * r, y: A1.y - u.y * r }, P2 = { x: A1.x + dn.x * r, y: A1.y + dn.y * r };
+      var want = { from: P1, c1: { x: P1.x + u.x * h, y: P1.y + u.y * h }, c2: { x: P2.x - dn.x * h, y: P2.y - dn.y * h }, to: P2 };
+      var c = ls.filter(function (sg) { return sg.kind === "cubic"; })[0];
+      if (Math.hypot(c.from.x - P1.x, c.from.y - P1.y) > PRINCESS_POS_EPS) c = { kind: "cubic", from: c.to, c1: c.c2, c2: c.c1, to: c.from };
+      var same = ["from", "c1", "c2", "to"].every(function (k) { return Math.hypot(c[k].x - want[k].x, c[k].y - want[k].y) <= PRINCESS_POS_EPS; });
+      return same && hasPt(ls.filter(function (sg) { return sg.kind === "line"; }), P1) && hasPt(ls.filter(function (sg) { return sg.kind === "line"; }), P2) ? c : null;
+    };
+    var tipC = tipB ? tipCurveOf(bSeamC, Mb) : null, tipS = tipB ? tipCurveOf(bSeamS, Ma) : null;
+    if (tipB ? !(tipC && tipS) : !(hasPt(bSeamC, A1) && hasPt(bSeamS, A1))) return bad("princess-seam-position-mismatch", "back");
+    if (pv === "E") out.back.tipFillet = tipB ? "r2" : "legacy-corner";
     var lenBC = princessFlat(bSeamC), lenBS = princessFlat(bSeamS), legDiff = Math.abs(Math.hypot(Ma.x - A1.x, Ma.y - A1.y) - Math.hypot(Mb.x - A1.x, Mb.y - A1.y));
     out.back.seamLenCenterCm = round4(lenBC); out.back.seamLenSideCm = round4(lenBS); out.back.deltaCm = round4(lenBC - lenBS);
-    if (!(Math.abs(Math.abs(lenBC - lenBS) - legDiff) <= PRINCESS_SEAM_EPS) || !(legDiff <= PRINCESS_LEG_EPS)) return bad("princess-seam-length-mismatch", "back");
+    if (tipB) {
+      var shortOf = function (c) { return 2 * PRINCESS_BACK_TIP_CM - princessFlat([c]); };
+      var legSigned = Math.hypot(Mb.x - A1.x, Mb.y - A1.y) - Math.hypot(Ma.x - A1.x, Ma.y - A1.y);
+      if (!(Math.abs((lenBC - lenBS) - (legSigned - (shortOf(tipC) - shortOf(tipS)))) <= PRINCESS_SEAM_EPS) || !(Math.abs(lenBC - lenBS) <= PRINCESS_LEG_EPS)) return bad("princess-seam-length-mismatch", "back");
+    } else if (!(Math.abs(Math.abs(lenBC - lenBS) - legDiff) <= PRINCESS_SEAM_EPS) || !(legDiff <= PRINCESS_LEG_EPS)) return bad("princess-seam-length-mismatch", "back");
     var fe1 = footOfLeg(weLegs[0]), fe2 = footOfLeg(weLegs[1]), widthE = Math.abs(fe1.x - fe2.x), apexE = apexOfLeg(weLegs[0]);
     var footAtB = function (ls) { return endsOf(ls).filter(function (q) { return Math.abs(q.y - fe1.y) <= PRINCESS_POS_EPS; })[0]; };
     var eC = footAtB(bSeamC), eS = footAtB(bSeamS);
@@ -1683,6 +1712,10 @@
     var rwB = yokeOrderRing(ringSegs(wBo).concat(shLegs.map(function (sg) { return { kind: "line", from: cp(sg.from), to: cp(sg.to) }; })), YOKE_WHOLE_EPS);
     if (!rwB) return bad("princess-seam-missing", "back");
     var aWB = yokeRingMetrics(rwB).areaCm2, dB = 0.5 * widthE * (HcB.y - apexE.y);
+    if (tipB) {   // 다트 끝 곡선 두 개 사이 가는 틈은 어느 조각에도 속하지 않는다
+      var tipSliver = yokeRingMetrics([tipC, { kind: "cubic", from: tipS.to, c1: tipS.c2, c2: tipS.c1, to: tipS.from }, { kind: "line", from: tipS.from, to: A1 }, { kind: "line", from: A1, to: tipC.from }]).areaCm2;
+      out.back.tipSliverCm2 = round4(tipSliver); dB += tipSliver;
+    }
     var trueAreaB = htB.trued ? htB.areaCm2[0] + htB.areaCm2[1] : 0;
     if (htB.trued) { out.back.hemTrue.areaCm2 = round4(trueAreaB); out.back.areaDeltaRawCm2 = round4(mets.backCenter.areaCm2 + mets.backSide.areaCm2 - (aWB - dB)); }
     out.back.areaDeltaCm2 = round4(mets.backCenter.areaCm2 + mets.backSide.areaCm2 - trueAreaB - (aWB - dB));

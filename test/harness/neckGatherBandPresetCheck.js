@@ -182,7 +182,7 @@ ok(near(GL.back.neckGatherBand.residualSliverCm, GK.back.neckGather.residualSliv
 
 // ── 7. 기존 geometry 바이트 불변(Ⓐ~Ⓥ 20종 + Ⓚ) ──
 {
-  const WANT = { A: "f87b86b25abc", B: "3fade9d306cf", C: "d9ccd8ad2748", D: "dea05147006a", E: "c8445d93bfad", F: "21a011a86875", G: "d9a46f8358da", H: "c7c54c484627", I: "d0ecd75a37e3", J: "74dcad40aa8d",
+  const WANT = { A: "f87b86b25abc", B: "3fade9d306cf", C: "d9ccd8ad2748", D: "dea05147006a", E: "828d439dfe2e" /* 2026-12-17 master: Ⓔ 뒤 어깨 다트 끝 꺾임 2cm 곡선 정리(시안 B, 이전 59e2edf92da7) · 2026-12-16 master: Ⓔ 앞 어깨→BP 곡 앞중심 쪽 정정(이전 c8445d93bfad) */, F: "21a011a86875", G: "d9a46f8358da", H: "c7c54c484627", I: "d0ecd75a37e3", J: "74dcad40aa8d",
     K: "71ab9665eb76", M: "66936c94c7ce", N: "6b02cf3e2596", O: "d1fae91f00e5", P: "160d3aaee53e", Q: "76a325d296cd", R: "63193d5a879a", S: "8f5a2535f192", T: "04de67175bdb", U: "dc8c572d7432", V: "5237c10f1106" };
   Object.keys(WANT).forEach(sym => ok(sha(DB.computeGeometry(REF, { body: BP.bodyParams("bunka-bodice-" + sym) })) === WANT[sym], "7: 기존 geometry 바이트 불변 — " + sym + " (HEAD 1d2f1df 에서 측정)"));
   ok(!("waistSeam" in GL) && !("frontPeplum" in GL) && !("princess" in GL), "7: Ⓛ 는 몸판 한 장");

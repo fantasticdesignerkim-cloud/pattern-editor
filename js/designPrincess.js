@@ -10,10 +10,15 @@
 //
 // ★ 잠긴 결정(2026-10-03, 사용자 확정 — 도해 실측 기준, 해석이 아니다) ★
 //   1. **앞 어깨 절개 시작점 = 목점(NP)에서 어깨선 호길이 50%.**
-//   2. **어깨→BP 이음선 = 기준 직선(어깨 시작점→BP)에서 도해 방향(= 앞중심 반대, 진동 쪽)으로 최대 0.5cm 볼록한 완만한 곡선.**
+//   2. **어깨→BP 이음선 = 기준 직선(어깨 시작점→BP)에서 앞중심 쪽으로 최대 0.5cm 볼록한 완만한 곡선.**
+//      (2026-12-16 master: 교재 P.18 도해 재대조로 Ⓔ 방향만 정정 — 이전 «진동 쪽» 판독은 오독. 0.5cm·시작점·BP 불변. 옛 저장본은 체크포인트가 legacy 로 받는다.
+//       Ⓕ(P.19)는 이번 범위 밖이라 종전 진동 쪽 그대로 — opts.variant === "F" 일 때만.)
 //      (대칭 제어점 3차 베지어, 최대 편차는 정확히 0.5cm 이며 중점에서 난다.)
 //   3. **뒤 이음선은 기존 어깨 다트 입구에서 시작한다.** 중심 쪽 조각은 다트의 중심 쪽 다리를, 옆 조각은 진동 쪽 다리를 이음선으로 갖고(다트가
 //      이음선에 흡수된다), 다트 끝 아래는 하나의 수직선이다.
+//      (2026-12-17 master 시안 B: Ⓔ 만 어깨 다트 끝의 꺾임을 위아래 BACK_TIP_FILLET_CM(2cm) 안에서 접선 연속 3차 곡선으로 정리한다 — 다리 위 2cm 점 →
+//       축 위 2cm 점, 핸들 = 2cm×0.55. 두 조각은 다트 끝 아래 2cm 점에서 다시 만나고 그 사이 가는 틈(B83 다트 끝 높이에서 ≈0.12cm)이 다트로 남는다.
+//       어깨점·다트 입구 폭·e·허리점·밑단 불변. 옛 저장본(꺾인 다트 끝)은 체크포인트가 legacy-corner 로 받는다. Ⓕ 는 범위 밖이라 종전 꺾임 그대로.)
 //   4. **허리 다트의 마름모(a·e)는 이음선 축에 맞춘다.** 축 x = 위쪽 다트의 끝(앞 BP · 뒤 어깨 다트 끝)의 x. a·e 의 중심을 그 축으로 옮기고(앞 a 는
 //      이미 BP 와 같은 x — 이동 0, 뒤 e 는 옆쪽으로 이동), 마름모는 다트 끝에서 WL 의 다트 폭까지 벌어졌다 밑단(축 위 한 점)에서 닫힌다.
 //   5. **닫는다 = 앞 AH 다트만, BP 고정 기본 다트각(B83 에서 18.25°)으로 닫는다.** 옆 조각의 BP 위쪽(어깨·진동 윗부분·이음선 위쪽)이 회전하고
@@ -22,6 +27,7 @@
 //      한 직선이고(꺾임 0) 길이의 합은 원래 어깨 길이와 같다 — 끊긴 곳도 겹침도 없다. 닫은 평면 배치에서 옆 조각 어깨 끝이 θ 만큼 벌어져 보이는 것은
 //      다트 분량이 이음선으로 옮겨 간 결과다. 이를 meta.front.shoulder 에 수치로 기록하고 체크포인트가 다시 계산해 대조한다.
 //   7. 두 조각이 마주 닿는 이음선의 **길이는 앞은 정확히 같고**(강체 회전) 뒤는 어깨 다트 두 다리 길이 차(≈0.10cm, 문서화된 잔여)만큼 다르다.
+//      Ⓔ 뒤는 여기에 다트 끝 곡선의 단축 차가 더해진다(B83 0.142cm) — 합이 LEG_TOL(0.2) 안이어야 한다.
 //
 // 원자성·순수성: 입력 불변(deepClone), 실패는 reason 을 단 Error throw(부분 결과 없음), DOM·storage·render 미접근, 결정론.
 //   designLineTool·designJoin 의 순수 헬퍼만 쓴다(그 둘 **다음에** 로드). 어떤 기존 모듈의 계약도 넓히지 않았다.
@@ -34,6 +40,8 @@
   var SEAM_TOL = 1e-6;        // 앞 이음 길이 정합 허용(cm) — 강체 회전이라 사실상 0
   var LEG_TOL = 0.2;          // 다트 두 다리 길이 차 허용(cm) — 뒤 어깨 다트의 문서화된 ≈0.10 을 포함
   var AREA_TOL = 0.05;        // 면적 보존 허용(cm²)
+  var BACK_TIP_FILLET_CM = 2;  // Ⓔ 뒤 어깨 다트 끝 꺾임 정리 반경(cm) — 2026-12-17 master 시안 B
+  var BACK_TIP_HANDLE = 0.55;  // 그 곡선의 핸들 길이 = 반경 × 0.55(접선은 다트 다리 · 수직)
   var OVERLAP_MIN = 1e-6;     // 같은 폐곡선 안 공선 겹침으로 보는 최소 길이(cm) — designLineTool._seamValid 와 같은 값
   var ON_EDGE = 1e-5;         // 점이 변 위에 있다고 보는 허용(cm) — 조각 겹침 판정의 경계 접촉
   var SHOULDER_RATIO = 0.5;   // 잠긴 결정 1
@@ -648,7 +656,8 @@
     if (!(Lc > 1e-6)) fail("seam-degenerate", "front");
     d.x /= Lc; d.y /= Lc;
     var nHat = { x: -d.y, y: d.x };
-    if (nHat.x * (cxEdge - S0.x) > 0) nHat = { x: -nHat.x, y: -nHat.y };         // 앞중심에서 먼 쪽(진동 쪽)
+    var bulgeToCenter = !(opts && opts.variant === "F");                         // Ⓔ = 앞중심 쪽(2026-12-16 정정) · Ⓕ = 종전 진동 쪽(범위 밖)
+    if ((nHat.x * (cxEdge - S0.x) < 0) === bulgeToCenter) nHat = { x: -nHat.x, y: -nHat.y };
     var C = bulgeCurve(S0, BP, nHat, bulge);
     var devMax = maxDeviation(C, nHat, S0);
     var lowerC = [seamLine(BP, dia.apex, "center"), seamLine(dia.apex, dia.footC, "center"), seamLine(dia.footC, H, "center")];
@@ -703,7 +712,7 @@
       side: "front",
       seamPoints: { shoulder: P(S0), shoulderAfterClose: S0Rot, bp: P(BP), waistApex: P(dia.apex), waistCenter: P(dia.footC), waistSide: P(dia.footS), hem: P(H), np: NP, sp: SP, axisX: axisX },
       shoulderRatio: ratio, shoulderFromNpCm: dist(NP, S0),
-      bulge: { maxCm: devMax, wantCm: bulge, direction: "armhole" },
+      bulge: { maxCm: devMax, wantCm: bulge, direction: bulgeToCenter ? "center" : "armhole" },
       seamLenCenterCm: lenCenter, seamLenSideCm: lenSide, seamDeltaCm: lenCenter - lenSide,
       closedDart: { id: FRONT_AH, apex: P(BP), angleDeg: Math.abs(theta) * 180 / Math.PI, thetaRad: theta, mouths: [P(Ml), P(Mu)], legLenCm: [lenL, lenU], residualStepCm: residual, rotated: "side-upper" },
       waistDart: { id: FRONT_WAIST, widthCm: dia.width, shiftCm: dia.shift, centerBeforeCm: dia.centerBefore, apexY: dia.apex.y },
@@ -757,8 +766,21 @@
     if (!near(centerPath[0].from, Mb, 1e-6) || !near(sidePath[sidePath.length - 1].to, Ma, 1e-6)) fail("ring-layout", "back:ends");
 
     var A2 = dia.apex;   // (축 x, e 끝 y)
-    var seamCenter = [seamLine(Mb, A1, "center"), seamLine(A1, A2, "center"), seamLine(A2, dia.footC, "center"), seamLine(dia.footC, H, "center")];
-    var seamSide = [seamLine(Ma, A1, "side"), seamLine(A1, A2, "side"), seamLine(A2, dia.footS, "side"), seamLine(dia.footS, H, "side")];
+    var variantB = (opts && opts.variant != null) ? opts.variant : "E", hemTrueB = null;
+    // 다트 끝 꺾임 정리(Ⓔ 기본 2cm · Ⓕ 0 = 종전 꺾임). opts.backTipFilletCm 는 검사용 재현 옵션.
+    var tipR = (opts && opts.backTipFilletCm != null) ? opts.backTipFilletCm : (variantB === "E" ? BACK_TIP_FILLET_CM : 0);
+    if (!(tipR >= 0 && isFinite(tipR))) fail("invalid-option", { backTipFilletCm: tipR });
+    if (tipR > 0 && !(tipR < Math.min(lenA, lenB) - 1e-6 && tipR < (A2.y - A1.y) - 1e-6)) fail("tip-fillet-too-large", { radiusCm: tipR, legCm: [lenA, lenB], apexGapCm: A2.y - A1.y });
+    var dnL = dist(A1, A2), dn = { x: (A2.x - A1.x) / dnL, y: (A2.y - A1.y) / dnL };
+    var tipCurve = function (M0) {
+      var L = dist(M0, A1), u = { x: (A1.x - M0.x) / L, y: (A1.y - M0.y) / L };
+      var P1 = { x: A1.x - u.x * tipR, y: A1.y - u.y * tipR }, P2 = { x: A1.x + dn.x * tipR, y: A1.y + dn.y * tipR }, h = tipR * BACK_TIP_HANDLE;
+      return { kind: "cubic", from: P1, c1: { x: P1.x + u.x * h, y: P1.y + u.y * h }, c2: { x: P2.x - dn.x * h, y: P2.y - dn.y * h }, to: P2 };
+    };
+    var tipC = tipR > 0 ? tipCurve(Mb) : null, tipS = tipR > 0 ? tipCurve(Ma) : null;
+    var upper = function (M0, tc, which) { return tc ? [seamLine(M0, tc.from, which), seamCubic(tc, which), seamLine(tc.to, A2, which)] : [seamLine(M0, A1, which), seamLine(A1, A2, which)]; };
+    var seamCenter = upper(Mb, tipC, "center").concat([seamLine(A2, dia.footC, "center"), seamLine(dia.footC, H, "center")]);
+    var seamSide = upper(Ma, tipS, "side").concat([seamLine(A2, dia.footS, "side"), seamLine(dia.footS, H, "side")]);
     var centerSegs = centerPath.map(clone);
     for (var ci = seamCenter.length - 1; ci >= 0; ci--) centerSegs.push(rev(seamCenter[ci]));
     var sideSegs = sidePath.map(clone).concat(seamSide.map(clone));
@@ -766,10 +788,13 @@
 
     var areaC = checkClosed(centerSegs, "back:center"), areaS = checkClosed(sideSegs, "back:side");
     var lenCenter = segsLen(seamCenter), lenSide = segsLen(seamSide);
-    if (Math.abs(Math.abs(lenCenter - lenSide) - legDiff) > 1e-6) fail("seam-length-mismatch", { side: "back", centerCm: lenCenter, sideCm: lenSide, legDiffCm: legDiff });
+    var shortC = tipC ? 2 * tipR - segsLen([tipC]) : 0, shortS = tipS ? 2 * tipR - segsLen([tipS]) : 0;   // 꺾인 경로(2r) 대비 곡선 단축
+    if (Math.abs((lenCenter - lenSide) - ((lenB - lenA) - (shortC - shortS))) > 1e-6 || Math.abs(lenCenter - lenSide) > LEG_TOL) fail("seam-length-mismatch", { side: "back", centerCm: lenCenter, sideCm: lenSide, legDiffCm: legDiff });
     var areaIn = Math.abs(signedArea(rb.ring.map(function (r) { return r.seg; })));
     var diamond = 0.5 * dia.width * (H.y - A2.y);
-    if (Math.abs(areaC + areaS - (areaIn - diamond)) > AREA_TOL) fail("area-not-conserved", { side: "back", centerCm2: areaC, sideCm2: areaS, inputCm2: areaIn, diamondCm2: diamond });
+    // 다트 끝 곡선 두 개 사이 가는 틈(다트가 곡선 끝까지 이어진 몫) — 두 조각 어디에도 속하지 않는다.
+    var sliver = tipC ? Math.abs(signedArea([tipC, rev(tipS), line(tipS.from, A1, {}), line(A1, tipC.from, {})])) : 0;
+    if (Math.abs(areaC + areaS - (areaIn - diamond - sliver)) > AREA_TOL) fail("area-not-conserved", { side: "back", centerCm2: areaC, sideCm2: areaS, inputCm2: areaIn, diamondCm2: diamond, tipSliverCm2: sliver });
     if (piecesOverlap(centerSegs, sideSegs)) fail("pieces-overlap", "back");
     var hemW = function (segs) { return segs.filter(function (s) { return s.edge === "hem"; }).reduce(function (a, s) { return a + arcLen(s); }, 0); };
     if (Math.abs(hemW(centerSegs) + hemW(sideSegs) - hemRunLen) > 1e-6) fail("hem-width-changed", "back");
@@ -781,7 +806,6 @@
     //   뒤판 조각의 방향 규약(중심 = 밑단이 H 로 들어오고 이음선이 H 에서 나감 · 옆 = 반대)이 앞판과 같아 trueFrontHem 을 그대로 쓴다.
     //   위 검증은 정리 전 정확 분할에 대해 끝났고, 정리 결과는 trueFrontHem 안의 닫힘·겹침·게이트가 다시 본다(넘으면 원형 보존 + 사유).
     //   Ⓕ 뒤판(2026-12-09 master 승인)도 같은 정리 — 밑단 길이 변화 한도만 HEM_TRUE_GATE_F_BACK(0.099mm).
-    var variantB = (opts && opts.variant != null) ? opts.variant : "E", hemTrueB = null;
     if (hemCurve && (variantB === "E" || variantB === "F")) {
       var trB = trueFrontHem(centerSegs, sideSegs, H, variantB === "F" ? HEM_TRUE_GATE_F_BACK.hemLenCm : null);
       hemTrueB = trB.meta;
@@ -800,6 +824,11 @@
       droppedConstruction: cons.dropped
     };
     if (hemCurve) meta.hemCurve = hemCurve;
+    if (tipC) {
+      var xAtY = function (c, y) { var lo = 0, hi = 1, q; for (var it = 0; it < 80; it++) { var m = (lo + hi) / 2; q = cubicAt(c, m); if (q.y < y) lo = m; else hi = m; } return q.x; };
+      meta.tipFillet = { radiusCm: tipR, handleRatio: BACK_TIP_HANDLE, join: P(tipC.to), startCenter: P(tipC.from), startSide: P(tipS.from),
+        shortenCenterCm: shortC, shortenSideCm: shortS, gapAtApexCm: xAtY(tipS, A1.y) - xAtY(tipC, A1.y), sliverCm2: sliver };
+    }
     if (hemTrueB) meta.hemTrue = hemTrueB;    // Ⓔ 뒤판 곡선 밑단 봉제 정리(applied=false 면 원형 보존 + reason)
     return {
       center: { outline: toPrims(centerSegs, piece.outline), construction: cons.center },
@@ -823,5 +852,5 @@
     _selfIntersects: selfIntersects,   // 테스트 전용 — 폐곡선 자기교차·공선 되접힘 판정
     _hemCut: hemCut, _splitHemSeg: splitHemSeg, _trueFrontHem: trueFrontHem, HEM_TRUE_GATE: HEM_TRUE_GATE, HEM_TRUE_GATE_F_BACK: HEM_TRUE_GATE_F_BACK,   // _trueFrontHem: Ⓔ 앞판 밑단 봉제 정리(테스트 전용 노출)
     HEM_TRUE_CM: HEM_TRUE_CM,   // 테스트 전용 — 밑단 × 절개축 교점(단조 조각 분할)·밑단 요소 분할
-    SHOULDER_RATIO: SHOULDER_RATIO, BULGE_CM: BULGE_CM, DARTS: Object.freeze({ frontAh: FRONT_AH, backShoulder: BACK_SH, frontWaist: FRONT_WAIST, backWaist: BACK_WAIST }) });
+    SHOULDER_RATIO: SHOULDER_RATIO, BULGE_CM: BULGE_CM, BACK_TIP_FILLET_CM: BACK_TIP_FILLET_CM, BACK_TIP_HANDLE: BACK_TIP_HANDLE, DARTS: Object.freeze({ frontAh: FRONT_AH, backShoulder: BACK_SH, frontWaist: FRONT_WAIST, backWaist: BACK_WAIST }) });
 })();

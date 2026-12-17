@@ -173,7 +173,10 @@ const chk = (p) => { PROJECT = p; return BC.check(p); };
   ok(tamper(g => { delete g.princess.waistDartExtra; }) === "princess-dart-extra-mismatch", "6: 메타에서 다트 폭 추가가 사라지면 거부");
   ok(tamper(g => { const r = DP.split({ front: DB.computeGeometry(REF, { body: Object.assign({}, F_BODY, { waistDartExtraCm: { a: 1, e: 1 } }) }).front, back: DB.computeGeometry(REF, { body: Object.assign({}, F_BODY, { waistDartExtraCm: { a: 1, e: 1 } }) }).back }, { variant: "F" });
     const g2 = DB.computeGeometry(REF, { body: Object.assign({}, F_BODY, { waistDartExtraCm: { a: 1, e: 1 } }) }); Object.keys(g2).forEach(k => { g[k] = g2[k]; }); }) === "princess-dart-extra-mismatch", "6: e +1 로 일관되게 만든 geometry(메타 포함)도 파라미터가 +1.5 를 요구하므로 거부");
-  { const g = clone(GE); g.princess.variant = "F"; g.princess.waistDartExtra = clone(GF.princess.waistDartExtra); const c = chk(mk(g, F_BODY)); ok(!c.ok && c.fails[0] === "princess-dart-extra-mismatch", "6: Ⓔ 폭에 Ⓕ 메타만 붙여도 거부(메타 불신)"); }
+  { const g = clone(GE);   // Ⓔ 앞 곡선은 2026-12-16 부터 앞중심 쪽 — 다트 폭만 다른 조건을 만들려고 Ⓕ 규칙(진동 쪽)으로 거울 반사
+    ["frontCenter", "frontSide"].forEach(k => { const c = g[k].outline.filter(x => x.edge === "princess-seam" && x.kind === "path")[0], p0 = c.commands[0].points[0], p3 = c.commands[1].points[2], dx = p3.x - p0.x, dy = p3.y - p0.y, L2 = dx * dx + dy * dy;
+      c.commands[1].points = c.commands[1].points.map((q, i) => { if (i === 2) return q; const t = ((q.x - p0.x) * dx + (q.y - p0.y) * dy) / L2; return { x: 2 * (p0.x + dx * t) - q.x, y: 2 * (p0.y + dy * t) - q.y }; }); });
+    g.princess.variant = "F"; g.princess.waistDartExtra = clone(GF.princess.waistDartExtra); const c = chk(mk(g, F_BODY)); ok(!c.ok && c.fails[0] === "princess-dart-extra-mismatch", "6: Ⓔ 폭에 Ⓕ 메타만 붙여도 거부(메타 불신)"); }
   ok(tamper(g => { delete g.frontSide; }) === "princess-missing", "6: 조각 하나 없으면 거부");
   ok(tamper(g => { g.frontCenter.outline.splice(3, 1); }) === "princess-open", "6: 외곽 한 변 사라지면 거부");
   ok(tamper(g => { g.frontSide.construction.push({ kind: "line", from: { x: 30, y: 12 }, to: { x: 38.5, y: 20.6 }, dart: { id: "front-bust", apexAt: "to" } }); }) === "princess-dart-open", "6: 닫은 AH 다트 다리가 되살아나면 거부");
@@ -209,7 +212,7 @@ const chk = (p) => { PROJECT = p; return BC.check(p); };
 
 // ── 8. 기존 실행 가능 프리셋(Ⓔ 포함 16종) geometry 바이트 불변(HEAD 9d9a9d7 에서 같은 입력으로 실측한 sha256[:16]) ──
 {
-  const HEAD = { A: "f87b86b25abc508e", B: "3fade9d306cfc1b2", C: "d9ccd8ad27484d42", D: "dea05147006a3561", E: "c8445d93bfad289c", G: "d9a46f8358daec84", M: "66936c94c7ce847c", N: "6b02cf3e25969a7a", O: "d1fae91f00e58b37",
+  const HEAD = { A: "f87b86b25abc508e", B: "3fade9d306cfc1b2", C: "d9ccd8ad27484d42", D: "dea05147006a3561", E: "828d439dfe2e0266" /* 2026-12-17 master: Ⓔ 뒤 어깨 다트 끝 꺾임 2cm 곡선 정리(시안 B, 이전 59e2edf92da75700) · 2026-12-16 master: Ⓔ 앞 어깨→BP 곡 앞중심 쪽 정정(이전 c8445d93bfad289c) */, G: "d9a46f8358daec84", M: "66936c94c7ce847c", N: "6b02cf3e25969a7a", O: "d1fae91f00e58b37",
     P: "160d3aaee53eb5e4", Q: "76a325d296cd4fce", R: "63193d5a879a6235", S: "8f5a2535f192f935", T: "04de67175bdb54f3", U: "dc8c572d74324b3b", V: "5237c10f1106c610" };
   Object.keys(HEAD).forEach(id => ok(sha(DB.computeGeometry(REF, { body: BP.bodyParams("bunka-bodice-" + id) })) === HEAD[id], "8: Ⓐ~Ⓥ(Ⓕ 제외) 바이트 불변 — " + id));
   ok(J(REF) === SNAP, "8: reference 불변");
