@@ -240,7 +240,7 @@ function boot(opts) {
   ok(boot({ nav: { languages: ["en-US"] } }).I.t("dialog.storage.dxf-done", { count: 1 }).indexOf("1 pattern line)") > 0 && boot({ nav: { languages: ["en-US"] } }).I.t("dialog.storage.dxf-done", { count: 3 }).indexOf("3 pattern lines)") > 0 && boot({ nav: { languages: ["ja-JP"] } }).I.t("dialog.storage.dxf-done", { count: 1 }).indexOf("1本") > 0, "8: dxf-done 복수형(en _one) · ja 는 한 갈래");
   // en.js 를 못 읽어도 한국어로 보이고 숨김이 풀린다
   const g = boot({ nav: { languages: ["en-US"] }, noLoad: true });
-  ok(g.I.lang() === "en" && g.label.textContent === "언어" && g.root.hasOwnProperty("data-i18n-ready"), "8: 사전 로드 실패 → 한국어 원문 · data-i18n-ready(숨김 해제)");
+  ok(g.I.lang() === "ko" && g.root.lang === "ko" && g.btns[0].attrs["aria-checked"] === "true" && g.btns[1].attrs["aria-checked"] === "false" && g.label.textContent === "언어" && g.root.hasOwnProperty("data-i18n-ready") && g.sets.length === 0, "8: 사전 로드 실패 → 한국어 원문 · 언어·버튼 ko(2026-12-17 i18nLoadFailCheck) · 저장 안 함 · data-i18n-ready(숨김 해제)");
 }
 // §8 마크업·CSS 자리
 {

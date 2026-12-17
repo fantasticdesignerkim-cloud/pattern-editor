@@ -11,7 +11,7 @@
 // ══════════════════════════════════════════════
 (function () {
   var KEY = "dorobo.ui.lang", LANGS = ["ko", "en", "ja"];
-  var LOCALE_VER = "2026121602";   // en/ja 사전을 끼워 넣을 때 붙이는 ?v= 토큰 — locales/*.js 를 고치면 올린다
+  var LOCALE_VER = "2026121702";   // en/ja 사전을 끼워 넣을 때 붙이는 ?v= 토큰 — locales/*.js 를 고치면 올린다
   var root = document.documentElement;
   var L = window.DOROBO_LOCALES = window.DOROBO_LOCALES || {};
   var missing = {}, loading = {}, cur = null;
@@ -151,33 +151,90 @@
     });
   }
   function markRoot() { root.setAttribute("lang", cur); root.setAttribute("data-lang", cur); }
-  function finish(rerender) {
-    applyDom(); redrawShown(); syncMenu(); root.setAttribute("data-i18n-ready", "");
-    // 처음 켤 때도 en/ja 사전이 화면보다 늦게 읽혔으면 이미 그린 글자를 다시 쓴다(ko 는 다시 쓸 것이 없음).
-    if (rerender || cur !== "ko") changed.forEach(function (f) { try { f(); } catch (e) {} });
-    if (rerender && typeof window.render === "function") { try { window.render(); } catch (e) {} }
+
+  // 실패 진단(2026-12-17): 사전 로딩·언어 전환의 어느 단계가 실패했는지 콘솔과 i18n.failures() 에 남긴다(최근 20개 · 화면 전용).
+  //   단계: load(요청 실패) · register(읽혔으나 사전 없음) · apply · redraw · menu · onChange#순번:함수이름 · render
+  var failures = [];
+  function fail(lang, stage, err, where) {
+    var m = err && err.message ? String(err.message) : err && err.type ? String(err.type) : String(err == null ? "" : err);
+    failures.push({ lang: lang, stage: stage, message: m });
+    if (failures.length > 20) failures.shift();
+    try { console.error("[i18n] failed: lang=" + lang + " stage=" + stage + (where ? " src=" + where : ""), err); } catch (e) {}
   }
-  // en/ja 사전이 아직 없으면 끼워 넣고, 다 읽혔거나 실패하면(→ ko 로 대체) done 을 부른다.
+  function step(lang, stage, f) { try { f(); } catch (e) { fail(lang, stage, e); } }
+  function finish(rerender) {
+    var l = cur;
+    step(l, "apply", function () { applyDom(); });
+    step(l, "redraw", redrawShown);
+    step(l, "menu", syncMenu);
+    root.setAttribute("data-i18n-ready", "");
+    // 처음 켤 때도 en/ja 사전이 화면보다 늦게 읽혔으면 이미 그린 글자를 다시 쓴다(ko 는 다시 쓸 것이 없음).
+    if (rerender || cur !== "ko") changed.forEach(function (f, i) { step(l, "onChange#" + i + (f.name ? ":" + f.name : ""), f); });
+    if (rerender && typeof window.render === "function") step(l, "render", function () { window.render(); });
+  }
+  // 사전 실패 안내 — 언어 버튼 바로 아래 떠 있는 짧은 한 줄(지금 언어로 · 머리줄 배치를 밀지 않음) · 잠시 뒤 숨김 · 언어를 바꾸면 다시 그린다(show/msg).
+  var NAMES = { ko: "한국어", en: "English", ja: "日本語" }, noteLang = null, noteInitial = false, noteTimer = 0;
+  //   initial = 첫 화면 실패(화면이 ko 로 바뀜) → 전용 문구 load-failed-initial · 그 밖의 실패(지금 언어 유지) → load-failed
+  function notice(l, initial) {
+    var grp = document.getElementById("axLang");
+    if (!grp || !grp.parentNode) { noteLang = l; noteInitial = !!initial; return; }   // 첫 화면: 머리줄이 생기면(DOMContentLoaded) 띄운다
+    noteLang = null;
+    var n = document.getElementById("axLangNote");
+    if (!n) {
+      n = document.createElement("span"); n.id = "axLangNote"; n.className = "ax-lang-note";
+      n.setAttribute("role", "status"); n.setAttribute("aria-live", "polite");
+      n.style.cssText = "position:fixed;z-index:1000;max-width:360px;padding:6px 10px;border-radius:8px;font-size:12px;line-height:1.4;" +
+        "color:var(--ax-text,#1d1d1f);background:var(--ax-inspector,#fff);border:1px solid var(--ax-hair,rgba(0,0,0,.12));box-shadow:var(--ax-shadow-float,0 4px 16px rgba(0,0,0,.15))";
+      grp.parentNode.insertBefore(n, grp.nextSibling);
+    }
+    try { var r = grp.getBoundingClientRect(); n.style.left = Math.round(r.left) + "px"; n.style.top = Math.round(r.bottom + 6) + "px"; } catch (e) {}
+    show(n, msg(initial ? "header.ax-lang.load-failed-initial" : "header.ax-lang.load-failed", { lang: NAMES[l] || l }));
+    n.hidden = false;
+    clearTimeout(noteTimer); noteTimer = setTimeout(function () { n.hidden = true; }, 6000);
+  }
+  function hideNote() { noteLang = null; var n = document.getElementById("axLangNote"); if (n) { clearTimeout(noteTimer); n.hidden = true; } }
+  // en/ja 사전이 아직 없으면 끼워 넣고, 다 읽히면 done(true), 실패하면 done(false, {stage, err, src}) — 실패한 <script> 는 치워 다시 요청할 수 있게 한다.
+  //   실패 기록(fail)은 여기서 요청당 한 번 · why 는 합쳐진 콜백이 함께 받는다(why.noticed = 안내를 이미 띄움).
   function ensure(lang, done) {
-    if (lang === "ko" || L[lang]) { done(); return; }
+    if (lang === "ko" || L[lang]) { done(true); return; }
     if (loading[lang]) { loading[lang].push(done); return; }
     loading[lang] = [done];
     var s = document.createElement("script");
     s.src = "js/locales/" + lang + ".js?v=" + LOCALE_VER;
-    s.onload = s.onerror = function () { var q = loading[lang] || []; delete loading[lang]; q.forEach(function (f) { f(); }); };
+    function end(ok, why) {
+      s.onload = s.onerror = null;
+      if (!ok && s.parentNode) { try { s.parentNode.removeChild(s); } catch (e) {} }
+      if (!ok) fail(lang, why.stage, why.err, why.src);   // 합쳐진 요청이어도 실패 기록·콘솔은 한 번
+
+      var q = loading[lang] || []; delete loading[lang];
+      q.forEach(function (f) { f(ok, why); });
+    }
+    s.onload = function () { if (L[lang]) end(true); else end(false, { stage: "register", err: "locale script loaded without DOROBO_LOCALES." + lang, src: s.src }); };
+    s.onerror = function (ev) { end(false, { stage: "load", err: ev || "script error", src: s.src }); };
     (document.head || root).appendChild(s);
   }
+  // 언어 전환: 사전이 준비된 뒤에만 지금 언어·html[lang]·버튼·저장값을 바꾼다. 실패하면 마지막으로 적용된 언어를 그대로 두고 알린다.
+  var want = null;   // 마지막으로 고른 언어 — 사전을 기다리는 사이 다른 언어를 고르면 늦게 온 사전은 무시한다
   function setLang(lang, persist) {
     var l = valid(lang); if (!l) return false;
-    if (persist) { try { localStorage.setItem(KEY, l); } catch (e) {} }
-    cur = l; markRoot();
-    ensure(l, function () { if (cur === l) finish(true); });
+    want = l;
+    ensure(l, function (ok, why) {
+      if (want !== l) return;
+      want = null;
+      if (!ok) { syncMenu(); if (!why.noticed) { why.noticed = true; notice(l); } return; }
+      if (persist) { try { localStorage.setItem(KEY, l); } catch (e) {} }
+      cur = l; markRoot(); hideNote();
+      finish(true);
+    });
     return true;
   }
 
   cur = decide(); markRoot();
   capture();   // 이 파일은 앱 스크립트보다 먼저 실행된다(index.html: state.js 앞) — 마크업 원문을 앱 JS 가 바꾸기 전에 기억
-  ensure(cur, function () {
+  var first = cur;
+  ensure(cur, function (ok, why) {
+    // 첫 화면 사전 실패: ko 로 표시(버튼도 ko) · 저장값은 두어 다음에 다시 시도 · 그 사이 사용자가 고른 언어가 있으면 그쪽이 정한다
+    if (!ok && cur === first) { cur = "ko"; markRoot(); why.noticed = true; notice(first, true); }
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { finish(false); });
     else finish(false);
   });
@@ -196,11 +253,13 @@
       e.preventDefault(); n.click(); n.focus();
     });
     syncMenu();
+    if (noteLang) notice(noteLang, noteInitial);
   });
 
   window.t = t;
   window.i18n = {
     t: t, ko: ko, fromKo: fromKo, msg: msg, cat: cat, lazy: lazy, saved: savedMsg, onChange: onChange, show: show, isMsg: isM, lang: function () { return cur; }, langs: LANGS.slice(), setLang: setLang, apply: applyDom,
-    missing: function () { return Object.keys(missing); }, storageKey: KEY, localeVersion: LOCALE_VER
+    missing: function () { return Object.keys(missing); }, failures: function () { return failures.map(function (f) { return { lang: f.lang, stage: f.stage, message: f.message }; }); },
+    storageKey: KEY, localeVersion: LOCALE_VER
   };
 })();

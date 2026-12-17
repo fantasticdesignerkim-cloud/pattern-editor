@@ -33,6 +33,8 @@
   "header.ax-theme.button-2": "밝게",
   "header.ax-theme.button-3": "어둡게",
   "header.ax-lang.button-1": "한국어",
+  "header.ax-lang.load-failed": "{lang} 사전을 불러오지 못해 지금 언어를 유지합니다. 다시 눌러 보세요.",
+  "header.ax-lang.load-failed-initial": "{lang} 사전을 불러오지 못해 한국어로 표시합니다.",
   "header.menu-file.summary-1": "파일",
   "header.menu-file.summary-1.aria": "파일 메뉴",
   "header.menu-file.label-1": "곡선 저장",

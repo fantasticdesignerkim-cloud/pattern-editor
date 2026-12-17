@@ -30,6 +30,8 @@
   "header.ax-theme.button-2": "Light",
   "header.ax-theme.button-3": "Dark",
   "header.ax-lang.button-1": "한국어",
+  "header.ax-lang.load-failed": "Couldn't load {lang}. Keeping the current language — please try again.",
+  "header.ax-lang.load-failed-initial": "Couldn't load {lang}. Showing Korean for now.",
   "header.menu-file.summary-1": "File",
   "header.menu-file.summary-1.aria": "File menu",
   "header.menu-file.label-1": "Save curves",

@@ -30,6 +30,8 @@
   "header.ax-theme.button-2": "ライト",
   "header.ax-theme.button-3": "ダーク",
   "header.ax-lang.button-1": "한국어",
+  "header.ax-lang.load-failed": "{lang}の辞書を読み込めなかったため、現在の言語のままです。もう一度お試しください。",
+  "header.ax-lang.load-failed-initial": "{lang}の辞書を読み込めなかったため、韓国語で表示します。",
   "header.menu-file.summary-1": "ファイル",
   "header.menu-file.summary-1.aria": "ファイルメニュー",
   "header.menu-file.label-1": "曲線の保存",

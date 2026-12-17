@@ -14,7 +14,7 @@ function boot(lang) {
   const sb = {
     window: {}, navigator: { languages: [lang || "ko"] }, Intl, Object, Array, String, Number, Math, isFinite,
     localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
-    document: { documentElement: el, readyState: "complete", addEventListener() {}, querySelectorAll: () => [], getElementById: () => null, createElement: () => ({}), head: { appendChild(s) { if (s.onerror) s.onerror(); } } }
+    document: { documentElement: el, readyState: "complete", addEventListener() {}, querySelectorAll: () => [], getElementById: () => null, createElement: () => ({}), head: { appendChild(s) { const m = /locales\/(\w+)\.js/.exec(s.src || ""); if (m) vm.runInContext(read("js/locales/" + m[1] + ".js"), sb, { filename: m[1] + ".js" }); if (m && s.onload) s.onload(); else if (s.onerror) s.onerror(); } } }
   };
   sb.globalThis = sb; vm.createContext(sb);
   vm.runInContext(read("js/locales/ko.js"), sb, { filename: "ko.js" });
