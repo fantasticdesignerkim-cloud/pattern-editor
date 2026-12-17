@@ -575,14 +575,15 @@
     el.textContent = parts.join(" · ");
     el.setAttribute("data-ok", (v && v.availability === "available") ? "1" : "0");
   }
-  // 프로젝트 body → 몸판 라인 메뉴(종류·세부). 표시 전용 — 프로젝트·입력칸 무변경. 역추적이 안 되면(직접 고친 값) 메뉴를 그대로 둔다.
+  // 프로젝트 body → 몸판 라인 메뉴(종류·세부). 표시 전용 — 프로젝트·입력칸 무변경.
+  // 어떤 프리셋과도 맞지 않는 몸판(직접 고친 값)이면 이전 파일의 선택을 끌고 오지 않도록 새 화면과 같은 기본값으로 돌린다.
   function syncBodiceMenuFromProject(project) {
     const BP = window.bodicePresets, fam = document.getElementById("selBodiceFamily"), vr = document.getElementById("selBodicePreset");
     if (!BP || !BP.selectionForBody || !fam || !vr || !project || !project.working) return;
     const s = BP.selectionForBody(project.working.parameters && project.working.parameters.body);
-    if (!s) return;
     rebuildBodiceFamilyOptions();
-    fam.value = s.familyId; rebuildBodiceVariantOptions(); vr.value = s.variantId;
+    if (s) { fam.value = s.familyId; rebuildBodiceVariantOptions(); vr.value = s.variantId; }
+    else { fam.value = BP.DEFAULT_FAMILY_ID; vr.value = ""; rebuildBodiceVariantOptions(); }   // 빈 값 → 그 종류의 첫 사용 가능 세부
     syncBodiceLineUI();
   }
   function syncBodiceLineUI() {
