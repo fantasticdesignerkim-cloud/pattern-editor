@@ -120,6 +120,7 @@ function buildT(withPlacket, withButtons) {
   const S = makeSession(), P = start(S);
   if (withPlacket) { setPlacket(S, P, 1.2, 1.2); if (withButtons) setButtons(S, P); }
   const c = chainT(S, P);
+  if (c.ok) S.CUT.adoptSideDart(P);   // ui.js applySleeveT 와 같다 — 새로 적용한 Ⓣ = 옆선 다트 새 정리 방식 기록(master 확정 2026-12-16 · 예전 파일은 명시 적용만)
   return { S, P, ok: c.ok, why: c.why };
 }
 
@@ -158,6 +159,12 @@ function buildT(withPlacket, withButtons) {
   if (gx.ok && ax.ok) {
     const ap = ax.stats.pieces, pR = ap.find(p => p.id === "front-right"), pL = ap.find(p => p.id === "front-left"), A = parseDxf(ax.dxf);
     ok(!!pR && !!pL, "3: AAMA front-right · front-left 블록");
+    // master 확정 2026-12-16: 여밈·안단 합친 앞판 = 안단 끝 외곽 WL + 접는선 양 끝 → 왼·오른 앞판 너치 3개씩(일반·AAMA)
+    const nOf = (x, id) => (x.stats.pieces.find(p => p.id === id) || {}).notches;
+    //   + 옆선 가슴 다트 정리(2026-12-16)로 옆선이 한 변이 되어 진동 너치 2개(P.165) · 다트 다리 연장 I자 너치 2개 → 7개
+    const fN = S.CUT.seam(S.CUT.derive(P, true), P).pieces.front.notches.map(n => n.id).sort().join(",");
+    ok(fN === "front-ah-low,front-ah-up,front-facing-wl,front-fold-bottom,front-fold-top", "3: 앞판 너치 = 앞단 WL · 접는선 위·아래 · 진동 위·아래 (" + fN + ")");
+    ok(nOf(gx, "front-right") === 7 && nOf(gx, "front-left") === 7 && nOf(ax, "front-right") === 7 && nOf(ax, "front-left") === 7, "3: DXF 왼·오른 앞판 너치 7개씩(위 5 + 다트 I자 2) (" + J([nOf(gx, "front-right"), nOf(gx, "front-left"), nOf(ax, "front-right"), nOf(ax, "front-left")]) + ")");
     if (pR && pL) ok(A.filter(e => e.blk === pR.block && layerOf(e) === "8" && isHole13(e)).length === 6 && A.filter(e => e.blk === pL.block && layerOf(e) === "8" && isHole13(e)).length === 0, "3: AAMA 구멍선 오른앞판 블록에만 6");
     ok(parseDxf(gx.dxf).filter(e => layerOf(e) === "INTERNAL" && isHole13(e)).length === 6, "3: 일반 DXF 구멍선 6");
   }
@@ -253,6 +260,58 @@ function buildT(withPlacket, withButtons) {
       ok(d6.state === "ready" && J(d6.pieces) === J(S.CUT.derive(P).pieces) && J(d6.missing) === J(S.CUT.derive(P).missing), "6: 열기 뒤 재단 조각 바이트 동일");
       ok(J(S2.P().working.sleeveT) === J(P.working.sleeveT), "6: Ⓣ 상태(meta.placket 포함) 복원 동일"); }
   }
+
+  // ── §8 앞판 옆선 가슴 다트 입구 정리(master 확정 2026-12-16: 뒤판 어깨 다트와 같은 방식 · 아래(밑단 쪽)로 접기 · 겨드랑이점~허리선 직선) ──
+  //   독립 계측: Ⓣ 파생 앞판 외곽(다트 다리 두 선과 그 옆 선)에서 직접 접어 직선을 긋고 새 입구점을 구한다(모듈의 정리 함수 안 씀).
+  [[TP, "여밈"], [T0, "여밈 없음"]].forEach(([X, tag]) => {
+    const g = "8[" + tag + "]: ", RX = X.S.DR.latest(X.P), FO = X.S.W.designResult.finalBodiceOf(RX).front.outline;
+    const li = FO.findIndex(q => q.dart && q.dart.boundary === "side-seam"), L1 = FO[li], L2 = FO[li + 1], Pp = FO[li - 1], Qq = FO[li + 2];
+    const Mu = L1.from, A = L1.to, Ml = L2.to, U = Pp.from, Wp = Qq.to;   // 위 다리 입구 · BP · 아래 다리 입구 · 겨드랑이점 · 허리선 점
+    const ang = Math.atan2(Ml.y - A.y, Ml.x - A.x) - Math.atan2(Mu.y - A.y, Mu.x - A.x), rot = (q, t) => ({ x: A.x + (q.x - A.x) * Math.cos(t) - (q.y - A.y) * Math.sin(t), y: A.y + (q.x - A.x) * Math.sin(t) + (q.y - A.y) * Math.cos(t) });
+    const Uf = rot(U, ang);   // 아래로 접기 = 위쪽(겨드랑이 쪽)을 다트 각만큼 돌려 아래 다리에 맞붙임
+    const X2 = (p1, d1, p2, d2) => { const den = d1.x * d2.y - d1.y * d2.x, t = ((p2.x - p1.x) * d2.y - (p2.y - p1.y) * d2.x) / den; return { x: p1.x + d1.x * t, y: p1.y + d1.y * t }; };
+    const nl = X2(Wp, { x: Uf.x - Wp.x, y: Uf.y - Wp.y }, A, { x: Ml.x - A.x, y: Ml.y - A.y }), nu = rot(nl, -ang);   // 새 아래·위 입구점
+    ok(L2.dart && L2.dart.id === L1.dart.id && Pp.kind === "line" && Qq.kind === "line" && Math.abs(Wp.y - 38) < 1e-9 && Mu.y < Ml.y, g + "파생 앞판 = 옆선 다트 한 개(양옆 직선 · 아래 옆선 끝 = 허리선 y 38)");
+    const dX = X.S.CUT.derive(X.P, true), mX = X.S.CUT.seam(dX, X.P), sf = mX.pieces.front, fP = dX.pieces.find(q => q.id === "front");
+    const se = fP.edges.find(e => e.darts.some(d => d.boundary === "side-seam")), pl = (sf.dartPlans || []).find(q => q.boundary === "side-seam");
+    ok(!!se && se.label === "side-seam" && !fP.edges.some(e => e.label === "dart-leg"), g + "다트가 옆선 변의 다트로 인식(따로 떨어진 «다트 다리» 변 없음)");
+    ok(pl && pl.kind === "ss" && pl.mode === "down-chord" && pl.method === "chord" && pl.topFirst === false && !pl.why, g + "기본 = 아래로 접기 · 직선 정리 (" + J(pl && [pl.kind, pl.mode, pl.method, pl.topFirst, pl.why]) + ")");
+    const tq = se && sf.trued && sf.trued.darts.find(q => q.edgeId === se.id), nr = (a, b) => a && b && Math.hypot(a.x - b.x, a.y - b.y) < 1e-6;
+    ok(tq && tq.method === "chord" && nr(tq.newMouthB, nl) && nr(tq.newMouthA, nu), g + "새 입구점 = 접은 채 겨드랑이점~허리선 직선과 다리선의 교점 (" + J(tq && [tq.newMouthA, tq.newMouthB]) + " / " + J([nu, nl]) + ")");
+    const ring = sf.trued && sf.trued.ring, has = (a, b) => ring && ring.some(q => q.kind === "line" && nr(q.from, a) && nr(q.to, b));
+    ok(has(U, nu) && has(nl, Wp) && !ring.some(q => nr(q.from, A) || nr(q.to, A)), g + "정리 외곽: 겨드랑이점→새 위 입구 · 새 아래 입구→허리선 · BP 까지 파고드는 V 없음");
+    const DX = X.S.CUT.displayOf(dX, mX).front;
+    ok(DX && DX.finalTrued && (DX.dartLegs || []).length === 2 && DX.dartLegs.every(l => nr(l.a, A) || nr(l.b, A)), g + "재단 = 정리 외곽 · 다트 봉제선 두 다리(BP~새 입구)");
+    ok(!!se && X.S.CUT.setDartMode("front", se.darts[0].id, "down-legacy", X.P).ok && (X.S.CUT.seam(X.S.CUT.derive(X.P, true), X.P).pieces.front.dartPlans || []).find(q => q.boundary === "side-seam").mode === "down-legacy"
+      && X.S.CUT.setDartMode("front", se.darts[0].id, "down-chord", X.P).ok, g + "«아래로 접어 그대로 본뜸»으로 바꿨다 되돌리기");
+  });
+
+  // ── §9 예전에 저장한 Ⓣ 파일 = 옆선 다트 재단선 그대로(master 확정 2026-12-16 · Codex 안: 새 Ⓣ 만 자동 · 기존은 명시 적용) ──
+  const FK = "front|front-side-dart", OLD = buildT(true, true), OP = OLD.P, OC = OLD.S.CUT;
+  ok(OLD.ok && OP.working.cutDart.darts[FK] && OP.working.cutDart.darts[FK].mode === "down-chord", "9: 새로 적용한 Ⓣ = 옆선 다트 항목(down-chord) 기록");
+  delete OP.working.cutDart.darts[FK];   // 예전 판에서 저장한 파일과 같은 상태({ schema:1, darts:{} })
+  const dO = OC.derive(OP, true), fO = dO.pieces.find(q => q.id === "front"), mO = OC.seam(dO, OP);
+  ok(fO.edges.some(e => e.label === "dart-leg") && !(mO.pieces.front.dartPlans || []).some(q => q.boundary === "side-seam") && J(fO.sideDartPending) === J(["front-side-dart"]), "9: 예전 파일 = 다트 인식 안 함(예전 V 재단선 · 변 이름 그대로) + 적용 대기 표시");
+  ok(!dO.notches.list.some(n => /-ah-(up|low)$/.test(n.id)), "9: 예전 파일 = 진동 맞춤 너치도 예전처럼 없음");
+  ok(!OP.working.cutDart.darts[FK], "9: 재단 열기·계산만으로는 기록 안 함(기록은 Ⓣ 적용 때만)");
+  const ap = OC.applySideDart("front", "front-side-dart", OP);
+  const dA = OC.derive(OP, true), fA = dA.pieces.find(q => q.id === "front"), pA = (OC.seam(dA, OP).pieces.front.dartPlans || []).find(q => q.boundary === "side-seam");
+  ok(ap.ok && OP.working.cutDart.darts[FK].mode === "down-chord" && !fA.edges.some(e => e.label === "dart-leg") && pA && pA.mode === "down-chord" && pA.method === "chord" && !fA.sideDartPending, "9: «옆선 다트 정리 적용» → 새 정리 방식 (" + J(ap) + ")");
+  ok(dA.notches.list.filter(n => /^(front|back)-ah-(up|low)$/.test(n.id)).length === 4, "9: 적용 후 진동 맞춤 너치 생김");
+  ok(!OC.applySideDart("front", "front-side-dart", OP).ok, "9: 이미 적용된 다트 = 다시 적용 거부");
+  // cutDart 없는 더 예전 파일(2026-11-16 이전): 적용하면 다른 지원 다트는 예전 방식으로 고정
+  const VO = buildT(false), VP = VO.P; delete VP.working.cutDart;
+  ok(VO.S.CUT.adoptSideDart(VP) === false && VP.working.cutDart === undefined, "9: cutDart 없는 파일 = Ⓣ 적용 기록도 안 함(전부 예전 방식 규칙)");
+  const vb = VO.S.CUT.applySideDart("front", "front-side-dart", VP), vd = VP.working.cutDart;
+  ok(vb.ok && vb.wasLegacyProject && vd && vd.darts[FK].mode === "down-chord" && Object.keys(vd.darts).filter(k => k !== FK).every(k => /legacy$/.test(vd.darts[k].mode)) && vb.pinned === Object.keys(vd.darts).length - 1, "9: cutDart 없는 파일 적용 → 다른 지원 다트 예전 방식 고정 (" + J(vd) + ")");
+  // 사용자가 «그대로 본뜸»을 고른 뒤 Ⓣ 를 다시 적용해도 그 선택 유지
+  ok(OC.setDartMode("front", "front-side-dart", "down-legacy", OP).ok && OC.adoptSideDart(OP) === false && OP.working.cutDart.darts[FK].mode === "down-legacy", "9: 사용자가 고른 방식은 Ⓣ 재적용이 덮지 않음");
+  // 적용 완료 문구 = 다트 방식 선택 칸 바로 옆(재단 알림 ci-ok · 변 선택 카드에만 뜨던 cardMsg 가 아니라) — DOM 이 없는 검사라 화면 문자열 계약만 본다 · 실제 표시는 브라우저 확인
+  const CP = SRC["cutPrep.js"];
+  ok(/view\.sideDartDone = sr\.ok \? \{ pid:/.test(CP) && /data-side-dart-done=/.test(CP) && /cut\.ui\.side-dart-done/.test(CP), "9: 적용 후 완료 문구를 다트 방식 선택 칸 옆(data-side-dart-done)에 그림");
+  ok(["ko", "en", "ja"].every(l => /"cut\.ui\.side-dart-done": "[^"]+"/.test(fs.readFileSync(path.join(ROOT, "js", "locales", l + ".js"), "utf8"))), "9: 완료 문구 ko/en/ja 사전");
+  const IP = buildT(false).P; IP.working.cutDart = { schema: 9, darts: {} };
+  ok(!OC.applySideDart("front", "front-side-dart", IP).ok, "9: 깨진 다트 설정 = 적용 거부");
 })();
 process.on("exit", code => {
   console.log(`cutPlacketSleeveTCheck: ${PASS} pass, ${FAIL} fail`);

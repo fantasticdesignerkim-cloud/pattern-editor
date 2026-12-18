@@ -1444,6 +1444,7 @@
     if (inp.bad) return rejectT(i18n.ko("err.ui.apply-sleeve-t-1", { bad: inp.bad }), "invalid-input");
     const r = window.sleeveTApply.apply(project, inp.values);
     if (!r.ok) return rejectT(r.text, r.reason, !sleeveTOn(project));
+    if (window.cutPrep && window.cutPrep.adoptSideDart) window.cutPrep.adoptSideDart(project);   // 새로 적용한 Ⓣ = 앞판 옆선 다트 새 재단 정리(예전에 저장한 파일은 재단 화면의 «적용»으로만 · master 확정 2026-12-16)
     clearOtherSleeveLines(project, "T");
     relayoutSleeve();
     if (typeof render === "function") render();

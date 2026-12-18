@@ -130,7 +130,7 @@ const nids = N => Object.keys(N).sort().join(",");
 const r = buildP(), S = r.S, P = r.P, R = S.DR.latest(P), H0 = hashes(P), G0 = graph(S);
 let V = view(S, P);
 {
-  ok(r.ok && nids(V.N) === "back-ah-low,back-ah-up,back-center-wl,back-side-seam-wl,collar-stand-snp,front-ah-low,front-ah-up,front-side-seam-wl,sleeve-back-low,sleeve-back-up,sleeve-cap-top,sleeve-front-low,sleeve-front-up", "1: 기본 맞춤 표시 13개(WL 3 · 소매산점 · 밴드 SNP · 진동 4 · 소매산 4) (" + nids(V.N) + ")");
+  ok(r.ok && nids(V.N) === "back-ah-low,back-ah-up,back-center-wl,back-side-seam-wl,collar-stand-snp,front-ah-low,front-ah-up,front-facing-wl,front-fold-bottom,front-fold-top,front-side-seam-wl,sleeve-back-low,sleeve-back-up,sleeve-cap-top,sleeve-front-low,sleeve-front-up", "1: 기본 맞춤 표시 16개(WL 3 · 앞단 WL · 접는선 위·아래 · 소매산점 · 밴드 SNP · 진동 4 · 소매산 4) (" + nids(V.N) + ")");
   const fw = V.N["front-side-seam-wl"], bw = V.N["back-side-seam-wl"], cw = V.N["back-center-wl"];
   ok(near(fw.sewnAt.x, 23.053125, 1e-9) && near(fw.sewnAt.y, 38, 1e-9) && near(bw.sewnAt.x, 23.053125, 1e-9) && near(bw.sewnAt.y, 38, 1e-9) && near(cw.sewnAt.x, 0, 1e-9) && near(cw.sewnAt.y, 38, 1e-9), "1: WL = 허리선(y 38) 위 · 앞·뒤 옆선(x 23.05) · 뒤중심(x 0)");
   ok(fw.pairId === "wl-side" && bw.pairId === "wl-side" && near(fw.pair.diffCm, 0, 1e-9) && /17\.38/.test(fw.pair.a) && cw.pairId === null && !cw.pair, "1: 옆선 WL = 앞↔뒤 짝(겨드랑이~WL 17.38 / 17.38 · 차 0) · 뒤중심 WL = 짝 없음");
@@ -146,7 +146,7 @@ let V = view(S, P);
   const sn = V.N["collar-stand-snp"];
   ok(hit && Math.hypot(hit.x - sn.sewnAt.x, hit.y - sn.sewnAt.y) <= 0.01 && near(sn.atCm, want, 1e-4), "1: 밴드 SNP = 뒤중심에서 달림선을 따라 뒤 목둘레 " + want + "cm(독립 2000점 실측 · 오차 " + (hit && Math.hypot(hit.x - sn.sewnAt.x, hit.y - sn.sewnAt.y).toExponential(1)) + ")");
   ok(sn.pairId === "neck-snp" && near(sn.pair.diffCm, 0, 1e-3) && /SNP/.test(sn.pair.a), "1: 밴드 SNP 짝 = 몸판 SNP(모서리) · 달림선 − 목둘레 " + sn.pair.diffCm);
-  ok(Object.values(V.N).every(n => /P\.16[45]/.test(n.basis) && typeof n.atCm === "number" && n.atCm > 0 && n.atCm < n.edgeLenCm && typeof n.sig === "string"), "1: 모든 표시 = 근거 문구(P.164·165) · 변 위 위치(0 < 위치 < 변 길이) · 변 서명");
+  ok(Object.values(V.N).every(n => (/P\.16[45]/.test(n.basis) || /^front-fold-/.test(n.id) && /master 확정 2026-12-16/.test(n.basis)) && typeof n.atCm === "number" && n.atCm > 0 && n.atCm < n.edgeLenCm && typeof n.sig === "string"), "1: 모든 표시 = 근거 문구(P.164·165 · 접는선 끝은 master 확정) · 변 위 위치(0 < 위치 < 변 길이) · 변 서명");
 }
 
 // ══ §2 표시 선 ══
@@ -202,7 +202,7 @@ let V = view(S, P);
   const V3 = view(S, P);
   ok(nids(V3.N) === nids(V.N) && near(V3.N["sleeve-cap-top"].sewnAt.y, V.N["sleeve-cap-top"].sewnAt.y, 1e-9) && near(V3.N["collar-stand-snp"].atCm, V.N["collar-stand-snp"].atCm, 1e-9), "5: 재완료 = 새 형상 기준으로 다시(소매산점·밴드 SNP 그대로)");
   const td = V3.d.notches.todo.map(t => t.what).join(" | ");
-  ok(/앞 중심 WL/.test(td) && /위 칼라 SNP/.test(td) && !/진동 둘레·소매산 너치/.test(td) && /다트 위치/.test(td) && V3.d.notches.todo.every(t => t.why.length > 10), "5: 아직 만들지 않은 것 = 이유와 함께 목록 (" + V3.d.notches.todo.length + "개)");
+  ok(!/앞 중심 WL/.test(td) && /위 칼라 SNP/.test(td) && !/진동 둘레·소매산 너치/.test(td) && /다트 위치/.test(td) && V3.d.notches.todo.every(t => t.why.length > 10), "5: 아직 만들지 않은 것 = 이유와 함께 목록 (" + V3.d.notches.todo.length + "개)");
   // 여밈 없는 앞판: 앞중심 WL 이 생기고 «앞 중심 WL» 미지원 사유는 사라짐
   const S6 = makeSession(), P6 = start(S6); S6.BC.complete(P6); S6.W.sleeveAApply.apply(P6, { sleeveLengthCm: 52, cuff: cuffOf(S6, null) }); completeChain(S6, P6);
   const V6 = view(S6, P6);
@@ -291,6 +291,20 @@ let V = view(S, P);
   ok(orph === "u3,u4" && /조각이 지금/.test(V.m.notchOrphans[0].why) && /모양이 바뀌/.test(V.m.notchOrphans[1].why) && V.m.notchOrphans[1].canReconnect && !V.N.u3 && !V.N.u4 && V.N.u1 && V.N.u2 && P7.working.cutNotches.notches.u3, "7: 사라진 조각(커프스)·모양 바뀐 소맷부리 = 연결 끊김 보류(이유 · 표시 안 함 · 저장값 그대로) · 옆선 짝은 유지 (" + orph + ")");
   ok(S7.CUT.reconnectNotch("u4", P7).ok && view(S7, P7).N.u4 && !S7.CUT.reconnectNotch("u3", P7).ok && S7.CUT.removeNotch("u3", P7).ok && view(S7, P7).m.notchOrphans.length === 0, "7: 소맷부리 = «다시 연결» · 커프스 = 다시 연결 불가 → 지우기");
 }
+
+// ══ §8 여밈·안단 합친 앞판의 앞단 너치(master 확정 2026-12-16: 안단 끝 외곽 WL + 접는선 양 끝) ══
+//   독립 계측: 완료본 frontPlacket.outline(CF·안단 끝 x · 목/밑단 y) · 허리선 y 38 · 여밈분 → 접는선 x. 모듈의 합성 정보는 쓰지 않는다.
+[[1.2, 1.2], [1.2, 3]].forEach(([ov, fc]) => {
+  const S8 = makeSession(), P8 = start(S8);
+  const built = setPlacket(S8, ov, fc).ok && S8.BC.complete(P8).ok && S8.W.sleeveAApply.apply(P8, { sleeveLengthCm: 52, cuff: cuffOf(S8, null) }).ok && completeChain(S8, P8);
+  const tag = "8[" + ov + "/" + fc + "]: ", po = P8.working.frontPlacket.outline, cfX = po[0].from.x, topY = po[0].from.y, cutX = po[0].to.x, botY = po[1].to.y, foldX = cfX + ov;
+  const V8 = view(S8, P8), fw = V8.N["front-facing-wl"], ft = V8.N["front-fold-top"], fb = V8.N["front-fold-bottom"], at = (n, x, y) => n && near(n.sewnAt.x, x, 1e-6) && near(n.sewnAt.y, y, 1e-6);
+  ok(built && V8.d.pieces.find(p => p.id === "front").placket, tag + "여밈 합친 앞판 완료 사슬");
+  ok(at(fw, cutX, 38) && fw.edgeId === "facing-edge" && fw.kind === "wl" && fw.pairId === null && fw.to, tag + "안단 끝 외곽 WL = (안단 끝 x, 허리선 y 38) · 짝 없음 · 표시 선 있음 (" + J(fw && fw.sewnAt) + ")");
+  ok(at(ft, foldX, topY) && ft.edgeId === "placket-top" && ft.to, tag + "접는선 위끝 = 여밈 윗변 위 (접는선 x, 목 쪽 y) (" + J(ft && [ft.sewnAt, ft.edgeId]) + ")");
+  ok(at(fb, foldX, botY) && fb.edgeId === "hem" && fb.to, tag + "접는선 아래끝 = 밑단 위 (접는선 x, 밑단 y) (" + J(fb && [fb.sewnAt, fb.edgeId]) + ")");
+  ok(!V8.N["front-center-wl"] && !V8.d.notches.todo.some(t => /앞 중심 WL/.test(t.what)), tag + "앞중심 WL 미지원 사유 사라짐(앞중심은 외곽이 아님 — 외곽 너치로 대신)");
+});
 
 console.log("cutNotchCheck: " + PASS + " passed, " + FAIL + " failed");
 fails.forEach(f => console.log("  FAIL " + f));
