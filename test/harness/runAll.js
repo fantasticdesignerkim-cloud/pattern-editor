@@ -232,6 +232,8 @@ const suites = [
   { file: "cutLayoutCheck.js", golden: false },
   { file: "cutGrainCheck.js", golden: false },
   { file: "cutPrintCheck.js", golden: false },
+  // 재단 인쇄 창 표시 보완(2026-12-18): 창이 열린 채 Esc = 창만 닫기 · 재단 화면이 닫히면 창도 닫기(옛 본문 방지) · 나뉜 앞판에 여밈 적용 시 «재단에서 아직 합치지 않음» 안내
+  { file: "cutPanelUiCheck.js", golden: false },
   { file: "cutDxfCheck.js", golden: false },
   { file: "cutPairCheck.js", golden: false },
   { file: "cutPrincessMateCheck.js", golden: false },

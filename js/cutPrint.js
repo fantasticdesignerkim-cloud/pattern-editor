@@ -437,6 +437,14 @@
     var btn = $("btnCutPrint"); if (!btn) return;
     btn.addEventListener("click", function () { openPanel(); });
     var back = $("btnCutBack"); if (back) back.addEventListener("click", function () { closePanel(); });
+    // [재단 연동 시작] 표시 전용(2026-12-18): 인쇄 창은 재단 화면 안의 대화상자다.
+    //   ① 창이 열려 있을 때 Esc = 창만 닫는다(캡처 단계에서 전파를 멈춰 재단 화면의 Esc «디자인으로 나감»이 같이 돌지 않게). 창이 닫혀 있으면 건드리지 않는다.
+    //   ② 재단 화면이 닫히면(data-cut-view 해제 · 탭 이동·Esc·프로젝트 교체) 열려 있던 창도 같이 닫는다 — 안 닫으면 다시 들어왔을 때 옛 본문(옛 «막힘»)이 그대로 먼저 보인다.
+    if (W().addEventListener) W().addEventListener("keydown", function (e) { var p = $("cutPrintPanel"); if (p && !p.hidden && e.key === "Escape") { e.stopPropagation(); closePanel(); } }, true);
+    if (typeof MutationObserver !== "undefined" && document.documentElement) new MutationObserver(function () {
+      var p = $("cutPrintPanel"); if (p && !p.hidden && !document.documentElement.getAttribute("data-cut-view")) closePanel();
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-cut-view"] });
+    // [재단 연동 끝]
     // 인쇄 창이 이 창(사전 점검)에서 열린 것이 아니면 패턴 인쇄용 내용을 남겨 두지 않는다(앱 화면을 인쇄할 때 섞이지 않게)
     if (W().addEventListener) {
       // 앱 인쇄(Cmd/Ctrl+P · 메뉴)와 «인쇄 창 열기»를 구별: 진행 중인 실물 인쇄가 아니면 남은 인쇄용 내용을 걷는다(앱 화면이 인쇄된다).

@@ -1421,6 +1421,7 @@
   "note.ui.set-buttons-note-8": "최종 Design 완료에는 구멍 없이 반영",
   "note.ui.confirm-placket-1": "여밈분을 {overlap}cm 로 바꾸면 단춧구멍({hole}mm)이 완성 앞단에 맞지 않습니다.\n{reason}\n\n확인 = 구멍을 빼고 단추 위치만 유지\n취소 = 여밈 변경을 하지 않음",
   "note.ui.set-placket-note-4": "여밈 {overlap}cm · 안단 {facing}cm(컷온) · 세션 전용",
+  "note.ui.placket-split-warn": "앞판이 나뉜 상태라 재단에서 여밈을 아직 합치지 않습니다 · 여밈을 지우거나 몸판 라인을 바꾸기 전에는 인쇄·DXF가 막힙니다",
   "note.ui.set-buttons-note-9": "단추 {n}개 · 지름 {d}mm · 단춧구멍 없음(이전 저장 · 다시 적용하면 구멍 생성) · 세션 전용",
   "note.ui.set-buttons-note-10": "단추 {n}개 · 지름 {d}mm · 단춧구멍 {hole}mm · 최종 Design 완료에 보존 · 세션 전용",
   "note.ui.set-sleeve-note-20": "소매 Ⓘ 적용됨(시안) · 소매길이 {len} · 손바닥 {palm}cm · 세션 전용",

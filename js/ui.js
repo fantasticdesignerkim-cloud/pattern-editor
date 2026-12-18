@@ -1059,6 +1059,15 @@
     if (apply) apply.disabled = !(project && committedPlacket(project).has);
     if (clear) clear.disabled = !(project && committedButtons(project).has);
   }
+  // 앞판이 나뉜 상태(프린세스 · 요크 · 어깨 요크 · 페플럼) — cutPrep 이 «나뉜 앞판 + 여밈»을 막는 조건과 같다(표시 전용 · 여밈 적용 자체는 막지 않는다)
+  function placketFrontSplit(project) {
+    const g = project && project.working && project.working.geometry;
+    return !!(g && ((g.frontCenter && g.frontSide && g.backCenter && g.backSide) || (g.frontBody && ((g.frontYoke && g.backYoke) || g.shoulderYoke)) || g.frontPeplum || g.backPeplum));
+  }
+  function placketAppliedNote(project, overlap, facing) {
+    const base = i18n.msg("note.ui.set-placket-note-4", { overlap: overlap, facing: facing });
+    return placketFrontSplit(project) ? base + " · " + i18n.msg("note.ui.placket-split-warn") : base;
+  }
   function placketNoteFor(reason) {
     if (reason === "invalid-overlap" || reason === "invalid-facing") return t("note.ui.placket-note-for-1");
     if (reason === "no-placket") return "여밈분·안단 폭을 입력하세요";
@@ -1093,7 +1102,7 @@
     }
     refreshFrontButtons(project);   // 새 여밈에 맞춰 단추 위치 재계산(구멍만 안 맞으면 위치 보존 + 구멍 제거 안내 · 위치까지 무효면 제거 + 사유)
     if (typeof render === "function") render();
-    setPlacketNote(i18n.msg("note.ui.set-placket-note-4", { overlap: fmtL(st.overlap.v), facing: fmtL(st.facing.v) }));
+    setPlacketNote(placketAppliedNote(project, fmtL(st.overlap.v), fmtL(st.facing.v)));
     syncPlacketButtons();
     updateBodiceCheckpointUI(project);
   }
@@ -4240,7 +4249,7 @@
     // 앞중심 여밈 입력·상태 복원(포커스 중 안 덮음)
     const cp = committedPlacket(project);
     setIf("inpPlacketOverlap", cp.overlap); setIf("inpPlacketFacing", cp.facing);
-    setPlacketNote(cp.has ? i18n.msg("note.ui.set-placket-note-4", { overlap: fmtL(cp.overlap), facing: fmtL(cp.facing) }) : "");
+    setPlacketNote(cp.has ? placketAppliedNote(project, fmtL(cp.overlap), fmtL(cp.facing)) : "");
     const cbn = committedButtons(project);
     if (cbn.has) {   // 편집값은 정밀도를 보존한다(fmtP) — 1.15 가 1.2 로 반올림돼 다시 적용되면 안 된다
       const setP = (id, v) => { const el = document.getElementById(id); if (el && document.activeElement !== el) el.value = v == null ? "" : fmtP(v); };

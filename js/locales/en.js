@@ -1415,6 +1415,7 @@
   "note.ui.set-buttons-note-8": "Reflected in the final design completion without holes",
   "note.ui.confirm-placket-1": "If the button extension is changed to {overlap}cm, the buttonholes ({hole}mm) will not fit the finished front edge.\n{reason}\n\nOK = remove the holes and keep only button positions\nCancel = do not change the closure",
   "note.ui.set-placket-note-4": "Button extension {overlap}cm · facing {facing}cm (cut-on) · this session only",
+  "note.ui.placket-split-warn": "The front is split, so Cutting does not merge the placket yet · Print and DXF stay blocked until you remove the placket or change the bodice line",
   "note.ui.set-buttons-note-9": "Buttons: {n} · diameter {d}mm · no buttonholes (earlier save · apply again to make holes) · this session only",
   "note.ui.set-buttons-note-10": "Buttons: {n} · diameter {d}mm · buttonhole {hole}mm · kept in the final design completion · this session only",
   "note.ui.set-sleeve-note-20": "Sleeve Ⓘ applied (option) · sleeve length {len} · palm {palm}cm · this session only",

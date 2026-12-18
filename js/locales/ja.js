@@ -1414,6 +1414,7 @@
   "note.ui.set-buttons-note-8": "最終のデザイン完了には穴なしで反映",
   "note.ui.confirm-placket-1": "打合い量を {overlap}cm に変えると、ボタン穴({hole}mm)が出来上がりの前端に合いません。\n{reason}\n\nOK = 穴を外してボタンの位置だけ保持\nキャンセル = 打合せを変更しない",
   "note.ui.set-placket-note-4": "打合い量 {overlap}cm · 見返し {facing}cm(裁ち出し) · セッション限定",
+  "note.ui.placket-split-warn": "前身頃が分割されているため、裁断では打合いをまだ統合しません · 打合いを削除するか身頃ラインを変更するまで印刷・DXFはブロックされます",
   "note.ui.set-buttons-note-9": "ボタン {n}個 · 直径 {d}mm · ボタン穴なし(以前の保存 · もう一度適用すると穴を生成) · セッション限定",
   "note.ui.set-buttons-note-10": "ボタン {n}個 · 直径 {d}mm · ボタン穴 {hole}mm · 最終のデザイン完了に保持 · セッション限定",
   "note.ui.set-sleeve-note-20": "袖 Ⓘ を適用しました(試案) · 袖丈 {len} · 手のひら {palm}cm · セッション限定",
