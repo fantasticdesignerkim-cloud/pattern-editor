@@ -3368,7 +3368,7 @@
   "cut.model.pair-broken": "Pair ({id}) is disconnected",
   // 2026-12-02 재단 화면(3-5) — 목록·도면 글자·시접 카드·너치 편집·식서·상태 안내
   "cut.ui.facing-edge-outline": "Facing edge (outline)",
-  "cut.ui.size-half": " (half, finished size · cut width opened on the fold {w})",
+  "cut.ui.size-half": " (half · unfolded cut width {w})",
   "cut.ui.held-title": "On hold — {why}",
   "cut.ui.fold-open-center": "Fold (opened center)",
   "cut.ui.fold-line": "Fold",

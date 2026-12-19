@@ -3367,7 +3367,7 @@
   "cut.model.pair-broken": "相手({id})の接続が切れています",
   // 2026-12-02 재단 화면(3-5) — 목록·도면 글자·시접 카드·너치 편집·식서·상태 안내
   "cut.ui.facing-edge-outline": "見返し端(輪郭)",
-  "cut.ui.size-half": "(半分の出来上がりサイズ · わで開いた裁断幅 {w})",
+  "cut.ui.size-half": "(半分 · わで開いた裁断幅 {w})",
   "cut.ui.held-title": "保留 — {why}",
   "cut.ui.fold-open-center": "わ(開いた中心)",
   "cut.ui.fold-line": "わ",
