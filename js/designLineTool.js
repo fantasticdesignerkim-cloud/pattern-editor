@@ -559,11 +559,15 @@
   //   ★ 2026-11-09 김님 확정 «셔츠형 둥근 밑단: 그린 곡선 = 새 밑단 · 남은 옆선 = 새 밑단 접점까지 옆선 · 남은 중심선 = 중심선»:
   //     대체된 원래 구간이 [(중심선 일부) → 밑단 전부 → 옆선 일부](또는 역순)이고 **원래 밑단이 하나도 남지 않을 때만** 대체선 = hem.
   //     밑단이 남는 경우(밑단 중간에서 시작)는 위 테이퍼와 출처가 같아 자동 구분 불가 — 여기서 판정하지 않는다(종전 테이퍼 규칙 그대로 · 보고).
+  //   ★ 2026-12-20 김님 확정 «밑단 전체를 덮는 선 = 새 밑단(옆선을 안 건드려도)»: 모서리에서 모서리로 그린 선은 대체 구간이 [밑단] 하나,
+  //     중심선 일부에서 옆 모서리까지는 [중심선 → 밑단](또는 역순)이다. 이 둘도 같은 조건(원래 밑단 없음 · 옆선·중심선 남음)이면 대체선 = hem.
+  //     밑단 일부만 덮는 경우(밑단 안쪽에서 시작·끝)는 원래 밑단이 남으므로 종전대로 unresolved.
   function _hemCurve(replaced, kept) {
     const seq = replaced.map(o => (o.source === "outline" && typeof o.seg.edge === "string") ? o.seg.edge : "(none)");
     if (!seq.length) return false;
-    const runs = seq.filter((e, i) => i === 0 || e !== seq[i - 1]), r = runs[0] === "side-seam" ? runs.slice().reverse() : runs;
-    const okSeq = (r.length === 2 && r[0] === "hem" && r[1] === "side-seam") || (r.length === 3 && r[0] === "center" && r[1] === "hem" && r[2] === "side-seam");
+    const runs = seq.filter((e, i) => i === 0 || e !== seq[i - 1]), r = runs[0] === "side-seam" || runs[runs.length - 1] === "center" ? runs.slice().reverse() : runs;
+    const okSeq = (r.length === 2 && r[0] === "hem" && r[1] === "side-seam") || (r.length === 3 && r[0] === "center" && r[1] === "hem" && r[2] === "side-seam")
+      || (r.length === 1 && r[0] === "hem") || (r.length === 2 && r[0] === "center" && r[1] === "hem");
     if (!okSeq) return false;
     const keptEdge = e => (kept || []).some(o => o.source === "outline" && o.seg.edge === e);
     return !keptEdge("hem") && keptEdge("side-seam") && keptEdge("center");   // 밑단 전부 교체 · 옆선·중심선은 남음

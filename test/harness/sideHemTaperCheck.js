@@ -240,6 +240,32 @@ const independentSide = pc => effSide(pc).reduce((a, s) => a + indLen(s), 0);
   hemCase("뒤 뒤중심 52 → 옆선 45(곡선)", "back", [{ x: 0, y: 52 }, { x: 12, y: 51.5 }, { x: SX, y: 45 }], [null, { x: 4, y: -0.5 }, null], 45);
   hemCase("뒤 역방향 옆선 48 → 뒤중심 48", "back", [{ x: SX, y: 48 }, { x: 12, y: 49 }, { x: 0, y: 48 }], [null, { x: -4, y: 0 }, null], 48);
   hemCase("뒤 허리선 위 뒤중심 36 → 옆선 36", "back", [{ x: 0, y: 36 }, { x: 12, y: 37 }, { x: SX, y: 36 }], [null, { x: 4, y: 0 }, null], 36);
+  // ★ 2026-12-20 김님 확정 «밑단 전체를 덮는 선 = 새 밑단(옆선 안 건드려도)»: 모서리→모서리 · 중심선 위→옆 모서리. 옆선 길이·중심선·원본 불변.
+  {
+    const cornerCase = (tag, pc, pts, handles) => {
+      projectOn("A");
+      const geom0 = J(PROJECT.working.geometry), side0 = BC.check(PROJECT).sideSeam[pc], t = taper(pc, pts, handles), mm = t.ok ? mine(pc, t.line.id) : [];
+      ok(t.ok && mm.length > 0 && mm.every(s => s.edge === "hem" && s.edgeInherited === true && !s.edgeStatus), "5: " + tag + " = 새 선 전 구간 hem");
+      ok(Math.abs(BC.check(PROJECT).sideSeam[pc] - side0) < 1e-9 && effO(pc).some(s => s.edge === "side-seam") && effO(pc).some(s => s.edge === "center"), "5: " + tag + " 옆선 길이 불변 · 중심선 유지");
+      ok(!effO(pc).some(s => s.edge === "hem" && !s.edgeSourceLineId) && J(PROJECT.working.geometry) === geom0, "5: " + tag + " 원래 밑단 없음 · 원본 geometry 불변");
+      return t;
+    };
+    const FC = { x: 47.5, y: HEM_Y }, SC_ = { x: SX, y: HEM_Y }, BCn = { x: 0, y: HEM_Y };
+    cornerCase("앞 모서리→모서리 곡선", "front", [FC, { x: 35, y: 59 }, SC_], [null, { x: -4, y: 0 }, null]);
+    cornerCase("앞 역방향 모서리→모서리", "front", [SC_, { x: 35, y: 59 }, FC], [null, { x: 4, y: 0 }, null]);
+    cornerCase("뒤 모서리→모서리 곡선", "back", [BCn, { x: 12, y: 59 }, SC_], [null, { x: 4, y: 0 }, null]);
+    cornerCase("앞 중심선 56 → 옆 모서리", "front", [{ x: 47.5, y: 56 }, { x: 35, y: 58.5 }, SC_], [null, { x: -4, y: 0 }, null]);
+    cornerCase("뒤 중심선 56 → 옆 모서리", "back", [{ x: 0, y: 56 }, { x: 12, y: 58.5 }, SC_], [null, { x: 4, y: 0 }, null]);
+    projectOn("A");
+    const tf = taper("front", [{ x: 47.5, y: HEM_Y }, { x: 35, y: 59 }, { x: SX, y: HEM_Y }], [null, { x: -4, y: 0 }, null]);
+    const tb2 = taper("back", [{ x: 0, y: HEM_Y }, { x: 12, y: 59 }, { x: SX, y: HEM_Y }], [null, { x: 4, y: 0 }, null]);
+    const cc = BC.check(PROJECT);
+    ok(tf.ok && tb2.ok && cc.ok && !J(cc).includes("unresolved-replacement") && BC.complete(PROJECT).ok, "5: 앞·뒤 모서리→모서리 = check ok · unresolved-replacement 없음 · 완료 ok");
+    // 가드: 밑단 안쪽으로만 들어가는 선(모서리→밑단 안쪽) = 밑단 일부만 대체 = 종전대로 unresolved
+    projectOn("A");
+    const tg = taper("front", [{ x: 47.5, y: HEM_Y }, { x: 35, y: 59 }, { x: 28, y: HEM_Y }], [null, { x: -4, y: 0 }, null]), mg = tg.ok ? mine("front", tg.line.id) : [];
+    ok(tg.ok && mg.length > 0 && mg.every(s => s.edgeStatus === "unresolved" && s.edge !== "hem"), "5: 가드 — 모서리→밑단 안쪽 = 부분 대체 = unresolved 유지");
+  }
   {   // 의미 미정(같은 중심선+밑단+옆선에 진동까지 섞임) = 새 밑단으로 보지 않음 · 사유 = 실제 의미만
     projectOn("A");
     const ah = PROJECT.working.geometry.back.outline.filter(s => s.edge === "armhole")[0], cs = ah.commands.filter(c => c.type === "C");

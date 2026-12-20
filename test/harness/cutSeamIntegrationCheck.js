@@ -300,6 +300,23 @@ function buildP() {
     "4: 서명이 다른 순서 변 · 없는 변 · 골선이 될 수 없는 변의 골선 설정 = 적용 안 함(기본값) + 연결 끊김 3개(엉뚱한 변 승계 없음)");
 }
 
+// ══ §5 곡선 밑단 모서리→모서리(2026-12-20 김님 확정) = 새 밑단 → 재단 변 이름 · 뒤중심 골선 유지 ══
+{
+  const SXc = 23.053125, A_ = y => ({ x: 47.5, y }), B_ = y => ({ x: SXc, y }), C_ = y => ({ x: 0, y });
+  const cub = (a, b, dy) => ({ kind: "cubic", from: a, c1: { x: a.x + (b.x - a.x) / 3, y: a.y + dy }, c2: { x: a.x + 2 * (b.x - a.x) / 3, y: b.y + dy }, to: b });
+  const S = makeSession(), P = start(S);
+  P.working.patternLines = [{ id: "lf", piece: "front", role: "boundary", segments: [cub(A_(58), B_(58), 1.5)] }, { id: "lb", piece: "back", role: "boundary", segments: [cub(C_(58), B_(58), 1.5)] }];
+  S.DLT.doComposeDesignOutline();
+  const comp = S.BC.complete(P), ra = S.W.sleeveAApply.apply(P, { sleeveLengthCm: 52 }), chain = completeChain(S, P);
+  ok(comp.ok && ra && ra.ok && chain, "5: 모서리→모서리 앞·뒤 곡선 밑단 → 몸판·디자인 전체 완료");
+  if (chain) {
+    const d = S.CUT.derive(P, true), m = S.CUT.seam(d, P);
+    ["front", "back"].forEach(id => { const ids = PIECE(d, id).edges.map(e => e.id); ok(ids.indexOf("hem") >= 0 && ids.indexOf("side-seam") >= 0 && ids.indexOf("all") < 0 && ids.length > 1, "5: " + id + " 재단 변 이름 있음 (" + ids.join() + ")"); });
+    const bc = E(m, "back", "center");
+    ok(bc && bc.kind === "fold" && bc.widthCm === 0, "5: 뒤중심 = 골선 폭 0 (" + (bc && bc.kind + " " + bc.widthCm) + ")");
+  }
+}
+
 console.log("cutSeamIntegrationCheck: " + PASS + " passed, " + FAIL + " failed");
 fails.forEach(f => console.log("  FAIL " + f));
 process.exit(FAIL ? 1 : 0);
