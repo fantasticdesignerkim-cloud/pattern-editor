@@ -2195,7 +2195,16 @@
   }
   function canonOutline(outline) {
     if (!outline) return null;
-    return outline.map(function (s) { return endpointsOf(s).map(function (p) { return round4(p.x) + "," + round4(p.y); }).join(";") + "|" + s.kind; });
+    // 2026-12-21 김님 확정: 직접 그린 선(edgeSourceLineId 가 있는 구간)의 곡선 모양(조절점)도 몸판 변경으로 본다 ·
+    //   기존 완료 번호는 그대로 — 그린 선이 아닌 구간과 직선은 종전 문자열 그대로(조절점을 붙이지 않는다).
+    return outline.map(function (s) {
+      var base = endpointsOf(s).map(function (p) { return round4(p.x) + "," + round4(p.y); }).join(";") + "|" + s.kind;
+      if (!s || typeof s.edgeSourceLineId !== "string") return base;
+      var ctl = [];
+      if (s.kind === "cubic" && s.c1 && s.c2) ctl.push(s.c1, s.c2);
+      else if (s.kind === "path" && Array.isArray(s.commands)) s.commands.forEach(function (c) { if (c.type === "C") for (var i = 0; i < c.points.length - 1; i++) ctl.push(c.points[i]); });
+      return ctl.length ? base + "|c" + ctl.map(function (p) { return round4(p.x) + "," + round4(p.y); }).join(";") : base;
+    });
   }
   function latest(proj) { proj = proj || project(); return (proj && proj.working.bodiceResult) || null; }
   // 완료본 없음 → true. 있으면 현재 signature 와 스냅샷 signature 비교.

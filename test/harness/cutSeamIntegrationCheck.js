@@ -317,6 +317,47 @@ function buildP() {
   }
 }
 
+// ══ §6 직접 그린 선의 곡선 모양만 바꿔도(끝점 고정) = 몸판 변경 → 재완료하면 재단도 새 곡선 (2026-12-21 김님 확정) ══
+{
+  const SXc = 23.053125, A_ = y => ({ x: 47.5, y }), B_ = y => ({ x: SXc, y }), C_ = y => ({ x: 0, y });
+  const cub = (a, b, dy) => ({ kind: "cubic", from: a, c1: { x: a.x + (b.x - a.x) / 3, y: a.y + dy }, c2: { x: a.x + 2 * (b.x - a.x) / 3, y: b.y + dy }, to: b });
+  const lowY = segs => Math.max.apply(null, denseOf(segs).map(p => p.y));
+  const hemY = (S, P, pc) => lowY(S.BC.effectiveOutline(P, pc).filter(s => s.edgeSourceLineId));
+  const setDepth = (S, P, dyF, dyB) => {
+    P.working.patternLines = [{ id: "lf", piece: "front", role: "boundary", segments: [cub(A_(58), B_(58), dyF)] }, { id: "lb", piece: "back", role: "boundary", segments: [cub(C_(58), B_(58), dyB)] }];
+    S.DLT.doComposeDesignOutline();
+  };
+  const S = makeSession(), P = start(S);
+  setDepth(S, P, 1.5, 1.5);
+  ok(S.BC.complete(P).ok && S.W.sleeveAApply.apply(P, { sleeveLengthCm: 52 }).ok && completeChain(S, P), "6: 곡선 밑단 앞·뒤 → 전체 완료");
+  ok(!S.BC.isCurrentBodiceChanged(P), "6: 완료 직후 = 변경 아님");
+  const d0 = S.CUT.derive(P, true), cutLow0 = lowY(PIECE(d0, "front").segs), screen0 = hemY(S, P, "front");
+  ok(Math.abs(cutLow0 - screen0) < 0.02, "6: 처음엔 화면 밑단 최저점 = 재단 (" + screen0.toFixed(3) + " / " + cutLow0.toFixed(3) + ")");
+  // (a) 앞 밑단 곡선 깊이만 변경(끝점 고정)
+  setDepth(S, P, 3, 1.5);
+  const screen1 = hemY(S, P, "front");
+  ok(screen1 > screen0 + 0.3, "6: 화면 밑단이 실제로 더 깊어짐 (" + screen1.toFixed(3) + ")");
+  ok(S.BC.isCurrentBodiceChanged(P), "6a: 곡선 깊이만 바꿔도 몸판 변경으로 판정");
+  // (b) 다시 완료 → 재단이 새 곡선
+  ok(S.BC.complete(P).ok && S.W.sleeveAApply.apply(P, { sleeveLengthCm: 52 }).ok && completeChain(S, P) && !S.BC.isCurrentBodiceChanged(P), "6b: 몸판·소매·카라·디자인 재완료");
+  const d1 = S.CUT.derive(P, true), cutLow1 = lowY(PIECE(d1, "front").segs);
+  ok(Math.abs(cutLow1 - screen1) < 0.02, "6b: 재단 밑단 최저점 = 새 곡선 (" + screen1.toFixed(3) + " / " + cutLow1.toFixed(3) + ")");
+  // 뒤판도 같은 규칙
+  setDepth(S, P, 3, 3);
+  ok(S.BC.isCurrentBodiceChanged(P), "6c: 뒤 곡선 깊이만 바꿔도 변경 판정");
+  // 되돌리면 같은 hash 로 돌아옴(결정적)
+  setDepth(S, P, 3, 1.5);
+  ok(!S.BC.isCurrentBodiceChanged(P), "6: 원래 모양으로 되돌리면 변경 아님");
+  // (d) 그린 선이 없는 프로젝트: 완료 hash 불변(수정 전 코드에서 잰 값)
+  const S2 = makeSession(), P2 = start(S2), r2 = S2.BC.complete(P2);
+  ok(r2.ok && r2.result.hash === "2779faf5", "6d: 그린 선 없는 몸판 hash 불변 (" + (r2.result && r2.result.hash) + ")");
+  const S3 = makeSession(), P3 = start(S3), L = (a, b) => ({ kind: "line", from: a, to: b });
+  P3.working.patternLines = [{ id: "lf", piece: "front", role: "boundary", segments: [L(A_(58), B_(58))] }, { id: "lb", piece: "back", role: "boundary", segments: [L(C_(58), B_(58))] }];
+  S3.DLT.doComposeDesignOutline();
+  const r3 = S3.BC.complete(P3);
+  ok(r3.ok && r3.result.hash === "cc1064cf", "6d: 직선으로 그린 밑단 hash 불변 (" + (r3.result && r3.result.hash) + ")");
+}
+
 console.log("cutSeamIntegrationCheck: " + PASS + " passed, " + FAIL + " failed");
 fails.forEach(f => console.log("  FAIL " + f));
 process.exit(FAIL ? 1 : 0);
