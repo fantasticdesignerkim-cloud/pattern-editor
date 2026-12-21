@@ -5,6 +5,7 @@
 //   §1 로드 순서(자동 복원이 render 를 부르지 않음) · §2 잘못된 가져오기 거부(전후 state/storage 동일)
 //   §3 정상 legacy·신규 호환 · §4 깨진 기존 로컬값(기본 시작·원문 보존) · §5 저장 실패(용량·접근 예외)
 //   §6 markDirty: 소매 입력은 몸판 곡선 불변 · 다음 저장에서도 보존 · §7 권위 백업 파일(있을 때만)
+//   §8 소매 조건(SL·공식) 복원 · §9 같은 몸판 치수의 소매 길이별 저장본 · §10 내보내기 왕복 · §11 저장 항목 생성 공유
 // ═════════════════════════════════════════════
 require("./i18nT").patchVm();   // 앱 파일의 전역 t() — sandbox 에 t 가 없으면 ko t 를 넣는다(2b 뒷부분 ①)
 const vm = require("vm");
@@ -31,7 +32,7 @@ function boot(pre = {}, inputs = {}) {
   for (const id of Object.keys(vals)) els[id] = { id, value: String(vals[id]) };
   els.saveCount = { id: "saveCount", textContent: "" };
   els.cv = { getBoundingClientRect: () => ({ left: 0, top: 0 }), addEventListener() {} };
-  const log = { alerts: [], renders: 0, renderThrows: true };
+  const log = { alerts: [], renders: 0, renderThrows: true, blobs: [] };
   const sb = {
     console, t: require("./i18nT").t,   // 다국어 2b: storage.js 알림 문구 = t() (ko)
     localStorage: {
@@ -39,7 +40,9 @@ function boot(pre = {}, inputs = {}) {
       setItem: (k, v) => { if (fail.set[k]) throw mkErr(fail.set[k]); store[k] = String(v); },
       removeItem: k => { delete store[k]; }
     },
-    document: { getElementById: id => els[id] || null, createElement: () => ({}), body: {} },
+    document: { getElementById: id => els[id] || null, createElement: () => ({ style: {}, click() {} }), body: { appendChild() {}, removeChild() {} } },
+    Blob: function (parts) { log.blobs.push(parts.join("")); },          // 내보내기(§10): 내려받을 파일 내용을 잡는다
+    URL: { createObjectURL: () => "blob:test", revokeObjectURL() {} },
     alert: m => { log.alerts.push(String(m)); },
     // 로드 중에는 뒤 스크립트(dartMove.js 등)가 없어 render 가 ReferenceError 를 낸다 — 그 상황을 흉내.
     render: () => { log.renders++; if (log.renderThrows) throw new ReferenceError("buildGen0WaistDarts is not defined"); },
@@ -313,6 +316,159 @@ const clone = o => JSON.parse(JSON.stringify(o));
   } else {
     console.log("  (SKIP §7 권위 백업: " + path.basename(BACKUP) + " 없음)");
   }
+}
+
+// ── §8 소매 조건(2026-12-21): 몸판 치수만 같은 저장본은 소매 곡선·소매산 공식을 바꾸지 않는다 ──
+//   B·W·BL·SL 이 같을 때만 마지막에 저장한 공식과 그 소매를 함께 복원한다(형건님 B안). SL 없는 저장본은 몸판만.
+{
+  const sl = (v, SL, cap) => { const e = entry(83, 64, 38, v); e.measurements.SL = SL; if (cap == null) delete e.capFormula; else e.capFormula = cap; return e; };
+  const pre = e => ({ armhole_data: JSON.stringify([e]), armhole_data_kv: kvOf(e) });
+  const sv = s => s.ev("state.sleeveH ? state.sleeveH.segments[0].c1.x : null");
+  {
+    const s = boot(pre(sl(7, 56, "recommended")));      // 화면 SL52·문화식
+    ok(s.ev("state.armH.a1.x") === 7, "8: SL 다름 — 몸판 곡선은 복원");
+    ok(sv(s) === null, "8: SL 다름 — 페이지 로드에서 소매 곡선 미적용(" + sv(s) + ")");
+    ok(s.els.selCapFormula.value === "culture", "8: SL 다름 — 소매산 공식 선택 불변(" + s.els.selCapFormula.value + ")");
+    s.ev("state.sleeveH = null; loadSavedCurveForCurrentMeasurements(false)");
+    ok(sv(s) === null && s.els.selCapFormula.value === "culture", "8: SL 다름 — 몸판 치수 전환 복원도 소매·공식 불변");
+    s.log.renderThrows = false;
+    s.ev("loadSavedCurveForCurrentMeasurements(true)");
+    ok(sv(s) === null && s.els.selCapFormula.value === "culture", "8: SL 다름 — «불러오기» 버튼도 소매·공식 불변");
+  }
+  {
+    const s = boot(pre(sl(8, 52, "recommended")));      // SL 같음, 공식만 다름 → B안: 마지막 공식과 그 소매 복원
+    ok(s.els.selCapFormula.value === "recommended" && sv(s) === 8, "8: SL 같음 — 마지막 저장 공식·소매 함께 복원");
+    s.els.selCapFormula.value = "culture"; s.ev("state.sleeveH = null");
+    ok(s.ev("restoreSavedSleevePatternForCurrentSleeve(false)") === false && sv(s) === null, "8: 사용자가 공식을 바꾸면 그 공식의 저장본만 복원(없으면 미적용)");
+  }
+  {
+    const e = sl(9, 52, "culture"); e.measurements = { B: 83, W: 64, BL: 38 };   // SL 정보 없는 저장본
+    const s = boot(pre(e));
+    ok(s.ev("state.armH.a1.x") === 9 && sv(s) === null, "8: SL 없는 저장본 — 몸판만, 소매 미적용");
+  }
+  {
+    const s = boot(pre(sl(10, 52, null)));               // 공식 정보 없는 저장본 = 어느 공식에나 맞음(기존 규칙)
+    ok(sv(s) === 10 && s.els.selCapFormula.value === "culture", "8: 공식 없는 저장본 — 소매 적용, 공식 선택 불변");
+  }
+}
+
+// §9·§10 회귀용: SL52 자동(A, v61) → 수동(B, v62) → 자동(C, v63 · A 자리 교체) → SL56 수동(D, v64). 시각은 저장 순서대로.
+function abcStore() {
+  const s = boot();
+  const mk = (v, SL, ts, auto) => { const e = entry(83, 64, 38, v); e.measurements.SL = SL; e.timestamp = ts; if (auto) e.auto = true; return e; };
+  const put = (e, auto) => { s.els.inpSL.value = String(e.measurements.SL); return s.sb.storeCurveEntry(e, auto).ok; };
+  const r = [
+    put(mk(61, 52, "2026-02-01T00:00:01.000Z", true), true),
+    put(mk(62, 52, "2026-02-01T00:00:02.000Z", false), false),
+    put(mk(63, 52, "2026-02-01T00:00:03.000Z", true), true),
+    put(mk(64, 56, "2026-02-01T00:00:04.000Z", false), false)
+  ];
+  return { s, r };
+}
+
+// ── §9 같은 몸판 치수에서 소매 길이별 저장본 (키 구조·저장 형식 불변) ──
+{
+  const sl = (v, SL, cap = "culture") => { const e = entry(83, 64, 38, v); e.measurements.SL = SL; e.capFormula = cap; return e; };
+  const sv = s => s.ev("state.sleeveH ? state.sleeveH.segments[0].c1.x : null");
+  const s = boot();
+  const put = (e, auto) => { s.els.inpSL.value = String(e.measurements.SL); s.els.selCapFormula.value = e.capFormula; return s.sb.storeCurveEntry(e, auto).ok; };
+  ok(put(sl(1, 52), false) && put(sl(2, 56), false) && put(sl(3, 52, "recommended"), false), "9: SL52·SL56·SL52(추천식) 저장");
+  ok(Object.keys(s.store).sort().join() === "armhole_data,armhole_data_kv" && Object.keys(JSON.parse(s.store.armhole_data_kv)).length === 1, "9: 저장 키 2개·kv 치수키 1개 그대로");
+  ok(s.count() === "저장 1건 (치수별)", "9: 저장 건수 = 몸판 치수 수(" + s.count() + ")");
+  const at = (SL, cap) => { s.els.inpSL.value = String(SL); s.els.selCapFormula.value = cap; s.ev("state.sleeveH = null"); const r = s.ev("restoreSavedSleevePatternForCurrentSleeve(false)"); return r ? sv(s) : null; };
+  ok(at(52, "culture") === 1, "9: SL52·문화식 → SL52 곡선");
+  ok(at(56, "culture") === 2, "9: SL56·문화식 → SL56 곡선");
+  ok(at(52, "recommended") === 3, "9: SL52·추천식 → 추천식 곡선");
+  s.els.inpSL.value = "52"; s.els.selCapFormula.value = "culture"; s.ev("state.sleeveH = null");
+  ok(s.ev("restoreSavedSleevePatternForAnchorCount(3)") === true && sv(s) === 1, "9: 앵커 수 경로도 SL52 곡선");
+  const r52 = boot(s.store, { inpSL: 52, selCapFormula: "culture" });
+  ok(r52.ev("state.armH.a1.x") === 3 && r52.els.selCapFormula.value === "recommended" && sv(r52) === 3, "9: 새로고침 SL52 = 몸판 최신 + SL52 마지막 저장(추천식)");
+  const r56 = boot(s.store, { inpSL: 56, selCapFormula: "culture" });
+  ok(sv(r56) === 2 && r56.els.selCapFormula.value === "culture", "9: 새로고침 SL56 = SL56 곡선");
+  // 자동 저장: SL 별로 교체되고, 다른 SL 의 곡선을 지우지 않는다
+  const a = boot();
+  const aput = e => { a.els.inpSL.value = String(e.measurements.SL); return a.sb.storeCurveEntry(Object.assign(e, { auto: true }), true).ok; };
+  ok(aput(sl(4, 52)) && aput(sl(5, 56)) && aput(sl(6, 52)), "9: 자동 저장 SL52→SL56→SL52");
+  ok(JSON.parse(a.store.armhole_data).length === 2, "9: 자동 저장 이력 = SL 별 1건씩");
+  const ra = boot(a.store, { inpSL: 56 });
+  ok(sv(ra) === 5, "9: SL52 재저장 뒤에도 SL56 곡선 복원");
+  // 회귀(Codex 재현 2026-12-21): 같은 B·W·BL·공식 SL52 자동(A) → 수동(B) → 자동(C, 이력에서 A 자리 교체).
+  //   C 가 이력 배열에서 B 보다 앞자리에 있어도 가장 늦게 저장한 C 가 복원돼야 한다.
+  const c = abcStore();
+  ok(c.r.every(Boolean), "9: A→B→C→SL56(D) 저장");
+  const at52 = boot(c.s.store, { inpSL: 52 });
+  ok(sv(at52) === 63, "9: SL56 저장 뒤 SL52 새로고침 = C(" + sv(at52) + ", B=62)");
+  c.s.els.inpSL.value = "52"; c.s.ev("state.sleeveH = null");
+  ok(c.s.ev("restoreSavedSleevePatternForCurrentSleeve(false)") === true && sv(c.s) === 63, "9: SL56 → SL52 전환 = C(" + sv(c.s) + ")");
+  ok(c.s.ev("state.sleeveH = null; restoreSavedSleevePatternForAnchorCount(3)") === true && sv(c.s) === 63, "9: 앵커 수 경로도 C");
+  ok(at52.ev("state.armH.a1.x") === 64, "9: 몸판 복원 규칙 불변(kv 최신 = D 의 몸판)");
+}
+
+// ── §10 내보내기 → 다시 가져오기: 가져오기에서 거부될 항목은 빼고, 뺀 개수를 알린다(원본 이력 불변) ──
+{
+  const g1 = entry(83, 64, 38, 1), g2 = entry(90, 70, 40, 2), bad = entry(83, 64, 38, 3); delete bad.handles.h2a;
+  const s = boot({ armhole_data: JSON.stringify([g1, bad, g2]), armhole_data_kv: kvOf(g1, g2) });
+  const before = snap(s);
+  s.log.alerts.length = 0;
+  s.sb.exportData();
+  const file = s.log.blobs.length ? JSON.parse(s.log.blobs[0]) : null;
+  ok(file && file.length === 2, "10: 내보낸 파일 = 유효 2건(" + (file && file.length) + ")");
+  ok(s.log.alerts.length === 1 && /1건/.test(s.log.alerts[0]), "10: 뺀 1건을 알림(" + s.log.alerts.join("|") + ")");
+  ok(snap(s) === before, "10: 저장소 원본 이력 불변");
+  const t = boot();
+  let r = null; try { r = t.sb.importCurveEntries(file); } catch (e) { r = e; }
+  ok(r && r.imported === 2, "10: 내보낸 파일 다시 가져오기 성공(" + (r && (r.imported != null ? r.imported : r.message)) + ")");
+  const clean = boot({ armhole_data: JSON.stringify([g1]), armhole_data_kv: kvOf(g1) });
+  clean.sb.exportData();
+  ok(clean.log.blobs.length === 1 && clean.log.alerts.length === 0, "10: 모두 유효하면 알림 없음");
+  const allBad = boot({ armhole_data: JSON.stringify([bad]), armhole_data_kv: "{}" });
+  allBad.sb.exportData();
+  ok(allBad.log.blobs.length === 0 && allBad.log.alerts.length === 1 && /1건/.test(allBad.log.alerts[0]), "10: 모두 불량이면 파일 없이 알림");
+  // 회귀: A→B→C 저장소를 내보내 빈 저장소에 가져오면 SL52 소매 = C(이력 순서 [C, B] 로 들어가도)
+  const c = abcStore();
+  c.s.sb.exportData();
+  const abc = JSON.parse(c.s.log.blobs[c.s.log.blobs.length - 1]);
+  const imp = boot({}, { inpSL: 52 });
+  imp.sb.importCurveEntries(abc);
+  imp.ev("state.sleeveH = null; loadSavedCurveForCurrentMeasurements(false)");
+  ok(imp.ev("state.sleeveH && state.sleeveH.segments[0].c1.x") === 63, "10: 내보내기→가져오기 후 SL52 소매 = C(" + imp.ev("state.sleeveH && state.sleeveH.segments[0].c1.x") + ")");
+  const re = boot(imp.store, { inpSL: 52 });
+  ok(re.ev("state.sleeveH && state.sleeveH.segments[0].c1.x") === 63, "10: 가져온 뒤 새로고침 SL52 소매 = C");
+  ok(JSON.stringify(abc.map(e => Object.keys(e).join())) === JSON.stringify(JSON.parse(c.s.store.armhole_data).map(e => Object.keys(e).join())), "10: JSON 형식(항목 키) 그대로");
+}
+
+// ── §11 수동·자동 저장 항목 생성 공유: 좌표가 빠져도 자동 저장이 예외를 던지지 않는다 ──
+{
+  const base = entry(83, 64, 38, 5);
+  const cases = {
+    "점 객체 없음": "delete state.armH.a1",
+    "y 없음": "state.armH.a1 = { x: 1 }",
+    "소매 c1 y 없음": "state.sleeveH.segments[0].c1 = { x: 1 }",
+    "anchorOffsets 항목 null": "state.sleeveH.anchorOffsets[1] = null",
+    "segments 없음": "state.sleeveH.segments = undefined"
+  };
+  for (const name of Object.keys(cases)) {
+    for (const kind of ["auto", "manual"]) {
+      const s = boot({ armhole_data: JSON.stringify([base]), armhole_data_kv: kvOf(base) });
+      s.ev(cases[name]);
+      const ls0 = snap(s), st0 = s.all();
+      let thrown = null, ret;
+      try { ret = kind === "auto" ? s.sb.autoSaveCurveData() : s.sb.saveCurveData(); } catch (e) { thrown = e; }
+      ok(!thrown && ret === false, "11: " + kind + " 예외 없이 실패 반환 — " + name + (thrown ? "(" + thrown.message + ")" : ""));
+      ok(snap(s) === ls0 && s.all() === st0, "11: " + kind + " 저장소·state 보존 — " + name);
+      ok(s.log.alerts.length === 1, "11: " + kind + " 실패 알림 1회 — " + name);
+      if (kind === "auto") ok(/⚠/.test(s.count()), "11: 자동 저장 실패가 저장 건수 줄에 남음 — " + name);
+    }
+  }
+  // 저장 바이트 계약: 항목 키 순서(수동 / 자동=auto 가 timestamp 뒤)
+  const s = boot({ armhole_data: JSON.stringify([base]), armhole_data_kv: kvOf(base) });
+  s.sb.saveCurveData(); s.sb.autoSaveCurveData();
+  const arr = JSON.parse(s.store.armhole_data), man = arr[1], aut = arr[2];
+  const order = "timestamp,measurements,capFormula,anchors,handles,fArmhole,bNeckline,fNeckline,sleevePattern";
+  ok(Object.keys(man).join() === order, "11: 수동 저장 키 순서 유지(" + Object.keys(man).join() + ")");
+  ok(Object.keys(aut).join() === "timestamp,auto," + order.slice("timestamp,".length), "11: 자동 저장 키 순서 유지");
+  const strip = e => { const c = clone(e); delete c.timestamp; delete c.auto; return JSON.stringify(c); };
+  ok(strip(man) === strip(aut) && strip(man) === strip(base), "11: 수동·자동 항목 내용 동일(= 복원한 곡선)");
 }
 
 console.log("curveStoreSafetyCheck: " + PASS + " PASS, " + FAIL + " FAIL");

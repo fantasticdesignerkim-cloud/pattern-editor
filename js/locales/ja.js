@@ -478,6 +478,8 @@
   "dialog.storage.autosave-failed": "自動保存できませんでした。\n{reason}\n(同じ理由では再度お知らせしません — ファイルメニューの保存件数の行に表示され続けます。)",
   "dialog.storage.export-failed": "書き出せませんでした。\n{problems}",
   "dialog.storage.export-empty": "保存されたデータがありません。",
+  "dialog.storage.export-excluded": "破損した項目 {n} 件は再び読み込めないため、書き出したファイルから除きました。\n保存されている元の履歴はそのままです。",
+  "dialog.storage.export-all-invalid": "書き出せる項目がありません。\n保存された {n} 件はすべて破損しており、再び読み込めません。保存されている元の履歴はそのままです。",
   "dialog.storage.import-done": "取り込み完了!\n{imported}件を取り込み (寸法別 {before}件 → {after}件)",
   "dialog.storage.import-duplicates": "{duplicates}件は既にある項目のためスキップ",
   "dialog.storage.import-applied": "現在の寸法の曲線を読み込みました。",

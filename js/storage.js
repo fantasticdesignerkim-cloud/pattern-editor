@@ -96,7 +96,7 @@ function validateCurveEntry(e){
 //   순서는 [배열 유래…, kv 유래…] — findLast 류가 뒤에서부터 찾으므로 kv 가 이긴다.
 function readCurveStore(){
   const out = { arr:null, kv:null, arrRaw:null, kvRaw:null, arrBad:false, kvBad:false, blocked:false,
-                problems:[], entries:[], invalid:0 };
+                problems:[], entries:[], sleeveEntries:[], invalid:0 };
   try{
     out.arrRaw = localStorage.getItem(CURVE_STORE_KEY);
     out.kvRaw  = localStorage.getItem(CURVE_STORE_KV_KEY);
@@ -132,7 +132,27 @@ function readCurveStore(){
     }
   }
   out.entries = Array.from(fromArr.values()).concat(kvValid);
+  // 소매 목록(2026-12-21): 같은 몸판 치수라도 소매 길이(SL)·공식별 마지막 유효 항목을 따로 둔다(저장 키·형식은 그대로 —
+  //   이력 배열에 이미 SL 별 항목이 있다). 키 = getSleeveSaveKey. SL 없는 항목은 소매 복원 대상이 아니다(몸판만 복원).
+  //   같은 키에서는 timestamp 가 늦은 항목이 이긴다 — 자동 저장은 이력 안에서 제자리 교체라 배열 뒤쪽이 최신이 아닐 수 있다
+  //   (자동 A → 수동 B → 자동 C 면 배열은 [C, B]). timestamp 를 비교할 수 없으면 뒤쪽이 이긴다.
+  const sleeves = new Map();
+  const addSleeve = e => {
+    const k = _curveSleeveKey(e); if(!k) return;
+    const cur = sleeves.get(k);
+    if(cur && _curveOlder(e, cur)) return;
+    sleeves.delete(k); sleeves.set(k, e);
+  };
+  if(out.arr) for(const e of out.arr){ if(validateCurveEntry(e).ok) addSleeve(e); }
+  for(const e of kvValid) addSleeve(e);
+  out.sleeveEntries = Array.from(sleeves.values());
   return out;
+}
+function _curveOlder(a, b){ return typeof a.timestamp === 'string' && typeof b.timestamp === 'string' && a.timestamp < b.timestamp; }
+function _curveSleeveKey(e){
+  const m = e.measurements;
+  if(!e.sleevePattern || m.SL == null) return null;
+  return getSleeveSaveKey(m.B, m.W, m.BL, m.SL, e.capFormula || '');
 }
 // 사유는 글자가 아니라 코드(i18n.msg = 키 + 인자)로 던지고 돌려준다 — 보여 줄 때(alert · 저장 건수 줄) 그때 언어로 번역한다(2b-4b).
 //   e.reason = msg · e.message = 읽는 순간 번역한 글자. 사유는 localStorage 에 저장되지 않는다.
@@ -202,88 +222,47 @@ function storeCurveEntry(entry, replaceAuto){
   }
 }
 
+// 저장 항목 1건 만들기(수동·자동 공용, 2026-12-21). **예외를 던지지 않는다** — 좌표가 빠졌거나 숫자가 아니면
+//   그 자리를 null 로 두고, storeCurveEntry 의 validateCurveEntry 가 사유와 함께 거부한다(저장소·state 무변경).
+//   키 순서 = 기존 저장 바이트(자동 저장만 timestamp 뒤에 auto:true). 좌표 소수 자리: 점 3 · 소매 오프셋 4.
+function buildCurveEntryFromState(auto){
+  const num = v => typeof v === 'number';
+  const pt  = p => p && num(p.x) && num(p.y) ? { x: +p.x.toFixed(3), y: +p.y.toFixed(3) } : null;
+  const off = o => o && num(o.dx) && num(o.dy) ? { dx: +o.dx.toFixed(4), dy: +o.dy.toFixed(4) } : null;
+  const pick = (obj, g) => { const r = {}; for(const k of CURVE_POINT_GROUPS[g]) r[k] = pt(obj[k]); return r; };
+  const H = state.armH, sh = state.sleeveH;
+  const e = { timestamp: new Date().toISOString() };
+  if(auto) e.auto = true;
+  e.measurements = { B: n('inpB'), W: n('inpW'), BL: n('inpBL'), SL: n('inpSL'), Hem: n('inpHem') };
+  e.capFormula = document.getElementById('selCapFormula')?.value || 'culture';
+  e.anchors   = H ? pick(H, 'anchors') : null;          // armH 없으면 null 로 저장
+  e.handles   = H ? pick(H, 'handles') : null;
+  e.fArmhole  = state.fArmH  ? pick(state.fArmH,  'fArmhole')  : null;
+  e.bNeckline = state.bNeckH ? pick(state.bNeckH, 'bNeckline') : null;
+  e.fNeckline = state.fNeckH ? pick(state.fNeckH, 'fNeckline') : null;
+  e.sleevePattern = sh ? {
+    anchorCount: sh.anchorCount,
+    segments: Array.isArray(sh.segments) ? sh.segments.map(seg => ({ c1: pt(seg && seg.c1), c2: pt(seg && seg.c2) })) : null,
+    anchorOffsets: (Array.isArray(sh.anchorOffsets) ? sh.anchorOffsets : []).map(off)
+  } : null;
+  return e;
+}
+
 function saveCurveData(){
   if(!state.armH && !state.sleeveH){ alert(t('dialog.storage.save-nothing')); return false; }
-  const B  = +document.getElementById('inpB').value;
-  const W  = +document.getElementById('inpW').value;
-  const BL = +document.getElementById('inpBL').value;
-  const H = state.armH; // null일 수 있음
-  let entry;
-  try{
-  entry = {
-    timestamp: new Date().toISOString(),
-    measurements: { B, W, BL, SL: n("inpSL"), Hem: n("inpHem") },
-    capFormula: document.getElementById("selCapFormula")?.value || "culture",
-    // armH 없으면 null로 저장
-    anchors: H ? {
-      a1: { x: +H.a1.x.toFixed(3), y: +H.a1.y.toFixed(3) },
-      a2: { x: +H.a2.x.toFixed(3), y: +H.a2.y.toFixed(3) },
-      a3: { x: +H.a3.x.toFixed(3), y: +H.a3.y.toFixed(3) },
-    } : null,
-    handles: H ? {
-      h0:  { x: +H.h0.x.toFixed(3),  y: +H.h0.y.toFixed(3)  },
-      h1a: { x: +H.h1a.x.toFixed(3), y: +H.h1a.y.toFixed(3) },
-      h1b: { x: +H.h1b.x.toFixed(3), y: +H.h1b.y.toFixed(3) },
-      h2a: { x: +H.h2a.x.toFixed(3), y: +H.h2a.y.toFixed(3) },
-      h2b: { x: +H.h2b.x.toFixed(3), y: +H.h2b.y.toFixed(3) },
-      h3a: { x: +H.h3a.x.toFixed(3), y: +H.h3a.y.toFixed(3) },
-      h3b: { x: +H.h3b.x.toFixed(3), y: +H.h3b.y.toFixed(3) },
-      h4:  { x: +H.h4.x.toFixed(3),  y: +H.h4.y.toFixed(3)  },
-    } : null,
-    fArmhole: state.fArmH ? {
-      hGa: { x: +state.fArmH.hGa.x.toFixed(3), y: +state.fArmH.hGa.y.toFixed(3) },
-      hGb: { x: +state.fArmH.hGb.x.toFixed(3), y: +state.fArmH.hGb.y.toFixed(3) },
-      hFa: { x: +state.fArmH.hFa.x.toFixed(3), y: +state.fArmH.hFa.y.toFixed(3) },
-      hFb: { x: +state.fArmH.hFb.x.toFixed(3), y: +state.fArmH.hFb.y.toFixed(3) },
-    } : null,
-    bNeckline: state.bNeckH ? {
-      h0: { x: +state.bNeckH.h0.x.toFixed(3), y: +state.bNeckH.h0.y.toFixed(3) },
-      h1: { x: +state.bNeckH.h1.x.toFixed(3), y: +state.bNeckH.h1.y.toFixed(3) },
-    } : null,
-    fNeckline: state.fNeckH ? {
-      h0: { x: +state.fNeckH.h0.x.toFixed(3), y: +state.fNeckH.h0.y.toFixed(3) },
-      h1: { x: +state.fNeckH.h1.x.toFixed(3), y: +state.fNeckH.h1.y.toFixed(3) },
-    } : null,
-    sleevePattern: state.sleeveH ? {
-      anchorCount: state.sleeveH.anchorCount,
-      segments: state.sleeveH.segments.map(seg => ({
-        c1: { x: +seg.c1.x.toFixed(3), y: +seg.c1.y.toFixed(3) },
-        c2: { x: +seg.c2.x.toFixed(3), y: +seg.c2.y.toFixed(3) },
-      })),
-      anchorOffsets: (state.sleeveH.anchorOffsets || []).map(o => ({
-        dx: +o.dx.toFixed(4), dy: +o.dy.toFixed(4)
-      }))
-    } : null,
-  };
-  } catch(e){
-    alert(t('dialog.storage.save-missing-point', { detail: e.message }));
-    return false;
-  }
+  const entry = buildCurveEntryFromState(false);
   const r = storeCurveEntry(entry, false);
   if(!r.ok){ alert(t('dialog.storage.save-failed', { reason: r.reason })); return false; }
-  alert(t('dialog.storage.save-done', { b: B, w: W, bl: BL }));
+  const m = entry.measurements;
+  alert(t('dialog.storage.save-done', { b: m.B, w: m.W, bl: m.BL }));
   return true;
 }
 
 
 function autoSaveCurveData(){
   if(!state.armH && !state.sleeveH) return false;
-  const B=n('inpB'), W=n('inpW'), BL=n('inpBL');
-  const H = state.armH || {};
-  const safePt = p => p ? {x:+p.x.toFixed(3), y:+p.y.toFixed(3)} : null;
-  const entry = {
-    timestamp: new Date().toISOString(), auto:true,
-    measurements: { B, W, BL, SL:n('inpSL'), Hem:n('inpHem') },
-    capFormula: document.getElementById('selCapFormula')?.value || 'culture',
-    anchors: state.armH ? { a1:safePt(H.a1), a2:safePt(H.a2), a3:safePt(H.a3) } : null,
-    handles: state.armH ? { h0:safePt(H.h0), h1a:safePt(H.h1a), h1b:safePt(H.h1b), h2a:safePt(H.h2a), h2b:safePt(H.h2b), h3a:safePt(H.h3a), h3b:safePt(H.h3b), h4:safePt(H.h4) } : null,
-    fArmhole: state.fArmH ? { hGa:safePt(state.fArmH.hGa), hGb:safePt(state.fArmH.hGb), hFa:safePt(state.fArmH.hFa), hFb:safePt(state.fArmH.hFb) } : null,
-    bNeckline: state.bNeckH ? { h0:safePt(state.bNeckH.h0), h1:safePt(state.bNeckH.h1) } : null,
-    fNeckline: state.fNeckH ? { h0:safePt(state.fNeckH.h0), h1:safePt(state.fNeckH.h1) } : null,
-    sleevePattern: state.sleeveH ? { anchorCount: state.sleeveH.anchorCount, segments: state.sleeveH.segments.map(seg=>({ c1:safePt(seg.c1), c2:safePt(seg.c2) })), anchorOffsets: (state.sleeveH.anchorOffsets || []).map(o=>({dx:+o.dx.toFixed(4),dy:+o.dy.toFixed(4)})) } : null
-  };
   // 치수별 최신 1건(kv) + 이력 배열(같은 치수의 자동 저장 항목은 교체) — 두 키를 한 번에 기록한다.
-  const r = storeCurveEntry(entry, true);
+  const r = storeCurveEntry(buildCurveEntryFromState(true), true);
   if(!r.ok){
     // 자동 저장은 마우스를 놓을 때마다 돈다 — 같은 사유는 한 번만 알리고, 저장 건수 줄에는 계속 표시한다.
     if(curveAutoSaveWarned !== _curveReasonId(r.reason)){
@@ -298,8 +277,13 @@ function autoSaveCurveData(){
 function exportData(){
   const st = readCurveStore();
   if(st.blocked || st.arrBad){ alert(t('dialog.storage.export-failed', { problems: st.problems.join('\n') })); return; }
-  const data = st.arr || [];
-  if(data.length === 0){ alert(t('dialog.storage.export-empty')); return; }
+  const all = st.arr || [];
+  if(all.length === 0){ alert(t('dialog.storage.export-empty')); return; }
+  // 가져오기(importCurveEntries)는 불량 항목이 하나라도 있으면 파일 전체를 거부한다 — 내보낸 파일을 다시 가져올 수 있게
+  //   검사에 실패하는 항목은 파일에서만 빼고 개수를 알린다. 저장소 원본 이력은 건드리지 않는다.
+  const data = all.filter(e => validateCurveEntry(e).ok);
+  const excluded = all.length - data.length;
+  if(data.length === 0){ alert(t('dialog.storage.export-all-invalid', { n: excluded })); return; }
   const json = JSON.stringify(data, null, 2);
   const blob = new Blob([json], {type:'application/json'});
   const url  = URL.createObjectURL(blob);
@@ -310,6 +294,7 @@ function exportData(){
   document.body.appendChild(a);
   a.click();
   setTimeout(()=>{ document.body.removeChild(a); URL.revokeObjectURL(url); }, 100);
+  if(excluded) alert(t('dialog.storage.export-excluded', { n: excluded }));
 }
 
 // ── 데이터 가져오기 (exportData()의 역방향) ─────────
@@ -447,17 +432,47 @@ function measurementMatches(entry){
   // 몸판 암홀 저장값은 소매단둘레와 분리해서 불러온다.
   return same(m.B,n('inpB')) && same(m.W,n('inpW')) && same(m.BL,n('inpBL'));
 }
-function sleeveMeasurementMatches(entry){
-  if(!measurementMatches(entry) || !entry.measurements) return false;
+// 소매 길이 일치(B·W·BL·SL, 공식 무관). SL 정보가 없는 저장본은 소매 조건을 알 수 없으므로 맞지 않는 것으로 본다.
+function _sleeveLengthMatches(entry){
+  if(!measurementMatches(entry)) return false;
   const m = entry.measurements;
-  const same = (a,b) => Math.abs((+a||0)-(+b||0)) < 0.001;
+  return m.SL != null && Math.abs((+m.SL||0) - n('inpSL')) < 0.001;
+}
+// 소매 조건 일치(B·W·BL·SL + 공식). 공식 정보가 없는 저장본은 어느 공식에나 맞는다(기존 규칙).
+function sleeveMeasurementMatches(entry){
+  if(!_sleeveLengthMatches(entry)) return false;
   const mode = document.getElementById("selCapFormula")?.value || "culture";
-  return same(m.SL,n('inpSL')) && (!entry.capFormula || entry.capFormula === mode);
+  return !entry.capFormula || entry.capFormula === mode;
+}
+// 현재 소매 조건의 마지막 저장 소매(소매 목록에서). anyFormula = 공식은 보지 않고 B·W·BL·SL 만.
+//   «마지막» = timestamp 가 가장 늦은 것(자동 저장은 이력 안에서 제자리 교체라 배열 순서가 저장 순서와 다를 수 있다).
+//   timestamp 를 비교할 수 없으면 목록 뒤쪽이 이긴다.
+function findLastSavedSleeveForCurrentMeasurements(anyFormula){
+  let best = null;
+  for(const e of readCurveStore().sleeveEntries){
+    if(!(anyFormula ? _sleeveLengthMatches(e) : sleeveMeasurementMatches(e))) continue;
+    if(!best || !_curveOlder(e, best)) best = e;
+  }
+  return best;
+}
+function _sleeveStateFrom(sp){
+  return {
+    anchorCount: sp.anchorCount,
+    segments: sp.segments.map(seg => ({
+      c1: {x:+seg.c1.x, y:+seg.c1.y},
+      c2: {x:+seg.c2.x, y:+seg.c2.y},
+    })),
+    // anchorOffsets 복원 (없으면 0으로 초기화)
+    anchorOffsets: sp.anchorOffsets
+      ? sp.anchorOffsets.map(o => ({dx:+o.dx, dy:+o.dy}))
+      : Array(sp.anchorCount).fill(null).map(()=>({dx:0,dy:0}))
+  };
 }
 // 검증을 통과한 항목만 state 에 적용한다. 통과 전에는 state·화면 입력을 건드리지 않는다.
+//   소매산 공식 선택은 소매를 함께 적용할 때만 바꾼다(몸판만 복원할 때 공식이 바뀌면 안 된다).
 function applySavedCurveEntry(entry, includeSleeve=true){
   if(!entry || !validateCurveEntry(entry).ok) return false;
-  if(entry.capFormula){
+  if(includeSleeve && entry.capFormula){
     const sel = document.getElementById("selCapFormula");
     if(sel) sel.value = entry.capFormula;
   }
@@ -476,19 +491,7 @@ function applySavedCurveEntry(entry, includeSleeve=true){
   if(entry.fArmhole)  state.fArmH  = entry.fArmhole;
   if(entry.bNeckline) state.bNeckH = entry.bNeckline;
   if(entry.fNeckline) state.fNeckH = entry.fNeckline;
-  if(includeSleeve && entry.sleevePattern) {
-    state.sleeveH = {
-      anchorCount: entry.sleevePattern.anchorCount,
-      segments: entry.sleevePattern.segments.map(seg => ({
-        c1: {x:+seg.c1.x, y:+seg.c1.y},
-        c2: {x:+seg.c2.x, y:+seg.c2.y},
-      })),
-      // anchorOffsets 복원 (없으면 0으로 초기화)
-      anchorOffsets: entry.sleevePattern.anchorOffsets
-        ? entry.sleevePattern.anchorOffsets.map(o => ({dx:+o.dx, dy:+o.dy}))
-        : Array(entry.sleevePattern.anchorCount).fill(null).map(()=>({dx:0,dy:0}))
-    };
-  }
+  if(includeSleeve && entry.sleevePattern) state.sleeveH = _sleeveStateFrom(entry.sleevePattern);
   return true;
 }
 function findLastSavedForCurrentMeasurements(){
@@ -498,45 +501,21 @@ function findLastSavedForCurrentMeasurements(){
   }
   return null;
 }
+// 소매 복원은 소매 목록(SL·공식별)에서 찾는다 — 같은 몸판 치수의 다른 소매 길이 저장본과 섞이지 않는다.
 function restoreSavedSleevePatternForAnchorCount(anchorCount){
-  const data = getSavedCurveEntries();
-  let entry = null;
-  for(let i=data.length-1;i>=0;i--){
-    if(sleeveMeasurementMatches(data[i]) && data[i].sleevePattern){ entry = data[i]; break; }
-  }
+  const entry = findLastSavedSleeveForCurrentMeasurements(false);
   if(!entry || !entry.sleevePattern) return false;
   const sp = entry.sleevePattern;
   if(sp.anchorCount !== anchorCount || !sp.segments || sp.segments.length !== anchorCount-1) return false;
-  state.sleeveH = {
-    anchorCount: sp.anchorCount,
-    segments: sp.segments.map(seg => ({
-      c1: {x:+seg.c1.x, y:+seg.c1.y},
-      c2: {x:+seg.c2.x, y:+seg.c2.y},
-    })),
-    anchorOffsets: sp.anchorOffsets
-      ? sp.anchorOffsets.map(o => ({dx:+o.dx, dy:+o.dy}))
-      : Array(sp.anchorCount).fill(null).map(()=>({dx:0,dy:0}))
-  };
+  state.sleeveH = _sleeveStateFrom(sp);
   return true;
 }
 function restoreSavedSleevePatternForCurrentSleeve(showAlert=false){
-  const data = getSavedCurveEntries();
-  for(let i=data.length-1;i>=0;i--){
-    const entry = data[i];
-    if(sleeveMeasurementMatches(entry) && entry.sleevePattern){
-      state.sleeveH = {
-        anchorCount: entry.sleevePattern.anchorCount,
-        segments: entry.sleevePattern.segments.map(seg => ({
-          c1: {x:+seg.c1.x, y:+seg.c1.y},
-          c2: {x:+seg.c2.x, y:+seg.c2.y},
-        })),
-        anchorOffsets: entry.sleevePattern.anchorOffsets
-          ? entry.sleevePattern.anchorOffsets.map(o => ({dx:+o.dx, dy:+o.dy}))
-          : Array(entry.sleevePattern.anchorCount).fill(null).map(()=>({dx:0,dy:0}))
-      };
-      if(showAlert) alert(t('dialog.storage.sleeve-loaded'));
-      return true;
-    }
+  const entry = findLastSavedSleeveForCurrentMeasurements(false);
+  if(entry && entry.sleevePattern){
+    state.sleeveH = _sleeveStateFrom(entry.sleevePattern);
+    if(showAlert) alert(t('dialog.storage.sleeve-loaded'));
+    return true;
   }
   if(showAlert) alert(t('dialog.storage.sleeve-none'));
   return false;
@@ -548,12 +527,16 @@ function restoreSavedSleevePatternForCurrentSleeve(showAlert=false){
 //    · render() 의 치수 전환 분기: render 안에서 다시 render 를 부르면 무한 재귀(스택 초과)였다.
 //    · importDataFromFile: 직후에 스스로 render 한다.
 //   사용자가 «불러오기» 버튼을 누른 경로(showAlert=true)만 여기서 그린다.
+//   몸판 = B·W·BL 의 마지막 저장. 소매 = B·W·BL·SL 이 같은 마지막 저장(그 공식 선택과 함께) — SL 이 다르거나
+//   SL 정보가 없는 저장본의 소매·공식은 적용하지 않는다(2026-12-21, B안).
 function loadSavedCurveForCurrentMeasurements(showAlert=false){
   const entry = findLastSavedForCurrentMeasurements();
-  if(!entry || !applySavedCurveEntry(entry, true)){
+  if(!entry || !applySavedCurveEntry(entry, false)){
     if(showAlert) alert(t('dialog.storage.curve-none'));
     return false;
   }
+  const sleeve = findLastSavedSleeveForCurrentMeasurements(true);
+  if(sleeve) applySavedCurveEntry({ measurements: sleeve.measurements, capFormula: sleeve.capFormula, sleevePattern: sleeve.sleevePattern }, true);
   if(showAlert){
     alert(t('dialog.storage.curve-loaded'));
     render();

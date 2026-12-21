@@ -478,6 +478,8 @@
   "dialog.storage.autosave-failed": "Autosave failed.\n{reason}\n(You will not be notified again for the same reason — it stays shown on the saved-count line in the File menu.)",
   "dialog.storage.export-failed": "Could not export.\n{problems}",
   "dialog.storage.export-empty": "There is no saved data.",
+  "dialog.storage.export-excluded": "{n} damaged entries could not be imported again, so they were left out of the exported file.\nThe original history in storage is unchanged.",
+  "dialog.storage.export-all-invalid": "There is nothing to export.\nAll {n} saved entries are damaged and could not be imported again. The original history in storage is unchanged.",
   "dialog.storage.import-done": "Import complete!\nImported: {imported} (per measurement set: {before} → {after})",
   "dialog.storage.import-duplicates": "Skipped as already present: {duplicates}",
   "dialog.storage.import-applied": "Loaded the curves for the current measurements.",

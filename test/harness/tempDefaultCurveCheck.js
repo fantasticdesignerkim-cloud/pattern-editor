@@ -118,7 +118,8 @@ for (const [B, W, BL] of [[85.5, 64, 38], [83, 66, 38], [83, 64, 40], [84, 64, 3
 if (fs.existsSync(USER_JSON)) {
   const raw = fs.readFileSync(USER_JSON, "utf8");          // 읽기 전용
   const list = JSON.parse(raw);
-  const imp = boot(M(83, 64, 38), {}, { withTemp: false });
+  // 화면 SL52·Hem30(= index 24 조건). 2026-12-21부터 SL 이 다른 저장본의 소매는 복원하지 않는다.
+  const imp = boot(MS(83, 64, 38), {}, { withTemp: false });
   const r = imp.sb.importCurveEntries(JSON.parse(raw));
   ok(r.imported === list.length, "5: 25건 import");
   imp.sb.loadSavedCurveForCurrentMeasurements(false);

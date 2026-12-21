@@ -482,6 +482,8 @@
   "dialog.storage.autosave-failed": "자동 저장하지 못했습니다.\n{reason}\n(같은 이유로는 다시 알리지 않습니다 — 파일 메뉴의 저장 건수 줄에 계속 표시됩니다.)",
   "dialog.storage.export-failed": "내보내지 못했습니다.\n{problems}",
   "dialog.storage.export-empty": "저장된 데이터가 없습니다.",
+  "dialog.storage.export-excluded": "손상된 항목 {n}건은 다시 가져올 수 없어 내보낸 파일에서 뺐습니다.\n저장소의 원본 이력은 그대로입니다.",
+  "dialog.storage.export-all-invalid": "내보낼 수 있는 항목이 없습니다.\n저장된 {n}건이 모두 손상되어 다시 가져올 수 없습니다. 저장소의 원본 이력은 그대로입니다.",
   "dialog.storage.import-done": "가져오기 완료!\n{imported}건 가져옴 (치수별 {before}건 → {after}건)",
   "dialog.storage.import-duplicates": "{duplicates}건은 이미 있는 항목이라 건너뜀",
   "dialog.storage.import-applied": "현재 치수의 곡선을 불러왔습니다.",

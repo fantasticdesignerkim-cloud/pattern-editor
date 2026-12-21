@@ -138,11 +138,12 @@ ok(/<span class="ax-theme-label" data-i18n="header\.menu\.language">언어<\/spa
   ok(Object.keys(D.ko).filter(k => !stored.has(k)).every(k => !/카라|BL 등길이|소매 폭(?!선)/.test(D.ko[k])), "5: ko 사전 값에도 옛 표기 없음(저장되는 i18n.ko 키 제외)");
 }
 
-// §5 (2b 앞부분) 알림·확인 창: storage.js 의 alert 17곳 · projectFile.js 열기 확인 2곳은 사전 키로 만든다(글자 리터럴 없음)
+// §5 (2b 앞부분) 알림·확인 창: storage.js 의 alert 18곳 · projectFile.js 열기 확인 2곳은 사전 키로 만든다(글자 리터럴 없음)
 {
   const st = read("js/storage.js"), pf = read("js/projectFile.js");
   const calls = st.match(/\balert\(/g) || [], keyed = st.match(/\balert\(t\('dialog\.storage\.[a-z0-9-]+'/g) || [];
-  ok(calls.length === 17 && keyed.length === 16 && /alert\(msg\)/.test(st) && /let msg = t\('dialog\.storage\.import-done'/.test(st), "5: storage.js alert 17곳 = 사전 키(16 + 가져오기 결과 msg 를 키 문장으로 조립)");
+  // 2026-12-21: 수동 저장 «점 누락» 알림 제거(공용 항목 생성 → 검증 실패 알림) · 내보내기 제외 알림 2곳 추가 → 18곳
+  ok(calls.length === 18 && keyed.length === 17 && /alert\(msg\)/.test(st) && /let msg = t\('dialog\.storage\.import-done'/.test(st), "5: storage.js alert 18곳 = 사전 키(17 + 가져오기 결과 msg 를 키 문장으로 조립)");
   ok(!/\balert\(\s*['"`]/.test(st) && !/msg \+?= ['"]\\n?[가-힣]/.test(st), "5: storage.js alert 에 한국어 리터럴 없음");
   ok((pf.match(/t\("dialog\.project-file\.open-confirm-(unsaved|replace)", \{ file: desc \}\)/g) || []).length === 2 && !/파일: " \+ desc/.test(pf), "5: projectFile.js 열기 확인 2문장 = 사전 키({file} 자리)");
 }
