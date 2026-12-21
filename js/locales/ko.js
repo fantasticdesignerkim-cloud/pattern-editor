@@ -2788,6 +2788,7 @@
   "note.ui.status-ready": "완료 가능 · 세션 전용",
   "note.ui.bodice-status-blocked": "완료 전 검사({n}건): {v}{seamNums}",
   "note.ui.bodice-status-changed-ok": "몸판 변경됨(완료본과 다름) · 검사 통과 — «몸판 모양 완료»로 다시 완료할 수 있습니다 · 세션 전용",
+  "note.ui.bodice-downstream-notice": "지금 몸판을 바꾸면 소매·칼라·디자인을 다시 완료해야 합니다",
   "note.ui.bodice-status-changed-blocked": "몸판 변경됨(완료본과 다름) · 다시 완료 전 검사({n}건): {v}{seamNums} — 고친 뒤 «몸판 모양 완료» · 세션 전용",
   "note.ui.bodice-status-done": "몸판 완료됨(원형 v{v}) · 세션 전용",
   "note.ui.status-cannot": "완료 불가: {why}",

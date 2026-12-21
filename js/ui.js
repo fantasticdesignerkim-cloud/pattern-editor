@@ -1158,6 +1158,21 @@
     else text = i18n.msg("note.ui.bodice-status-done", { v: sourceVersion });
     return { canComplete: ok, text: text, done: hasLatest && !changed };   // done = «완료됨» 문구 분기(M3 완료 체크 유지 판정이 같은 값을 쓴다)
   }
+  // 몸판 탭 안내(표시 전용 · 2026-12-21): 몸판이 완료·변경 없음이고 뒤 단계(소매·칼라·디자인) 중 하나라도 완료·유효할 때만
+  //   «지금 몸판을 바꾸면 … 다시 완료해야 합니다» 한 줄을 보인다. 아무것도 막지 않고 완료 판정·hash·저장·재단 출력은 건드리지 않는다.
+  //   s = designDoneMarks.stateOf(designResult.check) · designDone = Design 완료본이 있고 지금과 같음
+  function bodiceDownstreamNoticeShown(s, designDone) { return !!(s && s.bodice === "done" && (s.sleeve === "done" || s.collar === "done" || designDone)); }
+  function syncBodiceDownstreamNote(show) {
+    let el = document.getElementById("designBodiceDownstreamNote");
+    if (!el) {
+      const ref = document.getElementById("designBodiceStatusNote");
+      if (!show || !ref || !ref.parentNode) return;
+      el = document.createElement("div"); el.className = "row note"; el.id = "designBodiceDownstreamNote"; el.setAttribute("aria-live", "polite");
+      ref.parentNode.insertBefore(el, ref.nextSibling);
+    }
+    el.hidden = !show;
+    i18n.show(el, show ? i18n.msg("note.ui.bodice-downstream-notice") : "");   // 빈 줄은 .row.note:empty 로도 숨는다
+  }
   // refresh 에서 읽기 전용 — check() 실행해 검사 요약·완료 버튼·상태(미완료/완료/변경됨) 갱신.
   function updateBodiceCheckpointUI(project) {
     const checkNote = document.getElementById("designBodiceCheckNote");
@@ -4195,7 +4210,7 @@
     const checkNote = document.getElementById("designResultCheckNote");
     const statusNote = document.getElementById("designResultStatusNote");
     const btn = document.getElementById("btnCompleteDesign");
-    if (!project || !window.designResult) { if (btn) btn.disabled = true; if (checkNote) i18n.show(checkNote, ""); if (statusNote) i18n.show(statusNote, i18n.msg("inspector.insp.design-result-status-note")); miKeep("design", false, project); return; }
+    if (!project || !window.designResult) { if (btn) btn.disabled = true; if (checkNote) i18n.show(checkNote, ""); if (statusNote) i18n.show(statusNote, i18n.msg("inspector.insp.design-result-status-note")); miKeep("design", false, project); syncBodiceDownstreamNote(false); return; }
     const c = window.designResult.check(project);
     if (window.designDoneMarks) window.designDoneMarks.update(project, c);   // 완료 표시 캐시(같은 권위 검사 결과 · render 매 프레임 재검사 없음)
     if (checkNote) i18n.show(checkNote, c.ok ? i18n.msg(c._collarNone ? "note.ui.design-done-check-none" : "note.ui.design-done-check", { n: c._cuts.length }) : i18n.msg("note.ui.status-check", { why: i18n.lazy(() => designResultFailText(c, c.fails[0])) }));
@@ -4207,6 +4222,7 @@
       else if (window.designResult.isCurrentDesignChanged(project)) i18n.show(statusNote, i18n.msg("note.ui.design-status-changed"));
       else { i18n.show(statusNote, i18n.msg("note.ui.design-status-done", { v: latest.sourceBlock.version != null ? latest.sourceBlock.version : "?", n: latest.structuralLines.cut.length })); designDone = true; }
     }
+    syncBodiceDownstreamNote(bodiceDownstreamNoticeShown(window.designDoneMarks ? window.designDoneMarks.stateOf(c) : null, designDone));   // 몸판 탭 안내(표시 전용)
     miKeep("design", designDone, project);   // M3: 완료 상태일 때만 체크 유지(상태 줄이 없으면 체크도 없음)
     // 몸판 탭 절개선 상태도 같은 최종 몸판 기준으로 다시 맞춘다(소매 완료·전환·탭 이동 뒤 이전 문구를 남기지 않음 · 선택한 절개선이 없으면 즉시 끝).
     if (window.designLineTool && window.designLineTool.syncCutStatus) window.designLineTool.syncCutStatus();

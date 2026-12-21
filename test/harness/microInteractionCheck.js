@@ -420,7 +420,7 @@ const M3NOTE = { draft: "blockStatusNote", bodice: "designBodiceStatusNote", sle
   ok(V.isToken(V.assetToken(html, "js/ui.js")), "회귀(정적): js/ui.js ?v= 토큰 형식");
 }
 // 실제 상태 갱신 함수(real=true): 기존 update*UI 를 소스에서 추출해 돌린다(완료 체크 지움 재현용). 주변 화면 갱신만 빈 함수.
-const UPDFN = ["updateCompletionUI", "bodiceStatusView", "updateBodiceCheckpointUI", "updateSleeveCheckpointUI", "updateCollarCheckpointUI", "updateDesignResultUI"];
+const UPDFN = ["updateCompletionUI", "bodiceStatusView", "bodiceDownstreamNoticeShown", "syncBodiceDownstreamNote", "updateBodiceCheckpointUI", "updateSleeveCheckpointUI", "updateCollarCheckpointUI", "updateDesignResultUI"];
 function makeM3(real) {
   const S = makeM2(true), sb = S.sb;
   Object.values(M3NOTE).forEach(id => { const e = new El("div"); e.id = id; e.className = "row note"; e.textContent = "상태"; S.doc.body.appendChild(e); });

@@ -2778,6 +2778,7 @@
   "note.ui.status-ready": "完了できます · セッション限定",
   "note.ui.bodice-status-blocked": "完了前の検査({n}件): {v}{seamNums}",
   "note.ui.bodice-status-changed-ok": "身頃が変更されました(完了版と違います) · 検査に合格 — «身頃の形を完了» で再完了できます · セッション限定",
+  "note.ui.bodice-downstream-notice": "今身頃を変更すると、袖・衿・デザインを再完了する必要があります",
   "note.ui.bodice-status-changed-blocked": "身頃が変更されました(完了版と違います) · 再完了前の検査({n}件): {v}{seamNums} — 直した後 «身頃の形を完了» · セッション限定",
   "note.ui.bodice-status-done": "身頃を完了しました(原型 v{v}) · セッション限定",
   "note.ui.status-cannot": "完了不可: {why}",
