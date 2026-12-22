@@ -743,7 +743,11 @@
   //   입력하는 동안 같은 실패 이유를 note 에 바로 쓰고, 유효해지면 committed 상태 문구로 되돌린다.
   //   bodyInputErrKey = 지금 note 가 입력 오류 안내일 때 그 키(다른 문구가 note 를 쓰면 null).
   let bodyInputErrKey = null;
-  function setBodyNote(txt) { bodyInputErrKey = null; i18n.show(document.getElementById("designBodyNote"), txt); }
+  // 상태 줄 간소화(DOROBO-OUTLINE-1222 3단계 · 표시 전용): 짧은 한 줄 + «자세히»(기존 긴 문장) — i18n.brief 가 없으면(옛 사전·테스트) 긴 문장 그대로.
+  function brief(el, short, long, tone) { if (!el) return; if (i18n.brief) i18n.brief(el, short, long, tone); else i18n.show(el, (long != null && String(long)) ? long : short); }
+  //   setBodyNote(txt) = 오류·실패 안내 — 접어도 보이게 짧은 줄에 전문(빨강) · setBodySummary = 적용 상태(짧은 줄 + «자세히»).
+  function setBodyNote(txt) { bodyInputErrKey = null; brief(document.getElementById("designBodyNote"), txt, "", "err"); }
+  function setBodySummary(short, long) { bodyInputErrKey = null; brief(document.getElementById("designBodyNote"), short, long, null); }
   function bodyInputErrOf(st) { return st.bothWaist ? "note.ui.set-body-note-1" : (!st.valid ? "note.ui.set-body-note-2" : null); }
   function showBodyInputErr(key) { setBodyNote(i18n.msg(key)); bodyInputErrKey = key; }
   // M1 실패 이유 강조(표시 전용 · L-019): 몸판 적용이 형상을 바꾸지 않고 돌아갈 때 #designBodyNote 를 흔들고 --ax-red(microFx.fail · class 만).
@@ -799,6 +803,12 @@
     return "플레어 · " + [one(f, "앞"), one(b, "뒤")].filter(Boolean).join(" · ") + (slash ? " · " + slash : "") + sliver;
   }
   // 2026-12-02 다국어: 그릴 때 지금 언어로 만든다(i18n.lazy · 언어를 바꾸면 다시 그린다). ko 글자는 예전과 같다.
+  const BODY_NECK_KEY = { shirt: "inspector.neckline-cards.button-2", "stand-f": "inspector.neckline-cards.button-3", round: "note.ui.neck-round", v: "inspector.neckline-cards.button-5", square: "note.ui.neck-square", boat: "note.ui.neck-boat" };
+  // 짧은 줄(3단계): 적용한 항목 수 — bodyStatusNote 의 parts 와 같은 조건 · 0 이면 «조정 없음». 긴 문장 = bodyStatusNote 그대로.
+  function bodyStatusBrief(E, L, W, H, Cv, neckType, Dt, Wt) {
+    const n = (E > 0) + (L > 0) + (W !== 0) + (H !== 0) + (Cv > 0) + (Dt != null) + (Wt != null) + (BODY_NECK_KEY[neckType] ? 1 : 0);
+    return n ? i18n.msg("note.brief.body-n", { n: n }) : i18n.msg("note.brief.body-none");
+  }
   function bodyStatusNote(E, L, W, H, Cv, neckType, Dt, Wt, DtActual) {
     return i18n.lazy(() => {
       const T = i18n.t, parts = [], IN = T("note.ui.off-in"), OUT = T("note.ui.off-out");
@@ -810,8 +820,7 @@
       if (Dt != null) parts.push(T("note.ui.body-sum-dart", { v: fmtL(Dt) }));
       // 목표 허리는 역산 결과(실제 다트량)를 함께 보여 준다 — 무엇으로 달성했는지 감추지 않는다.
       if (Wt != null) parts.push(T("note.ui.body-sum-target", { v: fmtL(Wt) }) + (DtActual != null ? T("note.ui.body-sum-target-dart", { v: fmtL(DtActual) }) : ""));
-      const NECK_KEY = { shirt: "inspector.neckline-cards.button-2", "stand-f": "inspector.neckline-cards.button-3", round: "note.ui.neck-round", v: "inspector.neckline-cards.button-5", square: "note.ui.neck-square", boat: "note.ui.neck-boat" };
-      if (NECK_KEY[neckType]) parts.push(T(NECK_KEY[neckType]));
+      if (BODY_NECK_KEY[neckType]) parts.push(T(BODY_NECK_KEY[neckType]));
       return parts.length ? parts.join(" · ") + " · " + T("note.ui.session-only") : T("note.ui.body-default");
     });
   }
@@ -903,13 +912,17 @@
     const cb = committedBody(project), cn = committedNeckline(project);
     return bodyStatusNote(cb.E, cb.L, cb.W, cb.H, cb.Cv, cn.type, cb.Dt, cb.Wt, sewnDartTotal(project));
   }
+  function setCommittedBodySummary(project) {
+    const cb = committedBody(project), cn = committedNeckline(project);
+    setBodySummary(bodyStatusBrief(cb.E, cb.L, cb.W, cb.H, cb.Cv, cn.type, cb.Dt, cb.Wt), committedBodyNote(project));
+  }
   // 입력 중 오류 안내: 버튼 잠금은 syncBodyButtons 가 그대로 하고, 여기선 note 만(흔들기 없음 — 타이핑 중 중간값마다 흔들지 않는다).
   function syncBodyInputNote() {
     const project = designProjectNow();
     if (!project) return;
     const key = bodyInputErrOf(readBodyInputs());
     if (key) { if (bodyInputErrKey !== key) { showBodyInputErr(key); revealBodyNote(); } return; }
-    if (bodyInputErrKey) { miBodyFail(false); setBodyNote(committedBodyNote(project)); }   // 고치면 입력 오류 안내만 해제
+    if (bodyInputErrKey) { miBodyFail(false); setCommittedBodySummary(project); }   // 고치면 입력 오류 안내만 해제
   }
   // 안내 줄이 속성 패널 아래로 가려져 있으면 입력 중인 칸이 보이는 범위 안에서만 패널을 내려 보여 준다(오류가 새로 생길 때 한 번).
   function revealBodyNote() {
@@ -989,9 +1002,10 @@
     if (pn) {
       const state = names.error.length ? "error" : (names.pending.length ? "pending" : null);
       pn.hidden = !state;
-      if (state === "error") { pn.setAttribute("data-state", "error"); pn.textContent = i18n.t("note.ui.ig-error-note", { groups: names.error.join(" · ") }); }
-      else if (state === "pending") { pn.removeAttribute("data-state"); pn.textContent = i18n.t("note.ui.ig-pending-note", { n: String(names.pending.length), groups: names.pending.join(" · ") }); }
-      else { pn.removeAttribute("data-state"); pn.textContent = ""; }
+      // 3단계: 짧은 줄 = 미적용/입력 오류 + 그룹 이름(접혀도 보임 · 색은 .ig-pending) · 안내 문장 전문은 «자세히».
+      if (state === "error") { pn.setAttribute("data-state", "error"); brief(pn, i18n.t("note.brief.input-error", { groups: names.error.join(" · ") }), i18n.t("note.ui.ig-error-note", { groups: names.error.join(" · ") }), null); }
+      else if (state === "pending") { pn.removeAttribute("data-state"); brief(pn, i18n.t("note.brief.pending", { n: String(names.pending.length), groups: names.pending.join(" · ") }), i18n.t("note.ui.ig-pending-note", { n: String(names.pending.length), groups: names.pending.join(" · ") }), null); }
+      else { pn.removeAttribute("data-state"); brief(pn, "", "", null); }
     }
     const ap = document.getElementById("btnApplyBodyLength");
     if (ap) { if (names.pending.length && !names.error.length) ap.setAttribute("data-pending", "true"); else ap.removeAttribute("data-pending"); }
@@ -1237,12 +1251,11 @@
     const seamNums = (ss && fails.some(f => /^side-seam/.test(f)) && ss.status !== "unmeasured" && isFinite(ss.front) && isFinite(ss.back))
       ? i18n.msg("note.ui.bodice-status-seam", { front: r2(ss.front), back: r2(ss.back), diff: (ss.back - ss.front >= 0.005 ? "+" : ss.back - ss.front <= -0.005 ? "−" : "±") + r2(Math.abs(ss.back - ss.front)) }) : "";
     const why = { n: fails.length, v: i18n.cat(" · ", fails.map(f => i18n.lazy(() => failText(f)))), seamNums: seamNums };
-    let text;
-    if (!hasLatest) text = ok ? i18n.msg("note.ui.status-ready") : i18n.msg("note.ui.bodice-status-blocked", why);
-    else if (changed) text = ok ? i18n.msg("note.ui.bodice-status-changed-ok")
-      : i18n.msg("note.ui.bodice-status-changed-blocked", why);
-    else text = i18n.msg("note.ui.bodice-status-done", { v: sourceVersion });
-    return { canComplete: ok, text: text, done: hasLatest && !changed };   // done = «완료됨» 문구 분기(M3 완료 체크 유지 판정이 같은 값을 쓴다)
+    let text, short, tone;   // short·tone = 접혀도 보이는 한 줄(3단계) — 차단 사유(v)·변경됨은 짧은 줄에 남긴다 · 옆선 숫자·세션 전용은 «자세히»(text)
+    if (!hasLatest) { text = ok ? i18n.msg("note.ui.status-ready") : i18n.msg("note.ui.bodice-status-blocked", why); short = ok ? i18n.msg("note.brief.ready") : i18n.msg("note.brief.check-n-why", why); tone = ok ? "ok" : "warn"; }
+    else if (changed) { text = ok ? i18n.msg("note.ui.bodice-status-changed-ok") : i18n.msg("note.ui.bodice-status-changed-blocked", why); short = ok ? i18n.msg("note.brief.changed") : i18n.msg("note.brief.changed-why", why); tone = "warn"; }
+    else { text = i18n.msg("note.ui.bodice-status-done", { v: sourceVersion }); short = i18n.msg("note.brief.bodice-done"); tone = "ok"; }
+    return { canComplete: ok, text: text, short: short, tone: tone, done: hasLatest && !changed };   // done = «완료됨» 문구 분기(M3 완료 체크 유지 판정이 같은 값을 쓴다)
   }
   // 몸판 탭 안내(표시 전용 · 2026-12-21): 몸판이 완료·변경 없음이고 뒤 단계(소매·칼라·디자인) 중 하나라도 완료·유효할 때만
   //   «지금 몸판을 바꾸면 … 다시 완료해야 합니다» 한 줄을 보인다. 아무것도 막지 않고 완료 판정·hash·저장·재단 출력은 건드리지 않는다.
@@ -1257,7 +1270,7 @@
       ref.parentNode.insertBefore(el, ref.nextSibling);
     }
     el.hidden = !show;
-    i18n.show(el, show ? i18n.msg("note.ui.bodice-downstream-notice") : "");   // 빈 줄은 .row.note:empty 로도 숨는다
+    if (show) brief(el, i18n.msg("note.brief.downstream"), i18n.msg("note.ui.bodice-downstream-notice"), "warn"); else brief(el, "", "");   // 빈 줄은 .row.note:empty 로도 숨는다
   }
   // refresh 에서 읽기 전용 — check() 실행해 검사 요약·완료 버튼·상태(미완료/완료/변경됨) 갱신.
   function updateBodiceCheckpointUI(project) {
@@ -1266,20 +1279,22 @@
     const btn = document.getElementById("btnCompleteBodice");
     if (!project || !window.bodiceCheckpoint) {
       if (btn) btn.disabled = true;
-      if (checkNote) i18n.show(checkNote, "");
-      if (statusNote) i18n.show(statusNote, i18n.msg("inspector.insp.design-bodice-status-note"));
+      if (checkNote) brief(checkNote, "", "");
+      if (statusNote) brief(statusNote, i18n.msg("note.brief.not-done"), i18n.msg("inspector.insp.design-bodice-status-note"), null);
       miKeep("bodice", false, project);
       return;
     }
     const c = window.bodiceCheckpoint.check(project);
     // 옛 버전이 geometry 원 외곽으로 자른 프린세스 조각 — 반영 밑단과 다르면 안내만(2026-12-09 master: 완료는 막지 않음 · 자동 변경 없음)
     const lh = window.bodiceCheckpoint.princessLegacyHemNotice ? window.bodiceCheckpoint.princessLegacyHemNotice(project) : null;
-    if (checkNote) i18n.show(checkNote, i18n.lazy(() => (c.sideSeam.status === "unmeasured" ? i18n.t("note.ui.bc-side-unmeasured") + (c.sideSeam.unmeasuredReasons ? i18n.t("note.ui.bc-side-unmeasured-why") : "") : c.sideSeam.intent ? i18n.t("note.ui.bc-side-intent", { d: Math.round(c.sideSeam.signedDiff * 100) / 100, target: Math.round(c.sideSeam.targetDiff * 100) / 100, res: Math.round(c.sideSeam.residual * 100) / 100, st: bodiceStatusStr(c.sideSeam.status) }) : i18n.t("note.ui.bc-side-diff", { d: fmtL(c.sideSeam.diff), st: bodiceStatusStr(c.sideSeam.status) })) + i18n.t("note.ui.bc-tail", { f: fmtL(c.armhole.front), b: fmtL(c.armhole.back), neck: fmtL(c.neckline.half) }) + (lh ? i18n.t("note.ui.bc-princess-legacy-hem", { f: fmtL(lh.front), b: fmtL(lh.back) }) : "")));
+    // 짧은 줄(3단계): 옆선 판정만(정합=초록 · 그 밖=주황) + 옛 프린세스 밑단 안내 표시 · 계측값 전문은 «자세히».
+    const sideShort = c.sideSeam.status === "unmeasured" ? i18n.msg("note.ui.bc-side-unmeasured") : i18n.msg("note.brief.side", { st: i18n.lazy(() => bodiceStatusStr(c.sideSeam.status)) });
+    if (checkNote) brief(checkNote, lh ? i18n.cat(" · ", [sideShort, i18n.msg("note.brief.legacy-hem")]) : sideShort, i18n.lazy(() => (c.sideSeam.status === "unmeasured" ? i18n.t("note.ui.bc-side-unmeasured") + (c.sideSeam.unmeasuredReasons ? i18n.t("note.ui.bc-side-unmeasured-why") : "") : c.sideSeam.intent ? i18n.t("note.ui.bc-side-intent", { d: Math.round(c.sideSeam.signedDiff * 100) / 100, target: Math.round(c.sideSeam.targetDiff * 100) / 100, res: Math.round(c.sideSeam.residual * 100) / 100, st: bodiceStatusStr(c.sideSeam.status) }) : i18n.t("note.ui.bc-side-diff", { d: fmtL(c.sideSeam.diff), st: bodiceStatusStr(c.sideSeam.status) })) + i18n.t("note.ui.bc-tail", { f: fmtL(c.armhole.front), b: fmtL(c.armhole.back), neck: fmtL(c.neckline.half) }) + (lh ? i18n.t("note.ui.bc-princess-legacy-hem", { f: fmtL(lh.front), b: fmtL(lh.back) }) : "")), (c.sideSeam.status === "match" && !lh) ? "ok" : "warn");
     const latest = window.bodiceCheckpoint.latest(project);
     // 첫 건만 보이면 «옆선만 맞추면 완료»로 오해 — 전부 보인다(2026-11-07) · 변경됨 상태에서도 실제 차단 사유를 보인다(2026-11-11)
     const view = bodiceStatusView(c, !!latest, !!(latest && window.bodiceCheckpoint.isCurrentBodiceChanged(project)), bodiceFailStr, latest && latest.sourceVersion);
     if (btn) btn.disabled = !view.canComplete;   // = !c.ok (문구와 같은 값)
-    if (statusNote) i18n.show(statusNote, view.text);
+    if (statusNote) brief(statusNote, view.short, view.text, view.tone);
     miKeep("bodice", view.done, project);   // view.done = 문구 분기의 «완료됨» 판정값(검사 추가 없음)   // M3: 완료 상태일 때만 체크 유지
     updateSleeveEaseUI(project);   // 소매산 봉제선 정합(읽기 전용) 갱신
     syncDesignSubtabGate(project); // 소매 탭 활성 게이트(몸판 완료·비스테일)
@@ -1292,12 +1307,12 @@
     const prevB = window.bodiceCheckpoint.latest(project);   // M3: 기존 완료본과 해시·출처 버전이 같으면 같은 내용 다시 완료
     const r = window.bodiceCheckpoint.complete(project);
     const statusNote = document.getElementById("designBodiceStatusNote");
-    if (!r.ok) { miDone("bodice", "designBodiceStatusNote", null); if (statusNote) i18n.show(statusNote, i18n.msg("note.ui.status-cannot", { why: i18n.lazy(() => bodiceFailStr(r.reason)) })); updateBodiceCheckpointUI(project); return; }
+    if (!r.ok) { miDone("bodice", "designBodiceStatusNote", null); if (statusNote) brief(statusNote, i18n.msg("note.ui.status-cannot", { why: i18n.lazy(() => bodiceFailStr(r.reason)) }), "", "err"); updateBodiceCheckpointUI(project); return; }
     refreshSleeve(project);   // 재완료 → sleeveDraft.sourceBodiceHash 를 새 완료본으로 갱신(S1 하부 설정 재사용)
     refreshCollarStale(project);   // 몸판 hash 변경 시 카라 geometry 숨김(높이 파라미터 보존, 재적용 필요)
     updateBodiceCheckpointUI(project);
     if (typeof render === "function") render();
-    if (statusNote) i18n.show(statusNote, i18n.msg("note.ui.bodice-status-done", { v: r.result.sourceVersion }));
+    if (statusNote) brief(statusNote, i18n.msg("note.brief.bodice-done"), i18n.msg("note.ui.bodice-status-done", { v: r.result.sourceVersion }), "ok");
     miDone("bodice", "designBodiceStatusNote", !prevB || prevB.hash !== r.result.hash || prevB.sourceVersion !== r.result.sourceVersion, project);
   }
 
@@ -4296,17 +4311,22 @@
     const checkNote = document.getElementById("designResultCheckNote");
     const statusNote = document.getElementById("designResultStatusNote");
     const btn = document.getElementById("btnCompleteDesign");
-    if (!project || !window.designResult) { if (btn) btn.disabled = true; if (checkNote) i18n.show(checkNote, ""); if (statusNote) i18n.show(statusNote, i18n.msg("inspector.insp.design-result-status-note")); miKeep("design", false, project); syncBodiceDownstreamNote(false); return; }
+    if (!project || !window.designResult) { if (btn) btn.disabled = true; if (checkNote) brief(checkNote, "", ""); if (statusNote) brief(statusNote, i18n.msg("note.brief.not-done"), i18n.msg("inspector.insp.design-result-status-note"), null); miKeep("design", false, project); syncBodiceDownstreamNote(false); return; }
     const c = window.designResult.check(project);
     if (window.designDoneMarks) window.designDoneMarks.update(project, c);   // 완료 표시 캐시(같은 권위 검사 결과 · render 매 프레임 재검사 없음)
-    if (checkNote) i18n.show(checkNote, c.ok ? i18n.msg(c._collarNone ? "note.ui.design-done-check-none" : "note.ui.design-done-check", { n: c._cuts.length }) : i18n.msg("note.ui.status-check", { why: i18n.lazy(() => designResultFailText(c, c.fails[0])) }));
+    // 짧은 줄(3단계): 통과 = «✓ 검사 통과»(칼라 없음이면 함께) · 걸림 = 첫 사유 자체(주황 · 접혀도 보임) · 전문은 «자세히».
+    const why0 = c.ok ? null : i18n.lazy(() => designResultFailText(c, c.fails[0]));
+    if (checkNote) {
+      if (c.ok) brief(checkNote, i18n.msg(c._collarNone ? "note.brief.check-ok-none" : "note.brief.check-ok"), i18n.msg(c._collarNone ? "note.ui.design-done-check-none" : "note.ui.design-done-check", { n: c._cuts.length }), "ok");
+      else brief(checkNote, why0, i18n.msg("note.ui.status-check", { why: why0 }), "warn");
+    }
     if (btn) btn.disabled = !c.ok;
     const latest = window.designResult.latest(project);
     let designDone = false;   // 문구 분기에서 정한 «완료 상태» — 완료 체크가 같은 판정값을 쓴다(검사 추가 없음)
     if (statusNote) {
-      if (!latest) i18n.show(statusNote, c.ok ? i18n.msg("note.ui.design-status-ready") : i18n.msg("note.ui.status-check", { why: i18n.lazy(() => designResultFailText(c, c.fails[0])) }));
-      else if (window.designResult.isCurrentDesignChanged(project)) i18n.show(statusNote, i18n.msg("note.ui.design-status-changed"));
-      else { i18n.show(statusNote, i18n.msg("note.ui.design-status-done", { v: latest.sourceBlock.version != null ? latest.sourceBlock.version : "?", n: latest.structuralLines.cut.length })); designDone = true; }
+      if (!latest) { if (c.ok) brief(statusNote, i18n.msg("note.brief.ready"), i18n.msg("note.ui.design-status-ready"), "ok"); else brief(statusNote, i18n.msg("note.brief.check-n", { n: c.fails.length }), i18n.msg("note.ui.status-check", { why: why0 }), "warn"); }
+      else if (window.designResult.isCurrentDesignChanged(project)) brief(statusNote, i18n.msg("note.brief.changed"), i18n.msg("note.ui.design-status-changed"), "warn");
+      else { brief(statusNote, i18n.msg("note.brief.design-done"), i18n.msg("note.ui.design-status-done", { v: latest.sourceBlock.version != null ? latest.sourceBlock.version : "?", n: latest.structuralLines.cut.length }), "ok"); designDone = true; }
     }
     syncBodiceDownstreamNote(bodiceDownstreamNoticeShown(window.designDoneMarks ? window.designDoneMarks.stateOf(c) : null, designDone));   // 몸판 탭 안내(표시 전용)
     miKeep("design", designDone, project);   // M3: 완료 상태일 때만 체크 유지(상태 줄이 없으면 체크도 없음)
@@ -4317,9 +4337,9 @@
     const project = designProjectNow(); if (!project || !window.designResult) return;
     const r = window.designResult.complete(project);
     const statusNote = document.getElementById("designResultStatusNote");
-    if (!r.ok) { miDone("design", "designResultStatusNote", null); if (statusNote) i18n.show(statusNote, i18n.msg("note.ui.status-cannot", { why: i18n.lazy(() => designResultFailText(r.check, r.reason)) })); updateDesignResultUI(project); return; }
+    if (!r.ok) { miDone("design", "designResultStatusNote", null); if (statusNote) brief(statusNote, i18n.msg("note.ui.status-cannot", { why: i18n.lazy(() => designResultFailText(r.check, r.reason)) }), "", "err"); updateDesignResultUI(project); return; }
     updateDesignResultUI(project);
-    if (statusNote) i18n.show(statusNote, r.idempotent ? i18n.msg("note.ui.design-status-done-same") : i18n.msg("note.ui.design-status-done", { v: r.result.sourceBlock.version != null ? r.result.sourceBlock.version : "?", n: r.result.structuralLines.cut.length }));
+    if (statusNote) brief(statusNote, i18n.msg("note.brief.design-done"), r.idempotent ? i18n.msg("note.ui.design-status-done-same") : i18n.msg("note.ui.design-status-done", { v: r.result.sourceBlock.version != null ? r.result.sourceBlock.version : "?", n: r.result.structuralLines.cut.length }), "ok");
     miDone("design", "designResultStatusNote", !r.idempotent, project);
   }
 
@@ -4342,7 +4362,7 @@
     setIf("inpNeckWidth", cn.W); setIf("inpNeckFrontDepth", cn.F); setIf("inpNeckBackDepth", cn.B);
     setIf("inpNeckCurveAmount", cn.CA); setIf("inpNeckVDepth", cn.VD);
     setIf("inpNeckSquareWidth", cn.SW); setIf("inpNeckCornerRadius", cn.CR);
-    setBodyNote(committedBodyNote(project));
+    setCommittedBodySummary(project);
     syncBodiceLineUI(); dartScaleNote(project); girthNote(project); sideLenNote(project); neckLenNote(project); syncYokeToolLock(project); syncSideCurveLock(project);
     syncBodyButtons();
     syncBodyInputNote();   // 포커스 중 입력이 아직 범위 밖이면 refresh 가 오류 안내를 지우지 않게 다시 씀
@@ -4482,7 +4502,8 @@
     setBack(st.nW, st.nW.v); setBack(st.nF, st.nF.v); setBack(st.nB, st.nB.v);
     setBack(st.nCA, st.nCA.v); setBack(st.nVD, st.nVD.v); setBack(st.nSW, st.nSW.v); setBack(st.nCR, st.nCR.v);
     const necked = st.neckType !== "original";
-    setBodyNote((E === 0 && L === 0 && W === 0 && H === 0 && Cv === 0 && Dt == null && Wt == null && !necked) ? i18n.msg("note.ui.set-body-note-3") : bodyStatusNote(E, L, W, H, Cv, st.neckType, Dt, Wt, sewnDartTotal(project)));
+    if (E === 0 && L === 0 && W === 0 && H === 0 && Cv === 0 && Dt == null && Wt == null && !necked) setBodySummary(i18n.msg("note.brief.body-restored"), i18n.msg("note.ui.set-body-note-3"));
+    else setBodySummary(bodyStatusBrief(E, L, W, H, Cv, st.neckType, Dt, Wt), bodyStatusNote(E, L, W, H, Cv, st.neckType, Dt, Wt, sewnDartTotal(project)));
     syncBodiceLineUI(); dartScaleNote(project); girthNote(project); sideLenNote(project); neckLenNote(project); syncYokeToolLock(project); syncSideCurveLock(project);
     syncBodyButtons();
     syncNecklineModeUI(project);

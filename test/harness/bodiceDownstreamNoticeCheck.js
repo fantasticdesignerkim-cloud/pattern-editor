@@ -71,6 +71,8 @@ const UI_SRC = fs.readFileSync(path.join(ROOT, "js", "ui.js"), "utf8");
 const cut = (from, to) => { const a = UI_SRC.indexOf(from), b = UI_SRC.indexOf(to, a); return (a >= 0 && b > a) ? UI_SRC.slice(a, b) : ""; };
 const SRC_FN = cut("  function bodiceDownstreamNoticeShown(", "  // refresh 에서 읽기 전용");
 const SRC_UPD = cut("  function updateDesignResultUI(", "  function onCompleteDesign(");
+// 3단계(상태 줄 간소화 · 2026-12-22): 안내는 ui.js brief(짧은 줄 + «자세히») 로 쓴다 — 같은 본문을 함께 싣는다.
+const SRC_BRIEF = cut("  function brief(", "\n");
 ok(/function bodiceDownstreamNoticeShown\(/.test(SRC_FN) && /function syncBodiceDownstreamNote\(/.test(SRC_FN), "0: ui.js 에 bodiceDownstreamNoticeShown · syncBodiceDownstreamNote 가 있다");
 
 // DOM 모의(note 줄 + 부모에 형제 삽입)
@@ -84,11 +86,13 @@ function makeDom() {
   return { kids, status, byId, document: { getElementById: id => kids.find(k => k.id === id) || null, createElement: () => mk("") } };
 }
 const KEY = "note.ui.bodice-downstream-notice";
-function loadFns(dom) {
-  const sb = { window: {}, document: dom.document, Object, Array, JSON, Math, String, Number,
-    i18n: { msg: k => "§" + k + "§", show: (el, m) => { el.textContent = String(m); }, lazy: f => f, cat: () => "" } };
+function loadFns(dom, briefLog) {
+  const I = { msg: k => "§" + k + "§", show: (el, m) => { el.textContent = String(m); }, lazy: f => f, cat: () => "" };
+  // briefLog 를 주면 i18n.brief 가 있는 화면(짧은 줄 + «자세히»), 없으면 brief 없는 i18n(긴 문장 그대로 — 기존 기대값)
+  if (briefLog) I.brief = (el, s, l, tone) => { briefLog.push({ id: el.id, s: String(s), l: String(l), tone: tone || null }); el.textContent = String(s) + String(l); };
+  const sb = { window: {}, document: dom.document, Object, Array, JSON, Math, String, Number, i18n: I };
   sb.globalThis = sb; vm.createContext(sb);
-  vm.runInContext(SRC_FN.replace(/  function bodiceStatusView[\s\S]*?\n  }\n/, "") + "\nthis.__show = bodiceDownstreamNoticeShown; this.__sync = syncBodiceDownstreamNote;", sb, { filename: "ui.js#downstream" });
+  vm.runInContext(SRC_BRIEF + "\n" + SRC_FN.replace(/  function bodiceStatusView[\s\S]*?\n  }\n/, "") + "\nthis.__show = bodiceDownstreamNoticeShown; this.__sync = syncBodiceDownstreamNote;", sb, { filename: "ui.js#downstream" });
   return { SHOW: sb.__show, SYNC: sb.__sync };
 }
 let SHOW = () => null, SYNC = () => {}, DOM = makeDom();
@@ -182,6 +186,23 @@ if (SRC_FN) { try { const f = loadFns(DOM); SHOW = f.SHOW; SYNC = f.SYNC; } catc
   const has = f => new RegExp('"' + KEY.replace(/\./g, "\\.") + '":\\s*"[^"]+"').test(fs.readFileSync(path.join(ROOT, "js", "locales", f), "utf8"));
   ok(has("ko.js") && has("en.js") && has("ja.js"), "c: 문구 키가 ko·en·ja 에 모두 있다");
   ok(KO.indexOf('"' + KEY + '": "지금 몸판을 바꾸면 소매·칼라·디자인을 다시 완료해야 합니다"') >= 0, "c: ko 문구가 정확히 일치한다");
+}
+
+// ══ e: 상태 줄 간소화(3단계) — 접혀도 보이는 짧은 줄이 재완료 경고이고, 기존 문장은 «자세히» 에 그대로 ══
+{
+  ok(/function brief\(/.test(SRC_BRIEF), "e: ui.js 에 brief(짧은 줄 + 자세히) 가 있다");
+  if (SRC_FN && SRC_BRIEF) {
+    const log = [], dm = makeDom(), f = loadFns(dm, log);
+    f.SYNC(true);
+    const last = log[log.length - 1] || {};
+    ok(last.id === "designBodiceDownstreamNote" && last.s === "§note.brief.downstream§" && last.l === "§" + KEY + "§" && last.tone === "warn", "e: 표시 = 짧은 줄 «재완료 경고»(주황) + 자세히 = 기존 문장 (" + JSON.stringify(last) + ")");
+    f.SYNC(false);
+    const off = log[log.length - 1] || {};
+    ok(off.s === "" && off.l === "", "e: 숨김 = 짧은 줄·자세히 모두 비움");
+  }
+  ["ko.js", "en.js", "ja.js"].forEach(file => ok(/"note\.brief\.downstream":\s*"[^"]+"/.test(fs.readFileSync(path.join(ROOT, "js", "locales", file), "utf8")), "e: " + file + " 에 짧은 경고 문구"));
+  const KO2 = fs.readFileSync(path.join(ROOT, "js", "locales", "ko.js"), "utf8");
+  ok(/"note\.brief\.downstream":\s*"[^"]*다시 완료[^"]*"/.test(KO2), "e: ko 짧은 줄도 «다시 완료» 를 말한다");
 }
 
 console.log("══════════════════════════════════════════════");

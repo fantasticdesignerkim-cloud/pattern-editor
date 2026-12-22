@@ -399,6 +399,9 @@ function extractFn(src, name) {
   for (let k = j; k < src.length; k++) { if (src[k] === "{") d++; else if (src[k] === "}") { d--; if (!d) return src.slice(i, k + 1); } }
   return "";
 }
+// 3단계(상태 줄 간소화 · 2026-12-22): 상태 줄은 ui.js brief(짧은 줄 + «자세히») 로 쓴다 — i18n.brief 가 없는 모의 i18n 에서는 긴 문장 그대로(기존 기대값).
+const BRIEFFN = ["brief"], BODYSUMFN = ["brief", "setBodySummary", "setCommittedBodySummary", "bodyStatusBrief"];
+const neckKeySrc = src => { const m = src.match(/  const BODY_NECK_KEY = \{[^\n]*\};/); return m ? m[0] : ""; };
 const M3FN = ["miToken", "miDone", "miKeep", "onCompleteDraft", "onCompleteBodice", "onCompleteSleeve", "onCompleteCollar", "onCompleteDesign"];
 const M3NOTE = { draft: "blockStatusNote", bodice: "designBodiceStatusNote", sleeve: "designSleeveStatusNote", collar: "designCollarStatusNote", design: "designResultStatusNote" };
 // ── 회귀 테스트(정적): M3 CSS · 호출 위치 ──
@@ -429,7 +432,7 @@ function makeM3(real) {
     refreshSleeve() {}, refreshCollarStale() {}, updateBodiceCheckpointUI() {}, updateSleeveCheckpointUI() {}, updateCollarCheckpointUI() {}, updateDesignResultUI() {},
     bodiceFailStr: r => r, sleeveCPFailStr: r => r, collarCPFailStr: r => r, designResultFailText: (c, r) => r, sleeveDoneMsg: () => "소매 완료",
     i18n: { show(el, m) { if (el) el.textContent = String(m); }, msg: (k, p) => k + (p ? J(p) : ""), lazy: f => f() } });
-  const FNS = real ? M3FN.concat(UPDFN) : M3FN;
+  const FNS = (real ? M3FN.concat(UPDFN) : M3FN).concat(BRIEFFN);
   if (real) {
     ["btnCompleteDraft", "btnStartDesign", "btnCompleteBodice", "designBodiceCheckNote", "btnCompleteSleeve", "designSleeveCheckNote", "btnCompleteCollar", "designCollarCheckNote", "btnCompleteDesign", "designResultCheckNote"]
       .forEach(id => { const e = new El(id.startsWith("btn") ? "button" : "div"); e.id = id; S.doc.body.appendChild(e); });
@@ -747,7 +750,7 @@ function makeBody(reduce) {
   S.W.designLayout = { afterBodyLength: noop }; S.W.designLineTool = { revalidate: noop };
   S.W.bodicePresets = { resolve: () => ({ ok: true, presetId: "p" }), bodyParams: () => ({}) };
   const pend = ["Flare", "NeckTuck", "NeckGatherBand", "NeckGather", "FlareSlash", "WaistSeam", "PeplumCut", "PeplumFlare", "YokeSeam", "Princess", "DartExtra", "YokeGather", "DartScales"];
-  vm.runInContext(pend.map(p => "let pending" + p + ";").join("\n") + "\nlet bodyInputErrKey = null;\n" + BODYFN.map(f => extractFn(uiSrc, f)).join("\n") + "\nthis.__m1 = { " + BODYFN.map(f => f + ": " + f).join(", ") + " };", sb, { filename: "ui-m1.js" });
+  vm.runInContext(pend.map(p => "let pending" + p + ";").join("\n") + "\nlet bodyInputErrKey = null;\n" + neckKeySrc(uiSrc) + "\n" + BODYFN.concat(BODYSUMFN).map(f => extractFn(uiSrc, f)).join("\n") + "\nthis.__m1 = { " + BODYFN.map(f => f + ": " + f).join(", ") + " };", sb, { filename: "ui-m1.js" });
   S.H = sb.__m1; S.note = note;
   S.realCompute = S.W.designBodice.computeGeometry;
   S.kind = k => {   // 실패 종류 준비 → 되돌리기 함수
@@ -813,7 +816,7 @@ const NOTE_OF = { bothWaist: "note.ui.set-body-note-1", invalid: "note.ui.set-bo
   Object.assign(sb, { designProjectNow: () => S.P, currentNeckType: () => "original", committedNeckline: () => ({ mode: "parametric", type: "original" }),
     committedBody: () => ({ E: 0, L: 0, W: 0, H: 0, Cv: 0, Dt: null, Wt: null }), bodyStatusNote: () => "원형 그대로", sewnDartTotal: () => null,
     i18n: { show(el, m) { if (el) el.textContent = String(m); }, msg: MSG } });
-  vm.runInContext("let bodyInputErrKey = null;\n" + IFN.map(f => extractFn(uiSrc, f)).join("\n") + "\nthis.__in = { onBodyInput: onBodyInput, syncBodyInputNote: syncBodyInputNote, showBodyInputErr: showBodyInputErr, setBodyNote: setBodyNote };", sb, { filename: "ui-m1-input.js" });
+  vm.runInContext("let bodyInputErrKey = null;\n" + neckKeySrc(uiSrc) + "\n" + IFN.concat(BODYSUMFN).map(f => extractFn(uiSrc, f)).join("\n") + "\nthis.__in = { onBodyInput: onBodyInput, syncBodyInputNote: syncBodyInputNote, showBodyInputErr: showBodyInputErr, setBodyNote: setBodyNote };", sb, { filename: "ui-m1-input.js" });
   const $ = id => S.doc.getElementById(id), btn = $("btnApplyBodyLength");
   const type = (id, v) => { $(id).value = v; sb.__in.onBodyInput(); };   // 입력칸 input 이벤트 = onBodyInput
   sb.__in.setBodyNote("원형 그대로"); sb.__in.onBodyInput();

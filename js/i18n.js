@@ -11,7 +11,7 @@
 // ══════════════════════════════════════════════
 (function () {
   var KEY = "dorobo.ui.lang", LANGS = ["ko", "en", "ja"];
-  var LOCALE_VER = "2026122202";   // en/ja 사전을 끼워 넣을 때 붙이는 ?v= 토큰 — locales/*.js 를 고치면 올린다
+  var LOCALE_VER = "2026122203";   // en/ja 사전을 끼워 넣을 때 붙이는 ?v= 토큰 — locales/*.js 를 고치면 올린다
   var root = document.documentElement;
   var L = window.DOROBO_LOCALES = window.DOROBO_LOCALES || {};
   var missing = {}, loading = {}, cur = null;
@@ -97,6 +97,39 @@
     }
     if (el.__i18nMsg !== undefined) { el.__i18nMsg = undefined; el.__i18nMsgText = undefined; var i = shown.indexOf(el); if (i >= 0) shown.splice(i, 1); }
     el.textContent = m;
+  }
+  // brief(el, short, long, tone) — 상태 줄 간소화(DOROBO-OUTLINE-1222 3단계 · 2026-12-22): 요소·id 는 그대로 두고 그 안에
+  //   짧은 한 줄(.nb-s) + <details class="nb-more"><summary>자세히</summary><div class="nb-l">긴 문장</div></details> 를 쓴다(화면 전용).
+  //   short·long = show 와 같은 값(문자열·msg·cat·lazy — 언어를 바꾸면 각 칸을 다시 그린다) · long 이 비면 «자세히» 를 숨긴다 · 둘 다 비면 요소를 비운다(:empty).
+  //   tone = ok·warn·err(글자 색 — 글자와 함께 쓴다) 또는 없음 → data-tone. 펼침 상태는 다시 써도 유지된다.
+  //   DOM 을 만들 수 없는 환경(테스트용 가짜 요소)에서는 show(el, long 또는 short) 그대로.
+  function brief(el, short, long, tone) {
+    if (!el) return;
+    var s0 = String(short == null ? "" : short), l0 = String(long == null ? "" : long);
+    var doc = el.ownerDocument;
+    if (!doc || typeof doc.createElement !== "function" || typeof el.querySelector !== "function" || typeof el.appendChild !== "function") { show(el, l0 ? long : short); return; }
+    if (tone) el.setAttribute("data-tone", tone); else if (el.removeAttribute) el.removeAttribute("data-tone");
+    if (!s0 && !l0) { show(el, ""); return; }
+    var s = el.querySelector(":scope > .nb-s"), d = el.querySelector(":scope > .nb-more"), lb = d && d.querySelector(":scope > .nb-l"), sm = d && d.querySelector(":scope > summary");
+    if (!s || !d || !lb || !sm || el.children.length !== 2) {
+      show(el, "");
+      s = doc.createElement("span"); s.className = "nb-s";
+      d = doc.createElement("details"); d.className = "nb-more";
+      sm = doc.createElement("summary"); lb = doc.createElement("div"); lb.className = "nb-l";
+      d.appendChild(sm); d.appendChild(lb); el.appendChild(s); el.appendChild(d);
+      show(sm, msg("note.brief.more"));
+    }
+    show(s, isM(short) ? short : s0);
+    show(lb, isM(long) ? long : l0);
+    s.hidden = !s0; d.hidden = !l0;
+  }
+  // briefText(el) — 요소의 긴 문장(없으면 짧은 줄 · brief 를 쓰지 않은 요소는 글자 그대로). 사유를 글자로 돌려줄 때만 쓴다.
+  function briefText(el) {
+    if (!el) return "";
+    var l = el.querySelector && el.querySelector(":scope > .nb-more > .nb-l"), s = el.querySelector && el.querySelector(":scope > .nb-s");
+    if (l && l.textContent) return l.textContent;
+    if (s) return s.textContent;
+    return el.textContent;
   }
   function redrawShown() {
     shown = shown.filter(function (el) {
@@ -258,7 +291,7 @@
 
   window.t = t;
   window.i18n = {
-    t: t, ko: ko, fromKo: fromKo, msg: msg, cat: cat, lazy: lazy, saved: savedMsg, onChange: onChange, show: show, isMsg: isM, lang: function () { return cur; }, langs: LANGS.slice(), setLang: setLang, apply: applyDom,
+    t: t, ko: ko, fromKo: fromKo, msg: msg, cat: cat, lazy: lazy, saved: savedMsg, onChange: onChange, show: show, brief: brief, briefText: briefText, isMsg: isM, lang: function () { return cur; }, langs: LANGS.slice(), setLang: setLang, apply: applyDom,
     missing: function () { return Object.keys(missing); }, failures: function () { return failures.map(function (f) { return { lang: f.lang, stage: f.stage, message: f.message }; }); },
     storageKey: KEY, localeVersion: LOCALE_VER
   };

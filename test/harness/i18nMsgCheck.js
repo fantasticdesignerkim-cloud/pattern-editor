@@ -81,9 +81,15 @@ SETTERS.forEach(([f, names]) => {
   const s = read(f);
   names.forEach(n => {
     const m = new RegExp("function " + n + "\\([^)]*\\)\\s*\\{([\\s\\S]*?)\\n?\\s*\\}").exec(s);
-    ok(m && /i18n\.show\(/.test(m[1]) && !/textContent/.test(m[1]), "4: " + f + " " + n + " = i18n.show");
+    ok(m && /i18n\.show\(|\bbrief\(/.test(m[1]) && !/textContent/.test(m[1]), "4: " + f + " " + n + " = i18n.show(또는 brief)");
   });
 });
+// 3단계(상태 줄 간소화 · 2026-12-22): brief = 짧은 줄·«자세히» 칸을 i18n.show 로 쓴다(언어 전환 때 다시 그림) · ui.js brief 는 i18n.brief 로 넘긴다
+{
+  const bi = /function brief\(el, short, long, tone\) \{([\s\S]*?)\n  \}/.exec(read("js/i18n.js"));
+  ok(bi && /show\(s, /.test(bi[1]) && /show\(lb, /.test(bi[1]) && /show\(sm, msg\("note\.brief\.more"\)\)/.test(bi[1]), "4: i18n.brief = 짧은 줄·긴 문장·«자세히» 모두 show 로 기록");
+  ok(/function brief\(el, short, long, tone\) \{ if \(!el\) return; if \(i18n\.brief\) i18n\.brief\(/.test(read("js/ui.js")), "4: ui.js brief → i18n.brief");
+}
 const KO = I.t, koKeys = (() => { const sb = { window: {} }; vm.createContext(sb); vm.runInContext(read("js/locales/ko.js"), sb); return sb.window.DOROBO_LOCALES.ko; })();
 let used = 0, missing = [];
 fs.readdirSync(path.join(ROOT, "js")).filter(f => f.endsWith(".js")).forEach(f => {

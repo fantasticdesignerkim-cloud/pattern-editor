@@ -842,6 +842,42 @@ html[data-cut-view="open"] .workspace > .canvas-wrap,html[data-cut-view="open"] 
 .ig-foot .ig-pending{color:var(--ax-orange);font-weight:600}
 .ig-foot .ig-pending[data-state="error"]{color:var(--ax-red)}
 #btnApplyBodyLength[data-pending="true"]{box-shadow:0 0 0 2px var(--ax-orange)}
+/* 상태 줄 간소화(3단계 · i18n.brief): note = 짧은 한 줄(.nb-s) + «자세히»(.nb-more · 기존 긴 문장). 색은 data-tone — 글자와 함께.
+   상단: 1줄 = 상태(왼쪽) + «Design 형상 완료»(오른쪽), 2줄 = 검사 · 재단, 3줄 = 서브탭.
+   하단: 1줄 = 옆선 · 적용 상태, 2줄 = «적용»·«0으로 초기화», 3줄 = «몸판 모양 완료» + 완료 상태, 뒤 단계 경고는 그 아래. id·DOM 순서 무변경(order 로만). */
+.row.note:has(>.nb-s){justify-content:flex-start;flex-wrap:wrap;gap:2px 6px}
+.row.note[data-tone="ok"]>.nb-s{color:var(--ax-green)}
+.row.note[data-tone="warn"]>.nb-s{color:var(--ax-orange)}
+.row.note[data-tone="err"]>.nb-s{color:var(--ax-red)}
+.nb-more{flex:none;font-size:11px}
+.nb-more>summary{list-style:none;cursor:pointer;color:var(--ax-accent);white-space:nowrap;border-radius:4px}
+.nb-more>summary::-webkit-details-marker{display:none}
+.nb-more>summary::after{content:" ▸"}
+.nb-more[open]>summary::after{content:" ▾"}
+.nb-more>summary:focus-visible{outline:2px solid var(--ax-accent);outline-offset:1px}
+.nb-more[open]{flex-basis:100%}
+.nb-more .nb-l{margin-top:2px;font-size:11.5px;color:var(--ax-text2)}
+.insp[data-panel="design-body"] .insp-top{display:flex;flex-wrap:wrap;align-items:center;column-gap:10px}
+.insp[data-panel="design-body"] .insp-top>*{flex:1 1 100%;min-width:0}
+.insp[data-panel="design-body"] .insp-top>#designResultStatusNote{order:0;flex:1 1 0;min-width:30%}
+.insp[data-panel="design-body"] .insp-top>.design-complete-head{order:1;flex:none;padding:2px 0}
+.insp[data-panel="design-body"] .insp-top>#designResultCheckNote{order:2;flex:1 1 0;min-width:40%;flex-wrap:nowrap}
+.insp[data-panel="design-body"] .insp-top>#designResultCheckNote>.nb-s{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.insp[data-panel="design-body"] .insp-top>#cutPrepNote{order:2;flex:0 0 auto}
+.insp[data-panel="design-body"] .insp-top>#designResultCheckNote:has(>.nb-more[open]){flex-wrap:wrap}
+.insp[data-panel="design-body"] .insp-top>#designResultCheckNote:has(>.nb-more[open])>.nb-s{white-space:normal}
+.insp[data-panel="design-body"] .insp-top>.row.note:has(>.nb-more[open]){flex-basis:100%}
+.insp[data-panel="design-body"] .insp-top>.subtabs{order:3;margin:4px 0 6px}
+.inspector .insp-body .insp-top>.row.note,.inspector .insp-body .ig-foot>.row.note{padding:2px 0}
+.ig-foot{display:flex;flex-wrap:wrap;align-items:center;column-gap:12px;padding-top:4px}
+.ig-foot>*{flex:1 1 100%;min-width:0}
+.ig-foot>#designBodiceCheckNote,.ig-foot>#designBodyNote{order:1;flex:0 1 auto}
+.ig-foot>.row:has(>#btnApplyBodyLength){order:2}
+.ig-foot>.row:has(>#btnCompleteBodice){order:3;flex:1 1 40%}
+.ig-foot>#designBodiceStatusNote{order:3;flex:0 1 auto}
+.ig-foot>#designBodiceDownstreamNote{order:4}
+.ig-foot>.row.note:has(>.nb-more[open]){flex-basis:100%}
+.inspector .insp-body .ig-foot>.row:not(.note){min-height:0;padding:3px 0;box-shadow:none}
 /* 하단 시트(≤615px): 시트 자체가 그래버 고정이라 상하단 고정을 풀고 일반 배치 — 입력·키보드와 겹치지 않게 */
 @media (max-width:615px){
   .insp[data-panel="design-body"] .insp-top,.ig-foot{position:static;margin:0;padding:8px 0 0;box-shadow:none}

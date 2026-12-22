@@ -269,3 +269,12 @@
 - 다른 모듈은 이 note 를 **변경 신호(MutationObserver)로만** 본다 — checkBadge.js:173, cutPrep.js:2567, seamMatch.js:270, onboardingStepper.js:145. 글자 내용을 파싱하지 않으므로 문구 변경은 안전. 단 note 를 비우거나 요소를 바꾸면 신호가 사라지니 요소·id 는 유지.
 - 방향: note 요소는 그대로 두고 짧은 한 줄 + note 안의 `<details>` «자세히»에 기존 긴 문장. 미적용·적용 실패·완료 차단 사유·뒤 단계 재완료 경고는 접혀도 보이게(짧은 줄에 포함).
 - 문구 의존 테스트: bodiceDownstreamNoticeCheck, collarNoneCheck, microInteractionCheck, onboardingStepperCheck → 의미 검사로 조정.
+
+## 9. 3단계 구현 기록 (상태 문구 간소화 · 미커밋)
+
+- `js/i18n.js` `brief(el, short, long, tone)` / `briefText(el)`: note 요소·id 그대로, 안에 짧은 줄(`.nb-s`) + `<details class="nb-more">«자세히»` + 긴 문장(`.nb-l` = 기존 문장 그대로). 각 칸 `show` 로 기록 → 언어 전환 때 다시 그림. 펼침 유지. 둘 다 비면 요소를 비움(`:empty`). DOM 없는 가짜 요소는 긴 문장 그대로(기존 테스트 호환). `LOCALE_VER` 2026122203.
+- `js/ui.js`: Design 결과/상태 · 몸판 검사/상태 · 적용 상태 · 미적용 줄 · 뒤 단계 재완료 경고를 brief 로. 완료 판정·버튼 활성(`canComplete`)·hash·저장 무변경. 차단 사유(`why.v`)·변경됨·입력 오류·적용 실패(전문, 빨강)·미적용 그룹은 짧은 줄에 남는다.
+- `js/cutPrep.js`: 재단 준비 줄 «✓ 재단 가능»/«재단 불가» + 기존 문장. `focusPiece` 사유는 `briefText`(긴 문장).
+- `css/apple.css`: 색 `data-tone`(ok 초록·warn 주황·err 빨강, 글자와 함께). 상단 = 상태+«Design 형상 완료» / 검사·재단 / 서브탭, 하단 = 옆선·적용 상태 / 적용·초기화 / 몸판 완료+상태 (DOM 순서 무변경, `order` 만).
+- 실측(1440×900, 격리 origin, ko): 상단 190→98px, 하단 226→116px. 미적용 표시나 재완료 경고가 함께 보이면 하단 136px(접혀도 보여야 할 줄 1개 추가). ja 동일, en 은 버튼 이름이 길어 상단 100·하단 136~156px.
+- index.html 캐시 번호(master 승인 2026-12-22): apple.css · ko.js · i18n.js · ui.js · cutPrep.js `?v=2026122203`. 전체 회귀 실패 3건 중 bodiceStatusNoteCheck 는 의미 검사로 조정, 나머지 2건(캐시 토큰)은 갱신 후 통과.

@@ -2381,7 +2381,7 @@
   function focusPiece(pid) {
     if (pid == null || pid === "") return { ok: false, reason: t("err.cut-prep.sync-fit-sel-2") };
     var id = baseOf(pid);
-    if (!view.open && !openView()) { var nt = $("cutPrepNote"); return { ok: false, reason: (nt && nt.textContent) || t("err.cut-prep.sync-fit-sel-2") }; }
+    if (!view.open && !openView()) { var nt = $("cutPrepNote"); return { ok: false, reason: (nt && (i18n.briefText ? i18n.briefText(nt) : nt.textContent)) || t("err.cut-prep.sync-fit-sel-2") }; }
     var d = view.data, has = d && d.pieces ? d.pieces.some(function (x) { return x.id === id; }) : false;
     if (!has) return { ok: false, reason: t("err.cut-prep.sync-fit-sel-2") };
     if (view.sel !== id) select(id);
@@ -2391,6 +2391,7 @@
     return view.lastFit || { ok: false, reason: view.fitMsg || "" };
   }
   function setNote(t) { i18n.show($("cutPrepNote"), t); }
+  function setBrief(short, long, tone) { var el = $("cutPrepNote"); if (i18n.brief) i18n.brief(el, short, long, tone); else i18n.show(el, long); }
 
   // 탭·안내 상태 갱신(디자인 갱신 신호마다 · trailing 150ms). 열린 재단 화면은 다시 파생해 즉시 무효화한다.
   var timer = null;
@@ -2415,8 +2416,9 @@
       t.disabled = !ready; if (ready) t.removeAttribute("aria-disabled"); else t.setAttribute("aria-disabled", "true");
       t.title = ready ? globalThis.t("note.cut-prep.stage-cut-title") : (d ? d.reason : globalThis.t("err.cut-prep.tick-1"));
     }
-    if (p) setNote(ready ? globalThis.t("err.cut-prep.tick-2", { v: view.notice ? " · " + view.notice : "" })
-      : globalThis.t("note.cut-prep.set-note-4", { reason: d.reason + (d.returnTab ? globalThis.t("note.cut-prep.return-tab", { tab: tabLabel(d.returnTab) }) : "") }));
+    // 짧은 줄(DOROBO-OUTLINE-1222 3단계 · 표시 전용): «✓ 재단 가능» / «재단 불가» + «자세히»(기존 문장 그대로 — 사유·돌아갈 곳). i18n.brief 가 없으면 기존처럼 전문.
+    if (p) setBrief(ready ? globalThis.t("note.brief.cut-ready") : globalThis.t("note.brief.cut-blocked"), ready ? globalThis.t("err.cut-prep.tick-2", { v: view.notice ? " · " + view.notice : "" })
+      : globalThis.t("note.cut-prep.set-note-4", { reason: d.reason + (d.returnTab ? globalThis.t("note.cut-prep.return-tab", { tab: tabLabel(d.returnTab) }) : "") }), ready ? "ok" : null);
     if (view.open) {
       var cur = view.data;
       if (!d || d.state !== "ready" || !cur || cur.resultHash !== d.resultHash) {
