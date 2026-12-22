@@ -790,6 +790,34 @@ html[data-cut-view="open"] .workspace > .canvas-wrap,html[data-cut-view="open"] 
 }
 /* ── 마이크로 인터랙션 ── 끝 */
 
+/* ── 윤곽선 선택(js/outlinePicker.js · handoff DOROBO-OUTLINE-1222) ── 시작
+   몸판 라인·소매 라인·칼라 종류 = 원래 select 는 값의 진실로 남기고 화면에서만 숨긴다 · 그림 타일(radiogroup)로 고른다.
+   그림 = 검은 윤곽선(currentColor) · 선택 = 파란 선 + 연파랑 바탕. 308px 패널 안 3열 · «목록 접기»로 선택 하나만 남긴다. */
+.inspector .insp-body .row.ol-host{min-height:0;padding:10px 0 2px;box-shadow:none}
+.ol-native{position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;border:0!important;opacity:0;pointer-events:none;overflow:hidden;clip-path:inset(50%)}
+.ol-pick{padding:2px 0 8px;box-shadow:inset 0 -.5px 0 var(--ax-sep)}
+.ol-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.ol-tile{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;margin:0;padding:5px 3px 4px;border:0;border-radius:8px;background:var(--ax-fill);color:var(--ax-text);font:inherit;cursor:pointer}
+.ol-tile:hover:not(:disabled){background:var(--ax-fill-hover)}
+.ol-tile[aria-checked="true"]{background:var(--ax-accent-soft);color:var(--ax-accent);box-shadow:inset 0 0 0 1.5px var(--ax-accent)}
+.ol-tile:disabled{opacity:.45;cursor:not-allowed}
+.ol-tile:focus-visible,.ol-toggle:focus-visible{outline:2px solid var(--ax-accent);outline-offset:1px}
+.ol-svg{display:block;width:30px;height:30px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
+.ol-name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;max-width:100%;font-size:10.5px;line-height:1.25;text-align:center;word-break:keep-all;overflow-wrap:anywhere}
+.ol-tile[aria-checked="true"] .ol-name{font-weight:600}
+.ol-toggle{display:block;margin:4px 0 0 auto;padding:2px 6px;border:0;border-radius:6px;background:transparent;color:var(--ax-accent);font-size:11.5px;cursor:pointer}
+.ol-toggle[hidden]{display:none}
+.ol-pick.is-collapsed .ol-tile:not([aria-checked="true"]){display:none}
+.ol-pick.is-collapsed .ol-grid{grid-template-columns:minmax(0,1fr)}
+.ol-pick.is-collapsed .ol-tile{flex-direction:row;justify-content:flex-start;gap:8px;padding:4px 8px}
+.ol-pick.is-collapsed .ol-name{text-align:left;font-size:12px}
+.neck-cards.ol-neck{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.neck-cards.ol-neck .neck-card{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;padding:5px 2px 4px;font-size:10.5px;line-height:1.25;text-align:center;word-break:keep-all}
+.neck-cards.ol-neck .neck-card .ol-svg{width:26px;height:26px}
+.neck-cards.ol-neck .neck-card[aria-pressed="true"]{background:var(--ax-accent-soft);color:var(--ax-accent);box-shadow:inset 0 0 0 1.5px var(--ax-accent)}
+.neck-cards.ol-neck .neck-card:disabled{opacity:.45}
+/* ── 윤곽선 선택 ── 끝 */
+
 /* ── 시작 안내 스테퍼(UI 파일럿 1 · js/onboardingStepper.js · 2026-12-03) ── 시작
    캔버스 위 가운데에 뜨는 카드. 바깥(.onb)은 pointer-events:none — 카드·버튼만 눌린다(#cv 드래그·Space 이동·핀치를 막지 않음).
    색은 기존 --ax-* 토큰만(새 변수·색 리터럴 없음) · 다크는 위 [data-theme="dark"] :is(…,.onb) 범위가 토큰을 바꾼다. */

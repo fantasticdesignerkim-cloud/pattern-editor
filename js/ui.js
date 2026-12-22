@@ -4683,6 +4683,7 @@
       fopts.forEach((o, i) => {
         const op = document.createElement("option"); op.value = o.value;
         op.textContent = fnames[i] + (o.available ? "" : " · " + window.collarPresets.PENDING_SHORT);
+        op.disabled = !o.available;   // 준비 중 family = 고를 수 없음(몸판·소매 목록과 같음 · 사유는 글자 그대로)
         famSel.appendChild(op);
       });
       famSel.value = window.collarPresets.DEFAULT_FAMILY_ID;
@@ -4692,6 +4693,9 @@
       presetSel.addEventListener("change", onSelChange);
     }
     syncCollarPresetLabel();
+    // 윤곽선 선택 UI(js/outlinePicker.js · 표시 전용): 세 family select 와 네크라인 카드에 그림을 붙인다.
+    //   값·핸들러는 위 select/카드 그대로 — 모듈이 없으면(연결 전) 아무것도 하지 않는다.
+    if (window.outlinePicker && typeof window.outlinePicker.init === "function") window.outlinePicker.init();
     // 위 칼라: CB 폭·끝 사선·앞끝 돌출·외곽 휨 Enter 로 적용, 본체 적용/초기화.
     ["inpCollarBodyWidth", "inpCollarBodyFrontWidth", "inpCollarBodyProjection", "inpCollarBodyBow"].forEach(id => {
       const el = document.getElementById(id); if (!el) return;

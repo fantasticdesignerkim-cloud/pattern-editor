@@ -264,6 +264,7 @@ const suites = [
   { file: "bodiceMenuRestoreCheck.js", golden: false },
   // 마이크로 인터랙션(L-019, 2026-12-10): 표시 전용 — 블록 위치 · 새 색/변수 0 · 버튼 누름 결정 테이블 · 동작 줄이기
   { file: "microInteractionCheck.js", golden: false },
+  { file: "outlinePickerCheck.js",   golden: false },   // 설정바 윤곽선 선택 UI(DOROBO-OUTLINE-1222 · 표시 전용)
 ];
 
 const tailLines = (buf, n) => (buf || "").toString().trim().split("\n").slice(-n).join("\n");
