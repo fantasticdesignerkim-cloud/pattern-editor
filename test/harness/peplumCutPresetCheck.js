@@ -334,6 +334,68 @@ const fmt = (s) => s;
   ok(J(GO.front.necklineLenCm) === J(GC.front.necklineLenCm) && J(GO.back.necklineLenCm) === J(GC.back.necklineLenCm), "9: necklineLenCm(카라가 소비) = 통제군");
 }
 
+// ── 10. 야간 리뷰 재현(2026-12-21): 실제 외곽 재계측·페플럼 한 쌍·허리 위 조각 연속성 ──
+{
+  const mk = (body) => ({ sourceBlock: { version: 2, schemaVersion: 8 }, referenceGeometry: REF,
+    working: { geometry: DB.computeGeometry(REF, { body }), parameters: { neckline: { mode: "parametric", type: "original", parameters: {} }, body },
+      patternLines: [], designOutline: null, frontPlacket: null } });
+  const ptsOf = (s) => s.kind === "path" ? s.commands.flatMap(c => c.points) : ["from", "c1", "c2", "to"].filter(k => s[k]).map(k => s[k]);
+  // (a) 앞 페플럼 외곽을 닫힌 채 가로 10% 늘린다 — 계측 기록(meta)은 그대로 둔다.
+  const pa = mk(O_BODY), fp = pa.working.geometry.frontPeplum;
+  const cx = Math.min(...fp.outline.flatMap(s => ptsOf(s).map(p => p.x)));
+  fp.outline.forEach(s => ptsOf(s).forEach(p => { p.x = cx + (p.x - cx) * 1.1; }));
+  PROJECT = pa;
+  ok(closedRing(fp.outline), "10a: 늘린 앞 페플럼도 닫혀 있다(입력 확인)");
+  ok(near(wlen(pa.working.geometry.front.outline), 24.447, 1e-3) && near(wlen(fp.outline), 26.702, 1e-3),
+    "10a: 몸판 이음 24.447 · 늘린 페플럼 이음 26.702 (입력 확인: " + wlen(pa.working.geometry.front.outline).toFixed(3) + " / " + wlen(fp.outline).toFixed(3) + ")");
+  const ca = BC.check(PROJECT);
+  ok(!ca.ok && ca.fails.indexOf("waist-seam-mismatch") >= 0, "10a: 실제 외곽 이음 길이 불일치는 검사 실패: " + ca.fails.join());
+  ok(BC.complete(PROJECT).ok === false, "10a: 늘린 페플럼은 몸판 완료 차단");
+  // (b) 뒤 페플럼만 / 앞 페플럼만 / 둘 다 제거 — 허리 이음선이 적용된 몸판은 앞·뒤 페플럼이 모두 있어야 한다.
+  [["backPeplum"], ["frontPeplum"], ["frontPeplum", "backPeplum"]].forEach(keys => {
+    const p = mk(O_BODY); keys.forEach(k => { delete p.working.geometry[k]; }); PROJECT = p;
+    const c = BC.check(PROJECT);
+    ok(!c.ok && c.fails.indexOf("waist-seam-peplum-missing") >= 0, "10b: " + keys.join("+") + " 제거는 검사 실패: " + c.fails.join());
+    ok(BC.complete(PROJECT).ok === false, "10b: " + keys.join("+") + " 제거는 몸판 완료 차단");
+  });
+  // (c) 정상 Ⓜ·Ⓝ·Ⓞ·Ⓟ 와 페플럼 없는 일반 몸판은 그대로 완료된다 — 재계측 값이 기존 메타와 같다.
+  ["M", "N", "O", "P"].forEach(s => {
+    PROJECT = mk(BP.bodyParams("bunka-bodice-" + s));
+    const c = BC.check(PROJECT), ws = c.waistSeam;
+    ok(c.ok && ws && ws.ok, "10c: " + s + " 검사 통과: " + c.fails.join());
+    ["front", "back"].forEach(k => {
+      const r = ws[k], m = PROJECT.working.geometry.waistSeam[k];
+      ok(r && typeof r.measuredDeltaCm === "number" && near(r.measuredUpperSeamCm, m.upperWaistSeamCm, 1e-3) && near(r.measuredPeplumSeamCm, m.peplumWaistSeamCm, 1e-3),
+        "10c: " + s + " " + k + " 재계측 = 기존 메타(봉제 다트 입 차감 포함)");
+    });
+    ok(BC.complete(PROJECT).ok, "10c: " + s + " 몸판 완료");
+  });
+  PROJECT = mk(BP.bodyParams("bunka-bodice-A"));
+  ok(BC.check(PROJECT).waistSeam === null && BC.complete(PROJECT).ok, "10c: 페플럼 없는 일반 몸판 완료");
+  // (d) 닫을 다트가 없는 허리 위 조각(Ⓞ)도 분할 단계에서 연속성을 검사한다 — 끊긴 입력은 부분 결과 없이 실패.
+  const WS = W.designWaistSeam;
+  const pre = Object.assign({}, O_BODY); delete pre.waistSeam; delete pre.peplumCut;
+  const GI = DB.computeGeometry(REF, { body: pre });
+  const r0 = WS.split({ front: GI.front, back: GI.back }, { peplumCut: WS.PEPLUM_CUT });
+  ok(J(r0.front) === J(GO.front) && J(r0.frontPeplum) === J(GO.frontPeplum) && J(r0.back) === J(GO.back), "10d: 정상 Ⓞ 분할 입력은 통과(결과 = Ⓞ 몸판)");
+  const broken = clone(GI.front), sh = broken.outline.find(s => s.edge === "shoulder");
+  sh.to = { x: sh.to.x + 0.2, y: sh.to.y };   // 앞 어깨선 끝점 하나를 2mm 옮겨 외곽을 끊는다
+  const snapB = J(broken);
+  let got = null, reason = null;
+  try { got = WS.split({ front: broken, back: GI.back }, { peplumCut: WS.PEPLUM_CUT }); } catch (e) { reason = e.reason; }
+  ok(got === null && reason === "ring-failed", "10d: 끊긴 앞 어깨선은 분할 단계에서 실패(부분 결과 없음): reason=" + reason);
+  ok(J(broken) === snapB, "10d: 실패해도 입력 불변");
+  // Ⓟ 도 같은 경로(닫을 다트 없음)를 지난다
+  const preP = Object.assign({}, BP.bodyParams("bunka-bodice-P")); delete preP.waistSeam; delete preP.peplumCut;
+  const GIP = DB.computeGeometry(REF, { body: preP }), GP = DB.computeGeometry(REF, { body: BP.bodyParams("bunka-bodice-P") });
+  ok(J(WS.split({ front: GIP.front, back: GIP.back }, { peplumCut: WS.PEPLUM_CUT_P }).front) === J(GP.front), "10d: 정상 Ⓟ 분할 입력은 통과(결과 = Ⓟ 몸판)");
+  const brokenP = clone(GIP.front), shP = brokenP.outline.find(s => s.edge === "shoulder");
+  shP.to = { x: shP.to.x + 0.2, y: shP.to.y };
+  let reasonP = null;
+  try { WS.split({ front: brokenP, back: GIP.back }, { peplumCut: WS.PEPLUM_CUT_P }); } catch (e) { reasonP = e.reason; }
+  ok(reasonP === "ring-failed", "10d: 끊긴 Ⓟ 앞 어깨선도 분할 단계에서 실패: reason=" + reasonP);
+}
+
 console.log("══════════════════════════════════════════════");
 console.log(`peplumCutPresetCheck: ${PASS} PASS / ${FAIL} FAIL`);
 if (FAIL) { fails.forEach(f => console.log("  ✗ " + f)); process.exit(1); }

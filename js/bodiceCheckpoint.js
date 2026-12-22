@@ -710,11 +710,43 @@
     return { totalCm: round4(sum), expectedCm: round4(want), perCutCm: joins.length ? round4(want / joins.length) : null, cuts: joins.length,
       ok: isFinite(sum) && Math.abs(sum - want) < 1e-6 && even && want > 0 };
   }
+  // 실제 외곽에서 다시 재는 허리 이음 길이(메타를 믿지 않는다): 외곽의 edge==="waist" 길이 합,
+  //   위 조각은 거기서 **남은 봉제 허리 다트 입**(구성선의 허리 다트 중 locked·onFold 아닌 두 다리 쌍)을 뺀다.
+  function waistEdgeLenOf(outline) {
+    return (Array.isArray(outline) ? outline : []).reduce(function (L, s) { return L + (s && s.edge === "waist" ? segLen(s) : 0); }, 0);
+  }
+  function openWaistDartCm(construction) {
+    var m = {}, order = [];
+    (Array.isArray(construction) ? construction : []).forEach(function (s) {
+      var d = s && s.dart;
+      if (!d || d.boundary !== "waist" || s.kind !== "line") return;
+      if (!m[d.id]) { m[d.id] = []; order.push(d.id); }
+      m[d.id].push(s);
+    });
+    var mouth = function (s) { return s.dart.apexAt === "to" ? s.from : s.to; };
+    return order.reduce(function (sum, id) {
+      var segs = m[id], d0 = segs[0].dart;
+      if (d0.locked || d0.onFold || segs.length !== 2) return sum;
+      return sum + dist(mouth(segs[0]), mouth(segs[1]));
+    }, 0);
+  }
   function waistSeamState(proj) {
     var g = proj && proj.working && proj.working.geometry;
-    if (!g || !g.frontPeplum || !g.backPeplum) return null;
+    if (!g) return null;
+    var pb = proj.working.parameters && proj.working.parameters.body;
+    // 허리 이음선이 적용된 몸판(파라미터·메타·페플럼 어느 하나라도)은 앞·뒤 페플럼이 **한 쌍**이어야 한다.
+    var applied = !!((pb && pb.waistSeam === true) || g.waistSeam || g.frontPeplum || g.backPeplum);
+    if (!applied) return null;
     var m = g.waistSeam || {}, f = m.front || {}, b = m.back || {};
-    var row = function (pep, meta) {
+    var row = function (pep, meta, side) {
+      if (!pep || !Array.isArray(pep.outline)) {
+        return { peplumMissing: true, peplumClosed: false, joins: 0, upperSeamCm: null, peplumSeamCm: null, deltaCm: null,
+          closedDart: null, armholeEaseCm: null, fairCm: 0, flare: null,
+          measuredUpperSeamCm: null, measuredPeplumSeamCm: null, measuredDeltaCm: null };
+      }
+      var up = g[side] || {};
+      var mUp = waistEdgeLenOf(effectiveOutline(proj, side)) - openWaistDartCm(up.construction);
+      var mPep = waistEdgeLenOf(pep.outline);
       return { peplumClosed: peplumClosed(pep.outline),
         joins: (meta.joins || []).length,
         upperSeamCm: typeof meta.upperWaistSeamCm === "number" ? round4(meta.upperWaistSeamCm) : null,
@@ -723,14 +755,20 @@
         closedDart: meta.closedDart ? meta.closedDart.dartId : null,
         armholeEaseCm: meta.closedDart ? round4(meta.closedDart.armholeEaseCm) : null,
         fairCm: meta.waistFair ? meta.waistFair.shortfallCm : 0,
-        flare: flareRow(meta) };
+        flare: flareRow(meta),
+        measuredUpperSeamCm: round4(mUp), measuredPeplumSeamCm: round4(mPep), measuredDeltaCm: mUp - mPep };
     };
-    var F = row(g.frontPeplum, f), B = row(g.backPeplum, b);
-    var seamOk = function (r) { return r.deltaCm !== null && Math.abs(r.deltaCm - r.fairCm) <= SEAM_LEN_EPS; };
+    var F = row(g.frontPeplum, f, "front"), B = row(g.backPeplum, b, "back");
+    // 메타 검산(기존)과 실제 외곽 재계측을 **둘 다** 통과해야 한다. Ⓞ·Ⓟ 허리 fairing 감소량(fairCm)과 허용오차는 같다.
+    var seamOk = function (r) {
+      return r.deltaCm !== null && Math.abs(r.deltaCm - r.fairCm) <= SEAM_LEN_EPS
+        && r.measuredDeltaCm !== null && isFinite(r.measuredDeltaCm) && Math.abs(r.measuredDeltaCm - r.fairCm) <= SEAM_LEN_EPS;
+    };
     var flareOk = function (r) { return r.flare === null || r.flare.ok; };
     var flareBad = !(flareOk(F) && flareOk(B));
-    return { front: F, back: B, ok: F.peplumClosed && B.peplumClosed && seamOk(F) && seamOk(B) && !flareBad,
-      reason: !(F.peplumClosed && B.peplumClosed) ? "waist-seam-peplum-open" : (!(seamOk(F) && seamOk(B)) ? "waist-seam-mismatch" : (flareBad ? "waist-seam-flare-mismatch" : null)) };
+    var missing = !!(F.peplumMissing || B.peplumMissing);
+    return { front: F, back: B, ok: !missing && F.peplumClosed && B.peplumClosed && seamOk(F) && seamOk(B) && !flareBad,
+      reason: missing ? "waist-seam-peplum-missing" : (!(F.peplumClosed && B.peplumClosed) ? "waist-seam-peplum-open" : (!(seamOk(F) && seamOk(B)) ? "waist-seam-mismatch" : (flareBad ? "waist-seam-flare-mismatch" : null))) };
   }
   function peplumCanon(proj) {
     var g = proj && proj.working && proj.working.geometry;

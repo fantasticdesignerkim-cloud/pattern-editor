@@ -297,8 +297,17 @@
     var construction = piece.construction.filter(function (s) { return !(s && s.edge === "waist" && !s.dart); });
     var upperSegs = cls.above.map(function (s) { return t.subSegment(s, 0, 1); }).concat([cls.waistSeg]);
 
+    // 링(열린 진동/어깨 다트는 construction 다리로 닫는다). 허리 다트 구성선은 링에 넣지 않는다.
+    var ringLegs = piece.construction.filter(function (s) {
+      return s && s.kind === "line" && s.dart && s.dart.boundary !== "waist";
+    }).map(function (s) { return { kind: "line", from: P(s.from), to: P(s.to) }; });
+
     if (!group) {
-      // 닫을 다트가 없다(배율 0 등) — 허리 위 조각을 그대로 잘라 낸다.
+      // 닫을 다트가 없다(배율 0 등) — 허리 위 조각을 그대로 잘라 낸다. 외곽은 바꾸지 않지만, 다트를 닫는
+      //   경로와 같은 링(열린 다트 다리 포함)으로 연속성·자기교차·면적을 검사한다 — 끊긴 입력은 부분 결과 없이 거부.
+      var R0 = t.buildPieceRing(upperSegs, ringLegs);
+      if (!R0.ok) fail("ring-failed", { which: which, reason: R0.reason });
+      checkClosed(R0.ring.map(function (r) { return r.seg; }), which + ".upper");
       var rawOut = restorePaths(upperSegs, piece.outline);
       return { outline: rawOut, construction: deepClone(construction), closed: null };
     }
@@ -320,10 +329,6 @@
     var m0 = P(dartMouth(group.segs[0])), m1 = P(dartMouth(group.segs[1]));
     var Mc = u(m0) <= u(m1) ? m0 : m1, Ms = u(m0) <= u(m1) ? m1 : m0;   // Mc = 중심쪽, Ms = 옆쪽
 
-    // 링(열린 진동/어깨 다트는 construction 다리로 닫는다). 허리 다트 구성선은 링에 넣지 않는다.
-    var ringLegs = piece.construction.filter(function (s) {
-      return s && s.kind === "line" && s.dart && s.dart.boundary !== "waist";
-    }).map(function (s) { return { kind: "line", from: P(s.from), to: P(s.to) }; });
     var R = t.buildPieceRing(upperSegs, ringLegs);
     if (!R.ok) fail("ring-failed", { which: which, reason: R.reason });
     var ring = R.ring;
