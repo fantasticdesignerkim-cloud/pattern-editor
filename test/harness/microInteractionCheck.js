@@ -741,7 +741,7 @@ function makeBody(reduce) {
   Object.assign(sb, { designProjectNow: () => S.P, readBodyInputs: () => (S.next || S.st)(), syncBodyButtons: noop, committedNeckline: () => ({ mode: "parametric" }),
     noteForReason: r => "이유:" + r, refreshFrontPlacket: noop, refreshSleeve: noop, render: () => { S.cnt.render++; }, fmtL: x => String(x),
     bodyStatusNote: () => "적용됨", sewnDartTotal: () => null, syncBodiceLineUI: noop, dartScaleNote: noop, girthNote: noop, sideLenNote: noop, neckLenNote: noop,
-    syncYokeToolLock: noop, syncNecklineModeUI: noop, updateBodiceCheckpointUI: noop,
+    syncYokeToolLock: noop, syncSideCurveLock: noop, syncNecklineModeUI: noop, updateBodiceCheckpointUI: noop,
     selectedBodiceFamilyId: () => "fam", selectedBodiceVariantId: () => "var", bodiceSelectionStr: r => r,
     i18n: { show(el, m) { if (el) el.textContent = String(m); }, msg: k => k, lazy: f => f() } });
   S.W.designLayout = { afterBodyLength: noop }; S.W.designLineTool = { revalidate: noop };

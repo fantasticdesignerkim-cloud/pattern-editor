@@ -663,6 +663,26 @@
     }
   }
 
+  // ── Ⓟ(P.29) 적용 중: 옆선 곡선화 입력 비활성 ──
+  //   Ⓟ 는 이음선을 WL 아래 5cm 에 두고 WL~이음선 옆선을 **수직으로 고정**하는 제도라 곡선화를 적용할 수 없다
+  //   (적용하면 분할이 center-or-side-missing 으로 거부된다). 입력을 끄고 입력 옆에 이유를 보인다. 다른 라인을 적용하면 다시 켠다.
+  function syncSideCurveLock(project) {
+    const el = document.getElementById("inpBodySideCurve"); if (!el) return;
+    const body = project && project.working && project.working.parameters && project.working.parameters.body;
+    const locked = !!(body && body.peplumCut === "P");
+    el.disabled = locked; el.setAttribute("aria-disabled", locked ? "true" : "false");
+    if (locked) el.title = i18n.t("note.ui.side-curve-locked-p"); else el.removeAttribute("title");
+    let note = document.getElementById("inpBodySideCurveNote");
+    if (!note) {
+      const row = el.closest ? el.closest(".row") : null;
+      if (!locked || !row || !row.parentNode) return;
+      note = document.createElement("div"); note.className = "row note"; note.id = "inpBodySideCurveNote"; note.setAttribute("aria-live", "polite");
+      row.parentNode.insertBefore(note, row.nextSibling);
+    }
+    note.hidden = !locked;
+    i18n.show(note, locked ? i18n.msg("note.ui.side-curve-locked-p") : "");
+  }
+
   // 완성 가슴(BL)·허리(WL) 둘레와 실측 대비 여유. **읽기 전용 계측** — 형상·게이트를 건드리지 않는다.
   //   외곽 = 다트 전 폭, 완성 = 그 높이를 지나는 다트를 뺀 실제 둘레. 여유가 음수면 못 입는 패턴이라 경고.
   function girthNote(project) {
@@ -688,7 +708,8 @@
     //   수치를 지어내지 않고 분리 상태와 상·하 허리 이음 길이 검산을 정직하게 보여 준다.
     const ws = (project && window.bodiceCheckpoint && window.bodiceCheckpoint.waistSeamState) ? window.bodiceCheckpoint.waistSeamState(project) : null;
     if (ws) {
-      const one = (k, r) => `${k} ${fmtL(r.upperSeamCm)}cm = ${fmtL(r.peplumSeamCm)}cm`;
+      const v = (m, x) => m != null ? fmtL(m) : (x != null ? fmtL(x) : "—");   // 실제 외곽 재계측 우선 · 페플럼이 없으면 수치 대신 —
+      const one = (k, r) => `${k} ${v(r.measuredUpperSeamCm, r.upperSeamCm)}cm = ${v(r.measuredPeplumSeamCm, r.peplumSeamCm)}cm`;
       const fl = (r) => r.flare ? ` 플레어 ${fmtL(r.flare.totalCm)}cm(절개 ${r.flare.cuts}곳 각 ${fmtL(r.flare.perCutCm)})` : "";
       const flareTxt = (ws.front.flare || ws.back.flare) ? " · 페플럼 플레어(완성 허리×0.9−1):" + "앞" + fl(ws.front) + " 뒤" + fl(ws.back) : "";
       el.textContent = "허리 이음선 적용 — 상·하 조각 분리(몸판 2 · 페플럼 2, 가슴·허리 수평 계측 대신 표시) · 이음 길이 "
@@ -4257,7 +4278,7 @@
     setIf("inpNeckCurveAmount", cn.CA); setIf("inpNeckVDepth", cn.VD);
     setIf("inpNeckSquareWidth", cn.SW); setIf("inpNeckCornerRadius", cn.CR);
     setBodyNote(committedBodyNote(project));
-    syncBodiceLineUI(); dartScaleNote(project); girthNote(project); sideLenNote(project); neckLenNote(project); syncYokeToolLock(project);
+    syncBodiceLineUI(); dartScaleNote(project); girthNote(project); sideLenNote(project); neckLenNote(project); syncYokeToolLock(project); syncSideCurveLock(project);
     syncBodyButtons();
     syncBodyInputNote();   // 포커스 중 입력이 아직 범위 밖이면 refresh 가 오류 안내를 지우지 않게 다시 씀
     syncNecklineModeUI(project);
@@ -4397,7 +4418,7 @@
     setBack(st.nCA, st.nCA.v); setBack(st.nVD, st.nVD.v); setBack(st.nSW, st.nSW.v); setBack(st.nCR, st.nCR.v);
     const necked = st.neckType !== "original";
     setBodyNote((E === 0 && L === 0 && W === 0 && H === 0 && Cv === 0 && Dt == null && Wt == null && !necked) ? i18n.msg("note.ui.set-body-note-3") : bodyStatusNote(E, L, W, H, Cv, st.neckType, Dt, Wt, sewnDartTotal(project)));
-    syncBodiceLineUI(); dartScaleNote(project); girthNote(project); sideLenNote(project); neckLenNote(project); syncYokeToolLock(project);
+    syncBodiceLineUI(); dartScaleNote(project); girthNote(project); sideLenNote(project); neckLenNote(project); syncYokeToolLock(project); syncSideCurveLock(project);
     syncBodyButtons();
     syncNecklineModeUI(project);
     updateBodiceCheckpointUI(project);   // 몸판 변경 → 검사 요약·완료 상태(변경됨) 갱신

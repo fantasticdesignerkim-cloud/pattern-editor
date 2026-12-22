@@ -2780,6 +2780,7 @@
   "note.ui.bodice-status-blocked": "Check before completing ({n}): {v}{seamNums}",
   "note.ui.bodice-status-changed-ok": "Bodice changed (differs from the completed version) · checks passed — you can complete again with «Complete bodice shape» · this session only",
   "note.ui.bodice-downstream-notice": "Changing the bodice now means completing the sleeve, collar and design again",
+  "note.ui.side-curve-locked-p": "Ⓟ keeps the side seam vertical from the waistline to the seam line, so the side seam curve cannot be applied",
   "note.ui.bodice-status-changed-blocked": "Bodice changed (differs from the completed version) · check before completing again ({n}): {v}{seamNums} — fix, then «Complete bodice shape» · this session only",
   "note.ui.bodice-status-done": "Bodice completed (block v{v}) · this session only",
   "note.ui.status-cannot": "Cannot complete: {why}",
