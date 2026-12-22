@@ -19,20 +19,20 @@
   var ICONS = {
     bodice: {
       "boxy-line": [TORSO_TOP, "M9 15L9 34L31 34L31 15"],
-      "shaped-line": [TORSO_TOP, "M9 15Q12 24 10 34L30 34Q28 24 31 15"],
+      "shaped-line": [TORSO_TOP, "M9 15Q14.5 25 10 34L30 34Q25.5 25 31 15"],
       "princess-line": [TORSO_TOP, "M9 15Q12 24 10 34L30 34Q28 24 31 15", "M10 11Q16 16 15 34M30 11Q24 16 25 34"],
       "flare-line": [TORSO_TOP, "M9 15L5 34Q20 37 35 34L31 15"],
       "neck-tuck": [TORSO_TOP, "M9 15L9 34L31 34L31 15", "M18 9L18 15M22 9L22 15"],
       "neck-gather": [TORSO_TOP, "M9 15L9 34L31 34L31 15", "M17 9L16.5 13M19 10L19 14M21 10L21 14M23 9L23.5 13"],
       "waist-seam": [TORSO_TOP, "M9 15Q12 20 11 24L29 24Q28 20 31 15", "M11 24L6 34Q20 37 34 34L29 24"],
-      "yoke-seam-1": [TORSO_TOP, "M9 15L9 34L31 34L31 15", "M9 15L31 15"],
+      "yoke-seam-1": [TORSO_TOP, "M9 15L9 34L31 34L31 15", "M9 20L31 20"],
       "yoke-seam-2": [TORSO_TOP, "M9 15L9 34L31 34L31 15", "M9 19L15 19L20 23L25 19L31 19"],
-      "yoke-seam-3": [TORSO_TOP, "M9 15L9 34L31 34L31 15", "M14 8.5Q20 14 26 8.5"]
+      "yoke-seam-3": [TORSO_TOP, "M9 15L9 34L31 34L31 15", "M8.4 11.5L15 9.5Q20 13.5 25 9.5L31.6 11.5"]
     },
     sleeve: {
-      "base": ["M6 14Q12 4 20 4Q28 4 34 14L32 36L8 36Z", "M20 4L20 36"],
-      "straight-sleeve": ["M6 14Q12 4 20 4Q28 4 34 14L32 36L8 36Z"],
-      "tight-sleeve": ["M6 14Q12 4 20 4Q28 4 34 14L27 36L13 36Z"],
+      "base": ["M6 14Q12 4 20 4Q28 4 34 14L30 36L10 36Z", "M20 4L20 36"],
+      "straight-sleeve": ["M6 14Q12 4 20 4Q28 4 34 14L34 36L6 36Z"],
+      "tight-sleeve": ["M6 14Q12 4 20 4Q28 4 34 14L25.5 36L14.5 36Z"],
       "flare-sleeve": ["M10 14Q14 4 20 4Q26 4 30 14L37 34Q20 38 3 34Z"],
       "tuck-sleeve": ["M6 14Q12 4 20 4Q28 4 34 14L32 36L8 36Z", "M17 5L17 11M23 5L23 11"],
       "puff-sleeve": ["M5 15Q8 2 20 2Q32 2 35 15Q36 24 30 30L10 30Q4 24 5 15Z", "M10 30L10 36L30 36L30 30"],
@@ -43,7 +43,7 @@
       "kimono-sleeve": ["M15 6Q20 10 25 6L38 12L37 19L30 19L30 36L10 36L10 19L3 19L2 12Z"]
     },
     collar: {
-      "none": [NECK_SHOULDER, "M13 11Q20 20 27 11"],
+      "none": [NECK_SHOULDER, "M13 11Q20 20 27 11", "M15 26A5 5 0 1 0 25 26A5 5 0 1 0 15 26M16.5 29.5L23.5 22.5"],
       "stand-collar": [NECK_SHOULDER, "M13 11Q20 20 27 11", "M13 11L13 5Q20 13 27 5L27 11"],
       "shirt-collar-one-piece": [NECK_SHOULDER, "M13 11Q20 20 27 11", "M13 11L12 6Q20 10 28 6L27 11", "M12 6L16 18L20 15L24 18L28 6"],
       "shirt-collar-with-band": [NECK_SHOULDER, "M13 11Q20 20 27 11", "M13 11L13 7Q20 13 27 7L27 11", "M13 7L12 3Q20 6 28 3L27 7", "M14 9L17 20L20 16L23 20L26 9"],
@@ -57,9 +57,10 @@
       "high-neck": ["M4 20L13 15M36 20L27 15", "M13 15L13 4Q20 6 27 4L27 15", "M13 15Q20 18 27 15"]
     },
     neck: {
-      "original": [NECK_SHOULDER, "M13 11Q20 19 27 11"],
-      "shirt": [NECK_SHOULDER, "M12.5 11.3Q20 21 27.5 11.3"],
-      "stand-f": [NECK_SHOULDER, "M11 12Q20 24 29 12"],
+      // 원형 → 셔츠(목너비·앞깊이 +1) → 스탠드 F(+3): 실제 기본값 순서대로 넓고 깊어진다.
+      "original": ["M4 16L14 11M36 16L26 11", "M14 11Q20 18 26 11"],
+      "shirt": ["M4 16L13 11M36 16L27 11", "M13 11Q20 22 27 11"],
+      "stand-f": ["M4 16L11 11M36 16L29 11", "M11 11Q20 28 29 11"],
       "round": [NECK_SHOULDER, "M13 11Q13 28 20 28Q27 28 27 11"],
       "v": [NECK_SHOULDER, "M13 11L20 30L27 11"],
       "square": [NECK_SHOULDER, "M13 11L13 25L27 25L27 11"],

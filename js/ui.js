@@ -931,6 +931,70 @@
     const reset = document.getElementById("btnResetBodyLength");
     if (apply) apply.disabled = !(project && readBodyInputs().valid);
     if (reset) reset.disabled = !project || manual;   // manual 은 기본형으로 돌아가기로 먼저 나간 뒤 리셋
+    if (typeof syncBodyGroups === "function") syncBodyGroups();   // 함수 단위로 떼어 검사하는 하네스(microInteractionCheck)에선 없을 수 있다
+  }
+  // ── 몸판 설정 그룹(DOROBO-OUTLINE-1222) — 표시 전용 ──
+  //   접힌 그룹 제목 옆 요약 값 + «적용» 대상 그룹(기본 치수·네크라인·옆선·허리 다트)의 미적용/입력 오류 표시.
+  //   미적용 = 현재 입력 ≠ 적용된 값(committedBody/committedNeckline, 입력칸에 보이는 fmtL 자리수로 비교).
+  //   엔진·적용·저장 무관. «적용»이 반영하는 범위는 그대로(한 번에 전부).
+  function syncBodyGroups() {
+    const sum = (k, txt) => { const el = document.querySelector('[data-ig-sum="' + k + '"]'); if (el && el.textContent !== txt) el.textContent = txt; };
+    const flag = (k, state) => {
+      const el = document.querySelector('[data-ig-flag="' + k + '"]'); if (!el) return;
+      el.hidden = !state;
+      if (state) { el.setAttribute("data-state", state); el.textContent = i18n.t(state === "error" ? "note.ui.ig-flag-error" : "note.ui.ig-flag-pending"); }
+      else el.removeAttribute("data-state");
+    };
+    const project = designProjectNow();
+    const st = readBodyInputs();
+    const fam = document.getElementById("selBodiceFamily");
+    const famOpt = fam && fam.selectedOptions && fam.selectedOptions[0];
+    sum("body-line", famOpt ? famOpt.textContent.trim() : "");
+    sum("body-size", i18n.t("note.ui.ig-sum-size", { e: fmtL(st.ease.v || 0), l: fmtL(st.len.v || 0) }));
+    const card = document.querySelector("#necklineCards .neck-card[aria-pressed='true']");
+    sum("body-neck", card ? card.textContent.trim() : "");
+    const sideDefault = !st.waist.v && !st.hem.v && !st.curve.v && st.dart.v == null && st.target.v == null;
+    sum("body-side", i18n.t(sideDefault ? "note.ui.ig-sum-default" : "note.ui.ig-sum-custom"));
+    const cp = project ? committedPlacket(project) : { has: false };
+    sum("body-placket", cp.has ? i18n.t("note.ui.ig-sum-placket", { o: fmtL(cp.overlap) }) : i18n.t("note.ui.ig-sum-none"));
+    const cbt = project ? committedButtons(project) : { has: false };
+    sum("body-buttons", cbt.has ? i18n.t("note.ui.ig-sum-buttons", { n: String(cbt.count) }) : i18n.t("note.ui.ig-sum-none"));
+    // 미적용 · 입력 오류(«적용» 대상 그룹만)
+    const states = { "body-size": null, "body-side": null, "body-neck": null };
+    if (project) {
+      const cb = committedBody(project), cn = committedNeckline(project);
+      const diff = (r, c) => r.valid && Math.abs(Number(r.v) - Number(fmtL(c))) > 1e-9;
+      const diffN = (r, c) => r.valid && ((r.v == null) !== (c == null) || (r.v != null && Math.abs(r.v - Number(fmtL(c))) > 1e-9));
+      const bad = (...rs) => rs.some(r => !r.valid);
+      if (bad(st.ease, st.len)) states["body-size"] = "error";
+      else if (diff(st.ease, cb.E) || diff(st.len, cb.L)) states["body-size"] = "pending";
+      if (bad(st.waist, st.hem, st.curve, st.dart, st.target) || st.bothWaist) states["body-side"] = "error";
+      else if (diff(st.waist, cb.W) || diff(st.hem, cb.H) || diff(st.curve, cb.Cv) || diffN(st.dart, cb.Dt) || diffN(st.target, cb.Wt)) states["body-side"] = "pending";
+      if (cn.mode !== "manual") {
+        const t = st.neckType;
+        const used = [st.nW, st.nF, st.nB];
+        if (t === "round" || t === "boat" || t === "shirt" || t === "stand-f") used.push(st.nCA);
+        if (t === "v") used.push(st.nVD);
+        if (t === "square") used.push(st.nSW, st.nCR);
+        const cv = { nW: cn.W, nF: cn.F, nB: cn.B, nCA: cn.CA, nVD: cn.VD, nSW: cn.SW, nCR: cn.CR };
+        if (t !== "original" && bad(...used)) states["body-neck"] = "error";
+        else if (t !== cn.type) states["body-neck"] = "pending";
+        else if (t !== "original" && Object.keys(cv).some(k => used.indexOf(st[k]) >= 0 && diff(st[k], cv[k]))) states["body-neck"] = "pending";
+      }
+    }
+    const names = { error: [], pending: [] };
+    const TITLE = { "body-size": "inspector.ig.body-size", "body-side": "inspector.ig.body-side", "body-neck": "canvas.insp.label-2" };
+    Object.keys(states).forEach(k => { flag(k, states[k]); if (states[k]) names[states[k]].push(i18n.t(TITLE[k])); });
+    const pn = document.getElementById("bodyPendingNote");
+    if (pn) {
+      const state = names.error.length ? "error" : (names.pending.length ? "pending" : null);
+      pn.hidden = !state;
+      if (state === "error") { pn.setAttribute("data-state", "error"); pn.textContent = i18n.t("note.ui.ig-error-note", { groups: names.error.join(" · ") }); }
+      else if (state === "pending") { pn.removeAttribute("data-state"); pn.textContent = i18n.t("note.ui.ig-pending-note", { n: String(names.pending.length), groups: names.pending.join(" · ") }); }
+      else { pn.removeAttribute("data-state"); pn.textContent = ""; }
+    }
+    const ap = document.getElementById("btnApplyBodyLength");
+    if (ap) { if (names.pending.length && !names.error.length) ap.setAttribute("data-pending", "true"); else ap.removeAttribute("data-pending"); }
   }
   // 네크라인 mode 잠금 표시: manual 이면 카드·수치 입력 disabled + 기본형으로 돌아가기 노출,
   // parametric 이면 카드·입력 활성 + (적용된 형태일 때만) 세부 수정 활성. 표시 제어만(엔진 미호출).
@@ -1079,6 +1143,7 @@
     const apply = document.getElementById("btnApplyButtons"), clear = document.getElementById("btnClearButtons");
     if (apply) apply.disabled = !(project && committedPlacket(project).has);
     if (clear) clear.disabled = !(project && committedButtons(project).has);
+    if (typeof syncBodyGroups === "function") syncBodyGroups();   // 여밈·단추 접힌 요약 값
   }
   // 앞판이 나뉜 상태(프린세스 · 요크 · 어깨 요크 · 페플럼) — cutPrep 이 «나뉜 앞판 + 여밈»을 막는 조건과 같다(표시 전용 · 여밈 적용 자체는 막지 않는다)
   function placketFrontSplit(project) {
@@ -4558,6 +4623,9 @@
         }
         onBodyInput();
       }));
+    // 몸판 설정 그룹 요약: 라인 선택이 바뀌거나 언어를 바꾸면 접힌 요약 값을 다시 쓴다(표시 전용).
+    { const fam = document.getElementById("selBodiceFamily"); if (fam) fam.addEventListener("change", syncBodyGroups); }
+    i18n.onChange(syncBodyGroups);
     // 세부 수정(→manual boundary 변환) · 기본형으로 돌아가기(→parametric 복귀).
     const neckManual = document.getElementById("btnNeckManual");
     if (neckManual) neckManual.addEventListener("click", () => { if (!neckManual.disabled) onNeckManual(); });

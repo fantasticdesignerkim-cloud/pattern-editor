@@ -817,6 +817,37 @@ html[data-cut-view="open"] .workspace > .canvas-wrap,html[data-cut-view="open"] 
 .neck-cards.ol-neck .neck-card[aria-pressed="true"]{background:var(--ax-accent-soft);color:var(--ax-accent);box-shadow:inset 0 0 0 1.5px var(--ax-accent)}
 .neck-cards.ol-neck .neck-card:disabled{opacity:.45}
 /* ── 윤곽선 선택 ── 끝 */
+/* ── 설정 그룹 · 상하단 고정 (DOROBO-OUTLINE-1222 A·B·C) ──────────────
+   .insp-top = Design 완료 · 결과/재단 안내 · 서브탭(스크롤해도 위에 남는다).
+   .ig = 접이식 설정 그룹(summary 에 제목 · 접힌 요약 값 · 미적용/오류 표시). 접힘 상태는 세션 메모리만.
+   .ig-foot = 몸판 «적용» · «몸판 모양 완료»(스크롤해도 아래에 남는다). id·핸들러는 그대로, 위치만. */
+.insp[data-panel="design-body"] .insp-top{position:sticky;top:-4px;z-index:5;margin:0 -2px;padding:2px 2px 0;background:var(--ax-inspector);box-shadow:0 .5px 0 var(--ax-sep)}
+.insp[data-panel="design-body"] .insp-top .design-complete-head{position:static;justify-content:flex-end;padding:2px 0 4px}
+.insp[data-panel="design-body"] .insp-top .subtabs{margin:6px 0 8px}
+.ig{border-bottom:.5px solid var(--ax-sep)}
+.ig>summary{list-style:none;display:flex;align-items:center;gap:6px;min-height:36px;padding:6px 2px;cursor:pointer;font-size:13px;font-weight:600;color:var(--ax-text)}
+.ig>summary::-webkit-details-marker{display:none}
+.ig>summary::after{content:"";flex:none;width:6px;height:6px;margin:0 3px 3px 2px;border:solid var(--ax-text3);border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.ig[open]>summary::after{margin:3px 3px 0 2px;transform:rotate(-135deg)}
+.ig>summary:focus-visible{outline:2px solid var(--ax-accent);outline-offset:-2px;border-radius:6px}
+.ig .ig-title{flex:none}
+.ig .ig-sum{flex:1 1 auto;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:right;font-size:12px;font-weight:400;color:var(--ax-text2)}
+.ig .ig-flag{flex:none;padding:1px 7px;border-radius:10px;font-size:11px;font-weight:600;background:rgba(178,94,9,.12);color:var(--ax-orange)}
+.ig .ig-flag[data-state="error"]{background:rgba(215,0,21,.10);color:var(--ax-red)}
+.ig[open]>summary{padding-bottom:2px}
+.ig>.row:last-child,.ig>.note:last-child{margin-bottom:8px}
+.ig-tools{margin-top:8px;border-top:.5px solid var(--ax-sep)}
+.ig-foot{position:sticky;bottom:-16px;z-index:5;margin:0 -2px -16px;padding:8px 2px 16px;background:var(--ax-inspector);box-shadow:0 -.5px 0 var(--ax-sep)}
+.ig-foot .row[style*="gap:4px"] .btn{flex:1 1 0}
+.ig-foot .ig-pending{color:var(--ax-orange);font-weight:600}
+.ig-foot .ig-pending[data-state="error"]{color:var(--ax-red)}
+#btnApplyBodyLength[data-pending="true"]{box-shadow:0 0 0 2px var(--ax-orange)}
+/* 하단 시트(≤615px): 시트 자체가 그래버 고정이라 상하단 고정을 풀고 일반 배치 — 입력·키보드와 겹치지 않게 */
+@media (max-width:615px){
+  .insp[data-panel="design-body"] .insp-top,.ig-foot{position:static;margin:0;padding:8px 0 0;box-shadow:none}
+  .ig>summary{min-height:44px}
+}
+/* ── 설정 그룹 · 상하단 고정 ── 끝 */
 
 /* ── 시작 안내 스테퍼(UI 파일럿 1 · js/onboardingStepper.js · 2026-12-03) ── 시작
    캔버스 위 가운데에 뜨는 카드. 바깥(.onb)은 pointer-events:none — 카드·버튼만 눌린다(#cv 드래그·Space 이동·핀치를 막지 않음).
