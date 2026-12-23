@@ -421,7 +421,7 @@
   "inspector.insp.btn-complete-collar": "Complete collar shape",
   "inspector.insp.design-collar-status-note": "Collar not completed · this session only",
   "inspector.insp.label-20": "Front pocket (pentagon patch)",
-  "inspector.insp.pocket-book-note": "Textbook [패턴학교] P.100 ③ diagram: width 15 · height 16 · bottom point 3cm. Position is free (no measurement in the textbook); only the opening fold mark is shown, with no fold-and-stitch value — the default position and fold-and-stitch values below are app values.",
+  "inspector.insp.pocket-book-note": "Textbook [패턴학교] P.100 ③ diagram: width 15 · height 16 · bottom point 3cm. Position is free (no measurement in the textbook); only the opening fold mark is shown, with no fold-and-stitch value — the default attachment position and opening fold-and-stitch values are app values.",
   "inspector.insp.sel-pocket-side-label": "Front bodice side (wearer's)",
   "inspector.insp.sel-pocket-side-opt-left": "Left",
   "inspector.insp.sel-pocket-side-opt-right": "Right",
@@ -3888,5 +3888,19 @@
   "note.brief.collar-band-loss": "Applying the band again means applying the collar body again",
   "note.brief.collar-edit-on": "Editing the collar body — “Back to numeric shape” unlocks the numbers and discards the edit",
   "note.brief.collar-edit-invalid": "Collar body edit invalid: {reason} — fix the line or press “Back to numeric shape”",
-  "err.ui.collar-check-generic": "Collar shape cannot be checked — apply the collar again"
+  "err.ui.collar-check-generic": "Collar shape cannot be checked — apply the collar again",
+  // 주머니 설정 그룹(DOROBO-INSPECTOR-DETAIL-01 · 표시 전용)
+  "inspector.ig.pocket-size": "Pocket size",
+  "inspector.ig.pocket-place": "Position",
+  "note.ui.ig-sum-pocket-size": "Width {w} · height {h} · point {tip} cm",
+  "note.ui.ig-sum-pocket-place": "{side} · center front {cx} · bust line {top} cm",
+  "note.ui.ig-sum-pocket-ref": "Fold {fold} cm",
+  "note.brief.pocket-none": "No pocket — press «Apply pocket» to add it to the drawing",
+  "note.brief.pocket-on-left": "✓ On the drawing · wearer's left · width {w} × height {h}",
+  "note.brief.pocket-on-right": "✓ On the drawing · wearer's right · width {w} × height {h}",
+  "note.brief.pocket-pending": "Not applied: {fields} — press «Apply pocket» or «Revert inputs» before dragging on the drawing",
+  "note.brief.pocket-error": "Input error: {reason} — fix the value to apply",
+  "note.brief.pocket-error-applied": "Input error: {reason} — fix and apply, or press «Revert inputs», before dragging on the drawing",
+  "note.brief.pocket-drag": "Drag the pocket on the drawing to move it; use the handles for width, height and bottom point depth",
+  "note.brief.pocket-drag-locked": "Dragging is locked — some inputs are not applied. Apply or revert them to drag the pocket on the drawing again"
 };

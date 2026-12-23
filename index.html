@@ -6,7 +6,7 @@
 <title data-i18n="head.main.title">DOROBO — 문화식 원형 에디터</title>
 <link rel="stylesheet" href="css/style.css?v=2026121002">
 <!-- 라이트 테마 덮어쓰기(apple-light-ui · 2026-11-13 통합): style.css 원문은 그대로, 표시만 바꾼다. -->
-<link rel="stylesheet" href="css/apple.css?v=2026122302">
+<link rel="stylesheet" href="css/apple.css?v=2026122303">
 <!-- 화면 모드(시스템/밝게/어둡게): 첫 그리기 전에 data-theme 을 정해 깜빡임을 막는다. 저장 키 dorobo.ui.theme · 연결은 js/appleChrome.js -->
 <script>try{var t=localStorage.getItem('dorobo.ui.theme');var d=t==='dark'||(t!=='light'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.setAttribute('data-theme',d?'dark':'light')}catch(e){}</script>
 <!-- 언어(다국어 1단계): 첫 그리기 전에 html[lang]·data-lang 을 정한다. 저장 키 dorobo.ui.lang(메뉴에서 고를 때만 저장) · 없으면 브라우저 언어 ko*→ko · ja*→ja · 그 밖→en · 연결은 js/i18n.js -->
@@ -746,24 +746,40 @@
              폭·높이·밑각 초깃값 = 교재 도해(15·16·3). 부착 위치·입구 접어박기 초깃값 = 앱 값(교재 수치 아님). 몸판 밖/다트에 걸리면 사유만 안내(자동 이동 없음). -->
         <div class="subtab-panel" data-subtab="detail" hidden>
           <div class="row"><label data-i18n="inspector.insp.label-20">앞 주머니 (오각 패치)</label></div>
-          <div class="row note" id="pocketBookNote" data-i18n="inspector.insp.pocket-book-note">교재 [패턴학교] P.100 ③ 도해: 폭 15 · 높이 16 · 밑각 3cm. 위치는 자유(교재에 치수 없음), 입구 접기 표시만 있고 접어박기 숫자는 없음 — 아래 위치·접어박기 초깃값은 앱 값입니다.</div>
-          <div class="row"><label for="selPocketSide" data-i18n="inspector.insp.sel-pocket-side-label">다는 앞판 (착용자 기준)</label>
-            <select id="selPocketSide"><option value="left" selected data-i18n="inspector.insp.sel-pocket-side-opt-left">왼쪽</option><option value="right" data-i18n="inspector.insp.sel-pocket-side-opt-right">오른쪽</option></select></div>
+          <div class="row note" id="pocketDragHint" hidden data-i18n="inspector.insp.pocket-drag-hint">도면에서 주머니를 눌러 끌면 위치(앞중심·가슴선 기준), 손잡이로 폭(옆)·높이(왼 아래)·밑점 깊이(밑점)를 바꿉니다. 놓으면 «주머니 적용»과 같이 한 번 반영 · Esc 취소</div>
+        <!-- 주머니 설정 그룹(DOROBO-INSPECTOR-DETAIL-01): 몸판·소매·칼라와 같은 접이식 그룹 + 하단 고정. 접힘 상태는 세션 메모리만. id·핸들러 무변경, 위치만 이동. -->
+        <details class="ig" data-ig="pocket-size" open>
+          <summary class="ig-head"><span class="ig-title" data-i18n="inspector.ig.pocket-size">주머니 치수</span><span class="ig-sum" data-ig-sum="pocket-size"></span><span class="ig-flag" data-ig-flag="pocket-size" hidden></span></summary>
           <div class="row"><label for="inpPocketW" data-i18n="inspector.insp.inp-pocket-w-label">폭 (cm)</label><input id="inpPocketW" type="number" min="5" max="30" step="0.5" value="15"></div>
           <div class="row"><label for="inpPocketH" data-i18n="inspector.insp.inp-pocket-h-label">높이 (cm)</label><input id="inpPocketH" type="number" min="5" max="30" step="0.5" value="16"></div>
           <div class="row"><label for="inpPocketTip" data-i18n="inspector.insp.inp-pocket-tip-label">밑각 (cm · 옆 수직선 끝~맨아래 중심)</label><input id="inpPocketTip" type="number" min="0.5" max="10" step="0.5" value="3"></div>
+        </details>
+        <details class="ig" data-ig="pocket-place" open>
+          <summary class="ig-head"><span class="ig-title" data-i18n="inspector.ig.pocket-place">부착 위치</span><span class="ig-sum" data-ig-sum="pocket-place"></span><span class="ig-flag" data-ig-flag="pocket-place" hidden></span></summary>
+          <div class="row"><label for="selPocketSide" data-i18n="inspector.insp.sel-pocket-side-label">다는 앞판 (착용자 기준)</label>
+            <select id="selPocketSide"><option value="left" selected data-i18n="inspector.insp.sel-pocket-side-opt-left">왼쪽</option><option value="right" data-i18n="inspector.insp.sel-pocket-side-opt-right">오른쪽</option></select></div>
           <div class="row"><label for="inpPocketCx" data-i18n="inspector.insp.inp-pocket-cx-label">앞중심에서 주머니 가운데까지 (cm · 앱 초깃값)</label><input id="inpPocketCx" type="number" min="0" max="40" step="0.5" value="11"></div>
           <div class="row"><label for="inpPocketTop" data-i18n="inspector.insp.inp-pocket-top-label">가슴선에서 입구까지 (cm · 앱 초깃값)</label><input id="inpPocketTop" type="number" min="-10" max="40" step="0.5" value="2"></div>
+        </details>
+        <details class="ig" data-ig="pocket-ref">
+          <summary class="ig-head"><span class="ig-title" data-i18n="inspector.ig.sleeve-ref">제작 참고</span><span class="ig-sum" data-ig-sum="pocket-ref"></span><span class="ig-flag" data-ig-flag="pocket-ref" hidden></span></summary>
           <div class="row"><label for="inpPocketFold" data-i18n="inspector.insp.inp-pocket-fold-label">입구 접어박기 (cm · 앱 초깃값, 교재 수치 아님)</label><input id="inpPocketFold" type="number" min="0.5" max="8" step="0.5" value="3"></div>
+          <div class="row note" id="pocketBookNote" data-i18n="inspector.insp.pocket-book-note">교재 [패턴학교] P.100 ③ 도해: 폭 15 · 높이 16 · 밑각 3cm. 위치는 자유(교재에 치수 없음), 입구 접기 표시만 있고 접어박기 숫자는 없음 — 부착 위치·입구 접어박기 초깃값은 앱 값입니다.</div>
+          <div class="row" style="gap:4px">
+            <button class="btn" id="btnPocketBook" data-i18n="inspector.insp.btn-pocket-book">교재 도해 값(15·16·3)</button>
+          </div>
+        </details>
+        <!-- 하단 고정: 미적용·입력 오류(pocketPendingNote) · 적용 결과·거부 사유(pocketNote) · 적용/해제/되돌리기 · 적용 상태. -->
+        <div class="ig-foot" data-ig-foot="pocket">
+          <div class="row note ig-pending" id="pocketPendingNote" aria-live="polite" hidden></div>
+          <div class="row note" id="pocketNote" aria-live="polite"></div>
           <div class="row" style="gap:4px">
             <button class="btn action-primary" id="btnApplyPocket" data-i18n="inspector.insp.btn-apply-pocket">주머니 적용</button>
             <button class="btn" id="btnClearPocket" disabled data-i18n="inspector.insp.btn-clear-pocket">주머니 해제</button>
-            <button class="btn" id="btnPocketBook" data-i18n="inspector.insp.btn-pocket-book">교재 도해 값(15·16·3)</button>
             <button class="btn" id="btnPocketRevertInputs" hidden data-i18n="inspector.insp.btn-pocket-revert-inputs">입력 되돌리기</button>
           </div>
-          <div class="row note" id="pocketDragHint" data-i18n="inspector.insp.pocket-drag-hint">도면에서 주머니를 눌러 끌면 위치(앞중심·가슴선 기준), 손잡이로 폭(옆)·높이(왼 아래)·밑점 깊이(밑점)를 바꿉니다. 놓으면 «주머니 적용»과 같이 한 번 반영 · Esc 취소</div>
-          <div class="row note" id="pocketNote" aria-live="polite"></div>
           <div class="row note" id="pocketStatusNote" aria-live="polite" data-i18n="inspector.insp.pocket-status-note">주머니 없음</div>
+        </div>
         </div><!-- /subtab detail -->
         <!-- 추가 도구(DOROBO-OUTLINE-1222 C): 배치·패턴선·외곽 편집을 서브탭 공통 접힌 그룹으로. id·onclick 무변경. -->
         <details class="ig ig-tools" data-ig="tools">
@@ -872,8 +888,8 @@
 
 <!-- JS 파일 순서 중요: 의존성 순서대로 로드 -->
 <!-- 다국어 틀(1단계): 한국어 사전은 늘 · en/ja 는 i18n.js 가 고른 언어만 끼워 넣는다 -->
-<script src="js/locales/ko.js?v=2026122302"></script>
-<script src="js/i18n.js?v=2026122302"></script>
+<script src="js/locales/ko.js?v=2026122303"></script>
+<script src="js/i18n.js?v=2026122303"></script>
 <script src="js/state.js?v=2026121002"></script>
 <script src="js/layer.js?v=2026121002"></script>
 <script src="js/draft.js?v=2026121002"></script>
@@ -1018,7 +1034,7 @@
 <script src="js/microFx.js?v=2026121102"></script>
 <script src="js/projectFile.js?v=2026121003"></script>
 <script src="js/outlinePicker.js?v=2026122202"></script>
-<script src="js/ui.js?v=2026122302"></script>
+<script src="js/ui.js?v=2026122303"></script>
 <!-- 라이트 테마 크롬(UI 전용): 확대 알약 · 폰 하단 시트 · 화면 모드. 기존 전역 함수만 호출. -->
 <script src="js/appleChrome.js?v=2026121002"></script>
 <!-- 원형 이세 배지·계산 노트 · 원형/디자인 비교(읽기 전용 · UI 전용). -->

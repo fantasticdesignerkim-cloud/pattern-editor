@@ -421,7 +421,7 @@
   "inspector.insp.btn-complete-collar": "衿の形を完了",
   "inspector.insp.design-collar-status-note": "衿未完了 · セッション限定",
   "inspector.insp.label-20": "前ポケット (五角形パッチ)",
-  "inspector.insp.pocket-book-note": "教科書 [패턴학교] P.100 ③ 図: 幅 15 · 高さ 16 · 底角 3cm。位置は自由(教科書に寸法なし)、口の折り印のみで折り縫いの数値はなし — 下の位置・折り縫いの初期値はアプリの値です。",
+  "inspector.insp.pocket-book-note": "教科書 [패턴학교] P.100 ③ 図: 幅 15 · 高さ 16 · 底角 3cm。位置は自由(教科書に寸法なし)、口の折り印のみで折り縫いの数値はなし — 付け位置・口の折り縫いの初期値はアプリの値です。",
   "inspector.insp.sel-pocket-side-label": "付ける前身頃 (着用者から見て)",
   "inspector.insp.sel-pocket-side-opt-left": "左",
   "inspector.insp.sel-pocket-side-opt-right": "右",
@@ -3879,5 +3879,19 @@
   "note.brief.collar-band-loss": "台衿を再適用すると、衿本体も再適用が必要です",
   "note.brief.collar-edit-on": "衿本体を直接修正中 — 「数値形に戻す」を押すと数値入力に戻り、修正は消えます",
   "note.brief.collar-edit-invalid": "衿本体の修正が無効: {reason} — 線を直すか「数値形に戻す」を押してください",
-  "err.ui.collar-check-generic": "衿の形状を確認できません — 衿を再適用してください"
+  "err.ui.collar-check-generic": "衿の形状を確認できません — 衿を再適用してください",
+  // 주머니 설정 그룹(DOROBO-INSPECTOR-DETAIL-01 · 표시 전용)
+  "inspector.ig.pocket-size": "ポケット寸法",
+  "inspector.ig.pocket-place": "付け位置",
+  "note.ui.ig-sum-pocket-size": "幅 {w} · 高さ {h} · 底角 {tip} cm",
+  "note.ui.ig-sum-pocket-place": "{side} · 前中心 {cx} · バストライン {top} cm",
+  "note.ui.ig-sum-pocket-ref": "折り縫い {fold} cm",
+  "note.brief.pocket-none": "ポケットなし — «ポケットを適用» を押すと図面に付きます",
+  "note.brief.pocket-on-left": "✓ 図面に適用中 · 着用者の左 · 幅 {w} × 高さ {h}",
+  "note.brief.pocket-on-right": "✓ 図面に適用中 · 着用者の右 · 幅 {w} × 高さ {h}",
+  "note.brief.pocket-pending": "未適用: {fields} — «ポケットを適用» か «入力を戻す» を押すと図面で動かせます",
+  "note.brief.pocket-error": "入力エラー: {reason} — 値を直すと適用できます",
+  "note.brief.pocket-error-applied": "入力エラー: {reason} — 値を直して適用するか «入力を戻す» を押すと図面で動かせます",
+  "note.brief.pocket-drag": "図面でポケットを動かして位置を、ハンドルで幅・高さ・底点の深さを変えます",
+  "note.brief.pocket-drag-locked": "図面での移動はロック中 — 未適用の入力があります。適用するか戻すと、また動かせます"
 };

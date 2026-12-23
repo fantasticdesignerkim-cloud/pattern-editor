@@ -4439,7 +4439,8 @@
   //   탭은 몸판 완료(비스테일) 후 활성. 입력칸은 적용값이 바뀔 때만 채운다(쓰는 중인 값을 덮지 않음).
   const POCKET_INPUTS = [["inpPocketW", "widthCm"], ["inpPocketH", "heightCm"], ["inpPocketTip", "tipDepthCm"], ["inpPocketCx", "cxFromCfCm"], ["inpPocketTop", "topBelowBustCm"], ["inpPocketFold", "mouthFoldCm"]];
   let pocketShown = { proj: null, json: null };
-  function setPocketNote(t) { i18n.show(document.getElementById("pocketNote"), t || ""); }
+  //   tone = err(적용 거부)·warn(도면 끌기 안내) — 글자 색만(css). 문구 전문은 그대로 보인다.
+  function setPocketNote(t, tone) { const el = document.getElementById("pocketNote"); if (!el) return; if (tone) el.setAttribute("data-tone", tone); else el.removeAttribute("data-tone"); i18n.show(el, t || ""); }
   function fillPocketInputs(spec) {
     POCKET_INPUTS.forEach(([id, key]) => { const el = document.getElementById(id); if (el) el.value = String(spec[key]); });
     const sel = document.getElementById("selPocketSide"); if (sel) sel.value = spec.side;
@@ -4486,22 +4487,55 @@
     if (pocketShown.proj !== project || pocketShown.json !== json) { fillPocketInputs(applied || DP.defaultSpec()); pocketShown = { proj: project, json: json }; }
     const clr = document.getElementById("btnClearPocket"); if (clr) clr.disabled = !applied;
     const apl = document.getElementById("btnApplyPocket"); if (apl) apl.disabled = !ok;
-    syncPocketRevert(project);
+    syncPocketRevert(project); syncPocketGroups(project);
+    // 상태 줄 = 도면에 반영된 것(입력칸 아님): 짧은 줄 + 기존 긴 문장 «자세히». 무효 사유는 짧은 줄에 전문.
     const st = document.getElementById("pocketStatusNote"); if (!st) return;
-    if (!applied) { i18n.show(st, ok ? i18n.msg("note.ui.pocket-status-none", { note: i18n.msg("note.design-pocket.app-note-1") }) : i18n.msg("note.ui.pocket-status-locked")); return; }
+    if (!applied) { if (ok) brief(st, i18n.msg("note.brief.pocket-none"), i18n.msg("note.ui.pocket-status-none", { note: i18n.msg("note.design-pocket.app-note-1") }), null); else brief(st, i18n.msg("note.ui.pocket-status-locked"), "", null); return; }
     const pv = DP.previewFor(project);
-    i18n.show(st, pv && pv.ok
-      ? i18n.msg(applied.side === "left" ? "note.ui.pocket-status-left" : "note.ui.pocket-status-right", { w: applied.widthCm, h: applied.heightCm, tip: applied.tipDepthCm, fold: applied.mouthFoldCm })
-      : (pv ? i18n.msg("err.ui.update-pocket-panel-1", { reason: i18n.lazy(() => { const q = DP.previewFor(project); return q && !q.ok ? q.reason : pv.reason; }) }) : i18n.msg("err.ui.update-pocket-panel-2")));
+    if (pv && pv.ok) brief(st, i18n.msg(applied.side === "left" ? "note.brief.pocket-on-left" : "note.brief.pocket-on-right", { w: applied.widthCm, h: applied.heightCm }),
+      i18n.msg(applied.side === "left" ? "note.ui.pocket-status-left" : "note.ui.pocket-status-right", { w: applied.widthCm, h: applied.heightCm, tip: applied.tipDepthCm, fold: applied.mouthFoldCm }), "ok");
+    else brief(st, (pv ? i18n.msg("err.ui.update-pocket-panel-1", { reason: i18n.lazy(() => { const q = DP.previewFor(project); return q && !q.ok ? q.reason : pv.reason; }) }) : i18n.msg("err.ui.update-pocket-panel-2")), "", "err");
+  }
+  // ── 주머니 설정 그룹(DOROBO-INSPECTOR-DETAIL-01) — 표시 전용 ──
+  //   접힌 그룹의 요약 = 지금 입력칸 값 · 도면과 다르면 «미적용», 형식·범위를 벗어나면 «입력 오류». 도면에 반영된 값은 하단 상태 줄이 따로 말한다.
+  //   사유·다음 동작은 하단(pocketPendingNote)에 낸다 → 그룹을 접어도 보인다. 판정은 designPocket 의 형식 검사·pocketInputsUnapplied 와 같은 비교만 쓴다.
+  const POCKET_GROUPS = { "pocket-size": ["widthCm", "heightCm", "tipDepthCm"], "pocket-place": ["cxFromCfCm", "topBelowBustCm"], "pocket-ref": ["mouthFoldCm"] };
+  function syncPocketGroups(project) {
+    const DP = window.designPocket, panel = document.querySelector('[data-panel="design-body"] [data-subtab="detail"]'); if (!DP || !panel) return;
+    const cur = project ? DP.get(project) : null, { raw, bad } = readPocketInputs(), n = DP.normalizeSpec(raw), unapplied = project ? pocketInputsUnapplied(project) : [];
+    const outOf = k => !(raw[k] >= DP.LIMITS[k][0] && raw[k] <= DP.LIMITS[k][1]), anyOut = Object.keys(DP.LIMITS).some(outOf);
+    const differs = k => !cur || !(Math.abs(raw[k] - cur[k]) < 1e-9);
+    Object.keys(POCKET_GROUPS).forEach(g => {
+      const el = panel.querySelector('[data-ig-flag="' + g + '"]'); if (!el) return;
+      const keys = POCKET_GROUPS[g], err = keys.some(outOf) || (!n.ok && !anyOut && g === "pocket-size");   // 칸은 모두 범위 안인데 형식이 틀림 = 밑각 ≤ 높이−1 규칙
+      const state = err ? "error" : keys.some(differs) || (g === "pocket-place" && (!cur || raw.side !== cur.side)) ? "pending" : null;
+      el.hidden = !state;
+      if (state) { el.setAttribute("data-state", state); el.textContent = i18n.t(state === "error" ? "note.ui.ig-flag-error" : "note.ui.ig-flag-pending"); } else el.removeAttribute("data-state");
+    });
+    const val = id => { const el = document.getElementById(id), s = el ? String(el.value).trim() : ""; return s === "" ? "—" : s; };
+    const sum = (g, txt) => { const el = panel.querySelector('[data-ig-sum="' + g + '"]'); if (el && el.textContent !== txt) el.textContent = txt; };
+    sum("pocket-size", i18n.t("note.ui.ig-sum-pocket-size", { w: val("inpPocketW"), h: val("inpPocketH"), tip: val("inpPocketTip") }));
+    sum("pocket-place", i18n.t("note.ui.ig-sum-pocket-place", { side: i18n.t(raw.side === "right" ? "inspector.insp.sel-pocket-side-opt-right" : "inspector.insp.sel-pocket-side-opt-left"), cx: val("inpPocketCx"), top: val("inpPocketTop") }));
+    sum("pocket-ref", i18n.t("note.ui.ig-sum-pocket-ref", { fold: val("inpPocketFold") }));
+    const pn = document.getElementById("pocketPendingNote"), err = !n.ok, show = err || unapplied.length > 0;
+    if (pn) {
+      pn.hidden = !show;
+      if (err) pn.setAttribute("data-state", "error"); else pn.removeAttribute("data-state");
+      brief(pn, !show ? "" : err ? i18n.t(cur ? "note.brief.pocket-error-applied" : "note.brief.pocket-error", { reason: bad || n.reason }) : i18n.t("note.brief.pocket-pending", { fields: unapplied.join("·") }), "", err ? "err" : "warn");
+    }
+    const apl = document.getElementById("btnApplyPocket"); if (apl) { if (!err && unapplied.length) apl.setAttribute("data-pending", "true"); else apl.removeAttribute("data-pending"); }
+    // 도면 편집 안내: 적용한 주머니가 유효하고 선 도구가 꺼졌을 때. 미적용 입력이 있으면 자리는 그대로 두고 «잠김»으로 바꾼다(숨기면 쓰는 중인 칸이 위로 밀린다).
+    const hint = document.getElementById("pocketDragHint"), T = window.designLineTool, pv = cur ? DP.previewFor(project) : null;
+    if (hint) { hint.hidden = !(pv && pv.ok && (!T || T.getMode() === "off")); brief(hint, i18n.msg(unapplied.length ? "note.brief.pocket-drag-locked" : "note.brief.pocket-drag"), i18n.msg("inspector.insp.pocket-drag-hint"), null); }
   }
   function onApplyPocket() {
     const project = designProjectNow(), DP = window.designPocket; if (!project || !DP) return;
     const { raw, bad } = readPocketInputs();
-    if (bad) { setPocketNote(i18n.msg("note.ui.set-pocket-note-3", { reason: bad })); return; }
+    if (bad) { setPocketNote(i18n.msg("note.ui.set-pocket-note-3", { reason: bad }), "err"); return; }
     const had = DP.get(project), r = DP.apply(project, raw);
     // 걸림 사유는 언어를 바꾸면 같은 입력·같은 몸판으로 다시 평가해 지금 언어로 보인다(읽기 전용 · 적용·저장 무관).
     const why = i18n.lazy(() => { const e = DP.evaluate(raw, DP.contextOf(project)); return e && !e.ok && e.reason ? e.reason : r.reason; });
-    if (!r.ok) { setPocketNote(had ? i18n.msg("note.ui.set-pocket-note-4", { reason: why }) : i18n.msg("note.ui.set-pocket-note-3", { reason: why })); return; }
+    if (!r.ok) { setPocketNote(had ? i18n.msg("note.ui.set-pocket-note-4", { reason: why }) : i18n.msg("note.ui.set-pocket-note-3", { reason: why }), "err"); return; }
     setPocketNote(i18n.msg("note.ui.set-pocket-note-1"));
     updateDesignResultUI(project);
     if (typeof render === "function") render();
@@ -4529,7 +4563,7 @@
       if (!ok && cur) fillPocketInputs(cur);
       return { ok };
     },
-    note(msg) { setPocketNote(msg); },
+    note(msg) { setPocketNote(msg, msg ? "warn" : null); },
     // 끌기 시작·놓기 직전 검사(designPocketEdit): 적용한 주머니와 다른 입력칸 이름 목록(빈칸·잘못된 값 포함 · 지금 언어)
     unapplied() { return pocketInputsUnapplied(designProjectNow()); },
     detailActive() { return currentDesignSubtab() === "detail"; }
@@ -4915,7 +4949,7 @@
     const clearPocket = document.getElementById("btnClearPocket");
     if (clearPocket) clearPocket.addEventListener("click", () => { if (!clearPocket.disabled) onClearPocket(); });
     const bookPocket = document.getElementById("btnPocketBook");
-    if (bookPocket) bookPocket.addEventListener("click", onPocketBookValues);
+    if (bookPocket) bookPocket.addEventListener("click", () => { onPocketBookValues(); const p = designProjectNow(); syncPocketRevert(p); syncPocketGroups(p); });
     POCKET_INPUTS.forEach(([id]) => {
       const el = document.getElementById(id); if (!el) return;
       el.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); onApplyPocket(); } });
@@ -4924,7 +4958,11 @@
     const sidePocket = document.getElementById("selPocketSide");
     if (sidePocket) sidePocket.addEventListener("change", () => syncPocketRevert(designProjectNow()));
     const revertPocket = document.getElementById("btnPocketRevertInputs");
-    if (revertPocket) revertPocket.addEventListener("click", onPocketRevertInputs);
+    if (revertPocket) revertPocket.addEventListener("click", () => { onPocketRevertInputs(); syncPocketGroups(designProjectNow()); });
+    // 입력을 고치는 순간 요약·미적용·오류를 다시 쓰고, 지난 적용 결과 문구는 지운다(«적용됨»과 «미적용»이 같이 보이지 않게).
+    { const dp = document.querySelector('[data-panel="design-body"] [data-subtab="detail"]'); if (dp) dp.addEventListener("input", () => { setPocketNote(""); syncPocketGroups(designProjectNow()); }); }
+    // 선 도구를 켜고 끄면 도면 끌기 안내도 맞춘다(designLineTool 이 버튼 aria-pressed 로 알리는 상태만 읽는다).
+    if (typeof MutationObserver === "function") { const mo = new MutationObserver(() => syncPocketGroups(designProjectNow())); ["btnDesignLine", "btnDesignSelect"].forEach(id => { const b = document.getElementById(id); if (b) mo.observe(b, { attributes: true, attributeFilter: ["aria-pressed"] }); }); }
     // 카라 제도 치수 표시 토글(세션 UI): 오버레이만 다시 그린다.
     const chkDims = document.getElementById("chkCollarDraftDims");
     if (chkDims) chkDims.addEventListener("change", () => { if (typeof render === "function") render(); });

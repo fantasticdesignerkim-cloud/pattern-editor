@@ -905,6 +905,14 @@ html[data-cut-view="open"] .workspace > .canvas-wrap,html[data-cut-view="open"] 
 #designCollarNote[data-tone="err"],#designCollarBodyNote[data-tone="err"]{color:var(--ax-red)}
 .ig[data-ig^="collar-"] .ig-title,.ig[data-ig^="collar-"] .ig-flag{white-space:nowrap}
 .ig .ig-flag[data-state="invalid"]{background:rgba(215,0,21,.10);color:var(--ax-red)}
+/* 주머니(DOROBO-INSPECTOR-DETAIL-01): 미적용·오류 → 적용 결과 → 버튼 → 도면 상태(DOM 순서 그대로). 접힌 요약은 부착 면·값이 잘리지 않게 줄바꿈. */
+[data-subtab="detail"] .row.note,[data-subtab="detail"] .nb-s{min-width:0;white-space:normal;overflow-wrap:anywhere}
+.inspector .insp-body [data-subtab="detail"] .row[style*="gap:4px"]{flex-wrap:wrap}
+.inspector .insp-body [data-subtab="detail"] .row[style*="gap:4px"] .btn{flex:1 1 auto;width:auto;min-width:0;max-width:100%;height:auto;min-height:28px;padding-inline:6px;white-space:normal}
+#pocketNote[data-tone="err"]{color:var(--ax-red)}
+#pocketNote[data-tone="warn"]{color:var(--ax-orange)}
+.ig[data-ig^="pocket-"] .ig-title,.ig[data-ig^="pocket-"] .ig-flag{white-space:nowrap}
+.ig[data-ig^="pocket-"] .ig-sum{white-space:normal;overflow-wrap:anywhere;text-wrap:balance}
 .ig-sub>summary{list-style:none;cursor:pointer;padding:6px 2px;font-size:12px;color:var(--ax-accent)}
 .ig-sub>summary::-webkit-details-marker{display:none}
 .ig-sub>summary::after{content:" ▸"}

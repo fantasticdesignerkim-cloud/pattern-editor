@@ -424,7 +424,7 @@
   "inspector.insp.btn-complete-collar": "칼라 모양 완료",
   "inspector.insp.design-collar-status-note": "칼라 미완료 · 세션 전용",
   "inspector.insp.label-20": "앞 주머니 (오각 패치)",
-  "inspector.insp.pocket-book-note": "교재 [패턴학교] P.100 ③ 도해: 폭 15 · 높이 16 · 밑각 3cm. 위치는 자유(교재에 치수 없음), 입구 접기 표시만 있고 접어박기 숫자는 없음 — 아래 위치·접어박기 초깃값은 앱 값입니다.",
+  "inspector.insp.pocket-book-note": "교재 [패턴학교] P.100 ③ 도해: 폭 15 · 높이 16 · 밑각 3cm. 위치는 자유(교재에 치수 없음), 입구 접기 표시만 있고 접어박기 숫자는 없음 — 부착 위치·입구 접어박기 초깃값은 앱 값입니다.",
   "inspector.insp.sel-pocket-side-label": "다는 앞판 (착용자 기준)",
   "inspector.insp.sel-pocket-side-opt-left": "왼쪽",
   "inspector.insp.sel-pocket-side-opt-right": "오른쪽",
@@ -3889,5 +3889,19 @@
   "note.brief.collar-band-loss": "밴드를 다시 적용하면 칼라 본체도 다시 적용해야 합니다",
   "note.brief.collar-edit-on": "칼라 본체 직접 수정 중 — 수치 입력은 «수치형으로 돌아가기»를 누르면 열리고, 수정은 사라집니다",
   "note.brief.collar-edit-invalid": "칼라 본체 수정 무효: {reason} — 선을 고치거나 «수치형으로 돌아가기»를 누르세요",
-  "err.ui.collar-check-generic": "칼라 형상을 확인할 수 없음 — 칼라를 다시 적용하세요"
+  "err.ui.collar-check-generic": "칼라 형상을 확인할 수 없음 — 칼라를 다시 적용하세요",
+  // 주머니 설정 그룹(DOROBO-INSPECTOR-DETAIL-01 · 표시 전용)
+  "inspector.ig.pocket-size": "주머니 치수",
+  "inspector.ig.pocket-place": "부착 위치",
+  "note.ui.ig-sum-pocket-size": "폭 {w} · 높이 {h} · 밑각 {tip} cm",
+  "note.ui.ig-sum-pocket-place": "{side} · 앞중심 {cx} · 가슴선 {top} cm",
+  "note.ui.ig-sum-pocket-ref": "접어박기 {fold} cm",
+  "note.brief.pocket-none": "주머니 없음 — «주머니 적용»을 누르면 도면에 달립니다",
+  "note.brief.pocket-on-left": "✓ 도면 적용 중 · 착용자 왼쪽 · 폭 {w} × 높이 {h}",
+  "note.brief.pocket-on-right": "✓ 도면 적용 중 · 착용자 오른쪽 · 폭 {w} × 높이 {h}",
+  "note.brief.pocket-pending": "미적용: {fields} — «주머니 적용» 또는 «입력 되돌리기»를 눌러야 도면에서 끌 수 있습니다",
+  "note.brief.pocket-error": "입력 오류: {reason} — 값을 고치면 적용할 수 있습니다",
+  "note.brief.pocket-error-applied": "입력 오류: {reason} — 값을 고쳐 적용하거나 «입력 되돌리기»를 눌러야 도면에서 끌 수 있습니다",
+  "note.brief.pocket-drag": "도면에서 주머니를 끌어 옮기고, 손잡이로 폭·높이·밑점 깊이를 바꿉니다",
+  "note.brief.pocket-drag-locked": "도면 끌기 잠김 — 적용하지 않은 입력이 있습니다. 적용하거나 되돌리면 다시 끌 수 있습니다"
 };
