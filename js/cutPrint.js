@@ -392,8 +392,11 @@
     } else {
       o.push("<div class=\"cut-print-sum\">" + richT("cut.print.sum", { w: fmt(b.sheet.wCm), h: fmt(b.sheet.hCm), n: b.tiles.length, rows: b.rows, cols: b.cols, blank: b.blank, band: b.opts.bandMm, ww: n4(b.opts.winWmm), wh: n4(b.opts.winHmm) }) + "</div>");
     }
+    // 막힘 → 주의 → 경고(사전 점검 등급 그대로 · 항목과 순서도 그대로) → 조각 표
+    var grade = function (k, list) { return list && list.length ? "<div class=\"cut-print-grade is-warn\" data-grade=\"" + k + "\">" + esc(globalThis.t("cut.ui.check-" + k, { n: list.length })) + "</div><ul class=\"cut-print-notes\">" + list.map(function (s) { return "<li>" + esc(uiT(s)) + "</li>"; }).join("") + "</ul>" : ""; };
+    var graded = grade("attn", pre.attention) + grade("warn", pre.warnings);
+    if (graded) o.push("<div class=\"cut-print-h is-warn\">" + esc(globalThis.t(b.ok ? "cut.print.check-head" : "note.cut-print.check-title")) + "</div>" + graded);
     o.push("<div class=\"cut-print-opts\"><label>" + esc(globalThis.t("cut.print.margin")) + " <input type=\"number\" inputmode=\"decimal\" min=\"" + LIM.marginMin + "\" max=\"" + LIM.marginMax + "\" step=\"1\" data-cp-opt=\"marginMm\" value=\"" + ui.opts.marginMm + "\"> mm</label><label>" + esc(globalThis.t("cut.print.overlap")) + " <input type=\"number\" inputmode=\"decimal\" min=\"" + LIM.overlapMin + "\" max=\"" + LIM.overlapMax + "\" step=\"1\" data-cp-opt=\"overlapMm\" value=\"" + ui.opts.overlapMm + "\"> mm</label><button type=\"button\" class=\"btn\" data-cp=\"reset\">" + esc(globalThis.t("cut.print.reset")) + "</button></div>");
-    if (ui.msg) o.push("<div class=\"cut-print-msg\" aria-live=\"polite\">" + esc(ui.msg) + "</div>");
     if (pre.rows && pre.rows.length) {
       o.push("<div class=\"cut-print-h\">" + esc(globalThis.t("cut.print.pre-head")) + "</div><table class=\"cut-print-table\"><tr><th>" + esc(globalThis.t("cut.print.th-piece")) + "</th><th>" + esc(globalThis.t("cut.print.th-qty")) + "</th><th>" + esc(globalThis.t("cut.print.th-grain")) + "</th></tr>");
       pre.rows.forEach(function (r) {
@@ -401,17 +404,17 @@
       });
       o.push("</table>");
     }
-    var notes = (pre.attention || []).concat(pre.warnings || []);
-    if (notes.length) o.push("<div class=\"cut-print-h is-warn\">" + esc(globalThis.t("cut.print.check-head")) + "</div><ul class=\"cut-print-notes\">" + notes.map(function (s) { return "<li>" + esc(uiT(s)) + "</li>"; }).join("") + "</ul>");
-    o.push("<div class=\"cut-print-h\">" + esc(globalThis.t("cut.print.how-head")) + "</div><ol class=\"cut-print-how\"><li>" + richT("cut.print.how-1") + "</li>" +
+    var how = body.querySelector("details[data-how]");
+    o.push("<details class=\"cut-print-fold\" data-how=\"1\"" + (how && how.open ? " open" : "") + "><summary>" + esc(globalThis.t("cut.print.how-head")) + "</summary><ol class=\"cut-print-how\"><li>" + richT("cut.print.how-1") + "</li>" +
       "<li>" + richT("cut.print.how-2") + "</li>" +
       "<li>" + richT("cut.print.how-3") + "</li>" +
-      "<li>" + richT("cut.print.how-4") + "</li></ol>" +
+      "<li>" + richT("cut.print.how-4") + "</li></ol></details>" +
       "<div class=\"cut-print-foot\">" + esc(globalThis.t("cut.print.foot")) + "</div>");
-    o.push("<div class=\"cut-print-actions\"><button type=\"button\" class=\"btn action-primary\" data-cp=\"print\"" + (b.ok ? "" : " disabled aria-disabled=\"true\" title=\"" + esc(uiT((pre.blockers || [])[0]) || globalThis.t("cut.print.cannot-print")) + "\"") + ">" + esc(globalThis.t("cut.print.open-print")) + "</button><button type=\"button\" class=\"btn\" data-cp=\"close\">" + esc(globalThis.t("cut.print.close")) + "</button></div>");
-    if (W().cutDxf) o.push("<div class=\"cut-print-h\">" + esc(globalThis.t("cut.print.dxf-head")) + "</div><div class=\"cut-print-foot\">" + richT("cut.print.dxf-desc") + "</div>" +
-      "<div class=\"cut-print-actions\"><button type=\"button\" class=\"btn\" data-cp=\"dxf\"" + (b.ok ? "" : " disabled aria-disabled=\"true\" title=\"" + esc(uiT((pre.blockers || [])[0]) || globalThis.t("cut.print.cannot-export")) + "\"") + ">" + esc(globalThis.t("cut.print.dxf-save")) + "</button><button type=\"button\" class=\"btn\" data-cp=\"dxf-aama\"" + (b.ok ? "" : " disabled aria-disabled=\"true\"") + ">" + esc(globalThis.t("cut.print.dxf-aama")) + "</button></div>" +
-      "<div class=\"cut-print-foot\">" + esc(globalThis.t("cut.print.aama-desc")) + "</div>");
+    if (W().cutDxf) o.push("<div class=\"cut-print-h\">" + esc(globalThis.t("cut.print.dxf-head")) + "</div><div class=\"cut-print-foot\">" + richT("cut.print.dxf-desc") + "</div><div class=\"cut-print-foot\">" + esc(globalThis.t("cut.print.aama-desc")) + "</div>");
+    var off = function (k) { return b.ok ? "" : " disabled aria-disabled=\"true\" title=\"" + esc(uiT((pre.blockers || [])[0]) || globalThis.t(k)) + "\""; };
+    // 아래 고정: 결과 문구 + 인쇄·DXF. 본문 맨 끝에 있는 칸이라 끝까지 내리면 마지막 설명을 가리지 않는다
+    o.push("<div class=\"cut-print-bar\">" + (ui.msg ? "<div class=\"cut-print-msg\" aria-live=\"polite\">" + esc(ui.msg) + "</div>" : "") + "<div class=\"cut-print-actions\"><button type=\"button\" class=\"btn action-primary\" data-cp=\"print\"" + off("cut.print.cannot-print") + ">" + esc(globalThis.t("cut.print.open-print")) + "</button>" +
+      (W().cutDxf ? "<button type=\"button\" class=\"btn\" data-cp=\"dxf\"" + off("cut.print.cannot-export") + ">" + esc(globalThis.t("cut.print.dxf-save")) + "</button><button type=\"button\" class=\"btn\" data-cp=\"dxf-aama\"" + off("cut.print.cannot-export") + ">" + esc(globalThis.t("cut.print.dxf-aama")) + "</button>" : "") + "</div></div>");
     body.innerHTML = o.join("");
     if (W().microFx) W().microFx.carry("cut-dxf", body);   // M2 표시 전용: 체크 표시 시간 안에 다시 그리면 새 버튼으로 옮김(그리기 없이)
   }

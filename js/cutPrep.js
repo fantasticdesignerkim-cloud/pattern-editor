@@ -1837,7 +1837,7 @@
 
   // ══ 화면(읽기 전용 오버레이) ══ ─────────────────────────────────────
   var NS = "http://www.w3.org/2000/svg", GAP = 6;
-  var view = { showWidths: false, open: false, proj: null, data: null, sel: null, cam: null, layout: null, notice: "", seam: null, edge: null, cardMsg: "", sideDartDone: null };
+  var view = { showWidths: false, open: false, proj: null, data: null, sel: null, cam: null, layout: null, notice: "", seam: null, edge: null, cardMsg: "", sideDartDone: null, more: {}, fold: {}, itemErr: null };   // more = 사용자가 직접 여닫은 조각 상세(없으면 고른 조각만 열림) · fold = 카드·참고 접힘 · itemErr = 거부 이유를 보일 조각(모두 화면 전용)
   function $(id) { return document.getElementById(id); }
   function el(tag, attrs, text) { var e = document.createElementNS(NS, tag); Object.keys(attrs || {}).forEach(function (k) { e.setAttribute(k, attrs[k]); }); if (text != null) e.textContent = text; return e; }
   function fmt(v) { return (Math.round(v * 10) / 10).toFixed(1); }
@@ -1968,7 +1968,7 @@
     var head = function (t, sx) { return "M" + (t.x - sx * ux * h - uy * w) + " " + (t.y - sx * uy * h + ux * w) + " L" + t.x + " " + t.y + " L" + (t.x - sx * ux * h + uy * w) + " " + (t.y - sx * uy * h - ux * w); };
     return "M" + a.x + " " + a.y + " L" + b.x + " " + b.y + " " + head(b, 1) + " " + head(a, -1);
   }
-  function grainMsg(r, okMsg) { var t = r.ok ? okMsg : globalThis.t("note.cut-prep.grain-msg-1", { reason: r.reason }); reseam(t); setNote(i18n.msg("note.cut-prep.set-note-2", { msg: t })); }
+  function grainMsg(r, okMsg, pid) { if (!r.ok && pid) view.itemErr = { pid: pid, text: globalThis.t("note.cut-prep.grain-msg-1", { reason: r.reason }) }; var t = r.ok ? okMsg : globalThis.t("note.cut-prep.grain-msg-1", { reason: r.reason }); reseam(t); setNote(i18n.msg("note.cut-prep.set-note-2", { msg: t })); }
   // 각도 칸에서 고칠 수 없는 값(빈칸 · 숫자 아님 · 범위 밖 · 그 각도로 안 들어감) = 저장 설정·자리·hash 를 건드리지 않고 칸 옆에 이유를 적는다.
   //   칸에 친 글자는 그대로 둔다(고쳐 쓸 수 있게) — 저장·화면·인쇄·DXF 는 지금 값을 계속 쓴다는 것을 함께 적는다. 기본으로 돌리기는 «기본값» 단추만.
   function grainInputError(input, pid, reason) {
@@ -1982,11 +1982,19 @@
     setNote(globalThis.t("cut.ui.grain-note", { msg: msg }));
     return { ok: false, reason: reason };
   }
+  // 수량 거부: 마지막 유효 수량을 칸에 되돌리고 이유를 그 칸 바로 아래에(다시 그리지 않음 · 저장값 그대로)
+  function qtyInputError(input, pid, reason) {
+    var q = view.qty && view.qty.pieces[pid], now = q && q.qty != null ? q.qty : null, row = input.closest(".ci-qty"), sp = row && row.querySelector(".ci-qty-err");
+    var msg = globalThis.t("cut.ui.qty-err", { reason: reason, now: now == null ? globalThis.t("cut.ui.setup-unset") : globalThis.t("cut.ui.setup-qty", { n: now }) });
+    input.value = now == null ? "" : String(now);
+    if (row && !sp) { sp = document.createElement("span"); sp.className = "ci-qty-err"; sp.id = "cutQtyErr-" + pid; sp.setAttribute("role", "alert"); row.insertBefore(sp, row.children[1] || null); }
+    if (sp) { sp.textContent = msg; input.setAttribute("aria-describedby", sp.id); }
+  }
   function grainAngle(pid, v, input) {
     var r = setGrain(pid, { angleDeg: v }, view.proj), moved = false;
     if (!r.ok && v !== null && typeof v === "number" && Number.isFinite(v) && view.grain && view.grain.pieces[pid] && view.grain.pieces[pid].explicitAt) { var r2 = setGrain(pid, { angleDeg: v, at: null }, view.proj); if (r2.ok) { r = r2; moved = true; } }
     if (!r.ok && input) return grainInputError(input, pid, r.reason);   // 칸에서 친 값이 안 맞으면 칸을 그대로 두고 이유만(다시 그려 지우지 않음)
-    grainMsg(r, globalThis.t("cut.ui.grain-angle-changed") + (r.replacedHeld ? globalThis.t("cut.ui.grain-replaced-held") : "") + (moved ? globalThis.t("cut.ui.grain-moved-default") : "") + globalThis.t("cut.ui.save-tail"));
+    grainMsg(r, globalThis.t("cut.ui.grain-angle-changed") + (r.replacedHeld ? globalThis.t("cut.ui.grain-replaced-held") : "") + (moved ? globalThis.t("cut.ui.grain-moved-default") : "") + globalThis.t("cut.ui.save-tail"), pid);
     return r;
   }
   function li(cls, html) { var e = document.createElement("li"); if (cls) e.className = cls; e.innerHTML = html; return e; }
@@ -2071,9 +2079,39 @@
     if (lockD) t += "<span class=\"ci-bad\">" + globalThis.t("cut.ui.dart-spec-bad") + esc(view.seam.dartSpec.reason) + "</span>";
     return t;
   }
+  // ── 조각 목록(DOROBO-INSPECTOR-CUT-01 · 표시 전용): 접힌 줄 = 이름 · 확인할 것 · 식서·수량·쌍·골선·시접. 나머지는 «상세·설정» 안.
+  function isMore(pid) { return pid in view.more ? view.more[pid] : view.sel === pid; }
+  function flagsOf(p, qq, gq) {   // 이미 계산된 값만 읽는다(판정 없음). 이유 전문은 상세 안 · 검사 실패 이유는 접힌 줄에
+    var o = [], add = function (k, x) { o.push(globalThis.t("cut.ui.flag-" + k, x)); }; if (!p.check.ok) { add("failed"); return o; }
+    var sm = view.seam && view.seam.pieces[p.id], dp = view.disp && view.disp[p.id], held = sm ? (sm.notches || []).filter(function (n) { return n.held; }).length : 0;
+    if (sm && !sm.ok) add("seam");
+    if (qq && qq.qty == null) add("qty");
+    if (gq) { if (gq.held) add("grain-held"); else if (gq.angleDeg == null) add("grain-none"); else if (!gq.ok) add("grain-unfit"); }
+    if (held) add("notch-held", { n: held });
+    if (dp && (dp.dartWhy || []).length) add("dart");
+    if (p.sideDartPending && p.sideDartPending.length) add("dart-pending");
+    return o;
+  }
+  function syncChecks() {   // 상단 건수 = 출력 사전 점검(cutPrint.preflight) 결과 그대로
+    var c = $("cutChecks"), PR = W().cutPrint, pf = view.data && view.data.state === "ready" && PR && PR.preflight ? PR.preflight(view.proj) : null;
+    if (c) { c.hidden = !pf;
+      if (pf) { var a = pf.attention.length, w = pf.warnings.length, s = [pf.ok ? globalThis.t("cut.ui.check-ready") : globalThis.t("cut.ui.check-blocked", { n: pf.blockers.length })];
+        if (a) s.push(globalThis.t("cut.ui.check-attn", { n: a })); if (w) s.push(globalThis.t("cut.ui.check-warn", { n: w }));
+        c.textContent = s.join(" · "); c.dataset.state = !pf.ok ? "blocked" : a || w ? "warn" : "ok"; } }
+    return pf;
+  }
+  function syncItems(pid) {   // 선택 표시·상세 열림을 다시 그리지 않고 맞춘다. pid 를 주면 그 조각을 목록에서 보이게 한다
+    var box = $("cutList"); if (!box) return;
+    box.querySelectorAll(".cut-item-btn").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.piece === view.sel)); });
+    box.querySelectorAll("details[data-more]").forEach(function (m) { m.open = isMore(m.dataset.more); });
+    var b0 = pid && box.querySelector(".cut-item-btn[data-piece=\"" + pid + "\"]"), it = b0 && b0.closest(".cut-item"), side = box.closest(".cut-side"); if (!it || !side) return;
+    var r = it.getBoundingClientRect(), s = side.getBoundingClientRect();
+    if (r.top < s.top || r.bottom > s.bottom) side.scrollTop += r.top - s.top - 8;
+  }
   function drawList() {
     var box = $("cutList"), st = $("cutStatus"), msg = $("cutBlocked"), d = view.data; if (!box || !d) return;
     box.innerHTML = "";
+    var pf = syncChecks();
     if (d.state !== "ready") {
       if (st) { st.textContent = globalThis.t(d.state === "changed" ? "cut.ui.status-changed" : "cut.ui.status-not-ready"); st.dataset.state = "blocked"; }
       if (msg) {
@@ -2090,6 +2128,10 @@
       st.dataset.state = d.failedPieces || (view.seam && view.seam.done < view.seam.total) ? "warn" : "ok";
     }
     if (st) view.baseStatus = st.textContent;
+    if (pf && pf.blockers.length) {   // 누락 조각을 포함한 출력 막힘 = 목록 맨 위 · 사유 전문
+      box.appendChild(li("cut-list-h", globalThis.t("cut.ui.check-blocked", { n: pf.blockers.length })));
+      pf.blockers.forEach(function (s) { box.appendChild(li("cut-miss is-block", esc(uiText(s)))); });
+    }
     ["bodice", "sleeve", "collar", "detail"].forEach(function (gk) {
       var ps = orderOf(d.pieces.filter(function (p) { return p.group === gk; })); if (!ps.length) return;
       var h = document.createElement("li"); h.className = "cut-list-h"; h.textContent = uiText(GROUP_LABEL[gk]); box.appendChild(h);
@@ -2097,28 +2139,36 @@
         var item = li("cut-item", "");
         var btn = document.createElement("button"); btn.type = "button"; btn.className = "cut-item-btn"; btn.dataset.piece = p.id;
         btn.setAttribute("aria-pressed", String(view.sel === p.id));
-        btn.innerHTML = "<span class=\"ci-name\">" + esc(uiText(p.label)) + "</span>" +
-          (p.check.ok ? "<span class=\"ci-size\">" + fmt(p.widthCm) + " × " + fmt(p.heightCm) + globalThis.t("cut.ui.perimeter", { cm: fmt(p.perimeterCm) }) + "</span>" +
-            "<span class=\"ci-ok\">" + globalThis.t("cut.ui.check-ok") + "</span>"
-            : "<span class=\"ci-bad\">" + globalThis.t("cut.ui.display-held") + esc(p.check.reason) + "</span>") +
-          (p.note ? "<span class=\"ci-note\">" + esc(p.note) + "</span>" : "") + (p.check.ok && p.placket ? placketHtml(p) : "") + (p.check.ok && p.vent ? ventHtml(p) : "") + (p.check.ok ? seamHtml(p) : "");
-        if (!p.check.ok) btn.disabled = true;
         var qq = view.qty && view.qty.pieces[p.id], gq = view.grain && view.grain.pieces[p.id];
-        if (p.check.ok && (p.edges || []).some(function (x) { return !!mateEdgeOf(d, p.id, x.id); })) {   // 프린세스 네 조각: 식서·수량 지정값/미정을 이름 옆에서 바로(입력·저장은 아래 기존 칸 그대로)
+        btn.innerHTML = "<span class=\"ci-top\"><span class=\"ci-name\">" + esc(uiText(p.label)) + "</span>" + flagsOf(p, qq, gq).map(function (f) { return "<span class=\"ci-flag\">" + esc(f) + "</span>"; }).join("") + "</span>" +
+          (p.check.ok ? "" : "<span class=\"ci-bad\">" + globalThis.t("cut.ui.display-held") + esc(p.check.reason) + "</span>");
+        var info = !p.check.ok ? "" : ("<span class=\"ci-size\">" + fmt(p.widthCm) + " × " + fmt(p.heightCm) + globalThis.t("cut.ui.perimeter", { cm: fmt(p.perimeterCm) }) + "</span>" +
+            "<span class=\"ci-ok\">" + globalThis.t("cut.ui.check-ok") + "</span>") +
+          (p.note ? "<span class=\"ci-note\">" + esc(p.note) + "</span>" : "") + (p.placket ? placketHtml(p) : "") + (p.vent ? ventHtml(p) : "") + seamHtml(p);
+        if (!p.check.ok) btn.disabled = true;
+        if (p.check.ok) {   // 모든 조각: 식서·수량 지정값/미정을 접힌 줄에서 바로(입력·저장은 상세 안 기존 칸 그대로)
           var gSet = !!(gq && gq.angleDeg != null), qSet = !!(qq && qq.qty != null), su = document.createElement("span"); su.className = "ci-setup";
           su.dataset.setup = p.id; su.dataset.grain = gSet ? "set" : "unset"; su.dataset.qty = qSet ? "set" : "unset";
-          su.textContent = globalThis.t("cut.ui.setup-summary", { grain: gSet ? gq.angleDeg + "°" : globalThis.t("cut.ui.setup-unset"), qty: qSet ? globalThis.t("cut.ui.setup-qty", { n: qq.qty }) : globalThis.t("cut.ui.setup-unset") });
+          su.textContent = globalThis.t("cut.ui.setup-summary", { grain: gSet ? gq.angleDeg + "°" : globalThis.t("cut.ui.setup-unset"), qty: !qSet ? globalThis.t("cut.ui.setup-unset") : qq.paired ? globalThis.t("cut.ui.setup-pair") : globalThis.t("cut.ui.setup-qty", { n: qq.qty }) }) +
+            (qq && qq.folded ? " · " + globalThis.t("cut.ui.setup-fold") : "") + (view.seam && view.seam.pieces[p.id] && view.seam.pieces[p.id].ok ? " · " + globalThis.t("cut.ui.setup-seam-ok") : "");
           btn.appendChild(su);
         }
         item.appendChild(btn);
-        if (qq) {   // 재단 수량(버튼 밖 · 입력은 목록 위임 리스너가 받는다)
+        var more = null, inner = null;
+        if (p.check.ok) {
+          more = document.createElement("details"); more.className = "ci-more"; more.dataset.more = p.id; more.open = isMore(p.id);
+          var ms = document.createElement("summary"); ms.textContent = globalThis.t("cut.ui.more"); ms.setAttribute("aria-label", globalThis.t("cut.ui.more-aria", { label: uiText(p.label) })); more.appendChild(ms);
+          inner = document.createElement("div"); inner.className = "ci-body"; more.appendChild(inner); item.appendChild(more);
+          if (view.itemErr && view.itemErr.pid === p.id) { var ie = document.createElement("span"); ie.className = "ci-bad"; ie.setAttribute("role", "alert"); ie.textContent = view.itemErr.text; inner.appendChild(ie); }
+        }
+        if (qq && inner) {   // 재단 수량(버튼 밖 · 입력은 목록 위임 리스너가 받는다)
           var qd = document.createElement("div"); qd.className = "ci-qty";
           qd.innerHTML = "<label>" + globalThis.t("cut.ui.qty-label") + " <input type=\"number\" inputmode=\"numeric\" min=\"1\" max=\"99\" step=\"1\" data-qty=\"" + esc(p.id) + "\" value=\"" + (qq.qty == null ? "" : qq.qty) + "\"" + (view.qty.state === "invalid" ? " disabled" : "") + "> " + globalThis.t("cut.ui.qty-unit") + "</label>" +
             "<span class=\"ci-qty-how\">" + esc(uiText(qq.how || "")) + (qq.explicit ? globalThis.t("cut.ui.qty-explicit", { def: qq.def == null ? globalThis.t("cut.ui.none") : qq.def }) : qq.def == null ? globalThis.t("cut.ui.qty-no-default") : globalThis.t("cut.ui.qty-is-default")) + "</span>" +
             (qq.explicit ? "<button type=\"button\" class=\"btn ci-qty-reset\" data-qty-reset=\"" + esc(p.id) + "\">" + globalThis.t("cut.ui.default-btn") + "</button>" : "");
-          item.appendChild(qd);
+          inner.appendChild(qd);
         }
-        if (gq) {   // 식서(올 방향) — 각도는 여기서, 자리는 화면의 화살표를 끌어서
+        if (gq && inner) {   // 식서(올 방향) — 각도는 여기서, 자리는 화면의 화살표를 끌어서
           var glock = view.grain.state === "invalid" ? " disabled" : "", gd = document.createElement("div"); gd.className = "ci-qty ci-grain";
           var gheld = gq.held ? globalThis.t("cut.ui.grain-held", { why: gq.heldWhy, what: (gq.heldAngleDeg == null ? "" : globalThis.t("cut.ui.grain-held-angle", { deg: gq.heldAngleDeg })) + (gq.heldAngleDeg != null && gq.heldAt ? " · " : "") + (gq.heldAt ? globalThis.t("cut.ui.grain-held-at") : "") }) + (gq.tempDefault ? globalThis.t("cut.ui.grain-temp") : "") : "";
           var gst = gheld + (gq.angleDeg == null ? globalThis.t("cut.ui.grain-undecided", { why: gq.why || globalThis.t("cut.ui.set-by-user") }) : !gq.ok ? globalThis.t("cut.ui.grain-not-shown", { why: gq.why || "" }) : (gq.explicitAngle ? globalThis.t("cut.ui.grain-explicit", { def: gq.defAngleDeg == null ? globalThis.t("cut.ui.none") : gq.defAngleDeg + "°" }) : globalThis.t("cut.ui.grain-default-basis", { basis: uiText(gq.basis || "") })) + (gq.explicitAt ? globalThis.t("cut.ui.grain-at-moved") : "") + (gq.atStale ? globalThis.t("cut.ui.grain-at-stale") : "") + (gq.unfolded ? globalThis.t("cut.ui.grain-one-per-open") : ""));
@@ -2127,12 +2177,13 @@
             (gq.held ? "<button type=\"button\" class=\"btn\" data-grain-relink=\"" + esc(p.id) + "\"" + glock + ">" + globalThis.t("cut.ui.grain-relink-btn") + "</button>" : "") +
             (gq.held || gq.explicitAngle || gq.explicitAt ? "<button type=\"button\" class=\"btn ci-qty-reset\" data-grain-reset=\"" + esc(p.id) + "\"" + glock + ">" + globalThis.t("cut.ui.default-btn") + "</button>" : "") +
             "<span class=\"ci-qty-how\">" + esc(gst) + (gq.ok ? globalThis.t("cut.ui.grain-drag-hint") : "") + "</span>";
-          item.appendChild(gd);
+          inner.appendChild(gd);
         }
+        if (inner) { var inf = document.createElement("div"); inf.className = "ci-info"; inf.innerHTML = info; inner.appendChild(inf); }
         box.appendChild(item);
       });
     });
-    if (d.missing.length) {
+    if (!pf && d.missing.length) {   // 사전 점검 모듈이 없을 때만(있으면 맨 위 «출력 막힘»에 이미 있다)
       box.appendChild(li("cut-list-h", globalThis.t("cut.ui.not-pieces")));
       d.missing.forEach(function (m) { box.appendChild(li("cut-miss", "<b>" + esc(uiText(m.label)) + "</b> " + esc(m.reason))); });
     }
@@ -2152,9 +2203,10 @@
         if (o.canReconnect) { var rb = document.createElement("button"); rb.type = "button"; rb.className = "btn"; rb.dataset.act = "nrecon"; rb.dataset.id = o.id; rb.textContent = globalThis.t("cut.ui.reconnect"); it2.appendChild(rb); }
         var db = document.createElement("button"); db.type = "button"; db.className = "btn"; db.dataset.act = "norph-del"; db.dataset.id = o.id; db.textContent = globalThis.t("cut.ui.erase"); it2.appendChild(db); box.appendChild(it2); });
     }
+    var refs = [];   // 접힌 «참고»: 아직 만들지 않은 맞춤 표시 + 참고(막힘·주의가 아닌 설명)
     if (d.notches && d.notches.todo.length) {
-      box.appendChild(li("cut-list-h", globalThis.t("cut.ui.todo-head")));
-      d.notches.todo.forEach(function (t) { box.appendChild(li("cut-miss", "<b>" + esc(t.what) + "</b> " + esc(t.why))); });
+      refs.push("<p class=\"cut-list-h\">" + globalThis.t("cut.ui.todo-head") + "</p>");
+      d.notches.todo.forEach(function (t) { refs.push("<p class=\"cut-miss\"><b>" + esc(t.what) + "</b> " + esc(t.why) + "</p>"); });
     }
     var notes = d.info.concat(d.excluded.map(function (x) { return uiText(x.label) + ": " + x.reason; }));
     if (sv && sv.pairing && sv.pairing.all) {
@@ -2170,17 +2222,17 @@
     });
     (d.holeWhy || []).forEach(function (t) { notes.push(globalThis.t("note.cut-prep.hole-skipped", { reason: t })); });
     if (d.previewPartsIgnored) notes.push(t("note.cut-prep.note-4"));
-    if (notes.length) { box.appendChild(li("cut-list-h", globalThis.t("cut.ui.notes"))); notes.forEach(function (t) { box.appendChild(li("cut-info", esc(uiText(t)))); }); }
+    if (notes.length) { refs.push("<p class=\"cut-list-h\">" + globalThis.t("cut.ui.notes") + "</p>"); notes.forEach(function (t) { refs.push("<p class=\"cut-info\">" + esc(uiText(t)) + "</p>"); }); }
+    if (refs.length) box.appendChild(li("cut-refs", "<details data-fold=\"refs\"" + (view.fold.refs ? " open" : "") + "><summary>" + globalThis.t("cut.ui.refs-count", { n: notes.length + (d.notches ? d.notches.todo.length : 0) }) + "</summary>" + refs.join("") + "</details>"));
     var src = $("cutSource");
     if (src) src.textContent = globalThis.t("cut.ui.source", { hash: d.resultHash }) + (d.sourceBlock.version != null ? globalThis.t("cut.ui.source-block", { v: d.sourceBlock.version }) : "") + globalThis.t("cut.ui.source-tail");
   }
 
   function select(id) {
-    view.sel = (view.sel === id) ? null : id;
+    view.sel = (view.sel === id) ? null : id; if (view.sel && view.more[view.sel] === false) delete view.more[view.sel];
     var svg = $("cutCv");
     if (svg) svg.querySelectorAll(".cut-piece").forEach(function (g) { g.classList.toggle("is-sel", g.getAttribute("data-piece") === view.sel); });
-    var box = $("cutList");
-    if (box) box.querySelectorAll(".cut-item-btn").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.piece === view.sel)); });
+    syncItems(view.sel);
     syncFitSel();
   }
 
@@ -2207,10 +2259,11 @@
     $("cutSeamMsg").textContent = parts.join(" · ");
     var ni = $("cutNotchInfo"), all = (c.sm.notches || []).filter(function (n) { return n.edgeId === e.id; }), defs = all.filter(function (n) { return !n.user; }), users = all.filter(function (n) { return n.user; });
     var pe = c.piece.edges, k0 = pe.map(function (x) { return x.id; }).indexOf(e.id), endA = uiText(pe[(k0 - 1 + pe.length) % pe.length].name), endB = uiText(pe[(k0 + 1) % pe.length].name);
-    if (ni) { ni.hidden = !defs.length; ni.textContent = defs.map(function (n) {
+    if (ni) { ni.hidden = !defs.length; var line = function (n) {   // 재단선이 없거나 보류·좁은 시접인 너치의 사유는 바로 보이고, 정상 너치 설명만 접는다
       return globalThis.t("cut.ui.notch-default", { name: uiText(n.name), ref: uiText(n.ref) || globalThis.t("cut.ui.from-edge-start", { cm: c2s(n.atCm) }), a: endA, at: c2s(n.atCm), b: endB, bt: c2s(n.edgeLenCm - n.atCm) }) + (n.to ? globalThis.t("cut.ui.notch-inward", { cm: c2s(n.lenCm) }) + (n.narrow ? globalThis.t("cut.ui.notch-narrow-stop") : "") : " · " + n.why) +
         (n.pair ? globalThis.t("cut.ui.pair-prefix") + uiText(n.pair.a) + " ↔ " + uiText(n.pair.b) + (n.pair.diffCm != null ? " (" + (n.pair.diffText || globalThis.t("cut.ui.diff")) + " " + c2s(n.pair.diffCm) + ")" : "") : globalThis.t("cut.ui.no-pair")) + globalThis.t("cut.ui.basis-prefix") + uiText(n.basis);
-    }).join("\n"); }
+    }, bad = defs.filter(function (n) { return !n.to || n.held || n.narrow; }), fine = defs.filter(function (n) { return bad.indexOf(n) < 0; });
+      ni.innerHTML = esc(bad.map(line).join("\n")) + (fine.length ? "<details data-fold=\"defs\"" + (view.fold.defs ? " open" : "") + "><summary>" + globalThis.t("cut.ui.notch-defaults", { n: fine.length }) + "</summary>" + esc(fine.map(line).join("\n")) + "</details>" : ""); }
     var ne = $("cutNotchEdit");
     if (ne && ni && ne.parentNode === ni.parentNode && ne.nextElementSibling !== ni) ni.parentNode.insertBefore(ne, ni);   // «너치 추가»를 긴 기본 너치 설명보다 먼저 보이게(2026-11-24)
     if (ne) {
@@ -2237,10 +2290,10 @@
       var A = view.seam.armhole;
       if (A && A.ok && (e.id === "armhole" || e.id === "cap")) {
         var sp = A.split, inp = function (key, v, lab) { return "<label>" + lab + " <input type=\"number\" inputmode=\"decimal\" step=\"1\" min=\"0\" max=\"100\" value=\"" + v + "\" data-ek=\"" + key + "\"" + (nlock ? " disabled" : "") + ">%</label>"; };
-        h += "<div class=\"cne-ease\"><b>" + globalThis.t("cut.ui.ease-title") + "</b> " + globalThis.t(A.book ? "cut.ui.ease-book" : "cut.ui.ease-user") + globalThis.t("cut.ui.ease-total", { cm: c2s(A.totalEaseCm) }) + "<br>" +
+        h += "<details class=\"cne-ease\" data-fold=\"ease\"" + (view.fold.ease ? " open" : "") + "><summary><b>" + globalThis.t("cut.ui.ease-title") + "</b> " + globalThis.t(A.book ? "cut.ui.ease-book" : "cut.ui.ease-user") + globalThis.t("cut.ui.ease-total", { cm: c2s(A.totalEaseCm) }) + "</summary><div class=\"cne-ease-body\">" +
           inp("b0", sp.back[0], globalThis.t("cut.ui.ease-b0")) + inp("b1", sp.back[1], globalThis.t("cut.ui.ease-b1")) + inp("b2", sp.back[2], globalThis.t("cut.ui.ease-b2")) + inp("f0", sp.front[0], globalThis.t("cut.ui.ease-f0")) + inp("f1", sp.front[1], globalThis.t("cut.ui.ease-f1")) + inp("f2", sp.front[2], globalThis.t("cut.ui.ease-f2")) +
           "<button type=\"button\" class=\"btn\" data-act=\"esave\"" + (nlock ? " disabled" : "") + ">" + globalThis.t("cut.ui.ease-apply") + "</button><button type=\"button\" class=\"btn\" data-act=\"ebook\"" + (nlock || A.book ? " disabled" : "") + ">" + globalThis.t("cut.ui.ease-book") + "</button>" +
-          "<span class=\"cne-note\">" + globalThis.t("cut.ui.ease-note", { b: c2s(A.sides.back.midEaseCm), f: c2s(A.sides.front.midEaseCm) }) + "</span></div>";
+          "<span class=\"cne-note\">" + globalThis.t("cut.ui.ease-note", { b: c2s(A.sides.back.midEaseCm), f: c2s(A.sides.front.midEaseCm) }) + "</span></div></details>";
       }
       ne.innerHTML = h; ne.hidden = false;
     }
@@ -2270,8 +2323,8 @@
   }
   function selectEdge(pid, eid, opt) {
     view.edge = { piece: pid, id: eid }; view.sel = pid; view.cardMsg = ""; view.manual = false; view.mateFrom = (opt && opt.mateFrom) || null;   // mateFrom = 상대 이음선 단추로 왔을 때 돌아갈 변
-    drawCanvas(); var box = $("cutList"); if (box) box.querySelectorAll(".cut-item-btn").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.piece === view.sel)); });
-    syncFitSel(); syncCard(); revealSel();
+    if (view.more[pid] === false) delete view.more[pid];
+    drawCanvas(); syncFitSel(); syncCard(); revealSel(); syncItems(pid);
   }
   // ── 선택 조각 보기 · 전체 보기로 돌아가기(누를 때만 · 자동으로 따라 움직이지 않음) ──
   function visArea() {
@@ -2312,6 +2365,7 @@
   //   부르는 곳: 변 선택 직후 1회 · 카드 크기가 바뀔 때(사용자가 그 뒤 끌기·핀치·휠·확대 버튼·맞춤을 하지 않았을 때만) 1회.
   //   매 그리기·끌기 중에는 부르지 않는다(따라다니지 않음).
   function revealSel() {
+    syncAspect();
     var svg = $("cutCv"), card = $("cutSeamCard"), ed = view.edge, c = view.cam; if (!svg || !card || card.hidden || !ed || !c || !svg.getBoundingClientRect) return null;
     var r = svg.getBoundingClientRect(); if (!(r.width > 0 && r.height > 0)) return null;
     var vis = { left: Math.max(r.left, 0), top: Math.max(r.top, 0), right: Math.min(r.right, window.innerWidth || r.right), bottom: Math.min(r.bottom, window.innerHeight || r.bottom) };
@@ -2331,7 +2385,14 @@
   }
   // 카드 내용이 바뀐 직후(시접 적용·너치 추가/이동/삭제·이즈 배분) 1회 — 사용자가 선택 뒤 직접 옮겼으면 하지 않는다.
   function cardChanged() { if (view.open && view.edge && !view.manual) revealSel(); }
-  function clearEdge() { if (!view.edge) return; view.edge = null; view.mateFrom = null; view.cardMsg = ""; drawCanvas(); syncCard(); }
+  function clearEdge() { if (!view.edge) return; view.edge = null; view.mateFrom = null; view.cardMsg = ""; drawCanvas(); syncCard(); syncAspect(); }
+  // 도면 칸의 가로세로비가 바뀌면(좁은 화면에서 카드·선 구분을 여닫음) 배율·가운데는 그대로 두고 보이는 높이만 맞춘다 — 안 맞추면 누른 자리와 실물 좌표가 어긋난다.
+  function syncAspect() {
+    var svg = $("cutCv"), c = view.cam; if (!svg || !c || !svg.getBoundingClientRect) return;
+    var r = svg.getBoundingClientRect(); if (!(r.width > 0 && r.height > 0)) return;
+    var h = c.w * r.height / r.width; if (Math.abs(h - c.h) <= c.h * 0.002) return;
+    view.cam = { x: c.x, y: c.y + (c.h - h) / 2, w: c.w, h: h }; applyCam();
+  }
   function refreshDisp() { if (view.data && view.data.state === "ready") { view.disp = displayOf(view.data, view.seam); view.qty = qtyOf(view.data, view.disp, view.proj); view.grain = grainOf(view.data, view.disp, view.proj); } }
   function reseam(msg) { var nd = derive(view.proj, true); if (nd.state === "ready" && nd.resultHash === view.data.resultHash) view.data = nd; view.seam = seamOf(view.data, view.proj); refreshDisp(); view.cardMsg = msg || ""; drawList(); drawCanvas(); syncCard(); syncFitSel(); cardChanged(); }
   function applyEdge() {
@@ -2354,7 +2415,7 @@
     if (stageNow() !== "design") return false;
     var d = derive(null, true); if (d.state !== "ready") { setNote(i18n.msg("note.cut-prep.set-note-4", { reason: d.reason })); return false; }
     var DLT = window.designLineTool; if (DLT && DLT.getMode && DLT.getMode() !== "off" && DLT.setMode) DLT.setMode("off");
-    view.open = true; view.proj = project(); view.data = d; view.notice = ""; view.sel = null; view.edge = null; view.cardMsg = ""; view.sideDartDone = null; view.seam = seamOf(d, view.proj);
+    view.open = true; view.proj = project(); view.data = d; view.notice = ""; view.sel = null; view.edge = null; view.cardMsg = ""; view.sideDartDone = null; view.more = {}; view.fold = {}; view.itemErr = null; view.seam = seamOf(d, view.proj);
     var sec = $("cutView"); if (sec) sec.hidden = false;
     setOpenAttr(true); syncTabs();
     refreshDisp(); drawList(); drawCanvas(); fit(); syncCard(); syncFitSel(); schedule();   // 안내 문구도 지금 상태로(이전 «다시 열어 닫음» 문구를 남기지 않음)
@@ -2400,7 +2461,7 @@
   function relang() {   // 3-5(2026-12-02): 파생 결과의 안내 글자도 언어를 따르므로 같은 완료본을 다시 파생해 그린다 — 선택·카메라·저장값 그대로 · 일회성 안내(cardMsg·fitMsg)는 지운다
     if (!view.open || !view.proj) return;
     var nd = derive(view.proj, true); if (nd.state === "ready" && view.data && nd.resultHash === view.data.resultHash) view.data = nd;
-    view.seam = seamOf(view.data, view.proj); view.cardMsg = ""; view.fitMsg = ""; view.sideDartDone = null; refreshDisp(); drawList(); drawCanvas(); syncCard(); syncFitSel();
+    view.seam = seamOf(view.data, view.proj); view.cardMsg = ""; view.fitMsg = ""; view.sideDartDone = null; view.itemErr = null; refreshDisp(); drawList(); drawCanvas(); syncCard(); syncFitSel();
   }
   function tick() {
     timer = null;
@@ -2444,22 +2505,28 @@
     on("btnCutZoomOut", function () { view.manual = true; zoom(1.25); });
     var list = $("cutList");
     if (list) list.addEventListener("click", function (e) {
+      var sm1 = e.target.closest("details[data-more] summary"); if (sm1) { var md = sm1.closest("details[data-more]"); view.more[md.dataset.more] = !md.open; return; }   // 상세 여닫기는 조각 선택과 따로(여닫기 자체는 브라우저 기본 동작)
+      view.itemErr = null;
       var sdb = e.target.closest("button[data-side-dart]"); if (sdb && !sdb.disabled) { var sr = applySideDart(sdb.getAttribute("data-side-dart"), sdb.getAttribute("data-dart-id"), view.proj);
         view.sideDartDone = sr.ok ? { pid: sdb.getAttribute("data-side-dart"), id: sdb.getAttribute("data-dart-id"), text: globalThis.t("cut.ui.side-dart-done") + (sr.wasLegacyProject && sr.pinned ? " · " + globalThis.t("note.cut-prep.card-msg-2", { n: sr.pinned }) : globalThis.t("cut.ui.save-tail")) } : null;
+        if (!sr.ok) view.itemErr = { pid: sdb.getAttribute("data-side-dart"), text: globalThis.t("note.cut-prep.card-msg-3", { reason: sr.reason }) };
         reseam(sr.ok ? (sr.wasLegacyProject && sr.pinned ? globalThis.t("note.cut-prep.card-msg-2", { n: sr.pinned }) : globalThis.t("note.cut-prep.side-dart-applied")) : globalThis.t("note.cut-prep.card-msg-3", { reason: sr.reason })); if (!sr.ok) setNote(i18n.msg("note.cut-prep.set-note-5", { reason: sr.reason })); return; }
       var o = e.target.closest("[data-act=\"clear-orphans\"]"); if (o) { var cr = clearOrphans(view.proj); reseam(cr.ok ? "" : ""); return; }
       var qr = e.target.closest("[data-qty-reset]"); if (qr) { var rq = setQty(qr.getAttribute("data-qty-reset"), null, view.proj); reseam(rq.ok ? globalThis.t("cut.ui.qty-default") : rq.reason); return; }
       var gs = e.target.closest("[data-grain-set]"); if (gs && !gs.disabled) { grainAngle(gs.getAttribute("data-pid"), Number(gs.getAttribute("data-grain-set"))); return; }
-      var gl0 = e.target.closest("[data-grain-relink]"); if (gl0 && !gl0.disabled) { grainMsg(relinkGrain(gl0.getAttribute("data-grain-relink"), view.proj), globalThis.t("cut.ui.grain-relinked") + globalThis.t("cut.ui.save-tail")); return; }
-      var gx = e.target.closest("[data-grain-reset]"); if (gx && !gx.disabled) { grainMsg(setGrain(gx.getAttribute("data-grain-reset"), { angleDeg: null, at: null }, view.proj), globalThis.t("cut.ui.grain-default")); return; }
+      var gl0 = e.target.closest("[data-grain-relink]"); if (gl0 && !gl0.disabled) { grainMsg(relinkGrain(gl0.getAttribute("data-grain-relink"), view.proj), globalThis.t("cut.ui.grain-relinked") + globalThis.t("cut.ui.save-tail"), gl0.getAttribute("data-grain-relink")); return; }
+      var gx = e.target.closest("[data-grain-reset]"); if (gx && !gx.disabled) { grainMsg(setGrain(gx.getAttribute("data-grain-reset"), { angleDeg: null, at: null }, view.proj), globalThis.t("cut.ui.grain-default"), gx.getAttribute("data-grain-reset")); return; }
       if (e.target.closest(".ci-qty")) return;   // 수량 칸을 누른 것은 조각 선택이 아님
       var nr = e.target.closest("[data-act=\"nrecon\"],[data-act=\"norph-del\"]");
       if (nr) { var rr = nr.dataset.act === "nrecon" ? reconnectNotch(nr.dataset.id, view.proj) : removeNotch(nr.dataset.id, view.proj); reseam(rr.ok ? "" : rr.reason); return; }
       var b = e.target.closest(".cut-item-btn"); if (b && !b.disabled) { clearEdge(); select(b.dataset.piece); }
     });
     on("btnCutSeamApply", applyEdge);
-    if (list) list.addEventListener("change", function (e) { var t = e.target;
+    if (list) list.addEventListener("input", function (e) { var t = e.target; if (!t.matches || !t.matches("input[data-qty]")) return; var er = t.closest(".ci-qty").querySelector(".ci-qty-err"); if (er) { er.remove(); t.removeAttribute("aria-describedby"); } });
+    [list, $("cutSeamCard")].forEach(function (x) { if (x) x.addEventListener("toggle", function (e) { var k = e.target.getAttribute && e.target.getAttribute("data-fold"); if (k) view.fold[k] = !!e.target.open; }, true); });   // 카드·참고를 다시 그려도 접힘 유지
+    if (list) list.addEventListener("change", function (e) { var t = e.target; view.itemErr = null;
       if (t.matches && t.matches("select[data-dart-mode]")) { view.sideDartDone = null; var dr = setDartMode(t.getAttribute("data-dart-mode"), t.getAttribute("data-dart-id"), t.value, view.proj);
+        if (!dr.ok) view.itemErr = { pid: t.getAttribute("data-dart-mode"), text: globalThis.t("note.cut-prep.card-msg-3", { reason: dr.reason }) };
         reseam(dr.ok ? (dr.wasLegacyProject && dr.pinned ? globalThis.t("note.cut-prep.card-msg-2", { n: dr.pinned }) : globalThis.t("note.cut-prep.card-msg-1")) : globalThis.t("note.cut-prep.card-msg-3", { reason: dr.reason })); if (!dr.ok) setNote(i18n.msg("note.cut-prep.set-note-5", { reason: dr.reason })); return; }
       if (t.matches && t.matches("input[data-grain-angle]")) {   // 빈칸·숫자 아님 = 기본 복귀가 아니다(예전엔 빈칸이 저장 설정·보류 설정을 지웠다 — 야간 리뷰 재현 2026-11-17)
         var gpid = t.getAttribute("data-grain-angle"), graw = String(t.value).trim(), gv = Number(graw);
@@ -2468,8 +2535,8 @@
         if (!Number.isFinite(gv)) { grainInputError(t, gpid, globalThis.t("err.cut-prep.bind-view-1")); return; }
         grainAngle(gpid, gv, t); return; }
       if (!t.matches || !t.matches("input[data-qty]")) return;
-      var v = t.value.trim() === "" ? NaN : Number(t.value), r = setQty(t.getAttribute("data-qty"), v, view.proj); reseam(r.ok ? globalThis.t("cut.ui.qty-changed") : globalThis.t("cut.ui.qty-not-changed", { reason: r.reason }));
-      if (!r.ok) setNote(i18n.msg("note.cut-prep.set-note-6", { reason: r.reason })); });
+      var v = t.value.trim() === "" ? NaN : Number(t.value), r = setQty(t.getAttribute("data-qty"), v, view.proj); if (r.ok) { reseam(globalThis.t("cut.ui.qty-changed")); return; }
+      qtyInputError(t, t.getAttribute("data-qty"), r.reason); setNote(i18n.msg("note.cut-prep.set-note-6", { reason: r.reason })); });
     var nedit = $("cutNotchEdit");
     if (nedit) {
       nedit.addEventListener("click", function (e) { var b = e.target.closest("button[data-act]"); if (b && !b.disabled) notchAct(b); });
@@ -2562,6 +2629,7 @@
     window.addEventListener("pointerup", lift, true); window.addEventListener("pointercancel", lift, true);
     svg.addEventListener("wheel", function (e) { if (!view.cam) return; e.preventDefault(); view.manual = true; var p = toCm(e); zoom(e.deltaY > 0 ? 1.12 : 1 / 1.12, p.x, p.y); }, { passive: false });
     window.addEventListener("resize", function () { if (view.open) fit(); });
+    if (typeof ResizeObserver !== "undefined") new ResizeObserver(function () { if (view.open) syncAspect(); }).observe(svg);
     // 카드 높이가 바뀌면(너치 추가·더보기·안내 문구) 가려졌을 때만 한 번 보정 — 사용자가 직접 옮겼으면 건드리지 않는다.
     var cardEl = $("cutSeamCard");
     if (cardEl && typeof ResizeObserver !== "undefined") { var lastH = -1; new ResizeObserver(function () { var hh = cardEl.hidden ? 0 : cardEl.getBoundingClientRect().height; if (Math.abs(hh - lastH) < 1) return; lastH = hh; cardChanged(); }).observe(cardEl); }

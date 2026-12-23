@@ -235,6 +235,7 @@ const suites = [
   { file: "cutPrintCheck.js", golden: false },
   // 재단 인쇄 창 표시 보완(2026-12-18): 창이 열린 채 Esc = 창만 닫기 · 재단 화면이 닫히면 창도 닫기(옛 본문 방지) · 나뉜 앞판에 여밈 적용 시 «재단에서 아직 합치지 않음» 안내
   { file: "cutPanelUiCheck.js", golden: false },
+  { file: "cutInspectorCheck.js", golden: false },   // 재단 설정바(DOROBO-INSPECTOR-CUT-01): 접힌 요약·확인 표시·선택 연동·출력 점검 건수
   { file: "cutDxfCheck.js", golden: false },
   { file: "cutPairCheck.js", golden: false },
   { file: "cutPrincessMateCheck.js", golden: false },

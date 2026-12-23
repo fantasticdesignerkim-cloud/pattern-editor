@@ -105,5 +105,30 @@ ok(!OLDR.closedWithView, "§4 옛 코드: 재단 화면이 닫혀도 인쇄 창�
 const UI_OLD = UI.replace(/placketAppliedNote\(project, fmtL\(st\.overlap\.v\), fmtL\(st\.facing\.v\)\)/, 'i18n.msg("note.ui.set-placket-note-4", { overlap: fmtL(st.overlap.v), facing: fmtL(st.facing.v) })');
 ok(UI_OLD !== UI && !/setPlacketNote\(placketAppliedNote\(project, fmtL\(st\.overlap\.v\)/.test(UI_OLD), "§4 옛 ui.js: onApplyPlacket 이 경고 없는 문구를 쓴다(§3 실패)");
 
+// ── §5·§6 재단 목록 입력(DOROBO-INSPECTOR-CUT-01) — 실제 마크업·cutPrep.js 로 조작 ──
+//   CUTPREP_SRC=<파일> 이면 그 원문으로 돌린다(옛 코드 재현용 · 저장소 밖 사본)
+{
+  const s = require("./cutUiDom").open(process.env.CUTPREP_SRC ? { cutPrep: fs.readFileSync(process.env.CUTPREP_SRC, "utf8") } : {});
+  ok(s.ready, "§5 준비: 셔츠 완료 → 재단 화면 열림");
+  if (s.ready) {
+    const inp = () => s.q('input[data-qty="front"]'), row = () => inp().closest(".ci-qty");
+    s.type(inp(), "2"); ok(s.P.working.cutQty.pieces.front === 2, "§5 준비: 유효 수량 2 저장");
+    ["0", "", "1.5", "100"].forEach(v => {
+      s.type(inp(), v); const er = row().querySelector('[role="alert"]');
+      ok(s.P.working.cutQty.pieces.front === 2 && inp().value === "2", "§5 수량 «" + v + "»: 마지막 유효 수량 2 유지(저장값·입력칸)");
+      ok(!!er && /수량 안 바뀜/.test(er.textContent) && er.textContent.length > 12, "§5 수량 «" + v + "»: 거부 이유가 그 입력 줄에 보인다");
+    });
+    s.type(inp(), "3"); ok(s.P.working.cutQty.pieces.front === 3 && !row().querySelector('[role="alert"]'), "§5 유효한 값으로 고치면 이유가 사라진다");
+    if (s.sel() !== "front") s.q('.cut-item-btn[data-piece="front"]').click();
+    const ds = () => s.q('select[data-dart-mode="front"]');
+    ok(s.sel() === "front" && !!ds(), "§6 준비: 앞판 선택 · 다트 방식 칸");
+    ds().click(); ok(s.sel() === "front", "§6 다트 방식 칸을 눌러도 조각 선택 유지");
+    ok(!ds().closest("button"), "§6 다트 방식 칸이 조각 버튼 안에 있지 않다");
+    if (s.sel() !== "front") s.q('.cut-item-btn[data-piece="front"]').click();
+    const other = ds().querySelectorAll("option").find(o => o.attrs.value !== ds().value).attrs.value;
+    s.type(ds(), other); ok(ds().value === other && s.sel() === "front", "§6 다트 방식을 바꿔도 조각 선택 유지");
+  }
+}
+
 console.log("cutPanelUiCheck: PASS " + PASS + " / FAIL " + FAIL);
 if (FAIL) { fails.forEach(f => console.log("  FAIL: " + f)); process.exit(1); }
