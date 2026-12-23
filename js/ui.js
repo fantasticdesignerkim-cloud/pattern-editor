@@ -3420,7 +3420,12 @@
     clearCollarNone(project);   // 다른 카라를 실제로 적용 → «카라 없음» 해제
     return { ok: true, result: r };
   }
-  function setCollarNote(t) { i18n.show(document.getElementById("designCollarNote"), t); }
+  //   거부 사유만 빨강(표시 전용) — 문구는 그대로.
+  const COLLAR_ERR_KEY = /^note\.ui\.(set-collar-note-([13456]|33)|set-collar-body-note-([12567]|10|11|14))$/;
+  function collarNoteTone(el, t) {
+    if (el && el.setAttribute && el.removeAttribute) { if (COLLAR_ERR_KEY.test(t && t.key || "")) el.setAttribute("data-tone", "err"); else el.removeAttribute("data-tone"); }
+  }
+  function setCollarNote(t) { const el = document.getElementById("designCollarNote"); i18n.show(el, t); collarNoteTone(el, t); }
   function collarFailStr(reason) {
     const m = { "no-bodice": t("err.ui.no-bodice-2"), "no-neckline": t("err.ui.neckline-unmeasured"), "invalid-overlap": t("err.ui.invalid-overlap"), "front-extension-missing": t("err.ui.front-extension-missing"),
       "invalid-band-width": t("err.ui.invalid-band-width"), "invalid-collar-width": t("err.ui.invalid-collar-width"), "invalid-top-setback": t("err.ui.invalid-top-setback"), "invalid-front-end": t("err.ui.invalid-front-end"), "invalid-front-rise": t("err.ui.invalid-front-rise"), "invalid-guide-direction": t("err.ui.invalid-guide-direction"), "stand-f-neckline-required": t("err.ui.stand-f-neckline-required"),
@@ -4009,7 +4014,7 @@
     return !!(st.ok && !sameCollarOutline(st.standGeometry.outline, cd.standGeometry.outline));
   }
   const COLLAR_STAND_OUTDATED_NOTE = t("note.ui.collar-stand-outdated-note-1");
-  function setCollarBodyNote(t) { i18n.show(document.getElementById("designCollarBodyNote"), t); }
+  function setCollarBodyNote(t) { const el = document.getElementById("designCollarBodyNote"); i18n.show(el, t); collarNoteTone(el, t); }
   function collarBodyFailStr(reason) {
     const m = { "invalid-stand": t("err.ui.invalid-stand-2"), "invalid-cb-width": t("err.ui.invalid-cb-width"), "invalid-point-diagonal": t("err.ui.invalid-point-diagonal"), "invalid-gap": t("err.ui.invalid-gap"), "cb-correction-failed": t("err.ui.cb-correction-failed"), "invalid-front-projection": t("err.ui.invalid-front-projection"), "invalid-outer-bow": t("err.ui.invalid-outer-bow-2"), "self-intersection": t("err.ui.self-intersection-5"), "no-module": "" };
     return m[reason] || "칼라 본체를 적용할 수 없습니다";
@@ -4111,7 +4116,7 @@
   function collarBodyInvalid(project) { const cd = project && project.working && project.working.collarDraft; return !!(cd && cd.body && cd.body.invalid); }
   function collarBodyReasonStr(reason) {
     const m = { "endpoint-cbouter": t("err.ui.endpoint-cbouter"), "endpoint-attachfront": t("err.ui.endpoint-attachfront"), "not-closed": t("err.ui.not-closed"), "self-intersection": t("err.ui.self-intersection-6"), "degenerate-area": t("err.ui.degenerate-area"), "no-line": t("err.ui.no-line"), "no-attach": t("err.ui.no-attach") };
-    return m[reason] || reason;
+    return m[reason] || t("err.ui.collar-check-generic");
   }
   // 파라미터 본체 → 관리형 선(collar-body) 변환. 스탠드+본체 파라미터 입력 잠금(부착선 고정).
   function onCollarBodyManual() {
@@ -4181,6 +4186,80 @@
     if (manual) ["btnApplyCollar", "btnResetCollar", "btnApplyCollarBody", "btnResetCollarBody"].forEach(id => { const el = document.getElementById(id); if (el) el.disabled = true; });
     const selectable = !manual && collarGateOk(project);   // («교재 M 기본형으로 초기화» 버튼은 2026-11-12 제거 — 선택 → 적용이 정상 동선)
     ["selCollarPreset", "selCollarFamily"].forEach(id => { const el = document.getElementById(id); if (el) el.disabled = !selectable; });
+    if (typeof syncCollarGroups === "function") syncCollarGroups(project);   // 그룹 요약·미적용·잠김 사유(모든 칼라 종류 패널이 여기를 지난다)
+  }
+
+  // ── 칼라 설정 그룹(DOROBO-INSPECTOR-COLLAR-01) — 표시 전용 ──
+  //   접힌 그룹의 요약 값 · 미적용/입력 오류 · 본체 잠김(밴드 먼저) · 직접 수정 중/무효. 적용·완료 판정과 엔진·저장은 건드리지 않는다.
+  //   사유는 하단(collarPendingNote)에도 낸다 → 어느 그룹을 접어도 다음에 누를 버튼과 막힌 이유가 보인다.
+  const COLLAR_BAND_FIELDS = [["bandWidthCm", "inpCollarStandHeight"], ["frontRiseCm", "inpCollarFrontRise"]];
+  const COLLAR_BODY_FIELDS = [["cbWidthCm", "inpCollarBodyWidth"], ["pointDiagonalCm", "inpCollarBodyFrontWidth"], ["frontProjectionCm", "inpCollarBodyProjection"], ["outerBowCm", "inpCollarBodyBow"]];
+  const COLLAR_HOOD_FIELDS = [["headCircumferenceCm", "inpHoodHead"], ["hoodMeasureCm", "inpHoodMeasure"]];
+  function syncCollarGroups(project) {
+    const panel = document.querySelector('[data-panel="design-body"] [data-subtab="collar"]'); if (!panel || !project) return;
+    const $id = id => document.getElementById(id), val = id => { const el = $id(id); return el ? String(el.value).trim() : ""; };
+    const sum = (k, txt) => { const el = panel.querySelector('[data-ig-sum="' + k + '"]'); if (el && el.textContent !== txt) el.textContent = txt; };
+    const FLAG = { pending: "note.ui.ig-flag-pending", error: "note.ui.ig-flag-error", manual: "note.ui.ig-flag-manual", locked: "note.ui.ig-flag-band-first", invalid: "note.ui.ig-flag-edit-invalid" };
+    const flag = (k, state) => {
+      const el = panel.querySelector('[data-ig-flag="' + k + '"]'); if (!el) return;
+      el.hidden = !state;
+      if (state) { el.setAttribute("data-state", state); el.textContent = i18n.t(FLAG[state]); } else el.removeAttribute("data-state");
+    };
+    // 0.1 반올림 표시(fmtL)로 되채우는 칸뿐이라 반올림 값도 같다고 본다. 빈 칸·숫자 아님·min–max 밖 = 입력 오류.
+    const same = (id, v) => { const raw = val(id), n = Number(raw); return raw !== "" && v != null && (Math.abs(n - v) < 1e-9 || Math.abs(n - Number(fmtL(v))) < 1e-9); };
+    const bad = id => { const el = $id(id), raw = val(id), n = Number(raw); return !!el && (raw === "" || !isFinite(n) || (el.min !== "" && n < Number(el.min)) || (el.max !== "" && n > Number(el.max))); };
+    const differs = (fields, p) => fields.some(([k, id]) => !same(id, p ? (p[k] != null ? p[k] : k === "outerBowCm" ? 0 : null) : null));
+    const anyBad = fields => fields.some(f => bad(f[1]));
+
+    const cd = project.working.collarDraft || null, none = collarNoneSelected(), noneOn = collarNoneApplied(project);
+    const kind = activeCollarKind(project), two = kind === "two-piece", hood = kind === "hood", sel = none ? null : resolveCollarSelection();
+    const manual = two && collarBodyManual(project), invalid = manual && collarBodyInvalid(project);
+    const applied = !!cd && !collarStale(project), params = (cd && cd.parameters) || {};
+    const typePending = none ? !noneOn : !!(sel && sel.ok) && !(applied && cd.presetId === sel.presetId);   // 고른 것 ≠ 적용된 것
+    const inputs = two ? COLLAR_BAND_FIELDS : hood ? COLLAR_HOOD_FIELDS : [];
+    const st = { type: typePending ? "pending" : null, apply: null, body: null };
+    if (typePending || (applied && inputs.length && differs(inputs, two ? params.stand : params.hood))) st.apply = "pending";
+    if (!manual && anyBad(inputs)) st.apply = "error";
+    const body = committedCollarBody(project);
+    if (two && !manual) st.body = !collarStandReady(project) ? "locked" : anyBad(COLLAR_BODY_FIELDS) ? "error" : !body.has || differs(COLLAR_BODY_FIELDS, body.params) ? "pending" : null;
+    flag("collar-type", st.type); flag("collar-apply", st.apply);
+    flag("collar-body", invalid ? "invalid" : manual ? "manual" : st.body); flag("collar-edit", invalid ? "invalid" : manual ? "manual" : null);
+
+    // 제목·요약 값
+    const title = panel.querySelector('[data-ig="collar-apply"] .ig-title'), titleKey = two ? "inspector.ig.collar-band" : "inspector.ig.collar-apply";
+    if (title) { title.setAttribute("data-i18n", titleKey); if (title.textContent !== i18n.t(titleKey)) title.textContent = i18n.t(titleKey); }
+    const CP = window.collarPresets, fid = selectedCollarFamilyId(), vid = selectedCollarVariantId();
+    const d = !none && CP ? CP.displayTitle(fid, vid) : null, v = !none && CP ? CP.variant(fid, vid) : null, or = id => val(id) === "" ? "—" : val(id);
+    sum("collar-type", none ? i18n.t("note.ui.collar-none") : (d ? d.familyLabel : "") + (v ? " · " + presetDisplayName(v.label) : ""));
+    sum("collar-apply", two ? i18n.t("note.ui.ig-sum-collar-band", { w: or("inpCollarStandHeight"), r: or("inpCollarFrontRise") }) : hood ? i18n.t("note.ui.ig-sum-collar-hood", { h: or("inpHoodHead"), m: or("inpHoodMeasure") }) : typePending ? "" : i18n.t("note.ui.ig-sum-applied"));
+    sum("collar-body", i18n.t("note.ui.ig-sum-collar-body", { w: or("inpCollarBodyWidth"), d: or("inpCollarBodyFrontWidth") }));
+    sum("collar-ref", ($id("chkCollarDraftDims") || {}).checked ? i18n.t("note.ui.ig-sum-dims-on") : "");
+
+    // 하단 안내
+    let notice = false;   // 막힌 일이 아니라 미리 알리는 말만 있을 때 = 보통 글자색
+    const q = key => "«" + i18n.t(key) + "»", BAND = i18n.t("note.ui.collar-part-band"), BODY = i18n.t("inspector.insp.label-18"), lines = [], more = [];
+    if (none) { if (typePending) lines.push(i18n.t("note.brief.collar-none-pending")); }
+    else if (invalid) lines.push(i18n.t("note.brief.collar-edit-invalid", { reason: collarBodyReasonStr(cd.body.invalidReason) }));
+    else if (manual) lines.push(i18n.t("note.brief.collar-edit-on"));
+    else {
+      const part = two ? BAND : i18n.t("inspector.ig.collar-apply"), errs = [];
+      if (st.apply === "error") errs.push(part);
+      if (st.body === "error") errs.push(BODY);
+      if (errs.length) { const g = { groups: errs.join(" · ") }; lines.push(i18n.t("note.brief.input-error", g)); more.push(i18n.t("note.ui.ig-error-note", g)); }
+      const list = [], names = [];
+      if (typePending && (!two || cd || noneOn)) names.push(i18n.t("inspector.insp.sel-collar-family-label"));
+      if (st.apply === "pending" && (two || !typePending)) names.push(part);
+      if (names.length) list.push(names.join("·") + " → " + q(two ? "note.ui.btn-collar-band" : "inspector.insp.btn-apply-collar"));
+      if (st.body === "pending") list.push(BODY + " → " + q("inspector.insp.btn-apply-collar-body"));
+      if (list.length) lines.push(i18n.t("note.brief.sleeve-pending", { list: list.join(" / ") }));
+      if (st.body === "locked") lines.push(i18n.t("note.brief.collar-body-locked"));
+      // 본체가 있고 «밴드 적용»을 누를 수 있으면 치수가 같아도 늘 예고한다 — 누르면 본체가 지워진다(deriveCollar).
+      else if (two && body.has && !($id("btnApplyCollar") || {}).disabled) { notice = !lines.length; lines.push(i18n.t("note.brief.collar-band-loss")); }
+    }
+    const pn = $id("collarPendingNote"), err = invalid || st.apply === "error" || st.body === "error";
+    if (pn) { pn.hidden = !lines.length; if (err) pn.setAttribute("data-state", "error"); else pn.removeAttribute("data-state"); brief(pn, lines.join(" · "), more.join(" · "), err ? "err" : notice ? null : "warn"); }
+    const mark = (id, on) => { const b = $id(id); if (b) { if (on) b.setAttribute("data-pending", "true"); else b.removeAttribute("data-pending"); } };
+    mark("btnApplyCollar", st.apply === "pending"); mark("btnApplyCollarBody", st.body === "pending");
   }
 
   // ── 카라 모양 완료 체크포인트(collarCheckpoint) ──
@@ -4230,7 +4309,7 @@
     if (reason && reason.indexOf("standalone-") === 0) return "스탠드 칼라 형상 오류(" + reason.slice(11) + ")";
     if (reason && reason.indexOf("stand-") === 0) return "스탠드 형상 오류(" + reason.slice(6) + ")";
     if (reason && reason.indexOf("body-") === 0) return "본체 형상 오류(" + reason.slice(5) + ")";
-    return reason;
+    return t("err.ui.collar-check-generic");   // 문구 없는 사유 — 내부 코드를 화면에 내지 않는다
   }
   function updateCollarCheckpointUI(project) {
     const checkNote = document.getElementById("designCollarCheckNote");
@@ -4240,85 +4319,87 @@
     if (collarNoneApplied(project) && !project.working.collarDraft) {   // «카라 없음»: 카라 완료 단계 자체가 없다
       if (btn) btn.disabled = true;
       if (checkNote) i18n.show(checkNote, "");
-      if (statusNote) i18n.show(statusNote, i18n.msg("note.ui.collar-status-none"));
+      if (statusNote) brief(statusNote, i18n.msg("note.brief.collar-none-done"), i18n.msg("note.ui.collar-status-none"), "ok");
       miKeep("collar", false, project);
       updateDesignResultUI(project);
       return;
     }
     const c = window.collarCheckpoint.check(project), cd = project.working.collarDraft;
+    // 하단 검사 줄: 통과 = 짧은 줄 + 실측 «자세히» / 막힘 = 사유 전문(접혀도 보임) + 실측 «자세히».
+    const showCheck = long => brief(checkNote, c.ok ? i18n.msg("note.brief.check-ok") : i18n.msg("note.ui.status-check", { why: i18n.lazy(() => collarCPFailStr(c.fails[0])) }), long, c.ok ? "ok" : "warn");
     if (checkNote && cd && cd.type === "shirt-one-piece") {
       const m = (cd.onePiece && cd.onePiece.measure) || null;
-      i18n.show(checkNote, m ? "한 장 칼라: 달림선 " + fmtL(m.attachLenCm) + "·목둘레 " + fmtL(m.neckTargetCm) + "·꺾임선 " + fmtL(m.foldLenCm) + "·외곽 " + fmtL(m.outerLenCm) + "cm" : "");
+      showCheck(m ? "한 장 칼라: 달림선 " + fmtL(m.attachLenCm) + "·목둘레 " + fmtL(m.neckTargetCm) + "·꺾임선 " + fmtL(m.foldLenCm) + "·외곽 " + fmtL(m.outerLenCm) + "cm" : "");
     }
     else if (checkNote && cd && cd.type === "shirt-wing-collar") {
       const b = cd.measure || null, t = (cd.tip && cd.tip.measure) || null;
-      i18n.show(checkNote, (b && t) ? "윙 칼라: 달림선 " + fmtL(b.lowerNeckSeamLenCm) + "·목둘레 " + fmtL(b.neckTargetCm) + "·꺾임선 " + fmtL(b.upperNeckSegmentLenCm) + "cm · 칼라 끝 밑변 " + fmtL(t.foldBaseLenCm) + "·앞변 " + fmtL(t.tipEdgeLenCm) + "·후퇴 " + fmtL(t.tipSetbackLenCm) + "cm" : "");
+      showCheck((b && t) ? "윙 칼라: 달림선 " + fmtL(b.lowerNeckSeamLenCm) + "·목둘레 " + fmtL(b.neckTargetCm) + "·꺾임선 " + fmtL(b.upperNeckSegmentLenCm) + "cm · 칼라 끝 밑변 " + fmtL(t.foldBaseLenCm) + "·앞변 " + fmtL(t.tipEdgeLenCm) + "·후퇴 " + fmtL(t.tipSetbackLenCm) + "cm" : "");
     }
     else if (checkNote && cd && cd.type === "sailor-collar") {
       const m = (cd.sailor && cd.sailor.measure) || null;
       const sym = collarDraftSymbol(cd);
-      i18n.show(checkNote, m ? "세일러 칼라" + (sym ? " " + sym : "") + ": V 목선 " + fmtL(m.vNeckLenCm) + "·달림선 " + fmtL(m.attachLenCm) + "·목둘레 " + fmtL(m.neckTargetCm) + "cm(부족 " + fmtL(m.attachShortfallCm) + ") · 어깨 겹침 " + fmtL(m.shoulderTipGapCm) + "cm · 뒤 중심 " + fmtL(m.cbWidthLenCm) + "·뒤 외곽 " + fmtL(m.backOuterLenCm) + "(모서리 " + fmtL(m.backCornerAngleDeg) + "°)·어깨 폭 " + fmtL(m.shoulderWidthLenCm) + "cm · 외곽 " + fmtL(m.outerLenCm) + "cm" : "");
+      showCheck(m ? "세일러 칼라" + (sym ? " " + sym : "") + ": V 목선 " + fmtL(m.vNeckLenCm) + "·달림선 " + fmtL(m.attachLenCm) + "·목둘레 " + fmtL(m.neckTargetCm) + "cm(부족 " + fmtL(m.attachShortfallCm) + ") · 어깨 겹침 " + fmtL(m.shoulderTipGapCm) + "cm · 뒤 중심 " + fmtL(m.cbWidthLenCm) + "·뒤 외곽 " + fmtL(m.backOuterLenCm) + "(모서리 " + fmtL(m.backCornerAngleDeg) + "°)·어깨 폭 " + fmtL(m.shoulderWidthLenCm) + "cm · 외곽 " + fmtL(m.outerLenCm) + "cm" : "");
     }
     else if (checkNote && cd && cd.type === "bow-collar") {
       const m = (cd.bow && cd.bow.measure) || null;
       const sym = collarDraftSymbol(cd);
-      i18n.show(checkNote, m ? "보 칼라" + (sym ? " " + sym : "") + ": 달림선 " + fmtL(m.attachLenCm) + "·×+⊠ " + fmtL(m.neckTargetCm) + "cm(뒤목 " + fmtL(m.backNeckLenCm) + "+앞 달림 " + fmtL(m.frontAttachLenCm) + ") · 칼라 달림 끝 " + fmtL(m.attachEndFromCfCm) + "cm · 리본 " + fmtL(m.ribbonLenCm) + "·칼라 폭 " + fmtL(m.collarWidthLenCm) + "·전체 " + fmtL(m.totalLenCm) + "cm" : "");
+      showCheck(m ? "보 칼라" + (sym ? " " + sym : "") + ": 달림선 " + fmtL(m.attachLenCm) + "·×+⊠ " + fmtL(m.neckTargetCm) + "cm(뒤목 " + fmtL(m.backNeckLenCm) + "+앞 달림 " + fmtL(m.frontAttachLenCm) + ") · 칼라 달림 끝 " + fmtL(m.attachEndFromCfCm) + "cm · 리본 " + fmtL(m.ribbonLenCm) + "·칼라 폭 " + fmtL(m.collarWidthLenCm) + "·전체 " + fmtL(m.totalLenCm) + "cm" : "");
     }
     else if (checkNote && cd && cd.type === "frill-collar") {
       const m = (cd.frill && cd.frill.measure) || null;
       const sym = collarDraftSymbol(cd);
-      i18n.show(checkNote, m ? (sym ? i18n.msg("note.ui.frill-check-sym", { sym: sym, body: frillCollarBody(m) }) : i18n.msg("note.ui.frill-check", { body: frillCollarBody(m) })) : "");
+      showCheck(m ? (sym ? i18n.msg("note.ui.frill-check-sym", { sym: sym, body: frillCollarBody(m) }) : i18n.msg("note.ui.frill-check", { body: frillCollarBody(m) })) : "");
     }
     else if (checkNote && cd && cd.type === "hood") {
       const m = (cd.hood && cd.hood.measure) || null;
-      i18n.show(checkNote, m ? "후드 d: 달림선 " + fmtL(m.attachLenCm) + "·몸판 목둘레 " + fmtL(m.neckTargetCm) + "cm(앞 " + fmtL(m.frontAttachLenCm) + "·뒤 " + fmtL(m.backAttachLenCm) + ") · 폭 " + fmtL(m.hoodWidthCm) + "·길이 " + fmtL(m.hoodLengthCm) + "cm · 뒤 중심선 " + fmtL(m.cbLenCm) + "·윗변 " + fmtL(m.topStraightLenCm) + "cm" : "");
+      showCheck(m ? "후드 d: 달림선 " + fmtL(m.attachLenCm) + "·몸판 목둘레 " + fmtL(m.neckTargetCm) + "cm(앞 " + fmtL(m.frontAttachLenCm) + "·뒤 " + fmtL(m.backAttachLenCm) + ") · 폭 " + fmtL(m.hoodWidthCm) + "·길이 " + fmtL(m.hoodLengthCm) + "cm · 뒤 중심선 " + fmtL(m.cbLenCm) + "·윗변 " + fmtL(m.topStraightLenCm) + "cm" : "");
     }
     else if (checkNote && cd && cd.type === "tailored-collar") {
       const m = (cd.tailored && cd.tailored.measure) || null;
       const sym = collarDraftSymbol(cd);
-      i18n.show(checkNote, m ? "테일러드 칼라" + (sym ? " " + sym : "") + ": 뒤 달림선 " + fmtL(m.backAttachLenCm) + "·뒤 목둘레 " + fmtL(m.backNeckLenCm) + "cm(누임 " + fmtL(m.layDownAngleDeg) + "°) · 칼라 허리 " + fmtL(m.cbStandLenCm) + "·폭 " + fmtL(m.cbWidthLenCm) + "·라펠 " + fmtL(m.lapelWidthLenCm) + "cm · 칼라 끝 " + fmtL(m.collarTipToLapelCm) + "cm · 외곽 " + fmtL(m.outerLenCm) + "cm" : "");
+      showCheck(m ? "테일러드 칼라" + (sym ? " " + sym : "") + ": 뒤 달림선 " + fmtL(m.backAttachLenCm) + "·뒤 목둘레 " + fmtL(m.backNeckLenCm) + "cm(누임 " + fmtL(m.layDownAngleDeg) + "°) · 칼라 허리 " + fmtL(m.cbStandLenCm) + "·폭 " + fmtL(m.cbWidthLenCm) + "·라펠 " + fmtL(m.lapelWidthLenCm) + "cm · 칼라 끝 " + fmtL(m.collarTipToLapelCm) + "cm · 외곽 " + fmtL(m.outerLenCm) + "cm" : "");
     }
     else if (checkNote && cd && cd.type === "shawl-collar") {
       const m = (cd.shawl && cd.shawl.measure) || null;
       const sym = collarDraftSymbol(cd);
-      i18n.show(checkNote, m ? "숄 칼라" + (sym ? " " + sym : "") + ": 뒤 달림선 " + fmtL(m.backAttachLenCm) + "·뒤 목둘레 " + fmtL(m.backNeckLenCm) + "cm(누임 " + fmtL(m.layDownAngleDeg) + "°) · 칼라 허리 " + fmtL(m.cbStandLenCm) + "·폭 " + fmtL(m.cbWidthLenCm) + "·라펠 " + fmtL(m.lapelWidthLenCm) + "cm · 외곽 " + fmtL(m.outerLenCm) + "cm(칼라 " + fmtL(m.collarOuterLenCm) + ") · 이음선 " + fmtL(m.seamLenCm) + "cm" : "");
+      showCheck(m ? "숄 칼라" + (sym ? " " + sym : "") + ": 뒤 달림선 " + fmtL(m.backAttachLenCm) + "·뒤 목둘레 " + fmtL(m.backNeckLenCm) + "cm(누임 " + fmtL(m.layDownAngleDeg) + "°) · 칼라 허리 " + fmtL(m.cbStandLenCm) + "·폭 " + fmtL(m.cbWidthLenCm) + "·라펠 " + fmtL(m.lapelWidthLenCm) + "cm · 외곽 " + fmtL(m.outerLenCm) + "cm(칼라 " + fmtL(m.collarOuterLenCm) + ") · 이음선 " + fmtL(m.seamLenCm) + "cm" : "");
     }
     else if (checkNote && cd && cd.type === "flat-collar-overlap") {
       const m = (cd.flat && cd.flat.measure) || null;
-      i18n.show(checkNote, m ? "플랫 칼라 T: 달림선 " + fmtL(m.attachLenCm) + "·몸판 목둘레 " + fmtL(m.neckTargetCm) + "cm(부족 " + fmtL(m.attachShortfallCm) + ") · 어깨 겹침 " + fmtL(m.shoulderTipGapCm) + "cm · 칼라 폭 뒤중심 " + fmtL(m.cbWidthLenCm) + "·어깨 " + fmtL(m.shoulderWidthLenCm) + "cm · 앞 끝선 " + fmtL(m.frontEndLenCm) + "·안내선 " + fmtL(m.frontEndOffsetLenCm) + "cm · 외곽선 " + fmtL(m.outerLenCm) + "cm" : "");
+      showCheck(m ? "플랫 칼라 T: 달림선 " + fmtL(m.attachLenCm) + "·몸판 목둘레 " + fmtL(m.neckTargetCm) + "cm(부족 " + fmtL(m.attachShortfallCm) + ") · 어깨 겹침 " + fmtL(m.shoulderTipGapCm) + "cm · 칼라 폭 뒤중심 " + fmtL(m.cbWidthLenCm) + "·어깨 " + fmtL(m.shoulderWidthLenCm) + "cm · 앞 끝선 " + fmtL(m.frontEndLenCm) + "·안내선 " + fmtL(m.frontEndOffsetLenCm) + "cm · 외곽선 " + fmtL(m.outerLenCm) + "cm" : "");
     }
     else if (checkNote && cd && cd.type === "flat-collar") {
       const m = (cd.flat && cd.flat.measure) || null;
-      i18n.show(checkNote, m ? "플랫 칼라: 달림선 " + fmtL(m.attachLenCm) + "·몸판 목둘레 " + fmtL(m.neckTargetCm) + "cm · 칼라 폭 뒤중심 " + fmtL(m.cbWidthLenCm) + "·어깨 " + fmtL(m.shoulderWidthLenCm) + "cm · 앞 끝선 " + fmtL(m.frontEndLenCm) + "·안내선 " + fmtL(m.frontEndOffsetLenCm) + "cm · 외곽선 " + fmtL(m.outerLenCm) + "cm" : "");
+      showCheck(m ? "플랫 칼라: 달림선 " + fmtL(m.attachLenCm) + "·몸판 목둘레 " + fmtL(m.neckTargetCm) + "cm · 칼라 폭 뒤중심 " + fmtL(m.cbWidthLenCm) + "·어깨 " + fmtL(m.shoulderWidthLenCm) + "cm · 앞 끝선 " + fmtL(m.frontEndLenCm) + "·안내선 " + fmtL(m.frontEndOffsetLenCm) + "cm · 외곽선 " + fmtL(m.outerLenCm) + "cm" : "");
     }
     else if (checkNote && cd && cd.type === "shirt-band-one-piece") {
       const m = (cd.joined && cd.joined.measure) || null;
-      i18n.show(checkNote, m ? "밴드+위 칼라 한 장: 달림선 " + fmtL(m.lowerNeckSeamLenCm) + "·목둘레 " + fmtL(m.neckTargetCm) + "·이음선 자리 " + fmtL(m.bandTopLenCm) + "cm · 외곽 뒤 " + fmtL(m.outerBackLenCm) + "(뒤 목둘레 " + fmtL(m.backNeckLenCm) + ")·앞 " + fmtL(m.outerFrontLenCm) + "·전체 " + fmtL(m.outerLenCm) + "cm · 앞 칼라 폭 " + fmtL(m.frontEdgeLenCm) + "·CB " + fmtL(m.cbHeightCm) + "cm" : "");
+      showCheck(m ? "밴드+위 칼라 한 장: 달림선 " + fmtL(m.lowerNeckSeamLenCm) + "·목둘레 " + fmtL(m.neckTargetCm) + "·이음선 자리 " + fmtL(m.bandTopLenCm) + "cm · 외곽 뒤 " + fmtL(m.outerBackLenCm) + "(뒤 목둘레 " + fmtL(m.backNeckLenCm) + ")·앞 " + fmtL(m.outerFrontLenCm) + "·전체 " + fmtL(m.outerLenCm) + "cm · 앞 칼라 폭 " + fmtL(m.frontEdgeLenCm) + "·CB " + fmtL(m.cbHeightCm) + "cm" : "");
     }
     else if (checkNote && cd && cd.type === "shirt-open-collar") {
       const m = (cd.openCollar && cd.openCollar.measure) || null;
-      i18n.show(checkNote, m ? "오픈 칼라: 달림선 " + fmtL(m.attachLenCm) + "·목둘레 " + fmtL(m.neckTargetCm) + "·기초선 " + fmtL(m.baseLineLenCm) + "·꺾임선 " + fmtL(m.foldLenCm) + "·외곽 " + fmtL(m.outerLenCm) + "cm · 몸판 꺾임선 " + fmtL(m.breakLineLenCm) + "cm" : "");
+      showCheck(m ? "오픈 칼라: 달림선 " + fmtL(m.attachLenCm) + "·목둘레 " + fmtL(m.neckTargetCm) + "·기초선 " + fmtL(m.baseLineLenCm) + "·꺾임선 " + fmtL(m.foldLenCm) + "·외곽 " + fmtL(m.outerLenCm) + "cm · 몸판 꺾임선 " + fmtL(m.breakLineLenCm) + "cm" : "");
     }
     else if (checkNote && cd && cd.type === "stand-collar") {
       const m = (cd.standalone && cd.standalone.measure) || null;
       const preset = cd.presetId && window.collarPresets ? window.collarPresets.get(cd.presetId) : null;
-      i18n.show(checkNote, m ? i18n.lazy(() => (preset ? i18n.fromKo(preset.label) : i18n.t("note.collar-presets.name-stand-collar")) + i18n.t("note.ui.cc-stand", { attach: fmtL(m.attachLenCm), neck: fmtL(m.neckTargetCm), w: fmtL(m.collarWidthCm), rise: fmtL(m.frontRiseCm), setback: fmtL(m.topSetbackCm) }) + (m.frontExtensionCm > 0 ? i18n.t("note.ui.cc-ext", { v: fmtL(m.frontExtensionCm) }) : "") + (m.spreadEachCm > 0 ? i18n.t("note.ui.cc-spread", { v: fmtL(m.spreadEachCm), n: m.spreadCount }) : "") + (m.cbTrimCm > 0 ? i18n.t("note.ui.cc-cb", { v: fmtL(m.cbTrimCm) }) : "")) : "");
+      showCheck(m ? i18n.lazy(() => (preset ? i18n.fromKo(preset.label) : i18n.t("note.collar-presets.name-stand-collar")) + i18n.t("note.ui.cc-stand", { attach: fmtL(m.attachLenCm), neck: fmtL(m.neckTargetCm), w: fmtL(m.collarWidthCm), rise: fmtL(m.frontRiseCm), setback: fmtL(m.topSetbackCm) }) + (m.frontExtensionCm > 0 ? i18n.t("note.ui.cc-ext", { v: fmtL(m.frontExtensionCm) }) : "") + (m.spreadEachCm > 0 ? i18n.t("note.ui.cc-spread", { v: fmtL(m.spreadEachCm), n: m.spreadCount }) : "") + (m.cbTrimCm > 0 ? i18n.t("note.ui.cc-cb", { v: fmtL(m.cbTrimCm) }) : "")) : "");
     }
     else if (checkNote) {
       if (cd && cd.measure && cd.body && cd.body.measure) {
         const sm = cd.measure, bm = cd.body.measure, bp = cd.body.parameters || {};
-        i18n.show(checkNote, i18n.msg("note.ui.cc-two", { neck: fmtL(sm.lowerNeckSeamLenCm), ext: fmtL(sm.lowerExtensionLenCm), top: fmtL(sm.upperNeckSegmentLenCm), attach: fmtL(cd.body.attachLenCm), cb: fmtL(bm.cbWidthCm != null ? bm.cbWidthCm : bp.cbWidthCm), gap: fmtL(bm.gapCm != null ? bm.gapCm : bp.gapCm), diag: fmtL(bm.pointDiagonalLenCm), outer: fmtL(bm.outerEdgeLenCm) }));
-      } else i18n.show(checkNote, c.fails.length ? i18n.msg("note.ui.status-check", { why: i18n.lazy(() => collarCPFailStr(c.fails[0])) }) : "");
+        showCheck(i18n.msg("note.ui.cc-two", { neck: fmtL(sm.lowerNeckSeamLenCm), ext: fmtL(sm.lowerExtensionLenCm), top: fmtL(sm.upperNeckSegmentLenCm), attach: fmtL(cd.body.attachLenCm), cb: fmtL(bm.cbWidthCm != null ? bm.cbWidthCm : bp.cbWidthCm), gap: fmtL(bm.gapCm != null ? bm.gapCm : bp.gapCm), diag: fmtL(bm.pointDiagonalLenCm), outer: fmtL(bm.outerEdgeLenCm) }));
+      } else showCheck("");
     }
     if (btn) btn.disabled = !c.ok;
     const latest = window.collarCheckpoint.latest(project);
     let collarDone = false;   // 문구 분기에서 정한 «완료 상태» — 완료 체크가 같은 판정값을 쓴다(검사 추가 없음)
     if (statusNote) {
-      if (!latest) i18n.show(statusNote, c.ok ? i18n.msg("note.ui.status-ready") : i18n.msg("note.ui.status-check", { why: i18n.lazy(() => collarCPFailStr(c.fails[0])) }));
-      else if (window.collarCheckpoint.invalidatedByBodice(project)) i18n.show(statusNote, i18n.msg("note.ui.collar-status-invalidated"));
-      else if (window.collarCheckpoint.isCurrentCollarChanged(project)) i18n.show(statusNote, i18n.msg("note.ui.collar-status-changed"));
-      else if (window.collarCheckpoint.sleeveStepChanged(project)) i18n.show(statusNote, i18n.msg("note.ui.collar-status-sleeve-step"));
-      else { i18n.show(statusNote, i18n.msg("note.ui.collar-status-done", { v: latest.sourceBlock.version != null ? latest.sourceBlock.version : "?" })); collarDone = true; }
+      if (!latest) brief(statusNote, i18n.msg(c.ok ? "note.brief.ready" : "note.brief.not-done"), i18n.msg(c.ok ? "note.ui.status-ready" : "inspector.insp.design-collar-status-note"), c.ok ? "ok" : null);
+      else if (window.collarCheckpoint.invalidatedByBodice(project)) brief(statusNote, i18n.msg("note.ui.collar-status-invalidated"), "", "warn");
+      else if (window.collarCheckpoint.isCurrentCollarChanged(project)) brief(statusNote, i18n.msg("note.ui.collar-status-changed"), "", "warn");
+      else if (window.collarCheckpoint.sleeveStepChanged(project)) brief(statusNote, i18n.msg("note.ui.collar-status-sleeve-step"), "", "warn");
+      else { brief(statusNote, i18n.msg("note.brief.collar-done"), i18n.msg("note.ui.collar-status-done", { v: latest.sourceBlock.version != null ? latest.sourceBlock.version : "?" }), "ok"); collarDone = true; }
     }
     miKeep("collar", collarDone, project);   // M3: 완료 상태일 때만 체크 유지(상태 줄이 없으면 체크도 없음)
     updateDesignResultUI(project);   // 카라 완료 상태는 Design 통합 게이트에 영향 → 함께 갱신
@@ -4329,7 +4410,7 @@
     const statusNote = document.getElementById("designCollarStatusNote");
     if (!r.ok) { miDone("collar", "designCollarStatusNote", null); if (statusNote) i18n.show(statusNote, i18n.msg("note.ui.status-cannot", { why: i18n.lazy(() => collarCPFailStr(r.reason)) })); updateCollarCheckpointUI(project); return; }
     updateCollarCheckpointUI(project);
-    if (statusNote) i18n.show(statusNote, r.idempotent ? i18n.msg("note.ui.collar-status-done-same") : i18n.msg("note.ui.collar-status-done", { v: r.result.sourceBlock.version != null ? r.result.sourceBlock.version : "?" }));
+    if (statusNote) brief(statusNote, i18n.msg("note.brief.collar-done"), r.idempotent ? i18n.msg("note.ui.collar-status-done-same") : i18n.msg("note.ui.collar-status-done", { v: r.result.sourceBlock.version != null ? r.result.sourceBlock.version : "?" }), "ok");
     miDone("collar", "designCollarStatusNote", !r.idempotent, project);
   }
 
@@ -4911,6 +4992,8 @@
       const el = document.getElementById(id); if (!el) return;
       el.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); onApplyCollar(); } });
     });
+    { const cp = document.querySelector('[data-panel="design-body"] [data-subtab="collar"]'); if (cp) ["input", "change"].forEach(ev => cp.addEventListener(ev, () => syncCollarGroups(designProjectNow()))); }
+    i18n.onChange(() => syncCollarGroups(designProjectNow()));
     const applyCollar = document.getElementById("btnApplyCollar");
     if (applyCollar) applyCollar.addEventListener("click", () => { if (!applyCollar.disabled) onApplyCollar(); });
     const resetCollar = document.getElementById("btnResetCollar");

@@ -6,7 +6,7 @@
 <title data-i18n="head.main.title">DOROBO — 문화식 원형 에디터</title>
 <link rel="stylesheet" href="css/style.css?v=2026121002">
 <!-- 라이트 테마 덮어쓰기(apple-light-ui · 2026-11-13 통합): style.css 원문은 그대로, 표시만 바꾼다. -->
-<link rel="stylesheet" href="css/apple.css?v=2026122301">
+<link rel="stylesheet" href="css/apple.css?v=2026122302">
 <!-- 화면 모드(시스템/밝게/어둡게): 첫 그리기 전에 data-theme 을 정해 깜빡임을 막는다. 저장 키 dorobo.ui.theme · 연결은 js/appleChrome.js -->
 <script>try{var t=localStorage.getItem('dorobo.ui.theme');var d=t==='dark'||(t!=='light'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.setAttribute('data-theme',d?'dark':'light')}catch(e){}</script>
 <!-- 언어(다국어 1단계): 첫 그리기 전에 html[lang]·data-lang 을 정한다. 저장 키 dorobo.ui.lang(메뉴에서 고를 때만 저장) · 없으면 브라우저 언어 ko*→ko · ja*→ja · 그 밖→en · 연결은 js/i18n.js -->
@@ -672,6 +672,9 @@
              computeStand/computeBody 가 P.148로, 한 장 셔츠 칼라(G·H·I·J·K)는 computeOnePiece 가 P.147로 만든다. 소매 완료·비스테일일 때만 활성.
              몸판 hash 변경 시 geometry 를 숨기고 stale 표시(파라미터 보존, 명시적 재적용 필요). -->
         <div class="subtab-panel" data-subtab="collar" hidden>
+        <!-- 칼라 설정 그룹(DOROBO-INSPECTOR-COLLAR-01): 몸판·소매와 같은 접이식 그룹 + 하단 고정. 접힘 상태는 세션 메모리만. id·핸들러 무변경, 위치만 이동. -->
+        <details class="ig" data-ig="collar-type" open>
+          <summary class="ig-head"><span class="ig-title" data-i18n="inspector.insp.sel-collar-family-label">칼라 종류</span><span class="ig-sum" data-ig-sum="collar-type"></span><span class="ig-flag" data-ig-flag="collar-type" hidden></span></summary>
           <!-- 2026-11-12 김님: «교재 M 기본형으로 초기화» 버튼 제거. 종류·세부 제도 선택 → «밴드 적용»(M 등 밴드 별도 제도) → «카라 본체 적용»(위 칼라)이
                (2026-11-19 문구: 밴드 별도 = «밴드 적용» · 독립 카라 전체 = «카라 적용» · «카라 없음» = «카라 없음 적용» — 버튼 글자는 ui.js 가 선택 종류로 맞춘다)
                정상 동선이고 입력칸 초기값 = 선택 제도형 레코드 기본값(M: 밴드 3·올림 1 · CB폭 4·사선 6·돌출 1.5·외곽휨 0, 앞 끝선 0.5·gap 3 은 레코드값).
@@ -679,6 +682,10 @@
           <div class="row row-stack"><label for="selCollarFamily" data-i18n="inspector.insp.sel-collar-family-label">칼라 종류</label><select id="selCollarFamily"></select></div>
           <div class="row row-stack"><label for="selCollarPreset" data-i18n="inspector.insp.sel-bodice-preset-label">세부 제도</label><select id="selCollarPreset"></select></div>
           <div class="row note" id="designCollarCatalogNote" aria-live="polite"></div>
+        </details>
+        <!-- 유형별 입력·적용. 두 장 칼라에서는 제목을 ui.js 가 «1. 밴드»로 바꾼다(적용 버튼 글자와 같은 조건). -->
+        <details class="ig" data-ig="collar-apply" open>
+          <summary class="ig-head"><span class="ig-title" data-i18n="inspector.ig.collar-apply">칼라 설정·적용</span><span class="ig-sum" data-ig-sum="collar-apply"></span><span class="ig-flag" data-ig-flag="collar-apply" hidden></span></summary>
           <div class="row" data-collar-kind="hood"><label for="inpHoodHead" data-i18n="inspector.insp.inp-hood-head-label">머리 둘레 (cm)</label><input id="inpHoodHead" type="number" min="30" max="80" step="0.5"></div>
           <div class="row" data-collar-kind="hood"><label for="inpHoodMeasure" data-i18n="inspector.insp.inp-hood-measure-label">후드 치수 (cm)</label><input id="inpHoodMeasure" type="number" min="20" max="70" step="0.5"></div>
           <div class="row" data-collar-kind="two-piece"><label for="inpCollarStandHeight" data-i18n="inspector.insp.inp-collar-stand-height-label">밴드 폭 (cm)</label><input id="inpCollarStandHeight" type="number" min="1" max="8" step="0.1"></div>
@@ -688,9 +695,11 @@
             <button class="btn" id="btnResetCollar" data-i18n="inspector.insp.btn-reset-collar">초기화</button>
           </div>
           <div class="row note" id="designCollarNote" aria-live="polite"></div>
+        </details>
+        <details class="ig" data-ig="collar-body" data-collar-kind="two-piece" open>
+          <summary class="ig-head"><span class="ig-title" data-i18n="inspector.ig.collar-body">2. 칼라 본체</span><span class="ig-sum" data-ig-sum="collar-body"></span><span class="ig-flag" data-ig-flag="collar-body" hidden></span></summary>
           <!-- 위 칼라(P.148 step 2·3): 밴드 윗선 ⒸⒹ 에 이음(앞 끝선 연장 미포함). 이음선 길이 = 밴드 윗선 전체이고
                차이는 위칼라 뒤 중심 수평 이동으로 맞춘다. 밴드 적용 후에만 활성, 밴드 파라미터가 바뀌면 재생성. -->
-          <div class="row" data-collar-kind="two-piece" style="margin-top:8px"><label data-i18n="inspector.insp.label-18">칼라 본체</label></div>
           <div class="row" data-collar-kind="two-piece"><label for="inpCollarBodyWidth" data-i18n="inspector.insp.inp-collar-body-width-label">CB 칼라 폭 (cm)</label><input id="inpCollarBodyWidth" type="number" min="1" max="15" step="0.1"></div>
           <div class="row" data-collar-kind="two-piece"><label for="inpCollarBodyFrontWidth" data-i18n="inspector.insp.inp-collar-body-front-width-label">칼라 끝 사선 길이 (cm)</label><input id="inpCollarBodyFrontWidth" type="number" min="1" max="15" step="0.1"></div>
           <div class="row" data-collar-kind="two-piece"><label for="inpCollarBodyProjection" data-i18n="inspector.insp.inp-collar-body-projection-label">칼라 앞끝 돌출 (cm)</label><input id="inpCollarBodyProjection" type="number" min="0" max="15" step="0.1"></div>
@@ -699,28 +708,39 @@
             <button class="btn action-primary" id="btnApplyCollarBody" data-i18n="inspector.insp.btn-apply-collar-body">칼라 본체 적용</button>
             <button class="btn" id="btnResetCollarBody" data-i18n="inspector.insp.btn-reset-collar-body">본체 초기화</button>
           </div>
+          <div class="row note" data-collar-kind="two-piece" id="designCollarBodyNote" aria-live="polite"></div>
+        </details>
+        <!-- 직접 수정: 버튼 한 줄이라 펼친 채로 둔다 → 편집 중 «수치형으로 돌아가기»가 바로 보인다. -->
+        <details class="ig" data-ig="collar-edit" data-collar-kind="two-piece" open>
+          <summary class="ig-head"><span class="ig-title" data-i18n="inspector.ig.sleeve-cap-edit">직접 수정</span><span class="ig-sum" data-ig-sum="collar-edit"></span><span class="ig-flag" data-ig-flag="collar-edit" hidden></span></summary>
           <!-- C3 직접 편집(관리형 선): parametric → manual 변환. 선택·편집 도구로 외곽·포인트 anchor/핸들 편집.
                endpoint(cbOuter·attachFront) 고정, 무효 시 빨강 점선. 기본형으로 돌아가기로만 관리선 제거. -->
           <div class="row" data-collar-kind="two-piece" style="gap:4px">
             <button class="btn" id="btnCollarBodyManual" disabled data-i18n="inspector.insp.btn-collar-body-manual">본체 직접 수정</button>
             <button class="btn" id="btnCollarBodyRevert" hidden data-i18n="inspector.insp.btn-collar-body-revert">수치형으로 돌아가기</button>
           </div>
-          <div class="row note" data-collar-kind="two-piece" id="designCollarBodyNote" aria-live="polite"></div>
+        </details>
+        <details class="ig" data-ig="collar-ref">
+          <summary class="ig-head"><span class="ig-title" data-i18n="inspector.ig.collar-ref">제도 정보</span><span class="ig-sum" data-ig-sum="collar-ref"></span><span class="ig-flag" data-ig-flag="collar-ref" hidden></span></summary>
           <!-- 제도 보조수치(표시 전용): collarAnnotation 표시 모델. 형상·hash·완료 게이트와 무관. -->
-          <div class="row" style="margin-top:8px"><label><input type="checkbox" id="chkCollarDraftDims" checked> <span data-i18n="inspector.insp.label-22">제도 치수 표시</span></label></div>
+          <div class="row"><label><input type="checkbox" id="chkCollarDraftDims" checked> <span data-i18n="inspector.insp.label-22">제도 치수 표시</span></label></div>
           <div class="row note" id="collarDraftModeNote" aria-live="polite"></div>
           <div class="collar-draft-summary">
             <div class="cds-title" data-i18n="inspector.insp.div-1">제도 입력값</div><dl class="cds-list" id="collarDraftInputs"></dl>
             <div class="cds-title" data-i18n="inspector.insp.div-2">계산·정합 결과</div><dl class="cds-list" id="collarDraftResults"></dl>
           </div>
+        </details>
+        <!-- 하단 고정: 미적용·입력 오류 안내(collarPendingNote) · 완료를 막는 사유 · «칼라 모양 완료». id·핸들러 무변경, 위치만 이동. -->
+        <div class="ig-foot" data-ig-foot="collar">
           <!-- 카라 모양 완료(collarCheckpoint): 게이트 통과 시 working.collarResult 세션 스냅샷.
                형상 source=bodiceResult(sourceBodiceHash 고정), 소매는 작업 순서 게이트만. 시접·너치·심지·재단 미포함. -->
-          <div class="row" style="margin-top:8px"><label data-i18n="inspector.insp.label-19">칼라 완료</label></div>
+          <div class="row note ig-pending" id="collarPendingNote" aria-live="polite" hidden></div>
           <div class="row note" id="designCollarCheckNote" aria-live="polite"></div>
           <div class="row" style="gap:4px">
             <button class="btn" id="btnCompleteCollar" data-i18n="inspector.insp.btn-complete-collar">칼라 모양 완료</button>
           </div>
           <div class="row note" id="designCollarStatusNote" aria-live="polite" data-i18n="inspector.insp.design-collar-status-note">칼라 미완료 · 세션 전용</div>
+        </div>
         </div><!-- /subtab collar -->
         <!-- 디테일: 셔츠 앞 주머니(오각 패치 1장 · js/designPocket.js · [패턴학교] P.100 ③). 설정은 working.pocket(세션) → Design 완료 시 designResult.pocket.
              폭·높이·밑각 초깃값 = 교재 도해(15·16·3). 부착 위치·입구 접어박기 초깃값 = 앱 값(교재 수치 아님). 몸판 밖/다트에 걸리면 사유만 안내(자동 이동 없음). -->
@@ -852,8 +872,8 @@
 
 <!-- JS 파일 순서 중요: 의존성 순서대로 로드 -->
 <!-- 다국어 틀(1단계): 한국어 사전은 늘 · en/ja 는 i18n.js 가 고른 언어만 끼워 넣는다 -->
-<script src="js/locales/ko.js?v=2026122301"></script>
-<script src="js/i18n.js?v=2026122301"></script>
+<script src="js/locales/ko.js?v=2026122302"></script>
+<script src="js/i18n.js?v=2026122302"></script>
 <script src="js/state.js?v=2026121002"></script>
 <script src="js/layer.js?v=2026121002"></script>
 <script src="js/draft.js?v=2026121002"></script>
@@ -998,7 +1018,7 @@
 <script src="js/microFx.js?v=2026121102"></script>
 <script src="js/projectFile.js?v=2026121003"></script>
 <script src="js/outlinePicker.js?v=2026122202"></script>
-<script src="js/ui.js?v=2026122301"></script>
+<script src="js/ui.js?v=2026122302"></script>
 <!-- 라이트 테마 크롬(UI 전용): 확대 알약 · 폰 하단 시트 · 화면 모드. 기존 전역 함수만 호출. -->
 <script src="js/appleChrome.js?v=2026121002"></script>
 <!-- 원형 이세 배지·계산 노트 · 원형/디자인 비교(읽기 전용 · UI 전용). -->

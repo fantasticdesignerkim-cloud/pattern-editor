@@ -3858,5 +3858,26 @@
   "note.sleeve-t.info-seams": "袖下線 後ろ {ub} · 前 {uf}(差 {ud}) · ノッチ SP から 後ろ ‖ {nb} · 前 | {nf} · SP で突き合う角 {ang}°",
   "note.sleeve-t.info-dart": "前 AH ダーツ → 脇(袖ぐり底点の下 {drop}) {deg}° · ダーツ口 {w} · 後ろ肩ダーツはそのまま · 元の完了した身頃は変更なし · 未確認:",
   // 소매 라인 목록의 «원형 소매 기준» 옵션(catalog 밖 · 2026-12-16 — 값 SLEEVE_BASE·선택 동작 그대로, 글자만)
-  "note.ui.sleeve-family-base": "原型の袖 (基本)"
+  "note.ui.sleeve-family-base": "原型の袖 (基本)",
+  // 칼라 설정 그룹(DOROBO-INSPECTOR-COLLAR-01 · 표시 전용)
+  "inspector.ig.collar-apply": "衿の設定・適用",
+  "inspector.ig.collar-band": "1. 台衿",
+  "inspector.ig.collar-body": "2. 衿本体",
+  "inspector.ig.collar-ref": "製図の情報",
+  "note.ui.collar-part-band": "台衿",
+  "note.ui.ig-flag-band-first": "台衿が先",
+  "note.ui.ig-flag-edit-invalid": "修正が無効",
+  "note.ui.ig-sum-collar-band": "幅 {w} · 上げ {r} cm",
+  "note.ui.ig-sum-collar-body": "幅 {w} · 斜線 {d} cm",
+  "note.ui.ig-sum-collar-hood": "頭 {h} · フード {m} cm",
+  "note.ui.ig-sum-applied": "適用済み",
+  "note.ui.ig-sum-dims-on": "寸法を表示中",
+  "note.brief.collar-done": "✓ 衿 完了",
+  "note.brief.collar-none-done": "✓ 衿なしを適用済み — 「衿の形を完了」は不要です",
+  "note.brief.collar-none-pending": "衿なしは選択しただけです — 「衿なしを適用」を押すと適用されます",
+  "note.brief.collar-body-locked": "衿本体は、先に「台衿を適用」を押すと適用できます",
+  "note.brief.collar-band-loss": "台衿を再適用すると、衿本体も再適用が必要です",
+  "note.brief.collar-edit-on": "衿本体を直接修正中 — 「数値形に戻す」を押すと数値入力に戻り、修正は消えます",
+  "note.brief.collar-edit-invalid": "衿本体の修正が無効: {reason} — 線を直すか「数値形に戻す」を押してください",
+  "err.ui.collar-check-generic": "衿の形状を確認できません — 衿を再適用してください"
 };

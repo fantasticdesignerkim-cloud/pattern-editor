@@ -5,6 +5,7 @@
 //   §3 저장 → 빈 세션 열기 → «카라 없음» 선택·완료 상태 유지 · 재단 조각 바이트 동일
 //   §4 다른 카라(M)로 전환 → «카라 없음» 해제 → Design 다시 완료 필요(카라 완료 전 거부) → 카라·Design 재완료
 //   §5 미적용(키 없음)·기존 프로젝트 = 지금까지처럼 «카라 완료 필요»
+//   §7 ui.js 실제 핸들러: 밴드 적용 → 본체 적용 → 칼라 완료 → 같은 치수로 밴드 재적용(누르기 전 예고 · 적용·완료 판정)
 //   §6 index.html: «Design 형상 완료»가 카라 탭 밖(디자인 제목 옆) · ID 1개 · 버튼 문구 · 선택 화면 표시 이름 동명 없음
 //   node test/harness/collarNoneCheck.js
 // ══════════════════════════════════════════════
@@ -147,6 +148,45 @@ const S = makeSession(), P = start(S);
       ok(new Set(labs).size === labs.length && labs.every(l => l && !LEAD.test(l)), "6: " + nm + " " + f.label + " 세부 제도 표시 이름 동명 없음");
     });
   });
+}
+
+// ══ §7 두 장 칼라 — 같은 치수로 밴드 재적용(DOROBO-INSPECTOR-COLLAR-01) ══
+//   ui.js 의 칼라 구간을 그대로 올려 실제 엔진으로 버튼 핸들러를 차례로 부른다. DOM 만 대역.
+{
+  const Z = makeSession(), Q = start(Z);
+  ok(Z.BC.complete(Q).ok && Z.W.sleeveAApply.apply(Q, { sleeveLengthCm: 52, cuff: Z.DCF.defaults() }).ok && Z.SC.complete(Q).ok, "7: 몸판·소매 완료");
+  const UI = fs.readFileSync(path.join(ROOT, "js", "ui.js"), "utf8");
+  const fnOf = (name) => { const i = UI.indexOf("  function " + name + "("), e = UI.indexOf("\n  }\n", i); const one = UI.slice(i, UI.indexOf("\n", i)); return /\}\s*(\/\/.*)?$/.test(one) ? one : UI.slice(i, e + 4); };
+  const from = UI.indexOf("  function collarGateOk("), last = UI.indexOf("  function onCompleteCollar("), block = UI.slice(from, UI.indexOf("\n  }\n", last) + 4);
+  Z.W.designLayout = null;   // 화면 배치(SVG 크기 필요)는 이 검사와 무관
+  const E = {}, el = id => E[id] || (E[id] = { id, value: "", textContent: "", min: "", max: "", disabled: false, hidden: false, checked: false, attrs: {}, options: [],
+    setAttribute(k, v) { this.attrs[k] = v; }, removeAttribute(k) { delete this.attrs[k]; }, replaceChildren() {} });
+  const root = { querySelector: s => el(s) };
+  const sb = { window: Z.W, console, document: { getElementById: el, querySelector: s => /data-subtab="collar"\]$/.test(s) ? root : null, querySelectorAll: () => [], createElement: () => ({ setAttribute() {} }), activeElement: null },
+    designProjectNow: () => Q, brief: (e, short) => { e.textContent = String(short); }, currentDesignSubtab: () => "collar", isDesignStageActive: () => true, setDesignSubtab() {}, render() {}, miKeep() {}, miDone() {}, updateDesignResultUI() {} };
+  vm.createContext(sb);
+  vm.runInContext(["const PRESET_LEAD_ID = /^$/;", fnOf("fmtL"), fnOf("readNum"), fnOf("sleeveGateOk"), fnOf("presetDisplayName"), block,
+    "this.H = { update: updateCollarPanel, band: onApplyCollar, body: onApplyCollarBody, done: onCompleteCollar };"].join("\n"), sb, { filename: "ui.js(칼라)" });
+  let pick = null; Z.CP.families().forEach(f => f.variants.forEach(v => { if (v.presetId === "bunka-shirt-collar-M") pick = [f.id, v]; }));
+  el("selCollarFamily").value = pick[0]; el("selCollarPreset").value = Z.CP.variantOptions(pick[0]).find(o => { const r = Z.CP.resolve(pick[0], o.value); return r.ok && r.presetId === "bunka-shirt-collar-M"; }).value;
+  const LOSS = "밴드를 다시 적용하면 칼라 본체도 다시 적용해야 합니다", note = () => el("collarPendingNote").hidden ? "" : el("collarPendingNote").textContent;
+  const press = (h, id) => { ok(!el(id).disabled, "7: " + id + " 누를 수 있음"); sb.H[h](); }, st = () => Z.CC.check(Q);
+  sb.H.update(Q);
+  ok(el("btnApplyCollarBody").disabled && note().indexOf(LOSS) < 0, "7: 처음 = 본체 잠김 · 예고 없음");
+  press("band", "btnApplyCollar");
+  ok(!!Q.working.collarDraft && !Q.working.collarDraft.body && note().indexOf(LOSS) < 0, "7: 밴드 적용 = 본체가 없으니 예고 없음");
+  press("body", "btnApplyCollarBody");
+  ok(!!Q.working.collarDraft.body && st().ok && note() === LOSS, "7: 본체 적용 직후 — 치수를 안 바꿔도 예고 (" + note() + ")");
+  press("done", "btnCompleteCollar");
+  const h1 = Z.CC.latest(Q).hash, dims = ["inpCollarStandHeight", "inpCollarFrontRise"].map(i => el(i).value).join();
+  sb.H.update(Q);
+  ok(!!h1 && !Z.CC.isCurrentCollarChanged(Q) && note() === LOSS && !el("btnApplyCollar").disabled, "7: 칼라 완료 뒤 · 누르기 전에 예고가 보인다");
+  press("band", "btnApplyCollar");
+  ok(["inpCollarStandHeight", "inpCollarFrontRise"].map(i => el(i).value).join() === dims, "7: 같은 치수로 재적용");
+  ok(!Q.working.collarDraft.body && st().fails[0] === "no-body" && el("btnCompleteCollar").disabled && Z.CC.latest(Q).hash === h1 && Z.CC.isCurrentCollarChanged(Q), "7: 재적용 = 본체 지워짐 · 완료 불가 · 이전 완료본은 «변경됨»(기존 판정 그대로)");
+  ok(note().indexOf(LOSS) < 0 && note().indexOf("칼라 본체 → «칼라 본체 적용»") >= 0, "7: 재적용 뒤 = 본체 적용 안내로 바뀜 (" + note() + ")");
+  press("body", "btnApplyCollarBody"); press("done", "btnCompleteCollar");
+  ok(Z.CC.latest(Q).hash === h1 && !Z.CC.isCurrentCollarChanged(Q), "7: 본체를 다시 적용·완료하면 처음과 같은 완료본(hash 동일)");
 }
 
 console.log("collarNoneCheck: " + PASS + " pass, " + FAIL + " fail");

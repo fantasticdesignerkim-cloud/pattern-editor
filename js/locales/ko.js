@@ -3868,5 +3868,26 @@
   "note.sleeve-t.info-seams": "소매 밑선 뒤 {ub} · 앞 {uf} (차 {ud}) · 맞춤 표시 SP 에서 뒤 ‖ {nb} · 앞 | {nf} · SP 맞닿는 각 {ang}°",
   "note.sleeve-t.info-dart": "앞 AH 다트 → 옆(진동 아랫점 아래 {drop}) {deg}° · 입구 {w} · 뒤 어깨 다트 그대로 · 원본 몸판 완료본 무변경 · 미확인:",
   // 소매 라인 목록의 «원형 소매 기준» 옵션(catalog 밖 · 2026-12-16 — 값 SLEEVE_BASE·선택 동작 그대로, 글자만)
-  "note.ui.sleeve-family-base": "원형 소매 기준 (기본)"
+  "note.ui.sleeve-family-base": "원형 소매 기준 (기본)",
+  // 칼라 설정 그룹(DOROBO-INSPECTOR-COLLAR-01 · 표시 전용)
+  "inspector.ig.collar-apply": "칼라 설정·적용",
+  "inspector.ig.collar-band": "1. 밴드",
+  "inspector.ig.collar-body": "2. 칼라 본체",
+  "inspector.ig.collar-ref": "제도 정보",
+  "note.ui.collar-part-band": "밴드",
+  "note.ui.ig-flag-band-first": "밴드 먼저",
+  "note.ui.ig-flag-edit-invalid": "수정 무효",
+  "note.ui.ig-sum-collar-band": "폭 {w} · 올림 {r} cm",
+  "note.ui.ig-sum-collar-body": "폭 {w} · 사선 {d} cm",
+  "note.ui.ig-sum-collar-hood": "머리 {h} · 후드 {m} cm",
+  "note.ui.ig-sum-applied": "적용됨",
+  "note.ui.ig-sum-dims-on": "치수 표시 중",
+  "note.brief.collar-done": "✓ 칼라 완료",
+  "note.brief.collar-none-done": "✓ 칼라 없음 적용됨 — «칼라 모양 완료»는 누르지 않아도 됩니다",
+  "note.brief.collar-none-pending": "칼라 없음은 고르기만 한 상태 — «칼라 없음 적용»을 눌러야 적용됩니다",
+  "note.brief.collar-body-locked": "칼라 본체는 «밴드 적용»을 먼저 눌러야 적용할 수 있습니다",
+  "note.brief.collar-band-loss": "밴드를 다시 적용하면 칼라 본체도 다시 적용해야 합니다",
+  "note.brief.collar-edit-on": "칼라 본체 직접 수정 중 — 수치 입력은 «수치형으로 돌아가기»를 누르면 열리고, 수정은 사라집니다",
+  "note.brief.collar-edit-invalid": "칼라 본체 수정 무효: {reason} — 선을 고치거나 «수치형으로 돌아가기»를 누르세요",
+  "err.ui.collar-check-generic": "칼라 형상을 확인할 수 없음 — 칼라를 다시 적용하세요"
 };

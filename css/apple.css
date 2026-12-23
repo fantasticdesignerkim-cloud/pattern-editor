@@ -841,7 +841,7 @@ html[data-cut-view="open"] .workspace > .canvas-wrap,html[data-cut-view="open"] 
 .ig-foot .row[style*="gap:4px"] .btn{flex:1 1 0}
 .ig-foot .ig-pending{color:var(--ax-orange);font-weight:600}
 .ig-foot .ig-pending[data-state="error"]{color:var(--ax-red)}
-#btnApplyBodyLength[data-pending="true"],[data-subtab="sleeve"] .btn[data-pending="true"]{box-shadow:0 0 0 2px var(--ax-orange)}
+#btnApplyBodyLength[data-pending="true"],[data-subtab="sleeve"] .btn[data-pending="true"],[data-subtab="collar"] .btn[data-pending="true"]{box-shadow:0 0 0 2px var(--ax-orange)}
 /* 상태 줄 간소화(3단계 · i18n.brief): note = 짧은 한 줄(.nb-s) + «자세히»(.nb-more · 기존 긴 문장). 색은 data-tone — 글자와 함께.
    상단: 1줄 = 상태(왼쪽) + «Design 형상 완료»(오른쪽), 2줄 = 검사 · 재단, 3줄 = 서브탭.
    하단: 1줄 = 옆선 · 적용 상태, 2줄 = «적용»·«0으로 초기화», 3줄 = «몸판 모양 완료» + 완료 상태, 뒤 단계 경고는 그 아래. id·DOM 순서 무변경(order 로만). */
@@ -897,6 +897,14 @@ html[data-cut-view="open"] .workspace > .canvas-wrap,html[data-cut-view="open"] 
 #designSleeveNote[data-tone="err"]{color:var(--ax-red)}
 .ig[data-ig="sleeve-line"] .ig-title,.ig[data-ig^="sleeve-"] .ig-flag{white-space:nowrap}
 .ig .ig-flag[data-state="manual"]{background:var(--ax-accent);color:#fff}
+/* 칼라 하단(DOROBO-INSPECTOR-COLLAR-01): 미적용·막힌 사유 → 검사 → «칼라 모양 완료» + 상태(DOM 순서 그대로). 사유·긴 버튼 이름은 줄바꿈으로 끝까지 읽힌다. */
+[data-subtab="collar"] .row.note,[data-subtab="collar"] .nb-s{min-width:0;white-space:normal;overflow-wrap:anywhere}
+.inspector .insp-body [data-subtab="collar"] .row[style*="gap:4px"] .btn{flex:1 1 auto;min-width:0;height:auto;min-height:28px;white-space:normal}
+.ig-foot[data-ig-foot="collar"]>.row:has(>#btnCompleteCollar){flex:1 0 auto;max-width:100%}
+.ig-foot>#designCollarStatusNote{flex:0 1 auto}
+#designCollarNote[data-tone="err"],#designCollarBodyNote[data-tone="err"]{color:var(--ax-red)}
+.ig[data-ig^="collar-"] .ig-title,.ig[data-ig^="collar-"] .ig-flag{white-space:nowrap}
+.ig .ig-flag[data-state="invalid"]{background:rgba(215,0,21,.10);color:var(--ax-red)}
 .ig-sub>summary{list-style:none;cursor:pointer;padding:6px 2px;font-size:12px;color:var(--ax-accent)}
 .ig-sub>summary::-webkit-details-marker{display:none}
 .ig-sub>summary::after{content:" ▸"}

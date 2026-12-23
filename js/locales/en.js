@@ -3867,5 +3867,26 @@
   "note.sleeve-t.info-seams": "Underarm seam back {ub} · front {uf} (difference {ud}) · notches from SP back ‖ {nb} · front | {nf} · angle where the caps meet at SP {ang}°",
   "note.sleeve-t.info-dart": "Front AH dart → side ({drop} below armhole bottom point) {deg}° · opening {w} · back shoulder dart unchanged · original completed bodice unchanged · unconfirmed:",
   // 소매 라인 목록의 «원형 소매 기준» 옵션(catalog 밖 · 2026-12-16 — 값 SLEEVE_BASE·선택 동작 그대로, 글자만)
-  "note.ui.sleeve-family-base": "Block sleeve (default)"
+  "note.ui.sleeve-family-base": "Block sleeve (default)",
+  // 칼라 설정 그룹(DOROBO-INSPECTOR-COLLAR-01 · 표시 전용)
+  "inspector.ig.collar-apply": "Collar settings",
+  "inspector.ig.collar-band": "1. Collar band",
+  "inspector.ig.collar-body": "2. Collar body",
+  "inspector.ig.collar-ref": "Drafting details",
+  "note.ui.collar-part-band": "Collar band",
+  "note.ui.ig-flag-band-first": "Band first",
+  "note.ui.ig-flag-edit-invalid": "Invalid edit",
+  "note.ui.ig-sum-collar-band": "Width {w} · rise {r} cm",
+  "note.ui.ig-sum-collar-body": "Width {w} · diagonal {d} cm",
+  "note.ui.ig-sum-collar-hood": "Head {h} · hood {m} cm",
+  "note.ui.ig-sum-applied": "Applied",
+  "note.ui.ig-sum-dims-on": "Dimensions shown",
+  "note.brief.collar-done": "✓ Collar done",
+  "note.brief.collar-none-done": "✓ No collar applied — no need to press “Complete collar shape”",
+  "note.brief.collar-none-pending": "No collar is only selected — press “Apply no collar” to apply it",
+  "note.brief.collar-body-locked": "Press “Apply collar band” first to unlock the collar body",
+  "note.brief.collar-band-loss": "Applying the band again means applying the collar body again",
+  "note.brief.collar-edit-on": "Editing the collar body — “Back to numeric shape” unlocks the numbers and discards the edit",
+  "note.brief.collar-edit-invalid": "Collar body edit invalid: {reason} — fix the line or press “Back to numeric shape”",
+  "err.ui.collar-check-generic": "Collar shape cannot be checked — apply the collar again"
 };
