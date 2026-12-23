@@ -841,7 +841,7 @@ html[data-cut-view="open"] .workspace > .canvas-wrap,html[data-cut-view="open"] 
 .ig-foot .row[style*="gap:4px"] .btn{flex:1 1 0}
 .ig-foot .ig-pending{color:var(--ax-orange);font-weight:600}
 .ig-foot .ig-pending[data-state="error"]{color:var(--ax-red)}
-#btnApplyBodyLength[data-pending="true"]{box-shadow:0 0 0 2px var(--ax-orange)}
+#btnApplyBodyLength[data-pending="true"],[data-subtab="sleeve"] .btn[data-pending="true"]{box-shadow:0 0 0 2px var(--ax-orange)}
 /* 상태 줄 간소화(3단계 · i18n.brief): note = 짧은 한 줄(.nb-s) + «자세히»(.nb-more · 기존 긴 문장). 색은 data-tone — 글자와 함께.
    상단: 1줄 = 상태(왼쪽) + «Design 형상 완료»(오른쪽), 2줄 = 검사 · 재단, 3줄 = 서브탭.
    하단: 1줄 = 옆선 · 적용 상태, 2줄 = «적용»·«0으로 초기화», 3줄 = «몸판 모양 완료» + 완료 상태, 뒤 단계 경고는 그 아래. id·DOM 순서 무변경(order 로만). */
@@ -880,6 +880,28 @@ html[data-cut-view="open"] .workspace > .canvas-wrap,html[data-cut-view="open"] 
 .ig-foot>#designBodiceStatusNote{order:3;flex:0 1 auto}
 .ig-foot>#designBodiceDownstreamNote{order:4}
 .ig-foot>.row.note:has(>.nb-more[open]){flex-basis:100%}
+/* 소매 하단(DOROBO-INSPECTOR-SLEEVE-01): 미적용 → 적용 대상 → «소매 적용»·«원형 소매로» → 결과·검사 → «소매 모양 완료» + 상태. 사유는 줄바꿈으로 끝까지 읽힌다. */
+.ig-foot>#sleevePendingNote,.ig-foot>#sleeveApplyTarget{order:1}
+.ig-foot>.row:has(>#btnApplySleeve){order:2}
+.ig-foot>#designSleeveNote,.ig-foot>#designSleeveCheckNote{order:3;flex:0 1 auto}
+.ig-foot>.row:has(>#btnCompleteSleeve){order:4;flex:1 1 40%}
+.ig-foot>#designSleeveStatusNote{order:4;flex:0 1 auto}
+[data-subtab="sleeve"] .row.note,[data-subtab="sleeve"] .nb-s{min-width:0;white-space:normal;overflow-wrap:anywhere}
+/* 적용 대상은 한 줄(전체 이름은 «자세히») · 적용되지 않는 라인(warn)과 거부 사유는 줄이지 않는다 */
+/* 영어처럼 긴 버튼 이름: 글자 폭을 확보하고 모자라면 줄바꿈(잘림 금지) */
+.inspector .insp-body .ig-foot[data-ig-foot="sleeve"]>.row[class] .btn{flex:1 1 auto;min-width:0;height:auto;min-height:28px;white-space:normal}
+.ig-foot[data-ig-foot="sleeve"]>.row:has(>#btnCompleteSleeve){flex:1 0 auto;max-width:100%}
+.ig-foot>#sleeveApplyTarget{flex-wrap:nowrap}
+.ig-foot>#sleeveApplyTarget:not([data-tone])>.nb-s{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.ig-foot>#sleeveApplyTarget[data-tone],.ig-foot>#sleeveApplyTarget:has(>.nb-more[open]){flex-wrap:wrap}
+#designSleeveNote[data-tone="err"]{color:var(--ax-red)}
+.ig[data-ig="sleeve-line"] .ig-title,.ig[data-ig^="sleeve-"] .ig-flag{white-space:nowrap}
+.ig .ig-flag[data-state="manual"]{background:var(--ax-accent);color:#fff}
+.ig-sub>summary{list-style:none;cursor:pointer;padding:6px 2px;font-size:12px;color:var(--ax-accent)}
+.ig-sub>summary::-webkit-details-marker{display:none}
+.ig-sub>summary::after{content:" ▸"}
+.ig-sub[open]>summary::after{content:" ▾"}
+.ig-sub>summary:focus-visible{outline:2px solid var(--ax-accent);outline-offset:-2px;border-radius:6px}
 .inspector .insp-body .ig-foot>.row:not(.note){min-height:0;padding:3px 0;box-shadow:none}
 /* 하단 시트(≤615px): 시트 자체가 그래버 고정이라 상하단 고정을 풀고 일반 배치 — 입력·키보드와 겹치지 않게 */
 @media (max-width:615px){

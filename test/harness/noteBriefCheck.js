@@ -142,7 +142,7 @@ const body = (src, name) => { const i = src.indexOf("function " + name + "("); i
   ok([...used].every(k => ko[k]), "5: 코드가 쓰는 키는 ko 에 있다");
   ok(ko["note.brief.check-ok-none"].indexOf("칼라 없음") >= 0 && ko["note.brief.downstream"].indexOf("다시 완료") >= 0 && ko["note.brief.changed"].indexOf("다시 완료") >= 0, "5: ko 짧은 줄이 «칼라 없음»·«다시 완료» 를 말한다");
   const lv = (/var LOCALE_VER = "(\d+)"/.exec(read("js/i18n.js")) || [])[1];
-  ok(lv === "2026122203", "5: LOCALE_VER = 2026122203");
+  ok(lv === "2026122301", "5: LOCALE_VER = 2026122301");
 }
 
 console.log("══════════════════════════════════════════════");

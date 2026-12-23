@@ -6,7 +6,7 @@
 <title data-i18n="head.main.title">DOROBO — 문화식 원형 에디터</title>
 <link rel="stylesheet" href="css/style.css?v=2026121002">
 <!-- 라이트 테마 덮어쓰기(apple-light-ui · 2026-11-13 통합): style.css 원문은 그대로, 표시만 바꾼다. -->
-<link rel="stylesheet" href="css/apple.css?v=2026122204">
+<link rel="stylesheet" href="css/apple.css?v=2026122301">
 <!-- 화면 모드(시스템/밝게/어둡게): 첫 그리기 전에 data-theme 을 정해 깜빡임을 막는다. 저장 키 dorobo.ui.theme · 연결은 js/appleChrome.js -->
 <script>try{var t=localStorage.getItem('dorobo.ui.theme');var d=t==='dark'||(t!=='light'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.setAttribute('data-theme',d?'dark':'light')}catch(e){}</script>
 <!-- 언어(다국어 1단계): 첫 그리기 전에 html[lang]·data-lang 을 정한다. 저장 키 dorobo.ui.lang(메뉴에서 고를 때만 저장) · 없으면 브라우저 언어 ko*→ko · ja*→ja · 그 밖→en · 연결은 js/i18n.js -->
@@ -421,22 +421,33 @@
              소매산·앞뒤 이세 관계 불변. 기준값 = 완료 원형 소매(referenceGeometry.sleeve). 몸판 stale 이면
              편집 차단. 결과는 working.geometry.sleeve 로 덮어씀(파생, body apply 후 재파생). -->
         <div class="subtab-panel" data-subtab="sleeve" hidden>
+        <!-- 소매 설정 그룹(DOROBO-INSPECTOR-SLEEVE-01): 몸판과 같은 접이식 그룹 + 하단 고정. 접힘 상태는 세션 메모리만. id·핸들러 무변경, 위치만 이동. -->
+        <details class="ig" data-ig="sleeve-line" open>
+          <summary class="ig-head"><span class="ig-title" data-i18n="inspector.insp.sel-sleeve-family-label">소매 라인</span><span class="ig-sum" data-ig-sum="sleeve-line"></span><span class="ig-flag" data-ig-flag="sleeve-line" hidden></span></summary>
           <!-- 소매 라인 카탈로그([패턴학교] P.36–). «원형 소매 기준»(기본) = 아래 입력으로 원형 소매를 파생하는 기존 경로.
                Ⓐ = 완성 몸판의 진동둘레에서 소매산을 제도(소매길이만 입력). 몸판 bodiceResult 는 읽기만 한다. -->
           <div class="row row-stack"><label for="selSleeveFamily" data-i18n="inspector.insp.sel-sleeve-family-label">소매 라인</label><select id="selSleeveFamily"></select></div>
           <div class="row row-stack"><label for="selSleevePreset" data-i18n="inspector.insp.sel-bodice-preset-label">세부 제도</label><select id="selSleevePreset"></select></div>
           <div class="row"><button type="button" class="btn" id="btnApplySleevePreset" data-i18n="inspector.insp.btn-apply-bodice-preset">라인 적용</button></div>
           <div class="row note" id="designSleeveLineNote" aria-live="polite"></div>
-          <div class="row note sleeve-a-info" id="designSleeveAInfo" aria-live="polite" hidden></div>
-          <!-- 소매 제작 정보 표시 토글(세션 UI, 표시 전용, 기본 켜짐): Ⓐ/Ⓑ/Ⓒ 일 때만 보인다. 캔버스의 설명(치수선·라벨·음영)만 끄고 재단 외곽은 그대로. -->
-          <div class="row" id="rowSleeveInfo" hidden><label><input type="checkbox" id="chkSleeveInfo" checked> <span data-i18n="inspector.row-peplum-info.label-1">제작 정보 표시</span></label></div>
-          <!-- 소매 Ⓗ 원래 종이 조각(책 P.44 «절개 그림» 녹색 조각) 표시 토글(표시 전용, 기본 켜짐). Ⓗ 가 켜져 있을 때만 ui.js 가 보인다. -->
-          <div class="row" id="rowSleeveHPieces" hidden><label><input type="checkbox" id="chkSleeveHPieces" checked> <span data-i18n="inspector.row-sleeve-h-pieces.label-1">원래 종이 조각(녹색)</span></label></div>
-          <!-- 소매 Ⓗ 비교용 «벌리기 전 절개 도안(참고)» 토글(표시 전용, 기본 꺼짐 — 2026-10-11 의도 정정으로 선택 표시만). -->
-          <div class="row" id="rowSleeveHRef" hidden><label><input type="checkbox" id="chkSleeveHRef"> <span data-i18n="inspector.row-sleeve-h-ref.label-1">비교: 벌리기 전 도안(참고)</span></label></div>
-          <!-- 원형 소매 비교(세션 UI, 표시 전용, 기본 꺼짐): 켜면 원형(block) 소매 참고선을 다시 그린다. 원형 데이터·계측은 그대로. -->
-          <div class="row" id="rowSleeveRef"><label><input type="checkbox" id="chkSleeveRef"> <span data-i18n="inspector.row-sleeve-ref.label-1">원형 소매 비교</span></label></div>
+        </details>
+        <details class="ig" data-ig="sleeve-size" open>
+          <summary class="ig-head"><span class="ig-title" data-i18n="inspector.ig.body-size">기본 치수</span><span class="ig-sum" data-ig-sum="sleeve-size"></span><span class="ig-flag" data-ig-flag="sleeve-size" hidden></span></summary>
           <div class="row"><label for="inpSleeveLength" data-i18n="inspector.insp.inp-sleeve-length-label">소매길이 (cm)</label><input id="inpSleeveLength" type="number" min="10" max="90" step="0.1"></div>
+          <!-- 소매 Ⓑ(P.41) 전용 선택 입력: 손바닥 둘레. 비우면 기본 소맷부리 W×3/4. 소맷부리 < 손바닥+3cm 는 경고만(자동 보정 없음). 라인에 따라 ui.js 가 표시/숨김. -->
+          <div class="row" id="rowSleevePalm" hidden><label for="inpSleevePalm" data-i18n="inspector.row-sleeve-palm.inp-sleeve-palm-label">손바닥 둘레 (cm, 선택)</label><input id="inpSleevePalm" type="number" min="10" max="40" step="0.1" placeholder="기본" title="비우면 기본 소맷부리 W×3/4" data-i18n-attr="title:inspector.row-sleeve-palm.inp-sleeve-palm.title;placeholder:inspector.row-sleeve-palm.inp-sleeve-palm.placeholder"></div>
+          <!-- 소매 Ⓒ(P.41 하단) 전용 입력: 팔꿈치 길이 EL(SP→팔꿈치선, 기본 31.4). 라인에 따라 ui.js 가 표시/숨김. 빈 값·범위 밖은 기본값으로 바꾸지 않고 거부한다. -->
+          <div class="row" id="rowSleeveElbow" hidden><label for="inpSleeveElbow" data-i18n="inspector.row-sleeve-elbow.inp-sleeve-elbow-label">팔꿈치 길이 EL (cm)</label><input id="inpSleeveElbow" type="number" min="10" max="60" step="0.1" value="31.4" title="SP 에서 팔꿈치선까지(기본 31.4)" data-i18n-attr="title:inspector.row-sleeve-elbow.inp-sleeve-elbow.title"></div>
+          <!-- 소매 Ⓗ(P.44 퍼프) 전용 입력: 손바닥 둘레(기본 21 — 커프스 달림 = 손바닥 + 3) · ★ 가운데 내림(기본 3.5 · 유형별 설정 그룹). 김님 확정 기본값, 모두 수정 가능. 상한은 엔진 기하 가드. -->
+          <div class="row" id="rowSleeveHPalm" hidden><label for="inpSleeveHPalm" data-i18n="inspector.row-sleeve-h-palm.inp-sleeve-h-palm-label">손바닥 둘레 (cm)</label><input id="inpSleeveHPalm" type="number" min="0.1" step="0.1" value="21" title="Ⓗ 커프스 달림 = 손바닥 둘레 + 3(기본 21)" data-i18n-attr="title:inspector.row-sleeve-h-palm.inp-sleeve-h-palm.title"></div>
+          <div class="row" id="rowSleeveUpperArm" hidden><label for="inpSleeveUpperArm" data-i18n="inspector.row-sleeve-upper-arm.inp-sleeve-upper-arm-label">위팔 둘레 (cm)</label><input id="inpSleeveUpperArm" type="number" min="0.1" step="0.1" value="26" title="Ⓛ 커프스 달림 = 위팔 둘레 + 4(이 책 기본 26 — 수정 가능)" data-i18n-attr="title:inspector.row-sleeve-upper-arm.inp-sleeve-upper-arm.title"></div>
+          <div class="row"><label for="inpSleeveCuff" data-i18n="inspector.insp.inp-sleeve-cuff-label">소매부리 완성둘레 (cm)</label><input id="inpSleeveCuff" type="number" min="8" max="60" step="0.1"></div>
+          <div class="row"><label for="selSleeveSide" data-i18n="inspector.insp.sel-sleeve-side-label">옆선</label>
+            <select id="selSleeveSide"><option value="straight" data-i18n="inspector.insp.sel-sleeve-side-opt-straight">직선</option><option value="gentle" data-i18n="inspector.insp.sel-sleeve-side-opt-gentle">완만 곡선</option></select></div>
+        </details>
+        <!-- 유형별 설정: 선택한(또는 켜진) 라인의 입력만 ui.js 가 보인다. 보이는 입력이 없으면 그룹째 숨긴다. -->
+        <details class="ig" data-ig="sleeve-type" open hidden>
+          <summary class="ig-head"><span class="ig-title" data-i18n="inspector.ig.sleeve-type">유형별 설정</span><span class="ig-sum" data-ig-sum="sleeve-type"></span><span class="ig-flag" data-ig-flag="sleeve-type" hidden></span></summary>
           <!-- 소매 Ⓐ 커프스·트임([패턴학교] P.91 ④ 덧단 · 김님 확정 2026-11-10 — designCuff). Ⓐ 가 선택(또는 켜짐)일 때만 ui.js 가 보인다. 기본 꺼짐 = 기존 Ⓐ 그대로.
                켜면 소매길이 = 커프스 포함 길이(본체 = 소매길이 − 완성 폭). 빈 값·범위 밖은 기본값으로 바꾸지 않고 거부한다. -->
           <div id="rowSleeveCuff" hidden>
@@ -452,15 +463,7 @@
               <div class="row note" data-i18n="inspector.row-sleeve-cuff-inputs.div-1">고정(확정): 한 장 접기 · 여밈까지 소매 붙임(방법 A) · 소매길이 = 커프스 포함 · 트임 = 소매 중심→뒤 옆선 1/2</div>
             </div>
           </div>
-          <!-- 소매 Ⓑ(P.41) 전용 선택 입력: 손바닥 둘레. 비우면 기본 소맷부리 W×3/4. 소맷부리 < 손바닥+3cm 는 경고만(자동 보정 없음). 라인에 따라 ui.js 가 표시/숨김. -->
-          <div class="row" id="rowSleevePalm" hidden><label for="inpSleevePalm" data-i18n="inspector.row-sleeve-palm.inp-sleeve-palm-label">손바닥 둘레 (cm, 선택)</label><input id="inpSleevePalm" type="number" min="10" max="40" step="0.1" placeholder="기본" title="비우면 기본 소맷부리 W×3/4" data-i18n-attr="title:inspector.row-sleeve-palm.inp-sleeve-palm.title;placeholder:inspector.row-sleeve-palm.inp-sleeve-palm.placeholder"></div>
-          <!-- 소매 Ⓒ(P.41 하단) 전용 입력: 팔꿈치 길이 EL(SP→팔꿈치선, 기본 31.4). 라인에 따라 ui.js 가 표시/숨김. 빈 값·범위 밖은 기본값으로 바꾸지 않고 거부한다. -->
-          <div class="row" id="rowSleeveElbow" hidden><label for="inpSleeveElbow" data-i18n="inspector.row-sleeve-elbow.inp-sleeve-elbow-label">팔꿈치 길이 EL (cm)</label><input id="inpSleeveElbow" type="number" min="10" max="60" step="0.1" value="31.4" title="SP 에서 팔꿈치선까지(기본 31.4)" data-i18n-attr="title:inspector.row-sleeve-elbow.inp-sleeve-elbow.title"></div>
-          <!-- 소매 Ⓕ(P.43 턱 소매) 전용 입력: 턱 분량(각 턱, 기본 1.5 · 최대 3cm). 라인에 따라 ui.js 가 표시/숨김. 빈 값·범위 밖은 기본값으로 바꾸지 않고 거부한다. -->
-          <!-- 소매 Ⓗ(P.44 퍼프) 전용 입력: 손바닥 둘레(기본 21 — 커프스 달림 = 손바닥 + 3) · ★ 가운데 내림(기본 3.5). 김님 확정 기본값, 모두 수정 가능. 상한은 엔진 기하 가드. -->
-          <div class="row" id="rowSleeveHPalm" hidden><label for="inpSleeveHPalm" data-i18n="inspector.row-sleeve-h-palm.inp-sleeve-h-palm-label">손바닥 둘레 (cm)</label><input id="inpSleeveHPalm" type="number" min="0.1" step="0.1" value="21" title="Ⓗ 커프스 달림 = 손바닥 둘레 + 3(기본 21)" data-i18n-attr="title:inspector.row-sleeve-h-palm.inp-sleeve-h-palm.title"></div>
           <div class="row" id="rowSleeveDrop" hidden><label for="inpSleeveDrop" data-i18n="inspector.row-sleeve-drop.inp-sleeve-drop-label">★ 가운데 내림 (cm)</label><input id="inpSleeveDrop" type="number" min="0.1" step="0.1" value="3.5" title="Ⓗ EL 아래 가운데 두 조각을 내리는 양(기본 3.5 — 설정값)" data-i18n-attr="title:inspector.row-sleeve-drop.inp-sleeve-drop.title"></div>
-          <div class="row" id="rowSleeveUpperArm" hidden><label for="inpSleeveUpperArm" data-i18n="inspector.row-sleeve-upper-arm.inp-sleeve-upper-arm-label">위팔 둘레 (cm)</label><input id="inpSleeveUpperArm" type="number" min="0.1" step="0.1" value="26" title="Ⓛ 커프스 달림 = 위팔 둘레 + 4(이 책 기본 26 — 수정 가능)" data-i18n-attr="title:inspector.row-sleeve-upper-arm.inp-sleeve-upper-arm.title"></div>
           <div class="row" id="rowSleeveRise" hidden><label for="inpSleeveRise" data-i18n="inspector.row-sleeve-rise.inp-sleeve-rise-label">소매산 상승 (cm)</label><input id="inpSleeveRise" type="number" min="0" step="0.1" value="0.7" title="Ⓙ·Ⓚ·Ⓜ 새 소매산 꼭대기를 원래 높이보다 올리는 양(Ⓙ·Ⓚ 기본 0.7 · Ⓜ 기본 0.5 — 설정값, 개더 계수와 별개)" data-i18n-attr="title:inspector.row-sleeve-rise.inp-sleeve-rise.title"></div>
           <!-- 소매 Ⓝ(P.47) 전용 입력: 절개 위치(중심선 좌우 각) · 가운데 벌림 · 양옆 벌림(각) · 박기 끝 — 책 기본 설정값(수정 가능, 산식·불변 규칙 아님). 상한은 엔진 기하 가드가 판정한다. -->
           <div class="row" id="rowSleeveNCut" hidden><label for="inpSleeveNCut" data-i18n="inspector.row-sleeve-n-cut.inp-sleeve-n-cut-label">절개 위치 (중심선 좌우 각, cm)</label><input id="inpSleeveNCut" type="number" min="0.1" step="0.1" value="2.5" title="Ⓝ 소매 중심선과 평행한 절개선의 위치(책 기본 2.5 — 수정 가능)" data-i18n-attr="title:inspector.row-sleeve-n-cut.inp-sleeve-n-cut.title"></div>
@@ -601,18 +604,15 @@
           <div class="row" id="rowSleeveOStitch" hidden><label for="inpSleeveOStitch" data-i18n="inspector.row-sleeve-n-stitch.inp-sleeve-n-stitch-label">박기 끝 (소맷부리에서, cm)</label><input id="inpSleeveOStitch" type="number" min="0.1" step="0.1" value="1.5" title="Ⓞ 소맷부리 턱을 박기 끝까지 박는다(책 기본 1.5 — 소매산 쪽은 책에 수치가 없어 미지정)" data-i18n-attr="title:inspector.row-sleeve-o-stitch.inp-sleeve-o-stitch.title"></div>
           <!-- 소매 Ⓖ(P.43 하단) 전용 입력: ★ 가운데 상승(기본 3, 턱과 독립 설정값). 상한은 책 규칙이 아니라 엔진 기하 가드가 판정한다. -->
           <div class="row" id="rowSleeveStar" hidden><label for="inpSleeveStar" data-i18n="inspector.row-sleeve-star.inp-sleeve-star-label">★ 가운데 상승 (cm)</label><input id="inpSleeveStar" type="number" min="0.1" step="0.1" value="3" title="Ⓖ 가운데 조각을 올리는 양(책 도해 3 — 설정값)" data-i18n-attr="title:inspector.row-sleeve-star.inp-sleeve-star.title"></div>
+          <!-- 소매 Ⓕ(P.43 턱 소매) 전용 입력: 턱 분량(각 턱, 기본 1.5 · 최대 3cm). 라인에 따라 ui.js 가 표시/숨김. 빈 값·범위 밖은 기본값으로 바꾸지 않고 거부한다. -->
           <div class="row" id="rowSleeveTuck" hidden><label for="inpSleeveTuck" data-i18n="inspector.row-sleeve-tuck.inp-sleeve-tuck-label">턱 분량 (각, cm)</label><input id="inpSleeveTuck" type="number" min="0.1" max="3" step="0.1" value="1.5" title="턱 1곳 분량(책 도해 1.5 · 최대 3cm)" data-i18n-attr="title:inspector.row-sleeve-tuck.inp-sleeve-tuck.title"></div>
-          <div class="row"><label for="inpSleeveCuff" data-i18n="inspector.insp.inp-sleeve-cuff-label">소매부리 완성둘레 (cm)</label><input id="inpSleeveCuff" type="number" min="8" max="60" step="0.1"></div>
-          <div class="row"><label for="selSleeveSide" data-i18n="inspector.insp.sel-sleeve-side-label">옆선</label>
-            <select id="selSleeveSide"><option value="straight" data-i18n="inspector.insp.sel-sleeve-side-opt-straight">직선</option><option value="gentle" data-i18n="inspector.insp.sel-sleeve-side-opt-gentle">완만 곡선</option></select></div>
-          <div class="row" style="gap:4px">
-            <button class="btn action-primary" id="btnApplySleeve" data-i18n="inspector.insp.btn-apply-sleeve">소매 적용</button>
-            <button class="btn" id="btnResetSleeve" data-i18n="inspector.insp.btn-reset-sleeve">원형 소매로</button>
-          </div>
-          <div class="row note" id="sleeveApplyTarget" aria-live="polite" hidden></div>
+        </details>
+        <details class="ig" data-ig="sleeve-cap" open>
+          <summary class="ig-head"><span class="ig-title" data-i18n="canvas.insp.label-3">소매산</span><span class="ig-sum" data-ig-sum="sleeve-cap"></span><span class="ig-flag" data-ig-flag="sleeve-cap" hidden></span></summary>
           <!-- 소매산(S2): 위팔 완성둘레 + 소매산 높이 → 원형 cap 을 SP-local 스케일 변환(앞/뒤 비율 보존).
                위팔품·소매산은 독립 입력이 아니라 함께 원자적 재계산. 출력 = 이세(사실값). -->
-          <div class="row" style="margin-top:8px"><label data-i18n="canvas.insp.label-3">소매산</label></div>
+          <!-- 수치를 쓸 수 없을 때(소매 라인이 켜짐 · 직접 수정 중)의 이유 한 줄. 입력칸은 그동안 ui.js 가 숨긴다(값·id 는 그대로). -->
+          <div class="row note" id="sleeveCapLockNote" aria-live="polite" hidden></div>
           <div class="row"><label for="inpSleeveBicep" data-i18n="inspector.insp.inp-sleeve-bicep-label">위팔 완성둘레 (cm)</label><input id="inpSleeveBicep" type="number" min="10" max="80" step="0.1"></div>
           <div class="row"><label for="inpSleeveCapHeight" data-i18n="inspector.insp.inp-sleeve-cap-height-label">소매산 높이 (cm)</label><input id="inpSleeveCapHeight" type="number" min="3" max="30" step="0.1"></div>
           <div class="row" style="gap:4px">
@@ -620,23 +620,53 @@
           </div>
           <!-- 소매산 직접 수정(S3): parametric cap → 관리형 patternLine(managedBy sleeve-cap). 진동밑 고정,
                SP·중간 anchor·핸들 편집 → 소매 재합성. 기본 소매산으로 돌아가기로만 제거. -->
+          <details class="ig-sub" data-ig="sleeve-cap-edit">
+            <summary data-i18n="inspector.ig.sleeve-cap-edit">직접 수정</summary>
+            <div class="row" style="gap:4px">
+              <button class="btn" id="btnSleeveCapManual" disabled data-i18n="inspector.insp.btn-sleeve-cap-manual">소매산 직접 수정</button>
+            </div>
+          </details>
+          <!-- 돌아가기는 접히는 칸 밖: 편집 중이면 바로 보인다. -->
           <div class="row" style="gap:4px">
-            <button class="btn" id="btnSleeveCapManual" disabled data-i18n="inspector.insp.btn-sleeve-cap-manual">소매산 직접 수정</button>
             <button class="btn" id="btnSleeveCapRevert" hidden data-i18n="inspector.insp.btn-sleeve-cap-revert">기본 소매산으로 돌아가기</button>
           </div>
-          <div class="row note" id="designSleeveNote" aria-live="polite"></div>
-          <!-- 소매산 봉제선 정합(읽기 전용): 완료 몸판 진동 ↔ 소매산(파생 cap) ↔ 이세. 수치만. -->
+        </details>
+        <details class="ig" data-ig="sleeve-ease">
+          <summary class="ig-head"><span class="ig-title" data-i18n="inspector.ig.sleeve-ease">이세·맞춤 길이</span><span class="ig-sum" data-ig-sum="sleeve-ease"></span><span class="ig-flag" data-ig-flag="sleeve-ease" hidden></span></summary>
+          <!-- 소매산 봉제선 정합(읽기 전용): 완료 몸판 진동 ↔ 소매산(파생 cap) ↔ 이세. 수치만. 소매 라인이 켜져 있으면 라인 확인 정보(designSleeveAInfo)가 대신 보인다. -->
           <div class="row note" id="designSleeveEaseNote" aria-live="polite"></div>
+          <div class="row note sleeve-a-info" id="designSleeveAInfo" aria-live="polite" hidden></div>
+        </details>
+        <details class="ig" data-ig="sleeve-ref">
+          <summary class="ig-head"><span class="ig-title" data-i18n="inspector.ig.sleeve-ref">제작 참고</span><span class="ig-sum" data-ig-sum="sleeve-ref"></span><span class="ig-flag" data-ig-flag="sleeve-ref" hidden></span></summary>
+          <!-- 소매 제작 정보 표시 토글(세션 UI, 표시 전용, 기본 켜짐): Ⓐ/Ⓑ/Ⓒ 일 때만 보인다. 캔버스의 설명(치수선·라벨·음영)만 끄고 재단 외곽은 그대로. -->
+          <div class="row" id="rowSleeveInfo" hidden><label><input type="checkbox" id="chkSleeveInfo" checked> <span data-i18n="inspector.row-peplum-info.label-1">제작 정보 표시</span></label></div>
+          <!-- 소매 Ⓗ 원래 종이 조각(책 P.44 «절개 그림» 녹색 조각) 표시 토글(표시 전용, 기본 켜짐). Ⓗ 가 켜져 있을 때만 ui.js 가 보인다. -->
+          <div class="row" id="rowSleeveHPieces" hidden><label><input type="checkbox" id="chkSleeveHPieces" checked> <span data-i18n="inspector.row-sleeve-h-pieces.label-1">원래 종이 조각(녹색)</span></label></div>
+          <!-- 소매 Ⓗ 비교용 «벌리기 전 절개 도안(참고)» 토글(표시 전용, 기본 꺼짐 — 2026-10-11 의도 정정으로 선택 표시만). -->
+          <div class="row" id="rowSleeveHRef" hidden><label><input type="checkbox" id="chkSleeveHRef"> <span data-i18n="inspector.row-sleeve-h-ref.label-1">비교: 벌리기 전 도안(참고)</span></label></div>
+          <!-- 원형 소매 비교(세션 UI, 표시 전용, 기본 꺼짐): 켜면 원형(block) 소매 참고선을 다시 그린다. 원형 데이터·계측은 그대로. -->
+          <div class="row" id="rowSleeveRef"><label><input type="checkbox" id="chkSleeveRef"> <span data-i18n="inspector.row-sleeve-ref.label-1">원형 소매 비교</span></label></div>
           <!-- 원형 소매 vs 디자인 입력값 비교(읽기 전용 · js/inspectorInsights.js): 원형 = designSleeve.referenceSilhouette, 디자인 = 위 입력칸 값. -->
           <div class="ax-compare" id="axSleeveCompare" aria-live="polite" hidden></div>
+        </details>
+        <!-- 하단 고정: «소매 적용»(무엇이 적용되는지 sleeveApplyTarget 이 늘 말한다) · «소매 모양 완료». id·핸들러 무변경, 위치만 이동. -->
+        <div class="ig-foot" data-ig-foot="sleeve">
           <!-- 소매 모양 완료(S5, sleeveCheckpoint): 게이트 통과 시 working.sleeveResult 세션 스냅샷.
                sourceBodiceHash 고정. 아직 시접·너치·커프스·트임·재단선 아님. -->
-          <div class="row" style="margin-top:8px"><label data-i18n="inspector.insp.label-17">소매 완료</label></div>
+          <div class="row note ig-pending" id="sleevePendingNote" aria-live="polite" hidden></div>
+          <div class="row note" id="sleeveApplyTarget" aria-live="polite" hidden></div>
+          <div class="row" style="gap:4px">
+            <button class="btn action-primary" id="btnApplySleeve" data-i18n="inspector.insp.btn-apply-sleeve">소매 적용</button>
+            <button class="btn" id="btnResetSleeve" data-i18n="inspector.insp.btn-reset-sleeve">원형 소매로</button>
+          </div>
+          <div class="row note" id="designSleeveNote" aria-live="polite"></div>
           <div class="row note" id="designSleeveCheckNote" aria-live="polite"></div>
           <div class="row" style="gap:4px">
             <button class="btn" id="btnCompleteSleeve" data-i18n="inspector.insp.btn-complete-sleeve">소매 모양 완료</button>
           </div>
           <div class="row note" id="designSleeveStatusNote" aria-live="polite" data-i18n="inspector.insp.design-sleeve-status-note">소매 미완료 · 세션 전용</div>
+        </div>
         </div><!-- /subtab sleeve -->
         <!-- 카라 모양. 단독 스탠드 칼라(A)는 computeStandaloneStand 가 P.146으로, 칼라 밴드 달린 셔츠 칼라(M·N·P)는
              computeStand/computeBody 가 P.148로, 한 장 셔츠 칼라(G·H·I·J·K)는 computeOnePiece 가 P.147로 만든다. 소매 완료·비스테일일 때만 활성.
@@ -822,8 +852,8 @@
 
 <!-- JS 파일 순서 중요: 의존성 순서대로 로드 -->
 <!-- 다국어 틀(1단계): 한국어 사전은 늘 · en/ja 는 i18n.js 가 고른 언어만 끼워 넣는다 -->
-<script src="js/locales/ko.js?v=2026122203"></script>
-<script src="js/i18n.js?v=2026122203"></script>
+<script src="js/locales/ko.js?v=2026122301"></script>
+<script src="js/i18n.js?v=2026122301"></script>
 <script src="js/state.js?v=2026121002"></script>
 <script src="js/layer.js?v=2026121002"></script>
 <script src="js/draft.js?v=2026121002"></script>
@@ -968,7 +998,7 @@
 <script src="js/microFx.js?v=2026121102"></script>
 <script src="js/projectFile.js?v=2026121003"></script>
 <script src="js/outlinePicker.js?v=2026122202"></script>
-<script src="js/ui.js?v=2026122203"></script>
+<script src="js/ui.js?v=2026122301"></script>
 <!-- 라이트 테마 크롬(UI 전용): 확대 알약 · 폰 하단 시트 · 화면 모드. 기존 전역 함수만 호출. -->
 <script src="js/appleChrome.js?v=2026121002"></script>
 <!-- 원형 이세 배지·계산 노트 · 원형/디자인 비교(읽기 전용 · UI 전용). -->
