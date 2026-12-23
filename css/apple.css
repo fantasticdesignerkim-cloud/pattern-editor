@@ -862,7 +862,10 @@ html[data-cut-view="open"] .workspace > .canvas-wrap,html[data-cut-view="open"] 
 .insp[data-panel="design-body"] .insp-top>#designResultStatusNote{order:0;flex:1 1 0;min-width:30%}
 .insp[data-panel="design-body"] .insp-top>.design-complete-head{order:1;flex:none;padding:2px 0}
 .insp[data-panel="design-body"] .insp-top>#designResultCheckNote{order:2;flex:1 1 0;min-width:40%;flex-wrap:nowrap}
-.insp[data-panel="design-body"] .insp-top>#designResultCheckNote>.nb-s{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.insp[data-panel="design-body"] .insp-top>#designResultCheckNote[data-tone="ok"]>.nb-s{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+/* 걸림 사유(칼라 완료 필요 · «칼라 없음 적용» 등)는 «자세히»를 접어도 끝까지 읽힌다: 한 줄 전체 + 줄바꿈 (배포 전 보완 2026-12-23) */
+.insp[data-panel="design-body"] .insp-top>#designResultCheckNote:not([data-tone="ok"]){flex-basis:100%;flex-wrap:wrap}
+.insp[data-panel="design-body"] .insp-top>#designResultCheckNote:not([data-tone="ok"])>.nb-s{min-width:0;white-space:normal;overflow-wrap:break-word}
 .insp[data-panel="design-body"] .insp-top>#cutPrepNote{order:2;flex:0 0 auto}
 .insp[data-panel="design-body"] .insp-top>#designResultCheckNote:has(>.nb-more[open]){flex-wrap:wrap}
 .insp[data-panel="design-body"] .insp-top>#designResultCheckNote:has(>.nb-more[open])>.nb-s{white-space:normal}

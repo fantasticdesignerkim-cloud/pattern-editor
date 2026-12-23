@@ -120,6 +120,15 @@ const body = (src, name) => { const i = src.indexOf("function " + name + "("); i
   const css = read("css/apple.css");
   ok(/\.row\.note\[data-tone="ok"\]>\.nb-s\{color:var\(--ax-green\)\}/.test(css) && /\.row\.note\[data-tone="warn"\]>\.nb-s\{color:var\(--ax-orange\)\}/.test(css) && /\.row\.note\[data-tone="err"\]>\.nb-s\{color:var\(--ax-red\)\}/.test(css), "4: 색 = data-tone(초록·주황·빨강) — 글자와 함께");
   ok(/\.nb-more\[open\]\{flex-basis:100%\}/.test(css), "4: «자세히» 펼치면 한 줄 전체");
+  // 배포 전 보완(2026-12-23): 상단 고정 검사 줄의 걸림 사유(예: 칼라 완료 필요 · «칼라 없음 적용»)는 접힌 채로 끝까지 읽힌다 — 말줄임은 통과(ok)일 때만.
+  {
+    const sel = '.insp[data-panel="design-body"] .insp-top>#designResultCheckNote';
+    const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const ellRules = css.split("}").filter(r => /text-overflow:ellipsis/.test(r) && r.indexOf("#designResultCheckNote") >= 0);
+    ok(ellRules.length > 0 && ellRules.every(r => r.indexOf('#designResultCheckNote[data-tone="ok"]>.nb-s') >= 0), "4: 검사 줄 말줄임은 통과(data-tone=ok)일 때만");
+    ok(new RegExp(esc(sel + ':not([data-tone="ok"])') + "\\{[^}]*flex-basis:100%").test(css), "4: 걸림 사유 검사 줄은 한 줄 전체를 쓴다");
+    ok(new RegExp(esc(sel + ':not([data-tone="ok"])>.nb-s') + "\\{[^}]*white-space:normal").test(css), "4: 걸림 사유 짧은 줄은 줄바꿈(접혀도 끝까지)");
+  }
 }
 // §5 사전
 {
