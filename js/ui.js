@@ -1418,7 +1418,7 @@
   }
   function sleeveFailStr(reason) {
     const m = { "no-sleeve": t("err.ui.no-sleeve"), "invalid-length": t("err.ui.invalid-length"), "invalid-cuff": t("err.ui.invalid-cuff"), "invalid-side-shape": t("err.ui.invalid-side-shape"), "invalid-bicep": t("err.ui.invalid-bicep"), "invalid-cap-height": t("err.ui.invalid-cap-height"), "degenerate-cap": t("err.ui.degenerate-cap"), "cap-unmeasured": t("err.ui.cap-unmeasured"), "self-intersection": t("err.ui.self-intersection"), "no-module": "" };
-    return m[reason] || "소매를 적용할 수 없습니다";
+    return Object.prototype.hasOwnProperty.call(m, reason) ? m[reason] : "소매를 적용할 수 없습니다";   // "no-module" = "" (안내 없음) 유지
   }
   // ── 소매 라인 카탈로그(P.36–) + 소매 Ⓐ(P.137–139 타입 4) ──
   // «원형 소매 기준»(value "base") = 아래 입력으로 원형 소매를 파생하는 기존 경로. Ⓐ 는 완성 몸판 진동둘레에서 제도하고

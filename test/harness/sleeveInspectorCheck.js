@@ -100,6 +100,11 @@ ok(!/\.disabled\s*=|\.apply\(|\.complete\(|localStorage|working\.\w+\s*=/.test(b
   const sb = { t: k => D.ko[k] === undefined ? undefined : D.ko[k], i18n: { t: (k, p) => D.ko[k].replace("{sym}", p.sym) } }; vm.createContext(sb); vm.runInContext(fnOf("sleeveCPFailStr") + "\nthis.f = sleeveCPFailStr;", sb);
   "rstuv".split("").forEach((l, i) => ["blocked", "redraft-failed", "geometry-mismatch"].forEach(k => { const s = sb.f("sleeve-" + l + "-" + k); ok(s.indexOf("ⓇⓈⓉⓊⓋ"[i]) >= 0 && !/sleeve-/.test(s), "3: sleeve-" + l + "-" + k + " → 문구"); }));
   ok(sb.f("sleeve-a-blocked") === D.ko["err.ui.sleeve-a-blocked"], "3: 기존 사유 문구 그대로");
+  // 야간 리뷰 12/24 #2: "no-module" 은 빈 문자열(안내 없음)로 정해 뒀다 — || 기본 문구(한국어 고정·빨강)로 바뀌면 안 된다
+  const sf = { t: k => D.ko[k] }; vm.createContext(sf); vm.runInContext(fnOf("sleeveFailStr") + "\nthis.f = sleeveFailStr;", sf);
+  ok(sf.f("no-module") === "", "3: sleeveFailStr(no-module) = 빈 문자열 (" + JSON.stringify(sf.f("no-module")) + ")");
+  ok(sf.f("invalid-length") === D.ko["err.ui.invalid-length"], "3: sleeveFailStr 알려진 사유 = 사전 문구 그대로");
+  ok(sf.f("unknown-xyz") === "소매를 적용할 수 없습니다", "3: sleeveFailStr 모르는 사유 = 기존 기본 문구 그대로");
   const keys = [...new Set((block + fnOf("updateSleeveCheckpointUI") + fnOf("syncSleeveApplyTarget") + fnOf("setSleeveNote") + panel).match(/(?:note\.(?:brief|ui)|inspector\.ig)\.[a-z0-9-]*[a-z0-9]"/g))].map(k => k.slice(0, -1));
   ok(keys.length > 20 && keys.every(k => ["ko", "en", "ja"].every(l => D[l][k])), "3: 쓰는 문구 " + keys.length + "개가 ko·en·ja 에 모두 있다 " + keys.filter(k => !["ko", "en", "ja"].every(l => D[l][k])).join());
 }
