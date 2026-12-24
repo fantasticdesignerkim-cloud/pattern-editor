@@ -743,8 +743,6 @@ html[data-cut-view="open"] .workspace > .canvas-wrap,html[data-cut-view="open"] 
 .cut-print-bar .cut-print-msg{max-height:6em;overflow-y:auto;margin:0 0 6px}
 .cut-print-grade{font-weight:600;margin-top:6px}
 .cut-print-fold>summary{list-style:none;cursor:pointer;font-weight:600;margin:10px 0 4px;color:var(--ax-accent)}
-[data-theme="dark"] .cut-print .is-warn,[data-theme="dark"] .cut-print-msg{color:#FFB37A}
-[data-theme="dark"] .cut-print-block{color:#FF8A80}
 @media (max-width:640px){.cut-print{padding:0;align-items:flex-end}.cut-print-card{border-radius:14px 14px 0 0;max-height:92%}.cut-print .btn{min-height:44px}.cut-print-opts input{min-height:44px;font-size:16px}}
 
 /* ── 검사 결과 배지(UI 파일럿 2 · js/checkBadge.js · 2026-12-04) ── 시작

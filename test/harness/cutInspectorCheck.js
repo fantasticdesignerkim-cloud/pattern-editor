@@ -99,4 +99,16 @@ ok(hashes() === h0, "8: 완료본 해시 그대로");
   ok(!!bg && scope.length > 0 && !/cut-view/.test(scope), "10 준비: 재단 패널은 어두운 색 토큰 범위 밖");
   ok(cols.length > 0 && cols.every(c => ratio(c, bg) >= 4.5), "10: 수량 오류 글자색 명암비 4.5:1 이상 — " + cols.map(c => c + " " + ratio(c, bg).toFixed(2)).join(", ")); }
 
+// §11 출력 창 막힘·주의(경고·표의 미정 칸 포함)·결과 글자색: 출력 창도 어두운 색 토큰 범위 밖이라 밝은 카드(--ax-inspector) 위에 그려진다.
+//   막힘 상자는 반투명 빨강을 카드 위에 합성한 색이 배경. 이 문구들에 걸리는 모든 color 가 각자 배경에서 4.5:1 이상. CSS_SRC=<파일> 로 다른 사본.
+{ const css = fs.readFileSync(process.env.CSS_SRC || path.join(__dirname, "..", "..", "css", "apple.css"), "utf8");
+  const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), lum = c => c.map(v => v / 255).map(v => v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const ratio = (x, y) => { const p = [lum(x), lum(y)].sort((m, n) => n - m); return (p[0] + 0.05) / (p[1] + 0.05); };
+  const card = hex((css.match(/--ax-inspector:(#[0-9A-Fa-f]{6})/) || [])[1] || "#000000"), scope = (css.match(/\[data-theme="dark"\] :is\(([^)]*)\)\{color-scheme:dark/) || [])[1] || "";
+  const bm = css.match(/\.cut-print-block\{[^}]*background:rgba\((\d+),(\d+),(\d+),([.\d]+)\)/), blockBg = bm ? [1, 2, 3].map(i => +bm[4] * +bm[i] + (1 - +bm[4]) * card[i - 1]) : card;
+  ok(!/cut-print|cut-view/.test(scope) && !!bm, "11 준비: 출력 창은 밝은 카드 · 막힘 배경은 합성색");
+  const rows = [...css.matchAll(/^([^\n{}]*)\{([^}]*)\}/gm)].map(m => ({ sel: m[1], c: (m[2].match(/(?:^|;)color:(#[0-9A-Fa-f]{6})/) || [])[1] })).filter(r => r.c);
+  const pick = re => rows.filter(r => re.test(r.sel)), all = [["막힘", pick(/\.cut-print-block(?![\w-])/), blockBg], ["주의·경고", pick(/\.cut-print \.is-warn/), card], ["결과", pick(/\.cut-print-msg/), card]];
+  all.forEach(([k, list, bg]) => ok(list.length > 0 && list.every(r => ratio(hex(r.c), bg) >= 4.5), "11: 출력 창 " + k + " 글자색 4.5:1 이상 — " + list.map(r => r.c + " " + ratio(hex(r.c), bg).toFixed(2)).join(", "))); }
+
 console.log("cutInspectorCheck: " + PASS + " passed, " + fails.length + " failed"); fails.forEach(f => console.log("  FAIL " + f)); process.exit(fails.length ? 1 : 0);
