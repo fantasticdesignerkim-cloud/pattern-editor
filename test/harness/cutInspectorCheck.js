@@ -90,4 +90,13 @@ ok(hashes() === h0, "8: 완료본 해시 그대로");
   ok(/cut\.cut-view\.legend-fin[\s\S]*cut\.cut-view\.legend-cut[\s\S]*<\/summary>/.test(lg) && /id="cutDefaults"/.test(lg) && !/id="cutLegend"[^>]*open/.test(html), "9: 접힌 범례에서도 완성선·재단선 구분");
   ok(T("cut.cut-view.legend-cut") === "재단선", "9: 문구"); }
 
+// §10 수량 오류 글자색: 재단 패널은 어두운 테마에서도 밝은 배경(:root 토큰)이라, 이 문구에 걸리는 모든 색이 그 배경에서 4.5:1 이상이어야 한다. CSS_SRC=<파일> 로 다른 사본을 검사.
+{ const css = fs.readFileSync(process.env.CSS_SRC || path.join(__dirname, "..", "..", "css", "apple.css"), "utf8"), bg = (css.match(/--ax-group:(#[0-9A-Fa-f]{6})/) || [])[1];
+  const lum = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const ratio = (x, y) => { const p = [lum(x), lum(y)].sort((m, n) => n - m); return (p[0] + 0.05) / (p[1] + 0.05); };
+  const scope = (css.match(/\[data-theme="dark"\] :is\(([^)]*)\)\{color-scheme:dark/) || [])[1] || "";
+  const cols = [...css.matchAll(/^([^\n{}]*\.ci-qty-err[^\n{}]*)\{([^}]*)\}/gm)].map(m => (m[2].match(/(?:^|;)color:(#[0-9A-Fa-f]{6})/) || [])[1]).filter(Boolean);
+  ok(!!bg && scope.length > 0 && !/cut-view/.test(scope), "10 준비: 재단 패널은 어두운 색 토큰 범위 밖");
+  ok(cols.length > 0 && cols.every(c => ratio(c, bg) >= 4.5), "10: 수량 오류 글자색 명암비 4.5:1 이상 — " + cols.map(c => c + " " + ratio(c, bg).toFixed(2)).join(", ")); }
+
 console.log("cutInspectorCheck: " + PASS + " passed, " + fails.length + " failed"); fails.forEach(f => console.log("  FAIL " + f)); process.exit(fails.length ? 1 : 0);

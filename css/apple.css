@@ -586,7 +586,6 @@ html[data-cut-view="open"] .workspace > .canvas-wrap,html[data-cut-view="open"] 
 .ci-body>.ci-bad{display:block;padding:6px 10px 0}
 .ci-info{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:8px 10px 0;overflow-wrap:anywhere}
 .ci-qty .ci-qty-err{flex:1 1 100%;color:#B3261E;font-size:12px}
-[data-theme="dark"] .ci-qty .ci-qty-err{color:#FF8A80}
 .cut-refs summary{padding:8px 2px}
 .cut-refs p{margin:6px 0 0}
 .cut-miss.is-block{background:rgba(178,94,9,.10);color:var(--ax-text)}
