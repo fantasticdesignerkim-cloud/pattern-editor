@@ -14,7 +14,7 @@
 - 진동선 데이터(`state.armH`/`fArmH`/`bNeckH`/`fNeckH`/`sleeveH`)는 **localStorage 에만** 있고
   git 으로 안 따라온다 → 환경을 옮기면 같은 치수여도 곡선이 달라진다. 헤드리스 골든은 그대로
   통과하므로 **"테스트는 초록인데 UI 결과만 다른" 상황**이 생길 수 있다. 이전 절차는
-  [docs/TESTING.md](docs/TESTING.md).
+  [docs/TESTING.md](TESTING.md).
 
 ### 골든 (두 종류를 구분한다)
 - **shape 골든**(`front`/`multidart`/`oldest_retarget`/`nonmonotonic`/`sign-selection`) =
@@ -40,4 +40,4 @@
 - **런타임 데이터(콘솔·스크린샷·실측)가 이론적 분석보다 우선.** 확신이 없으면 추측하지 말고
   진단 로그부터 넣어 실측한다.
 - **실제 마우스 실측 없이 합성 이벤트만으로 검증하면 놓치는 회귀가 있다**(네이티브 `dblclick` 이
-  rerender 로 발화하지 않던 사례 — [docs/history/design-lines-layout.md](docs/history/design-lines-layout.md)).
+  rerender 로 발화하지 않던 사례 — [docs/history/design-lines-layout.md](history/design-lines-layout.md)).
