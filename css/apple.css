@@ -98,7 +98,10 @@ button,input,select{font-family:inherit}
 /* 캔버스 하단 통합 바(2026-12-25): 도구바(보기 전환 · 편집) + 확대 알약을 맞붙여 한 바처럼 보인다.
    DOM 은 형제 그대로 — 도구바 오른쪽 끝 = 알약 왼쪽 끝 = «가운데 + --cb-seam». 글자 폭이 달라도 이음매는 벌어지지 않는다.
    --cb-seam = (도구바 폭 - 알약 폭)/2 실측값(언어·폭별). 이음매 쪽 그림자는 clip-path 로 자른다. */
-.canvas-wrap{--cb-base:-46px;--cb-lang:0px;--cb-seam:calc(var(--cb-base) + var(--cb-lang))}
+/* 여기 값 = 1200px 이상(이동 안내 글이 보여 알약이 더 넓다). 1200px 미만 값은 아래 @media (max-width:1199px) 에서 따로 정한다. */
+.canvas-wrap{--cb-base:-49px;--cb-lang:0px;--cb-seam:calc(var(--cb-base) + var(--cb-lang))}
+[data-lang="en"] .canvas-wrap{--cb-lang:6px}
+[data-lang="ja"] .canvas-wrap{--cb-lang:5px}
 .canvas-toolbar{position:absolute;right:calc(50% - var(--cb-seam));bottom:14px;z-index:12;flex-direction:row;align-items:center;gap:6px;height:40px;padding:0 6px;
   border:0;border-radius:14px 0 0 14px;clip-path:inset(-40px 0 -40px -40px);white-space:nowrap;background:rgba(255,255,255,.88);box-shadow:var(--ax-shadow-float);
   -webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
