@@ -380,8 +380,9 @@ const BASE_HANDLERS = ["(no-id:button)\tonclick=undoEdit()",
   // 2026-12-04 실측(360·390px): 카드가 팔레트 줄을 덮어 소매·다트 이동·곡선 편집 중앙 클릭이 막혔다 → 860px 이하에서는 팔레트 줄 아래.
   const mq = (q) => { const i = blk.indexOf("@media " + q + "{"); if (i < 0) return ""; let d = 0, j = blk.indexOf("{", i); for (let k = j; k < blk.length; k++) { if (blk[k] === "{") d++; else if (blk[k] === "}" && --d === 0) return blk.slice(j, k + 1); } return ""; };
   const mid = mq("(max-width:860px) and (min-width:616px)"), nar = mq("(max-width:615px)");
-  ok(/\.canvas-toolbar\{top:10px;left:10px;transform:none;flex-direction:row/.test(css) && /(^|\s)\.onb\{top:58px\}/.test(mid) && /\[data-workspace-stage="design"\] \.onb\{top:12px\}/.test(mid), "회귀: 616–860px 카드는 가로 팔레트(top 10 + 40) 아래 58px · 디자인(팔레트 숨김)은 12px");
-  ok(/\.canvas-toolbar\{position:static;/.test(css) && /(^|\s)\.onb\{top:56px\}/.test(nar) && /\[data-workspace-stage="design"\] \.onb\{top:8px\}/.test(nar), "회귀: ≤615px 카드는 흐름 안 팔레트 줄(48px) 아래 56px · 디자인(팔레트 숨김)은 8px");
+  // 2026-12-25: 도구 팔레트가 캔버스 하단 통합 바로 내려갔다 → 위쪽에 피할 팔레트가 없으므로 카드는 모든 단계에서 같은 위쪽 여백(616 이상 12px · 폰 8px).
+  ok(/\.canvas-toolbar\{position:absolute;right:calc\(50% - var\(--cb-seam\)\);bottom:14px;/.test(css) && !/\.canvas-toolbar\{[^}]*(position:static|[;{]top:)/.test(css), "회귀: 도구 팔레트는 어느 폭에서도 하단 통합 바(위쪽·흐름 안 배치 없음)");
+  ok(!/(^|\s)\.onb\{top:/.test(mid) && /(^|\s)\.onb\{top:8px\}/.test(nar) && !/data-workspace-stage/.test(blk), "회귀: 카드 위쪽 여백 = 616px 이상 기본 12px · ≤615px 8px(단계별 예외 없음)");
   // 2026-12-07 실측(iPhone Safari 세로 390px): 가운데 자동 폭 195px 카드에서 × 가 숫자 줄 아래로 밀리고 높이 147px.
   // → ≤615px 는 양옆 8px 고정 폭 · 단계 줄이 남은 폭을 차지하고 × 는 같은 첫 줄(order 2) · 누르기 영역 32px · 주 버튼은 안내 아래 한 줄.
   ok(/(^|\s)\.onb\{left:8px;right:8px;width:auto;max-width:none\}/.test(nar) && /\.onb-steps\{flex:1 1 0;min-width:0;order:1\}/.test(nar)
