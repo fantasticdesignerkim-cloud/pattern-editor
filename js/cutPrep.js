@@ -2477,9 +2477,9 @@
       t.disabled = !ready; if (ready) t.removeAttribute("aria-disabled"); else t.setAttribute("aria-disabled", "true");
       t.title = ready ? globalThis.t("note.cut-prep.stage-cut-title") : (d ? d.reason : globalThis.t("err.cut-prep.tick-1"));
     }
-    // 짧은 줄(DOROBO-OUTLINE-1222 3단계 · 표시 전용): «✓ 재단 가능» / «재단 불가» + «자세히»(기존 문장 그대로 — 사유·돌아갈 곳). i18n.brief 가 없으면 기존처럼 전문.
-    if (p) setBrief(ready ? globalThis.t("note.brief.cut-ready") : globalThis.t("note.brief.cut-blocked"), ready ? globalThis.t("err.cut-prep.tick-2", { v: view.notice ? " · " + view.notice : "" })
-      : globalThis.t("note.cut-prep.set-note-4", { reason: d.reason + (d.returnTab ? globalThis.t("note.cut-prep.return-tab", { tab: tabLabel(d.returnTab) }) : "") }), ready ? "ok" : null);
+    // 짧은 줄(DOROBO-OUTLINE-1222 3단계 · 표시 전용): «✓ 재단 가능» + «자세히»(기존 문장). 막힌 때는 사유·돌아갈 곳 전문이 짧은 줄(접힌 채로 읽힌다 · Design 완료 뒤에만 보임 = apple.css). i18n.brief 가 없으면 기존처럼 전문.
+    if (p) setBrief(ready ? globalThis.t("note.brief.cut-ready") : globalThis.t("note.cut-prep.set-note-4", { reason: d.reason + (d.returnTab ? globalThis.t("note.cut-prep.return-tab", { tab: tabLabel(d.returnTab) }) : "") }),
+      ready ? globalThis.t("err.cut-prep.tick-2", { v: view.notice ? " · " + view.notice : "" }) : "", ready ? "ok" : "warn");
     if (view.open) {
       var cur = view.data;
       if (!d || d.state !== "ready" || !cur || cur.resultHash !== d.resultHash) {

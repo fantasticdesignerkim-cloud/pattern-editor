@@ -79,11 +79,11 @@ ok(typeof I.brief === "function" && typeof I.briefText === "function", "1: i18n.
 // §3
 {
   const e = note();
-  I.brief(e, I.msg("note.brief.check-n", { n: 2 }), I.msg("note.ui.status-check", { why: I.lazy(() => I.t("note.brief.cut-blocked")) }), "warn");
+  I.brief(e, I.msg("note.brief.check-n", { n: 2 }), I.msg("note.ui.status-check", { why: I.lazy(() => I.t("note.brief.cut-ready")) }), "warn");
   ok(parts(e).s.textContent === "확인 필요 2건", "3: ko 짧은 줄");
   I.setLang("en", false);
   const p = parts(e);
-  ok(p.s.textContent === "2 to check" && p.sm.textContent === "More" && /Cut not ready/.test(p.l.textContent), "3: en 전환 → 짧은 줄·«자세히»·긴 문장 모두 다시 그림 (" + p.s.textContent + " / " + p.sm.textContent + " / " + p.l.textContent + ")");
+  ok(p.s.textContent === "2 to check" && p.sm.textContent === "More" && /✓ Ready to cut/.test(p.l.textContent), "3: en 전환 → 짧은 줄·«자세히»·긴 문장 모두 다시 그림 (" + p.s.textContent + " / " + p.sm.textContent + " / " + p.l.textContent + ")");
   I.setLang("ko", false);
   ok(parts(e).s.textContent === "확인 필요 2건" && parts(e).sm.textContent === "자세히", "3: ko 로 돌리면 원래대로");
   const fake = { textContent: "", isConnected: true };   // DOM 을 못 만드는 요소(테스트용 가짜) → show(긴 문장)
@@ -111,7 +111,7 @@ const body = (src, name) => { const i = src.indexOf("function " + name + "("); i
   ok(/setBodySummary\(i18n\.msg\("note\.brief\.body-restored"\), i18n\.msg\("note\.ui\.set-body-note-3"\)\)/.test(body(UI, "onApplyBodyLength")) && /setCommittedBodySummary\(project\)/.test(body(UI, "updateDesignBodyPanel")), "4: 적용 상태 = 짧은 줄(N항목/조정 없음/복원) + 기존 요약 문장");
   ok(/note\.brief\.pending"/.test(body(UI, "syncBodyGroups")) && /note\.brief\.input-error"/.test(body(UI, "syncBodyGroups")), "4: 미적용·입력 오류 그룹 이름은 짧은 줄에 남는다");
   ok(/note\.brief\.side"/.test(bc) && /note\.ui\.bc-side-unmeasured"/.test(bc) && /note\.brief\.legacy-hem"/.test(bc), "4: 몸판 검사 줄 = 옆선 판정 + 옛 밑단 안내 표시 · 계측값은 자세히");
-  ok(/setBrief\(ready \? globalThis\.t\("note\.brief\.cut-ready"\) : globalThis\.t\("note\.brief\.cut-blocked"\)/.test(CP) && /i18n\.briefText \? i18n\.briefText\(nt\)/.test(CP), "4: 재단 준비 줄 = «✓ 재단 가능»/«재단 불가» + 기존 문장 · focusPiece 사유 = 긴 문장");
+  ok(/setBrief\(ready \? globalThis\.t\("note\.brief\.cut-ready"\) : globalThis\.t\("note\.cut-prep\.set-note-4"/.test(CP) && /i18n\.briefText \? i18n\.briefText\(nt\)/.test(CP), "4: 재단 준비 줄 = «✓ 재단 가능» / 막힌 사유 전문(접혀도 보임) · focusPiece 사유 = 긴 문장");
 }
 {
   const html = read("index.html");
@@ -142,7 +142,7 @@ const body = (src, name) => { const i = src.indexOf("function " + name + "("); i
   ok([...used].every(k => ko[k]), "5: 코드가 쓰는 키는 ko 에 있다");
   ok(ko["note.brief.check-ok-none"].indexOf("칼라 없음") >= 0 && ko["note.brief.downstream"].indexOf("다시 완료") >= 0 && ko["note.brief.changed"].indexOf("다시 완료") >= 0, "5: ko 짧은 줄이 «칼라 없음»·«다시 완료» 를 말한다");
   const lv = (/var LOCALE_VER = "(\d+)"/.exec(read("js/i18n.js")) || [])[1];
-  ok(lv === "2026122304", "5: LOCALE_VER = 2026122304");
+  ok(lv === "2026122601", "5: LOCALE_VER = 2026122601");
 }
 
 console.log("══════════════════════════════════════════════");

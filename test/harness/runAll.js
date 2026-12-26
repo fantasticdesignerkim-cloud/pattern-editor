@@ -253,6 +253,7 @@ const suites = [
   { file: "i18nLogicTextCheck.js", golden: false },
   { file: "i18nKeysCheck.js",       golden: false },
   { file: "i18nMsgCheck.js",        golden: false },   // 다국어 2b 뒷부분 ②: 안내 키 기억(i18n.msg · cat · show)
+  { file: "inspectorMinimalCheck.js", golden: false },   // 디자인 패널 간결화(DOROBO-INSPECTOR-MINIMAL-01): 위쪽 상태 한 줄 · 꺼진 완료 버튼 숨김
   { file: "noteBriefCheck.js",      golden: false },   // 상태 줄 간소화(DOROBO-OUTLINE-1222 3단계): 짧은 한 줄 + «자세히» · 차단 사유·재완료 경고는 짧은 줄에
   { file: "sleeveInspectorCheck.js", golden: false },   // 소매 설정 그룹(DOROBO-INSPECTOR-SLEEVE-01): 배치·미적용/오류 표시·버튼별 안내·차단 사유 문구
   { file: "collarInspectorCheck.js", golden: false },   // 칼라 설정 그룹(DOROBO-INSPECTOR-COLLAR-01): 배치·밴드/본체 미적용·본체 잠김/무효 사유·칼라 없음 선택↔적용

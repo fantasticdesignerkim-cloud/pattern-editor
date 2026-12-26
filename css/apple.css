@@ -946,6 +946,18 @@ html[data-cut-view="open"] .workspace > .canvas-wrap,html[data-cut-view="open"] 
 .insp[data-panel="design-body"] .insp-top>#designResultCheckNote:has(>.nb-more[open])>.nb-s{white-space:normal}
 .insp[data-panel="design-body"] .insp-top>.row.note:has(>.nb-more[open]){flex-basis:100%}
 .insp[data-panel="design-body"] .insp-top>.subtabs{order:3;margin:4px 0 6px}
+/* 위쪽 상태 한 줄(DOROBO-INSPECTOR-MINIMAL-01 1단계): 막는 이유가 있으면 검사 줄만, 통과면 상태 줄만. 재단 줄은 Design 완료(data-done) 뒤 막힌 때만.
+   화면에서만 숨긴다 — 글자·aria-live 는 남아 낭독된다. 재단 열기 실패 안내(짧은 줄 .nb-s 없이 쓰는 문장)는 숨기지 않는다. */
+.insp[data-panel="design-body"] .insp-top>.design-complete-head:has(>#btnCompleteDesign:disabled),
+.insp[data-panel="design-body"] .insp-top:has(>#designResultStatusNote[data-done])>.design-complete-head{display:none}
+.insp[data-panel="design-body"] .insp-top>#designResultCheckNote[data-tone="ok"],
+.insp[data-panel="design-body"] .insp-top:has(>#designResultCheckNote[data-tone="warn"])>#designResultStatusNote,
+.insp[data-panel="design-body"] .insp-top>#cutPrepNote[data-tone="ok"]:has(>.nb-s),
+.insp[data-panel="design-body"] .insp-top:not(:has(>#designResultStatusNote[data-done]))>#cutPrepNote:has(>.nb-s){position:absolute;width:1px;height:1px;min-width:0;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.insp[data-panel="design-body"] .insp-top>#designResultCheckNote[data-tone="ok"]>.nb-more,
+.insp[data-panel="design-body"] .insp-top:has(>#designResultCheckNote[data-tone="warn"])>#designResultStatusNote>.nb-more,
+.insp[data-panel="design-body"] .insp-top>#cutPrepNote[data-tone="ok"]>.nb-more,
+.insp[data-panel="design-body"] .insp-top:not(:has(>#designResultStatusNote[data-done]))>#cutPrepNote>.nb-more{display:none}
 .inspector .insp-body .insp-top>.row.note,.inspector .insp-body .ig-foot>.row.note{padding:2px 0}
 .ig-foot{display:flex;flex-wrap:wrap;align-items:center;column-gap:12px;padding-top:4px}
 .ig-foot>*{flex:1 1 100%;min-width:0}
@@ -994,10 +1006,77 @@ html[data-cut-view="open"] .workspace > .canvas-wrap,html[data-cut-view="open"] 
 .ig-sub[open]>summary::after{content:" ▾"}
 .ig-sub>summary:focus-visible{outline:2px solid var(--ax-accent);outline-offset:-2px;border-radius:6px}
 .inspector .insp-body .ig-foot>.row:not(.note){min-height:0;padding:3px 0;box-shadow:none}
+/* 바닥 버튼 하나(DOROBO-INSPECTOR-MINIMAL-01 2단계): data-foot(ui.js footStateOf)에 따라 «적용» 또는 «모양 완료» 하나만. 정상 문구는 화면에서만 숨긴다(낭독은 유지).
+   초기화·되돌리기는 아래 작은 글자. 버튼 줄은 display:contents 로 풀어 순서만 바꾼다(id·DOM 무변경). */
+.ig-foot[data-foot]>.row:has(>.btn){display:contents}
+.inspector .insp-body .ig-foot[data-foot]>.row[class]>.btn{order:5;flex:1 1 100%;margin:3px 0}
+.inspector .insp-body .ig-foot[data-foot]>.row[class]>:is(#btnCompleteBodice,#btnCompleteSleeve,#btnCompleteCollar){background:var(--ax-accent);color:#fff;border:0;font-weight:600}
+.inspector .insp-body .ig-foot[data-foot]:not([data-foot="pending"],[data-foot="error"],[data-foot="reapply"])>.row[class]>:is(#btnApplyBodyLength,#btnApplySleeve),
+.inspector .insp-body .ig-foot[data-foot]:not([data-foot="ready"],[data-foot="blocked"],[data-foot="changed"],[data-foot="invalid"])>.row[class]>:is(#btnCompleteBodice,#btnCompleteSleeve,#btnCompleteCollar),
+.inspector .insp-body .ig-foot[data-foot]>.row[class]>:is(#btnResetBodyLength,#btnResetSleeve):disabled{display:none}
+.inspector .insp-body .ig-foot[data-foot]>.row[class]>:is(#btnResetBodyLength,#btnResetSleeve){order:7;flex:0 1 auto;width:auto;min-height:24px;margin:0 auto;padding:2px 8px;background:none;border:0;box-shadow:none;font-size:11.5px;font-weight:400;color:var(--ax-text2)}
+.inspector .insp-body .ig-foot[data-foot]>.row[class]>:is(#btnResetBodyLength,#btnResetSleeve):hover{text-decoration:underline}
+.ig-foot[data-foot]>.row.note{flex:1 1 100%}
+.ig-foot[data-foot]>#designBodiceDownstreamNote{order:4}
+.ig-foot[data-swap]>.row>.btn{pointer-events:none}
+.ig-foot:focus{outline:none}
+.ig-foot[data-foot]>#designBodyNote:not([data-tone="err"]),
+.ig-foot[data-foot]:has(>#designBodyNote[data-tone="err"])>#bodyPendingNote,
+.ig-foot[data-foot]>#designBodiceCheckNote[data-tone="ok"],
+.ig-foot:is([data-foot="pending"],[data-foot="error"])>#designBodiceCheckNote,
+.ig-foot[data-foot="blocked"]>#designBodiceCheckNote:not([data-keep]),
+.ig-foot:is([data-foot="pending"],[data-foot="error"],[data-foot="ready"])>#designBodiceStatusNote,
+.ig-foot[data-foot]>#designSleeveNote:not([data-tone="err"],[data-keep]),
+.ig-foot[data-foot]:not([data-foot="blocked"],[data-foot="reapply"])>:is(#designSleeveCheckNote,#designCollarCheckNote),
+.ig-foot[data-foot]:not([data-foot="changed"],[data-foot="done"])>:is(#designSleeveStatusNote:not([data-keep]),#designCollarStatusNote),
+.ig-foot[data-foot]:not([data-foot="pending"],[data-foot="reapply"])>#sleeveApplyTarget,
+.ig-foot:is([data-foot="pending"],[data-foot="reapply"])>#sleeveApplyTarget:not([data-tone="warn"]){position:absolute;width:1px;height:1px;min-width:0;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.ig-foot[data-foot]>#designBodyNote:not([data-tone="err"])>.nb-more,
+.ig-foot[data-foot]:has(>#designBodyNote[data-tone="err"])>#bodyPendingNote>.nb-more,
+.ig-foot[data-foot]>#designBodiceCheckNote[data-tone="ok"]>.nb-more,
+.ig-foot:is([data-foot="pending"],[data-foot="error"])>#designBodiceCheckNote>.nb-more,
+.ig-foot[data-foot="blocked"]>#designBodiceCheckNote:not([data-keep])>.nb-more,
+.ig-foot:is([data-foot="pending"],[data-foot="error"],[data-foot="ready"])>#designBodiceStatusNote>.nb-more,
+.ig-foot[data-foot]>#designSleeveNote:not([data-tone="err"],[data-keep])>.nb-more,
+.ig-foot[data-foot]:not([data-foot="blocked"],[data-foot="reapply"])>:is(#designSleeveCheckNote,#designCollarCheckNote)>.nb-more,
+.ig-foot[data-foot]:not([data-foot="changed"],[data-foot="done"])>:is(#designSleeveStatusNote:not([data-keep]),#designCollarStatusNote)>.nb-more,
+.ig-foot[data-foot]:not([data-foot="pending"],[data-foot="reapply"])>#sleeveApplyTarget>.nb-more,
+.ig-foot:is([data-foot="pending"],[data-foot="reapply"])>#sleeveApplyTarget:not([data-tone="warn"])>.nb-more{display:none}
+/* 라인 제도 설명(몸판·소매 «라인 적용» 아래): 화면에서 숨긴다(낭독은 유지). 막힌 라인의 사유(data-ok="0")만 보인다. */
+.inspector .insp-body :is(#designBodiceLineNote,#designSleeveLineNote)[data-ok="1"]{position:absolute;width:1px;height:1px;min-width:0;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* 몸판 기본 화면 ↔ «세부 조정 ›»(DOROBO-INSPECTOR-MINIMAL-01 3단계): data-body-view(ui.js syncBodyView)로 보일 묶음만 고른다. id·DOM·입력값 무변경. */
+.insp[data-body-view="base"] :is(#seamMatchCard,.ig-tools,[data-ig="body-neck"],[data-ig="body-side"],[data-ig="body-placket"],[data-ig="body-buttons"],[data-ig="body-measure"]),
+.insp[data-body-view="detail"] :is([data-ig="body-line"],[data-ig="body-size"],#designBodiceLineNote,#btnBodyDetailOpen),
+.insp:not([data-body-view="detail"]) #btnBodyDetailBack{display:none}
+.ig-nav{display:flex;align-items:center;gap:6px;width:100%;min-height:36px;margin:0;padding:6px 2px;border:0;border-bottom:.5px solid var(--ax-sep);background:var(--ax-group);color:var(--ax-text);font:inherit;font-size:13px;font-weight:600;text-align:left;cursor:pointer}
+.ig-nav .ig-title{flex:1 1 auto;min-width:0}
+.ig-nav .ig-flag{flex:none;padding:1px 7px;border-radius:10px;font-size:11px;font-weight:600;white-space:nowrap;background:rgba(178,94,9,.12);color:var(--ax-orange)}
+.ig-nav .ig-flag[data-state="error"]{background:rgba(215,0,21,.10);color:var(--ax-red)}
+.ig-nav .ig-flag[hidden]{display:none}
+#btnBodyDetailOpen::after,#btnBodyDetailBack::before{content:"";flex:none;width:6px;height:6px;margin:0 4px 0 2px;border:solid var(--ax-text3);border-width:1.5px 1.5px 0 0;transform:rotate(45deg)}
+#btnBodyDetailBack::before{margin:0 2px 0 4px;border-color:var(--ax-accent);transform:rotate(-135deg)}
+#btnBodyDetailBack{position:sticky;top:-4px;z-index:5;color:var(--ax-accent);background:var(--ax-inspector)}
+.ig-nav:focus-visible{outline:2px solid var(--ax-accent);outline-offset:-2px;border-radius:6px}
+.insp[data-panel="design-body"][data-body-view="detail"] .insp-top{position:relative;top:0}
+.insp[data-body-view="detail"] .ig-tools{margin-top:22px}   /* 바닥 영역의 아래 여백(-16px)과 겹치지 않게 */
+.ig[data-ig="body-line"]>summary{flex-wrap:wrap;row-gap:1px}
+.ig[data-ig="body-line"]>summary::after{order:1}
+.ig-sub-line{order:2;flex:1 0 100%;min-width:0;padding-right:18px;font-size:12px;font-weight:400;line-height:1.4;color:var(--ax-text2);white-space:normal;overflow-wrap:anywhere}   /* 세부형 · 접힌 때만 */
+.ig-pick{margin:8px 0 6px;font-size:12px;line-height:1.4;color:var(--ax-text2)}
+.ig-pick[hidden]{display:none}
+.ig-sub-line:empty,.ig[open]>summary>.ig-sub-line{display:none}
+.ig[data-ig="body-line"] .ol-toggle{display:none}
+.ig[data-ig="body-line"] .ol-host>label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* 입력 범위: 초점이 있을 때만, 자리를 밀지 않고 칸 아래에 띄운다(누르는 순간 아래 버튼이 움직이지 않게). 낭독은 유지. */
+[data-subtab="body"] .row:has(>input):focus-within{position:relative}
+[data-subtab="body"] .row:not(:focus-within) .ax-range{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+[data-subtab="body"] .row:focus-within .ax-range{position:absolute;right:0;top:calc(100% - 4px);z-index:4;margin:0;padding:2px 7px;border-radius:6px;background:var(--ax-inspector);box-shadow:0 0 0 .5px var(--ax-sep),0 2px 6px rgba(0,0,0,.18);color:var(--ax-text2);pointer-events:none}
 /* 하단 시트(≤615px): 시트 자체가 그래버 고정이라 상하단 고정을 풀고 일반 배치 — 입력·키보드와 겹치지 않게 */
 @media (max-width:615px){
   .insp[data-panel="design-body"] .insp-top,.ig-foot{position:static;margin:0;padding:8px 0 0;box-shadow:none}
-  .ig>summary{min-height:44px}
+  .insp[data-panel="design-body"] .insp-top,.ig-foot{position:relative;top:0;bottom:auto}
+  .ig>summary,.ig-nav{min-height:44px}
+  #btnBodyDetailBack{top:24px;z-index:2}   /* 시트 손잡이(24px · z 3) 바로 아래 */
 }
 /* ── 설정 그룹 · 상하단 고정 ── 끝 */
 

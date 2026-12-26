@@ -516,7 +516,7 @@
       if (base && base.textContent !== i18n.t("note.ui.sleeve-family-base")) base.textContent = i18n.t("note.ui.sleeve-family-base"); }
     // 안내 줄은 이미 그린 것만 다시 쓴다(빈 줄을 새로 채우지 않는다). 프로젝트·입력값은 건드리지 않는다.
     const drawn = id => { const el = document.getElementById(id); return !!(el && el.textContent); };
-    if (drawn("designBodiceLineNote")) bodiceLineNote();
+    if (drawn("designBodiceLineNote")) { bodiceLineNote(); if (typeof syncBodyLineRow === "function") syncBodyLineRow(designProjectNow()); }
     if (drawn("designSleeveLineNote")) sleeveLineNote();
     if (drawn("sleeveApplyTarget")) syncSleeveApplyTarget(designProjectNow());
     if (drawn("designCollarCatalogNote")) syncCollarPresetLabel();
@@ -580,7 +580,9 @@
   function syncBodiceMenuFromProject(project) {
     const BP = window.bodicePresets, fam = document.getElementById("selBodiceFamily"), vr = document.getElementById("selBodicePreset");
     if (!BP || !BP.selectionForBody || !fam || !vr || !project || !project.working) return;
-    const s = BP.selectionForBody(project.working.parameters && project.working.parameters.body);
+    let s = BP.selectionForBody(project.working.parameters && project.working.parameters.body);
+    const id = typeof noteOpenedBodyLine === "function" ? noteOpenedBodyLine(project) : null;   // 행에 보이는 라인 = 목록 선택 = «라인 적용» 대상
+    if (id) s = { familyId: id.split("/")[0], variantId: id.split("/")[1] };
     rebuildBodiceFamilyOptions();
     if (s) { fam.value = s.familyId; rebuildBodiceVariantOptions(); vr.value = s.variantId; }
     else { fam.value = BP.DEFAULT_FAMILY_ID; vr.value = ""; rebuildBodiceVariantOptions(); }   // 빈 값 → 그 종류의 첫 사용 가능 세부
@@ -591,6 +593,106 @@
     const btn = document.getElementById("btnApplyBodicePreset");
     const r = window.bodicePresets ? window.bodicePresets.resolve(selectedBodiceFamilyId(), selectedBodiceVariantId()) : { ok: false };
     if (btn) btn.disabled = !(designProjectNow() && r.ok);
+    if (typeof syncBodyLineRow === "function") syncBodyLineRow(designProjectNow());
+    // 다시 연 파일의 적용 라인 미확인: 목록의 기본값이 그대로 적용되지 않도록 직접 고를 때까지 잠근다
+    const shown = typeof bodyLineShown === "function" ? bodyLineShown(designProjectNow()) : null;
+    if (btn && shown && !shown.id) btn.disabled = true;
+  }
+  // ── 현재 라인 행(DOROBO-INSPECTOR-MINIMAL-01 3단계 · 표시 전용) ──
+  //   고른 라인·세부 제도와 지금 몸판의 비교. 프리셋 그대로면 정확히 안다. 치수를 고친 몸판은 라인을 가르는 값(다트 배분·플레어·요크 …)만 견준다
+  //   — 이때는 «라인 적용»(치수를 프리셋 값으로 다시 채움)이 할 일이 있으므로 버튼을 남긴다.
+  //   치수를 고친 뒤에도 «적용한 라인»을 알도록, 프리셋 값 그대로였던 때의 선택을 프로젝트별로 기억한다(세션 메모리만 · 원형으로 돌아가면 지운다).
+  const bodyLineApplied = new WeakMap();
+  //   다시 연 파일(저장 형식·메뉴 기본값 무변경): 새로 고르기 전까지 행은 메뉴 선택이 아니라 저장된 body 에서 확인한 라인을 보인다. 못 가리면 «적용 라인 미확인».
+  const bodyLineOpened = new WeakSet();    // 연 뒤 아직 라인을 고르지 않음
+  const bodyLineUnknown = new WeakSet();   // 열 때 적용 라인을 가리지 못함
+  function bodyLineEq(body, preset, size) {
+    const SIZE = ["bustEaseCm", "hemExtensionBelowWaistCm", "waistSideOffsetCm", "hemSideOffsetCm", "sideSeamCurve", "waistDartTotalCm", "targetFinishedWaistCm"];
+    const norm = v => !v ? "" : typeof v === "object" ? JSON.stringify(Object.keys(v).sort().map(k => [k, v[k]])) : String(v);   // 적용된 몸판은 0 도 담는다 = 없음과 같다
+    return window.bodicePresets.fields().map(f => f.key).concat(Object.keys(body)).every(k => (!size && SIZE.indexOf(k) >= 0) || norm(preset[k]) === norm(body[k]));
+  }
+  // body → "종류/세부형" | null. 값이 그대로인 프리셋, 없으면 라인을 가르는 값이 하나로 정해지는 프리셋(박시 Ⓐ·Ⓑ 는 치수로만 갈려 고치면 알 수 없다).
+  function bodyLineOf(body) {
+    const BP = window.bodicePresets, all = [];
+    BP.families().forEach(f => f.variants.forEach(v => { if (v.availability === "available" && v.presetId) all.push({ id: f.id + "/" + v.id, p: BP.bodyParams(v.presetId) || {} }); }));
+    const exact = all.filter(x => bodyLineEq(body, x.p, true)); if (exact.length) return exact.length === 1 ? exact[0].id : null;
+    if (bodyLineEq(body, {}, false)) return null;
+    const same = all.filter(x => bodyLineEq(body, x.p, false)); return same.length === 1 ? same[0].id : null;
+  }
+  function noteOpenedBodyLine(project) {
+    const body = (project.working && project.working.parameters && project.working.parameters.body) || {}, s = window.bodicePresets.selectionForBody(body);
+    const id = bodyLineOf(body) || (s ? s.familyId + "/" + s.variantId : null);   // 프린세스는 조각 값이 바뀌어도 조각이 라인을 말한다
+    bodyLineOpened.add(project);
+    if (id) bodyLineApplied.set(project, id); else bodyLineUnknown.add(project);
+    return id;
+  }
+  function bodyLineState(project) {
+    const BP = window.bodicePresets, r = BP ? BP.resolve(selectedBodiceFamilyId(), selectedBodiceVariantId()) : { ok: false };
+    if (!project || !r.ok) return { apply: true, pending: false };
+    const body = (project.working && project.working.parameters && project.working.parameters.body) || {}, want = BP.bodyParams(r.presetId) || {}, me = selectedBodiceFamilyId() + "/" + selectedBodiceVariantId();
+    if (bodyLineEq(body, want, true)) { bodyLineApplied.set(project, me); bodyLineOpened.delete(project); bodyLineUnknown.delete(project); return { apply: false, pending: false }; }
+    if (bodyLineEq(body, {}, true)) bodyLineApplied.delete(project);   // 원형 그대로 = 적용한 라인 없음
+    const applied = bodyLineApplied.get(project);
+    if (applied) return { apply: true, pending: applied !== me || !bodyLineEq(body, want, false) };
+    // 적용한 라인을 모른다: 새 프로젝트에서 아직 아무것도 고르지 않은 기본 선택만 표시 없이 둔다
+    return { apply: true, pending: bodyLineUnknown.has(project) || r.presetId !== BP.DEFAULT_ID || !!bodyLineOf(body) || !bodyLineEq(body, want, false) };
+  }
+  // 다시 연 파일의 행 글자 { id, name, detail } · 새로 고른 뒤(또는 새 프로젝트)는 null = 메뉴 선택 그대로
+  function bodyLineShown(project) {
+    if (!project || !bodyLineOpened.has(project)) return null;
+    const BP = window.bodicePresets, id = bodyLineApplied.get(project) || null; if (!id) return { id: null, name: i18n.t("note.ui.body-line-unknown"), detail: "" };
+    const p = id.split("/"), of = (opts, v, lab) => presetDisplayLabels(opts, lab)[opts.findIndex(o => o.value === v)] || "";
+    return { id: id, name: of(BP.familyOptions(), p[0], x => { const f = BP.family(x); return f ? f.label : null; }), detail: of(BP.variantOptions(p[0]), p[1]) };
+  }
+  // 목록에서 직접 골랐다(이미 켜져 있던 그림을 다시 누른 것도 포함) → 행은 그 선택과 미적용 여부를 보인다
+  function pickBodyLine() { const p = designProjectNow(); if (p && bodyLineOpened.has(p)) { bodyLineOpened.delete(p); syncBodiceLineUI(); } }
+  function syncBodyLineRow(project) {
+    const box = document.querySelector('.ig[data-ig="body-line"]'), btn = document.getElementById("btnApplyBodicePreset"); if (!box || !btn) return;
+    const st = bodyLineState(project), shown = bodyLineShown(project), pending = st.pending && !shown, row = btn.closest(".row"), fam = document.getElementById("selBodiceFamily"), o = fam && fam.selectedOptions && fam.selectedOptions[0];
+    const sum = box.querySelector('[data-ig-sum="body-line"]'), flag = box.querySelector('[data-ig-flag="body-line"]'), name = shown ? shown.name : o ? o.textContent.trim() : "";
+    if (sum && sum.textContent !== name) sum.textContent = name;
+    const vs = document.getElementById("selBodicePreset"), vo = vs && vs.selectedOptions && vs.selectedOptions[0], line2 = box.querySelector(".ig-sub-line"), detail = shown ? shown.detail : vo ? vo.textContent.trim() : "";
+    if (line2 && line2.textContent !== detail) line2.textContent = detail;   // 둘째 줄 = 세부형
+    if (flag) { flag.hidden = !pending; if (pending) { flag.setAttribute("data-state", "pending"); flag.textContent = i18n.t("note.ui.ig-flag-pending"); } else flag.removeAttribute("data-state"); }
+    const pick = box.querySelector(".ig-pick"); if (pick) pick.hidden = !(shown && !shown.id);   // 잠긴 사유(잠금은 syncBodiceLineUI)
+    if (row) { if (!st.apply && document.activeElement === btn) { const h = box.querySelector("summary"); if (h) h.focus({ preventScroll: true }); } row.hidden = !st.apply; }
+  }
+  // ── 몸판 «세부 조정 ›» 화면(3단계 · 표시 전용) ──
+  //   패널의 data-body-view(base·detail)만 바꾼다. 무엇이 보이는지는 apple.css 가 정한다 — 입력칸은 DOM 에 그대로라 미적용 값이 남는다.
+  let bodyDetail = false, bodyBaseScroll = 0;
+  function syncBodyView() {
+    const panel = document.querySelector('[data-panel="design-body"]'); if (!panel || !document.getElementById("btnBodyDetailOpen")) return;
+    if (currentDesignSubtab() !== "body") { bodyDetail = false; panel.removeAttribute("data-body-view"); return; }
+    panel.setAttribute("data-body-view", bodyDetail ? "detail" : "base");
+  }
+  function showBodyDetail(on) {
+    const open = document.getElementById("btnBodyDetailOpen"), back = document.getElementById("btnBodyDetailBack"), box = open && open.closest(".inspector"); if (!open || !back) return;
+    if (on && box) bodyBaseScroll = box.scrollTop;
+    bodyDetail = !!on; syncBodyView();
+    (on ? back : open).focus({ preventScroll: true });
+    if (box) box.scrollTop = on ? 0 : bodyBaseScroll;   // 돌아오면 떠난 자리 그대로
+  }
+  function initBodyView() {
+    const panel = document.querySelector('[data-panel="design-body"]'), line = panel && panel.querySelector('[data-ig="body-line"]'), size = panel && panel.querySelector('[data-ig="body-size"]'), top = panel && panel.querySelector(".insp-top");
+    if (!line || !size || !top || document.getElementById("btnBodyDetailOpen")) return;
+    const mk = (id, key) => {
+      const b = document.createElement("button"), s = document.createElement("span");
+      b.type = "button"; b.id = id; b.className = "ig-nav"; s.className = "ig-title"; s.setAttribute("data-i18n", key); s.textContent = i18n.t(key); b.appendChild(s); return b;
+    };
+    const open = mk("btnBodyDetailOpen", "inspector.body-detail.open"), back = mk("btnBodyDetailBack", "canvas.main.mode-body"), flag = document.createElement("span");
+    flag.className = "ig-flag"; flag.setAttribute("data-ig-flag", "body-detail"); flag.hidden = true; open.appendChild(flag);
+    back.setAttribute("data-i18n-attr", "aria-label:inspector.body-detail.back"); back.setAttribute("aria-label", i18n.t("inspector.body-detail.back"));   // 화면은 «‹ 몸판» · 위쪽 «몸판» 탭과 구분되게 읽는다
+    size.after(open); top.after(back);
+    const line2 = document.createElement("span"); line2.className = "ig-sub-line"; line.querySelector("summary").appendChild(line2);
+    const apply = document.getElementById("btnApplyBodicePreset"), pick = document.createElement("div"); pick.id = "bodyLinePickNote"; pick.className = "ig-pick"; pick.hidden = true;   // «라인 적용»이 잠긴 사유
+    pick.setAttribute("data-i18n", "note.ui.body-line-pick-first"); pick.textContent = i18n.t("note.ui.body-line-pick-first");
+    if (apply) { apply.closest(".row").before(pick); apply.setAttribute("aria-describedby", pick.id); }
+    open.addEventListener("click", () => showBodyDetail(true)); back.addEventListener("click", () => showBodyDetail(false));
+    // 목록은 현재 라인 행을 눌렀을 때만 · 막힌 라인의 사유는 행 아래로 빼서 접힌 채로도 읽힌다
+    line.addEventListener("click", e => { if (e.target && e.target.closest && e.target.closest(".ol-tile")) pickBodyLine(); });
+    line.open = false; const note = document.getElementById("designBodiceLineNote"); if (note) line.after(note);
+    const neck = panel.querySelector('[data-ig="body-neck"]'); if (neck) neck.open = false;   // 세부 조정은 이름·요약부터
+    syncBodyView();
   }
   // 프리셋 적용: 입력칸을 프리셋 값으로 채우고(미지정 키는 0/빈 값) 바로 적용한다.
   function onApplyBodicePreset() {
@@ -946,6 +1048,39 @@
     if (reset) reset.disabled = !project || manual;   // manual 은 기본형으로 돌아가기로 먼저 나간 뒤 리셋
     if (typeof syncBodyGroups === "function") syncBodyGroups();   // 함수 단위로 떼어 검사하는 하네스(microInteractionCheck)에선 없을 수 있다
   }
+  // ── 바닥 버튼 하나(DOROBO-INSPECTOR-MINIMAL-01 2단계 · 표시 전용) ──
+  //   .ig-foot[data-foot] = 지금 바닥에 보일 것. 어떤 줄·버튼이 보이는지는 apple.css 가 이 값으로 정한다 — 버튼 활성·동작·완료 조건은 그대로다.
+  //   error·pending = «적용» · reapply = 막힘을 «적용»으로 푼다(소매) · group = 적용 버튼이 위 묶음 안에 있다(안내만) · blocked·ready·changed = «모양 완료» · done = 버튼 없음
+  //   m = 화면 표시에서 읽은 것 { error, pending, group, invalid } · v = 체크포인트 판정 { ok, done, has, reapply }
+  function footStateOf(m, v) {
+    if (m.invalid) return "invalid";
+    if (m.error) return "error";
+    if (m.pending) return "pending";
+    if (m.group) return "group";
+    if (!v || !v.ok) return v && v.reapply ? "reapply" : "blocked";
+    return v.done ? "done" : v.has ? "changed" : "ready";
+  }
+  const footView = {};
+  //   소매를 다시 적용하면 풀리는 막힘(미적용·몸판 바뀜·재제도 필요) — 이때 바닥은 «소매 적용»이다.
+  const SLEEVE_REAPPLY = /^(no-sleeve|source-mismatch|manual-edit-base-(stale|invalid)|sleeve-.*-(blocked|redraft-failed|geometry-mismatch))$/;
+  function syncFoot(k, view) {
+    if (view !== undefined) footView[k] = view;
+    const foot = document.querySelector('.ig-foot[data-ig-foot="' + k + '"]'); if (!foot || !foot.setAttribute) return;
+    const marked = id => { const b = document.getElementById(id); return !!b && b.getAttribute("data-pending") === "true"; };
+    const err = id => { const n = document.getElementById(id); return !!n && !n.hidden && n.getAttribute("data-state") === "error"; };
+    const flags = ks => ks.map(x => { const f = document.querySelector('[data-ig-flag="' + x + '"]'); return f && !f.hidden ? f.getAttribute("data-state") : null; });
+    let m;
+    if (k === "body") m = { error: err("bodyPendingNote"), pending: marked("btnApplyBodyLength") };
+    else if (k === "sleeve") m = { error: err("sleevePendingNote"), pending: marked("btnApplySleeve"), group: marked("btnApplySleevePreset") || marked("btnApplyCap") };
+    else { const f = flags(["collar-type", "collar-apply", "collar-body"]); m = { invalid: f[2] === "invalid", group: f.some(s => s === "pending" || s === "error" || s === "locked") }; }
+    const next = footStateOf(m, footView[k]), prev = foot.getAttribute("data-foot");
+    if (next === prev) return;
+    const cur = document.activeElement, had = !!cur && cur.tagName === "BUTTON" && foot.contains(cur);
+    foot.setAttribute("data-foot", next);
+    // 같은 자리에서 «적용» → «모양 완료»로 바뀐다: 두 번 누름·Enter 연타가 완료까지 이어지지 않게 잠깐 누름을 막고, 초점은 완료 버튼이 아니라 바닥 영역에 둔다.
+    foot.setAttribute("data-swap", ""); clearTimeout(foot.__swap); foot.__swap = setTimeout(() => foot.removeAttribute("data-swap"), 600);
+    if (had && !cur.getClientRects().length) { foot.tabIndex = -1; foot.focus({ preventScroll: true }); }
+  }
   // ── 몸판 설정 그룹(DOROBO-OUTLINE-1222) — 표시 전용 ──
   //   접힌 그룹 제목 옆 요약 값 + «적용» 대상 그룹(기본 치수·네크라인·옆선·허리 다트)의 미적용/입력 오류 표시.
   //   미적용 = 현재 입력 ≠ 적용된 값(committedBody/committedNeckline, 입력칸에 보이는 fmtL 자리수로 비교).
@@ -960,9 +1095,6 @@
     };
     const project = designProjectNow();
     const st = readBodyInputs();
-    const fam = document.getElementById("selBodiceFamily");
-    const famOpt = fam && fam.selectedOptions && fam.selectedOptions[0];
-    sum("body-line", famOpt ? famOpt.textContent.trim() : "");
     sum("body-size", i18n.t("note.ui.ig-sum-size", { e: fmtL(st.ease.v || 0), l: fmtL(st.len.v || 0) }));
     const card = document.querySelector("#necklineCards .neck-card[aria-pressed='true']");
     sum("body-neck", card ? card.textContent.trim() : "");
@@ -998,6 +1130,7 @@
     const names = { error: [], pending: [] };
     const TITLE = { "body-size": "inspector.ig.body-size", "body-side": "inspector.ig.body-side", "body-neck": "canvas.insp.label-2" };
     Object.keys(states).forEach(k => { flag(k, states[k]); if (states[k]) names[states[k]].push(i18n.t(TITLE[k])); });
+    const inner = [states["body-neck"], states["body-side"]]; flag("body-detail", inner.indexOf("error") >= 0 ? "error" : inner.indexOf("pending") >= 0 ? "pending" : null);   // «세부 조정 ›» 행
     const pn = document.getElementById("bodyPendingNote");
     if (pn) {
       const state = names.error.length ? "error" : (names.pending.length ? "pending" : null);
@@ -1009,6 +1142,7 @@
     }
     const ap = document.getElementById("btnApplyBodyLength");
     if (ap) { if (names.pending.length && !names.error.length) ap.setAttribute("data-pending", "true"); else ap.removeAttribute("data-pending"); }
+    if (typeof syncFoot === "function") syncFoot("body");
   }
   // 네크라인 mode 잠금 표시: manual 이면 카드·수치 입력 disabled + 기본형으로 돌아가기 노출,
   // parametric 이면 카드·입력 활성 + (적용된 형태일 때만) 세부 수정 활성. 표시 제어만(엔진 미호출).
@@ -1281,6 +1415,7 @@
       if (btn) btn.disabled = true;
       if (checkNote) brief(checkNote, "", "");
       if (statusNote) brief(statusNote, i18n.msg("note.brief.not-done"), i18n.msg("inspector.insp.design-bodice-status-note"), null);
+      if (typeof syncFoot === "function") syncFoot("body", null);
       miKeep("bodice", false, project);
       return;
     }
@@ -1295,6 +1430,8 @@
     const view = bodiceStatusView(c, !!latest, !!(latest && window.bodiceCheckpoint.isCurrentBodiceChanged(project)), bodiceFailStr, latest && latest.sourceVersion);
     if (btn) btn.disabled = !view.canComplete;   // = !c.ok (문구와 같은 값)
     if (statusNote) brief(statusNote, view.short, view.text, view.tone);
+    if (checkNote && checkNote.toggleAttribute) checkNote.toggleAttribute("data-keep", !!lh);   // 옛 밑단 안내는 막힌 사유와 함께 있어도 남긴다
+    if (typeof syncFoot === "function") syncFoot("body", { ok: view.canComplete, done: view.done, has: !!latest });
     miKeep("bodice", view.done, project);   // view.done = 문구 분기의 «완료됨» 판정값(검사 추가 없음)   // M3: 완료 상태일 때만 체크 유지
     updateSleeveEaseUI(project);   // 소매산 봉제선 정합(읽기 전용) 갱신
     syncDesignSubtabGate(project); // 소매 탭 활성 게이트(몸판 완료·비스테일)
@@ -1367,6 +1504,7 @@
     const tabs = document.getElementById("designSubtabs"); if (!tabs) return;
     tabs.querySelectorAll(".subtab").forEach(b => b.setAttribute("aria-selected", b.getAttribute("data-subtab-btn") === tab ? "true" : "false"));
     document.querySelectorAll('[data-panel="design-body"] [data-subtab]').forEach(p => { p.hidden = p.getAttribute("data-subtab") !== tab; });
+    if (typeof syncBodyView === "function") syncBodyView();   // 다른 탭에 다녀오면 몸판은 기본 화면부터
     if (window.designPocketEdit) window.designPocketEdit.onContextChange();   // 탭을 옮기면 주머니 끌기 취소·손잡이 숨김(디테일 탭으로 오면 편집층이 다시 그려진다)
     // (2026-11-10 김님 «소매 완료 후 카라로 넘어가도 소매가 미완료처럼 보임») 다른 탭 조각의 선을 선택한 채로 탭을 옮기면
     //   그 선의 청록 선택 덧그림·앵커·빠른 막대가 남아 «아직 편집 중»처럼 보인다 → 선택만 해제(선·역할·형상·완료본 무변경).
@@ -1411,10 +1549,11 @@
   //   켜진 라인의 입력 안내(note 44–70 · 정상 상태 설명)만 짧은 줄 + «자세히». 적용 결과·거부 사유·편집 무효는 전문 그대로(접히지 않는다).
   const SLEEVE_INFO_KEY = /^note\.ui\.set-sleeve-note-(4[4-9]|5\d|6\d|70)$/;
   const SLEEVE_ERR_KEY = /^note\.ui\.(sleeve-(blocked|reject)-|set-sleeve-note-([1-3]|[678]|1[1-6]|71|72|8[5-9])$)/;   // 거부·차단·잠금 사유(빨강)
+  const SLEEVE_WARN_KEY = /^note\.ui\.set-sleeve-note-(74|76|78|80)$/;   // 적용은 됐지만 ⚠ 가 붙은 결과(소맷부리가 좁음) — 정상 문구를 숨겨도 남긴다
   function setSleeveNote(t) {
     const el = document.getElementById("designSleeveNote"), key = t && t.key || "";
     if (SLEEVE_INFO_KEY.test(key)) brief(el, i18n.msg("note.brief.sleeve-line-on"), t, null); else i18n.show(el, t);
-    if (el && el.setAttribute && el.removeAttribute) { if (SLEEVE_ERR_KEY.test(key) || (t && typeof t === "string")) el.setAttribute("data-tone", "err"); else el.removeAttribute("data-tone"); }
+    if (el && el.setAttribute && el.removeAttribute) { if (SLEEVE_ERR_KEY.test(key) || (t && typeof t === "string")) el.setAttribute("data-tone", "err"); else el.removeAttribute("data-tone"); if (SLEEVE_WARN_KEY.test(key)) el.setAttribute("data-keep", ""); else el.removeAttribute("data-keep"); }
   }
   function sleeveFailStr(reason) {
     const m = { "no-sleeve": t("err.ui.no-sleeve"), "invalid-length": t("err.ui.invalid-length"), "invalid-cuff": t("err.ui.invalid-cuff"), "invalid-side-shape": t("err.ui.invalid-side-shape"), "invalid-bicep": t("err.ui.invalid-bicep"), "invalid-cap-height": t("err.ui.invalid-cap-height"), "degenerate-cap": t("err.ui.degenerate-cap"), "cap-unmeasured": t("err.ui.cap-unmeasured"), "self-intersection": t("err.ui.self-intersection"), "no-module": "" };
@@ -2113,8 +2252,9 @@
   function sleeveLineNote() {
     const el = document.getElementById("designSleeveLineNote"); if (!el || !window.sleevePresets) return;
     const SP = window.sleevePresets, fid = selectedSleeveFamilyId(), vid = selectedSleeveVariantId();
-    if (fid === SLEEVE_BASE) { el.textContent = i18n.t("note.ui.sleeve-line-base"); return; }
+    if (fid === SLEEVE_BASE) { el.setAttribute("data-ok", "1"); el.textContent = i18n.t("note.ui.sleeve-line-base"); return; }
     const t = SP.displayTitle(fid, vid), v = SP.variant(fid, vid), parts = [];
+    el.setAttribute("data-ok", (v && v.availability !== "available") ? "0" : "1");   // "0" = 막힌 사유(화면에 남긴다)
     if (t) parts.push(t.familyLabel + (v ? " · " + presetDisplayName(v.label) : ""));   // 표식·교재 페이지는 화면에서 숨김(메타는 유지)
     if (v && v.availability !== "available") { if (v.blockedBy) parts.push(i18n.t("note.ui.line-blocked", { v: v.blockedBy })); }   // «준비 중» 으로 뭉개지 않는다
     else { const f = SP.family(fid); if (f && f.familyNote) parts.push(f.familyNote); }
@@ -2708,6 +2848,7 @@
     if (pn) { pn.hidden = !lines.length; if (errs.length) pn.setAttribute("data-state", "error"); else pn.removeAttribute("data-state"); brief(pn, lines.join(" · "), more.join(" · "), null); }
     const mark = (id, on) => { const b = $id(id); if (b) { if (on) b.setAttribute("data-pending", "true"); else b.removeAttribute("data-pending"); } };
     mark("btnApplySleevePreset", listed.indexOf("sleeve-line") >= 0); mark("btnApplySleeve", listed.some(k => k === "sleeve-size" || k === "sleeve-type")); mark("btnApplyCap", listed.indexOf("sleeve-cap") >= 0);
+    if (typeof syncFoot === "function") syncFoot("sleeve");
   }
   // S1 적용(하부): lower 갱신, 기존 cap 유지(cap null 이면 원형 cap).
   function onApplySleeve() {
@@ -3204,6 +3345,8 @@
       if (dropped && !ed) { msg = i18n.cat("", [msg, i18n.msg("note.ui.sleeve-status-dropped", { n: dropped.count, reason: i18n.saved(dropped.reason) })]); short = i18n.cat(" · ", [short, i18n.msg("note.brief.sleeve-edit-dropped", { n: dropped.count })]); }
       brief(statusNote, short, msg, tone);
     }
+    if (statusNote && statusNote.toggleAttribute) statusNote.toggleAttribute("data-keep", !!(dropped && !ed));   // 직접 고친 외곽 해제 안내는 정상일 때도 남긴다
+    if (typeof syncFoot === "function") syncFoot("sleeve", { ok: c.ok, done: sleeveDone, has: !!latest, reapply: SLEEVE_REAPPLY.test(c.fails[0] || "") });
     if (typeof syncSleeveGroups === "function") syncSleeveGroups(c);   // 이세 요약·미적용 표시(함수 단위로 떼어 검사하는 하네스에선 없을 수 있다)
     miKeep("sleeve", sleeveDone, project);   // M3: 완료 상태일 때만 체크 유지(상태 줄이 없으면 체크도 없음)
     refreshCollarUI(project);   // 소매 완료/변경은 카라 탭 게이트에 영향 → 카라 UI 동기화(refresh 종점)
@@ -4260,6 +4403,7 @@
     if (pn) { pn.hidden = !lines.length; if (err) pn.setAttribute("data-state", "error"); else pn.removeAttribute("data-state"); brief(pn, lines.join(" · "), more.join(" · "), err ? "err" : notice ? null : "warn"); }
     const mark = (id, on) => { const b = $id(id); if (b) { if (on) b.setAttribute("data-pending", "true"); else b.removeAttribute("data-pending"); } };
     mark("btnApplyCollar", st.apply === "pending"); mark("btnApplyCollarBody", st.body === "pending");
+    if (typeof syncFoot === "function") syncFoot("collar");
   }
 
   // ── 카라 모양 완료 체크포인트(collarCheckpoint) ──
@@ -4320,6 +4464,7 @@
       if (btn) btn.disabled = true;
       if (checkNote) i18n.show(checkNote, "");
       if (statusNote) brief(statusNote, i18n.msg("note.brief.collar-none-done"), i18n.msg("note.ui.collar-status-none"), "ok");
+      if (typeof syncFoot === "function") syncFoot("collar", { ok: true, done: true, has: true });
       miKeep("collar", false, project);
       updateDesignResultUI(project);
       return;
@@ -4401,6 +4546,7 @@
       else if (window.collarCheckpoint.sleeveStepChanged(project)) brief(statusNote, i18n.msg("note.ui.collar-status-sleeve-step"), "", "warn");
       else { brief(statusNote, i18n.msg("note.brief.collar-done"), i18n.msg("note.ui.collar-status-done", { v: latest.sourceBlock.version != null ? latest.sourceBlock.version : "?" }), "ok"); collarDone = true; }
     }
+    if (typeof syncFoot === "function") syncFoot("collar", { ok: c.ok, done: collarDone, has: !!latest });
     miKeep("collar", collarDone, project);   // M3: 완료 상태일 때만 체크 유지(상태 줄이 없으면 체크도 없음)
     updateDesignResultUI(project);   // 카라 완료 상태는 Design 통합 게이트에 영향 → 함께 갱신
   }
@@ -4575,7 +4721,14 @@
     const checkNote = document.getElementById("designResultCheckNote");
     const statusNote = document.getElementById("designResultStatusNote");
     const btn = document.getElementById("btnCompleteDesign");
-    if (!project || !window.designResult) { if (btn) btn.disabled = true; if (checkNote) brief(checkNote, "", ""); if (statusNote) brief(statusNote, i18n.msg("note.brief.not-done"), i18n.msg("inspector.insp.design-result-status-note"), null); miKeep("design", false, project); syncBodiceDownstreamNote(false); return; }
+    // 표시 전용(DOROBO-INSPECTOR-MINIMAL-01): data-done = 지금 형상이 완료본과 같음(css 가 재단 줄을 보일지 정한다) · 꺼진 버튼과 완료된 뒤의 버튼은 숨으므로 초점은 지금 탭으로.
+    const leaveBtn = () => { if (!btn || document.activeElement !== btn) return; const tabs = document.getElementById("designSubtabs"), cur = tabs && tabs.querySelector('.subtab[aria-selected="true"]'); if (cur) cur.focus(); };
+    const markDone = on => { if (statusNote && statusNote.removeAttribute) { if (on) { statusNote.setAttribute("data-done", ""); leaveBtn(); } else statusNote.removeAttribute("data-done"); } };
+    const setBtn = on => {
+      if (!btn) return;
+      btn.disabled = !on; if (!on) leaveBtn();
+    };
+    if (!project || !window.designResult) { setBtn(false); markDone(false); if (checkNote) brief(checkNote, "", ""); if (statusNote) brief(statusNote, i18n.msg("note.brief.not-done"), i18n.msg("inspector.insp.design-result-status-note"), null); miKeep("design", false, project); syncBodiceDownstreamNote(false); return; }
     const c = window.designResult.check(project);
     if (window.designDoneMarks) window.designDoneMarks.update(project, c);   // 완료 표시 캐시(같은 권위 검사 결과 · render 매 프레임 재검사 없음)
     // 짧은 줄(3단계): 통과 = «✓ 검사 통과»(칼라 없음이면 함께) · 걸림 = 첫 사유 자체(주황 · 접혀도 보임) · 전문은 «자세히».
@@ -4584,7 +4737,7 @@
       if (c.ok) brief(checkNote, i18n.msg(c._collarNone ? "note.brief.check-ok-none" : "note.brief.check-ok"), i18n.msg(c._collarNone ? "note.ui.design-done-check-none" : "note.ui.design-done-check", { n: c._cuts.length }), "ok");
       else brief(checkNote, why0, i18n.msg("note.ui.status-check", { why: why0 }), "warn");
     }
-    if (btn) btn.disabled = !c.ok;
+    setBtn(c.ok);
     const latest = window.designResult.latest(project);
     let designDone = false;   // 문구 분기에서 정한 «완료 상태» — 완료 체크가 같은 판정값을 쓴다(검사 추가 없음)
     if (statusNote) {
@@ -4592,6 +4745,7 @@
       else if (window.designResult.isCurrentDesignChanged(project)) brief(statusNote, i18n.msg("note.brief.changed"), i18n.msg("note.ui.design-status-changed"), "warn");
       else { brief(statusNote, i18n.msg("note.brief.design-done"), i18n.msg("note.ui.design-status-done", { v: latest.sourceBlock.version != null ? latest.sourceBlock.version : "?", n: latest.structuralLines.cut.length }), "ok"); designDone = true; }
     }
+    markDone(designDone);
     syncBodiceDownstreamNote(bodiceDownstreamNoticeShown(window.designDoneMarks ? window.designDoneMarks.stateOf(c) : null, designDone));   // 몸판 탭 안내(표시 전용)
     miKeep("design", designDone, project);   // M3: 완료 상태일 때만 체크 유지(상태 줄이 없으면 체크도 없음)
     // 몸판 탭 절개선 상태도 같은 최종 몸판 기준으로 다시 맞춘다(소매 완료·전환·탭 이동 뒤 이전 문구를 남기지 않음 · 선택한 절개선이 없으면 즉시 끝).
@@ -4875,9 +5029,9 @@
     if (resetBody) resetBody.addEventListener("click", () => { if (!resetBody.disabled) onResetBodyLength(); });
     // 몸판 라인 카탈로그(P.14–35): 종류·세부 선택 → 라인 적용.
     const bodiceFamSel = document.getElementById("selBodiceFamily");
-    if (bodiceFamSel) bodiceFamSel.addEventListener("change", () => { rebuildBodiceVariantOptions(); syncBodiceLineUI(); });
+    if (bodiceFamSel) bodiceFamSel.addEventListener("change", () => { rebuildBodiceVariantOptions(); syncBodiceLineUI(); pickBodyLine(); });
     const bodiceVarSel = document.getElementById("selBodicePreset");
-    if (bodiceVarSel) bodiceVarSel.addEventListener("change", syncBodiceLineUI);
+    if (bodiceVarSel) bodiceVarSel.addEventListener("change", () => { syncBodiceLineUI(); pickBodyLine(); });
     const applyLine = document.getElementById("btnApplyBodicePreset");
     if (applyLine) applyLine.addEventListener("click", () => { if (!applyLine.disabled) onApplyBodicePreset(); });
     // 몸판 입력 넷 모두(여유량·길이·허리/밑단 옆선): 입력 중엔 버튼 활성만 갱신, Enter 로 적용.
@@ -5058,6 +5212,7 @@
     // 윤곽선 선택 UI(js/outlinePicker.js · 표시 전용): 세 family select 와 네크라인 카드에 그림을 붙인다.
     //   값·핸들러는 위 select/카드 그대로 — 모듈이 없으면(연결 전) 아무것도 하지 않는다.
     if (window.outlinePicker && typeof window.outlinePicker.init === "function") window.outlinePicker.init();
+    initBodyView();
     // 위 칼라: CB 폭·끝 사선·앞끝 돌출·외곽 휨 Enter 로 적용, 본체 적용/초기화.
     ["inpCollarBodyWidth", "inpCollarBodyFrontWidth", "inpCollarBodyProjection", "inpCollarBodyBow"].forEach(id => {
       const el = document.getElementById(id); if (!el) return;
