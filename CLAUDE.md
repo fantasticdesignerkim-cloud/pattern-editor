@@ -36,5 +36,6 @@
 - [상태](docs/STATUS.md), [색인](docs/INDEX.md), [인계·검증·배포](docs/AI-WORKFLOW.md).
 - 형상·단계·저장·DXF·UI를 변경하기 전 [원래 잠긴 결정과 안전 계약](docs/history/claude-before-2026-12-16.md)에서 해당 계약을 확인한다. 사양이나 수치는 master의 기존 확정값을 유지한다. 과거 후보와 상태 표시는 참고 기록으로만 사용한다.
 - [기존 AGENTS 원문](docs/history/agents-before-2026-12-16.md)에서 관련 다트 규칙과 회귀 사례를 확인한다.
+- 화면·문구·패널 배치를 바꾸기 전 [UI·디자인 규칙](docs/UI-RULES.md).
 
 Claude Code는 승인된 범위에서 구현과 관련 검사를 진행하고, 최종 보고를 같은 앱 대화에 남긴다. Codex가 독립 검증을 맡는다.
