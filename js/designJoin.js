@@ -377,7 +377,8 @@
     var pivot = pivotAt === "start" ? aS : aE, far = pivotAt === "start" ? aE : aS;
     var Lc = dist(pivot, far);
     if (!(Lc > DEG_EPS)) fail("degenerate-interval", { reason: "zero-chord" });
-    if (!(sp.chordCm < 2 * Lc * 0.999)) fail("spread-too-large", { chordCm: sp.chordCm, maxCm: 2 * Lc });
+    var maxChordCm = 2 * Lc * 0.999;   // 배타적 상한 — 판정과 상세가 같은 값을 쓴다
+    if (!(sp.chordCm < maxChordCm)) fail("spread-too-large", { chordCm: sp.chordCm, maxCm: maxChordCm });
     var phi = 2 * Math.asin(sp.chordCm / (2 * Lc));
     if (pivotAt === "start") phi = -phi;
 

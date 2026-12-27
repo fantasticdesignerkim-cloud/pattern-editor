@@ -129,6 +129,18 @@ throwsReason(() => G.buttSpread(fixture({ chord: -1 }), OPT), "invalid-spread-am
 throwsReason(() => G.buttSpread(fixture({ chord: NaN }), OPT), "invalid-spread-amount", "5: 벌림 NaN");
 throwsReason(() => G.buttSpread(fixture({ chord: 1e-9 }), OPT), "no-spread", "5: 벌림이 너무 작음");
 throwsReason(() => G.buttSpread(fixture({ chord: 2 * Lc }), OPT), "spread-too-large", "5: 현이 지름 이상");
+// 상세의 maxCm 은 실제 배타적 경계(2·Lc·0.999)다 — 경계값 자체는 거부, 바로 아래는 통과.
+{
+  const limit = 2 * Lc * 0.999;
+  let err = null;
+  try { G.buttSpread(fixture({ chord: limit }), OPT); } catch (e) { err = e; }
+  ok(err && err.reason === "spread-too-large", "5: 경계값 입력은 거부(배타적)");
+  ok(err && err.detail && err.detail.chordCm === limit, "5: detail.chordCm = 입력값");
+  ok(err && err.detail && near(err.detail.maxCm, limit, 1e-12), "5: detail.maxCm = 실제 경계 2·Lc·0.999");
+  let below = null;
+  try { G.buttSpread(fixture({ chord: limit - 1e-6 }), { bridge: "line", bridgeEdge: "hem" }); } catch (e) { below = e; }
+  ok(!below || below.reason !== "spread-too-large", "5: 경계 바로 아래는 과대 벌림으로 거부하지 않는다");
+}
 throwsReason(() => G.buttSpread((() => { const s = fixture(); delete s.spread; return s; })(), OPT), "invalid-spread", "5: spread 없음");
 throwsReason(() => G.buttSpread((() => { const s = fixture(); s.spread.pivot = null; return s; })(), OPT), "invalid-spread-pivot", "5: pivot 없음");
 throwsReason(() => G.buttSpread(fixture(), { bridge: "zigzag" }), "invalid-bridge", "5: 이음 형식 무효");
