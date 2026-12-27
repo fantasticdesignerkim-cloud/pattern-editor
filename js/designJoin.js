@@ -431,7 +431,8 @@
     var areaJoined = Math.abs(signedArea(outline));
     if (!(areaJoined > MIN_AREA)) fail("zero-area", { side: "joined", areaCm2: areaJoined });
 
-    // 면적 검산: (선으로 이은 한 장) = A + B + **두 봉제선 사이 쐐기**. 겹치면 이보다 작아진다.
+    // 직선 이음 외곽의 면적을 두 조각의 면적과 봉제선 표본으로 계산한 쐐기 면적의 합과 비교한다.
+    // 2e-3 cm²는 기존 최소 허용오차다.
     var wedgePts = (pivotAt === "start" ? sampA : sampA.slice().reverse())
       .concat((pivotAt === "start" ? sampB : sampB.slice().reverse()));
     var wA = 0;
