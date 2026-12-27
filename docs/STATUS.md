@@ -36,6 +36,7 @@
 - 밑단·곡선(v2026.12.21.1): 밑단 전체를 바꾼 선(모서리→모서리, 중심선→옆 모서리)을 새 밑단으로 인정해 뒤중심 골선 유지(`d256f17`). 완료 뒤 직접 그린 곡선의 휜 정도만 바꿔도 «몸판 변경됨» → 다시 완료하면 재단에 새 곡선(`44bd958`). 그린 곡선이 있는 작업은 몸판을 다시 완료하면 완료 번호가 바뀌어 소매·칼라도 다시 완료해야 한다(예전 파일 열기는 그대로). 저장 기준값(`i18n-saved-baseline.json`)은 master 승인으로 갱신(완료 번호 4개·저장 지문 2개만 변경). 회귀 `sideHemTaperCheck`·`cutSeamIntegrationCheck`. 그린 곡선 옆선은 테스트 미확인.
 
 - **12/27 야간 리뷰 2번 · 수정·배포 확인(`36b2372`)** — [`buttSpread`](../js/designJoin.js#L380)의 `spread-too-large` 오류 상세에서 `maxCm`을 실제 배타적 상한인 `2 * Lc * 0.999`로 맞췄다. 기존 벌림 판정·형상·화면 문구를 유지하고 경계값 회귀 검사를 추가했다. 2026-12-27 [GitHub Pages 배포 성공](https://github.com/fantasticdesignerkim-cloud/pattern-editor/actions/runs/52085729460)과 라이브 `js/designJoin.js` 응답이 커밋의 파일과 바이트 단위로 일치함을 확인했다.
+- **12/27 야간 리뷰 1번 · 주석 보완·배포 확인(`e280752`)** — [`designJoin.js` 머리말](../js/designJoin.js#L37)에 `buttSpread`의 기본 `smooth` 이음이 호출 시점에 `designFlare`의 `fairBridge`, `tangentAtEnd`, `tangentAtStart`를 사용한다고 기록했다. 2026-12-27 [GitHub Pages 배포 성공](https://github.com/fantasticdesignerkim-cloud/pattern-editor/actions/runs/52101943363)과 라이브 `js/designJoin.js` 응답이 커밋의 파일과 바이트 단위로 일치함을 확인했다.
 
 ## 다음 후보 (아무것도 자동 착수하지 않는다 — 승인 후)
 
