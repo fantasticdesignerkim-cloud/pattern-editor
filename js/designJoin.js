@@ -34,6 +34,8 @@
 //   projectOntoRing·extractArcTagged·flattenLine·segCross). **복제하지 않는다** —
 //   정확 분할(de Casteljau)·의미 metadata 승계는 파트 분리에서 이미 검증된 코드다.
 //   그래서 index.html 에서 **designLineTool 다음에** 로드한다.
+//   `buttSpread`의 기본 smooth 이음은 호출 시점에 `window.designFlare`의
+//   `fairBridge`, `tangentAtEnd`, `tangentAtStart`를 사용한다.
 //   DOM·render·storage 에 접근하지 않는다(순수).
 // ══════════════════════════════════════════════════════════════════════════════
 (function () {
