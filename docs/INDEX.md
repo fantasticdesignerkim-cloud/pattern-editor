@@ -31,6 +31,13 @@
 |---|---|
 | [spec/dart-engine-layering.md](spec/dart-engine-layering.md) | `dartMove.js` 4계층 분리 — C0~C7 완료, 이후 파일 추출은 **기각·보류** |
 
+## 검토 (`review/`)
+
+| 문서 | 내용 |
+|---|---|
+| [review/2026-11-26-chairman-review.md](review/2026-11-26-chairman-review.md) | 회장 리뷰 — 패턴 사이트 마무리·재단 사이트 착수 판단 |
+| [review/2026-11-27-direction-review.md](review/2026-11-27-direction-review.md) | 방향 검토 — Claude·Codex 답 종합, 셔츠 한 벌 검수와 수정 기록 표 |
+
 ## 완료 기록 (`history/`) — 근거를 파고들 때만
 
 | 문서 | 내용 |
