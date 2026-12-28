@@ -38,6 +38,7 @@
 - **12/27 야간 리뷰 2번 · 수정·배포 확인(`36b2372`)** — [`buttSpread`](../js/designJoin.js#L380)의 `spread-too-large` 오류 상세에서 `maxCm`을 실제 배타적 상한인 `2 * Lc * 0.999`로 맞췄다. 기존 벌림 판정·형상·화면 문구를 유지하고 경계값 회귀 검사를 추가했다. 2026-12-27 [GitHub Pages 배포 성공](https://github.com/fantasticdesignerkim-cloud/pattern-editor/actions/runs/52085729460)과 라이브 `js/designJoin.js` 응답이 커밋의 파일과 바이트 단위로 일치함을 확인했다.
 - **12/27 야간 리뷰 1번 · 주석 보완·배포 확인(`e280752`)** — [`designJoin.js` 머리말](../js/designJoin.js#L37)에 `buttSpread`의 기본 `smooth` 이음이 호출 시점에 `designFlare`의 `fairBridge`, `tangentAtEnd`, `tangentAtStart`를 사용한다고 기록했다. 2026-12-27 [GitHub Pages 배포 성공](https://github.com/fantasticdesignerkim-cloud/pattern-editor/actions/runs/52101943363)과 라이브 `js/designJoin.js` 응답이 커밋의 파일과 바이트 단위로 일치함을 확인했다.
 - **12/27 야간 리뷰 3번 · 면적 검산 주석 보완·배포 확인(`03827ad`)** — [`buttSpread` 면적 검산 주석](../js/designJoin.js#L434)에 직선 이음 외곽의 면적을 두 조각의 면적과 봉제선 표본으로 계산한 쐐기 면적의 합과 비교하며, `2e-3 cm²`는 기존 최소 허용오차라고 기록했다. [GitHub Pages 배포 성공](https://github.com/fantasticdesignerkim-cloud/pattern-editor/actions/runs/52224240011)과 라이브 `js/designJoin.js` 응답이 커밋의 파일과 바이트 단위로 일치함을 확인했다.
+- **12/27 야간 리뷰 4번 · 최종 외곽 검사 공용화·배포 확인(`55d01b3`)** — `buttJoin`과 `buttSpread`의 폐곡선 연속성·자기교차·최소 면적 검사를 [`checkJoinedOutline`](../js/designJoin.js#L113)으로 묶었다. 기존 판정·검사 순서·오류 상세와 면적 보존 검산을 유지했다. 맞대기 83건·벌리기 61건을 포함한 전체 회귀 193개 스위트가 통과했다. [GitHub Pages 배포 성공](https://github.com/fantasticdesignerkim-cloud/pattern-editor/actions/runs/52255062261)과 라이브 `js/designJoin.js` 응답이 커밋의 파일과 바이트 단위로 일치함을 확인했다.
 
 ## 다음 후보 (아무것도 자동 착수하지 않는다 — 승인 후)
 
