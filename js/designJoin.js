@@ -244,14 +244,6 @@
   }
 
   // ── 본 연산 ────────────────────────────────────────────────────────────────
-  // buttJoin(spec, opts)
-  //   spec = { joinPairId, a: {piece, pairId, start, end}, b: {piece, pairId, start, end} }
-  //     piece       = {outline, construction} (geometry 포맷, 폐곡선)
-  //     pairId      = 그 조각에 찍힌 맞댐 표시의 id. 양쪽이 joinPairId 와 같아야 한다(P.159).
-  //     start/end   = 맞댐 구간의 끝점. 정규화 링 방향 기준 start→end forward 호가 맞댐 구간.
-  //   opts.onTol    기본 0.02cm — 끝점이 경계 위에 있다고 볼 허용거리
-  //   opts.lenTol   기본 0.01cm — 봉제선 길이·형상·이음 틈 허용오차
-  // 반환: 맞댄 한 장 + 검산 수치. 하나라도 어긋나면 **부분 결과를 반환하지 않는다**(throw).
   function alignSeams(spec, opts) {
     opts = opts || {};
     var t = T();
@@ -293,6 +285,14 @@
       lenDelta: lenDelta, maxDev: maxDev, onTol: onTol, lenTol: lenTol };
   }
 
+  // buttJoin(spec, opts)
+  //   spec = { joinPairId, a: {piece, pairId, start, end}, b: {piece, pairId, start, end} }
+  //     piece       = {outline, construction} (geometry 포맷, 폐곡선)
+  //     pairId      = 그 조각에 찍힌 맞댐 표시의 id. 양쪽이 joinPairId 와 같아야 한다(P.159).
+  //     start/end   = 맞댐 구간의 끝점. 정규화 링 방향 기준 start→end forward 호가 맞댐 구간.
+  //   opts.onTol    기본 0.02cm — 끝점이 경계 위에 있다고 볼 허용거리
+  //   opts.lenTol   기본 0.01cm — 봉제선 길이·형상·이음 틈 허용오차
+  // 반환: 맞댄 한 장 + 검산 수치. 하나라도 어긋나면 **부분 결과를 반환하지 않는다**(throw).
   function buttJoin(spec, opts) {
     opts = opts || {};
     var c = alignSeams(spec, opts);
