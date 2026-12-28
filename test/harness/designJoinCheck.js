@@ -355,6 +355,65 @@ const spec1 = () => Object.assign({ joinPairId: "yoke-1" }, squares());
   ok(src.indexOf("designLineTool") >= 0, "10: designLineTool 순수 헬퍼를 베끼지 않고 쓴다");
 }
 
+// 11. 결과 외곽 검사 계약 — 끊김 → 자기교차 → 면적 0 순서와 reason·message·detail
+//     입력 검사를 통과한 뒤 끊김·면적 0 은 실제 형상으로 도달하기 어려워, 격리 VM 의 의존성만 제어한다.
+{
+  const SRC = ["designLineTool.js", "designJoin.js"].map(f => [f, fs.readFileSync(path.join(__dirname, "..", "..", "js", f), "utf8")]);
+  // 호출마다 새 격리 VM. arc = {호출순번: 호 변형} — extractArcTagged 호출 순서는 A맞댐·A나머지·B맞댐·B나머지(1~4).
+  function isolated(o) {
+    const sb = { window: {}, console: { log() {}, warn() {} }, Math, JSON, Object, Array, isFinite, structuredClone, Error };
+    sb.globalThis = sb;
+    vm.createContext(sb);
+    SRC.forEach(([f, code]) => vm.runInContext(code, sb, { filename: f }));
+    const real = sb.window.designLineTool; let n = 0;
+    sb.window.designLineTool = Object.assign({}, real, { extractArcTagged(...args) {
+      const arc = real.extractArcTagged(...args), edit = o.arc && o.arc[++n];
+      return edit ? edit(arc) : arc;
+    } });
+    // tail: 표시된 세그먼트의 to 에 쓰는 값마다 y 를 밀어 마지막→첫 세그먼트 snap 이후에도 틈을 남긴다.
+    if (o.tail) sb.structuredClone = (v) => {
+      const q = structuredClone(v);
+      if (q && q.tail) { let p = q.to; Object.defineProperty(q, "to", { enumerable: true, get: () => p, set: (w) => { p = { x: w.x, y: w.y + o.tail }; } }); }
+      return q;
+    };
+    return sb.window.designJoin;
+  }
+  const caught = (fn) => { try { fn(); } catch (e) { return e; } return null; };
+  const hasNo = (e) => !!e && !Object.prototype.hasOwnProperty.call(e, "detail");
+  const is = (e, reason) => !!e && e.reason === reason && e.message === "designJoin: " + reason;
+  const keys = (e) => e && e.detail ? Object.keys(e.detail).join() : "";
+  const gapIs = (e, at, gapCm) => is(e, "join-discontinuous") && keys(e) === "at,gapCm" && e.detail.at === at && near(e.detail.gapCm, gapCm, 1e-9);
+  const zeroIs = (e, area, tol) => is(e, "zero-area") && keys(e) === "side,areaCm2" && e.detail.side === "joined" && near(e.detail.areaCm2, area, tol);
+  const chain = (...pts) => () => pts.slice(1).map((p, i) => ({ seg: L(pts[i], p), source: "outline" }));
+  const shiftFrom = (i, dx) => (arc) => { arc[i].seg.from = { x: arc[i].seg.from.x + dx, y: arc[i].seg.from.y }; return arc; };
+  const markTail = (arc) => { arc[arc.length - 1].seg.tail = true; return arc; };
+  const run = (o, s) => caught(() => isolated(o).buttJoin(s || spec1()));
+  const hook = () => { const s = spec1(); s.b.start = { x: 10, y: 10 }; s.b.end = { x: 10, y: 0 }; s.b.piece.outline = [
+    L([10, 10], [10, 0], "armhole"), L([10, 0], [14, 0]), L([14, 0], [14, 12]), L([14, 12], [-2, 12]),
+    L([-2, 12], [-2, 8]), L([-2, 8], [5, 8]), L([5, 8], [5, 10]), L([5, 10], [10, 10])
+  ]; return s; };
+  // 나머지 호를 얇은 삼각형으로 바꾼다: 부호 있는 면적 = 5·bulge
+  const sliver = (bulge) => ({ 2: chain([10, 10], [10, 0]), 4: chain([20, 0], [20 + bulge, 5], [20, 10]) });
+  // 가운데서 교차하는 8자: 자기교차 + 면적 0
+  const eight = () => ({ 2: chain([10, 10], [10, 0]), 4: chain([20, 0], [21, 0], [19, 10], [20, 10]) });
+
+  ok(J(isolated({}).buttJoin(spec1())) === J(G.buttJoin(spec1())), "11: 제어 없는 격리 VM = 기존 결과");
+  ok(gapIs(run({ arc: { 2: shiftFrom(1, 0.005) } }), 0, 0.005), "11: 내부 끊김 — at·gapCm");
+  ok(gapIs(run({ arc: { 4: markTail }, tail: 0.005 }), 5, 0.005), "11: 마지막→첫 세그먼트 끊김 — at=마지막");
+  ok(run({ arc: { 2: shiftFrom(2, 1e-4) } }) === null, "11: 간격 = CLOSE_EPS 는 통과");
+  ok(gapIs(run({ arc: { 2: shiftFrom(2, 1.01e-4) } }), 1, 1.01e-4), "11: 간격 > CLOSE_EPS 는 거부");
+  const cross = caught(() => G.buttJoin(hook()));
+  ok(is(cross, "self-intersection") && hasNo(cross), "11: 자기교차(실제 형상) — 상세 없음");
+  ok(zeroIs(run({ arc: sliver(0.001) }), 0.005, 1e-9), "11: 면적 0 — side·areaCm2");
+  ok(zeroIs(run({ arc: sliver(-0.001) }), 0.005, 1e-9), "11: 역방향 외곽도 절대 면적으로 보고");
+  ok(is(run({ arc: sliver(-0.0021) }), "area-not-conserved"), "11: MIN_AREA 초과면 다음 면적 보존 검사로 간다");
+  ok(gapIs(run({ arc: { 2: shiftFrom(1, 0.005) } }, hook()), 0, 0.005), "11: 순서 — 끊김+자기교차 → 끊김");
+  const zg = sliver(0.001), z4 = zg[4]; zg[4] = () => shiftFrom(1, 0.005)(z4());
+  ok(gapIs(run({ arc: zg }), 1, 0.005), "11: 순서 — 끊김+면적 0 → 끊김");
+  const both = run({ arc: eight() });
+  ok(is(both, "self-intersection") && hasNo(both), "11: 순서 — 자기교차+면적 0 → 자기교차");
+}
+
 // ── 결과 ──
 console.log(`designJoinCheck: ${PASS} PASS / ${FAIL} FAIL`);
 if (FAIL) { fails.forEach(f => console.log("  ✗ " + f)); process.exitCode = 1; }

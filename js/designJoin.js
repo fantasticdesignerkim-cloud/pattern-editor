@@ -109,6 +109,17 @@
     }
     return false;
   }
+  // 맞댄 결과 외곽 검사 — 끊김 → 자기교차 → 면적 0 순서로 거부하고, 통과하면 절대 면적(cm²)을 돌려준다.
+  function checkJoinedOutline(outline) {
+    for (var i = 0; i < outline.length; i++) {
+      var u = outline[i], v = outline[(i + 1) % outline.length];
+      if (dist(u.to, v.from) > CLOSE_EPS) fail("join-discontinuous", { at: i, gapCm: dist(u.to, v.from) });
+    }
+    if (selfIntersects(outline)) fail("self-intersection");
+    var area = Math.abs(signedArea(outline));
+    if (!(area > MIN_AREA)) fail("zero-area", { side: "joined", areaCm2: area });
+    return area;
+  }
   // 호를 등간격 호길이로 표본한다(형상 대조용).
   function samplePolyline(segs, n) {
     var pts = flatPts(segs), cum = [0], i;
@@ -304,13 +315,7 @@
     var outline = keepA.concat(keepB);
 
     // 5) 검증 — 하나라도 어긋나면 거부한다(제1법칙: 종이 위에서 성립해야 한다).
-    for (var i = 0; i < outline.length; i++) {
-      var u = outline[i], v = outline[(i + 1) % outline.length];
-      if (dist(u.to, v.from) > CLOSE_EPS) fail("join-discontinuous", { at: i, gapCm: dist(u.to, v.from) });
-    }
-    if (selfIntersects(outline)) fail("self-intersection");
-    var areaJoined = Math.abs(signedArea(outline));
-    if (!(areaJoined > MIN_AREA)) fail("zero-area", { side: "joined", areaCm2: areaJoined });
+    var areaJoined = checkJoinedOutline(outline);
     var areaSum = A.area + B.area, areaDelta = areaJoined - areaSum;
     // 강체 변환은 면적을 보존하므로 맞댄 결과 = 합이어야 한다. **겹치면 작아진다** — 그걸
     // 잡는 검사다. 허용오차의 세 항:
@@ -423,13 +428,7 @@
     var bridgeSeg = mkBridge(bridgeKind);
     var outline = bridgeKind === "line" ? lineOutline : assemble(bridgeSeg);
 
-    for (var i = 0; i < outline.length; i++) {
-      var u = outline[i], v = outline[(i + 1) % outline.length];
-      if (dist(u.to, v.from) > CLOSE_EPS) fail("join-discontinuous", { at: i, gapCm: dist(u.to, v.from) });
-    }
-    if (selfIntersects(outline)) fail("self-intersection");
-    var areaJoined = Math.abs(signedArea(outline));
-    if (!(areaJoined > MIN_AREA)) fail("zero-area", { side: "joined", areaCm2: areaJoined });
+    var areaJoined = checkJoinedOutline(outline);
 
     // 직선 이음 외곽의 면적을 두 조각의 면적과 봉제선 표본으로 계산한 쐐기 면적의 합과 비교한다.
     // 2e-3 cm²는 기존 최소 허용오차다.

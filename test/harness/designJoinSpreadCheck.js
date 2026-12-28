@@ -156,6 +156,83 @@ ok(rSmall.spread.wedgeAreaCm2 < r1.spread.wedgeAreaCm2 && r1.spread.wedgeAreaCm2
 // ── 7. 순수: document 가 없어도 돈다(위에서 이미 확인) + 157 회귀 ──
 ok(typeof G.buttJoin === "function", "7: buttJoin 유지");
 
+// ── 8. 결과 외곽 검사 계약 — 끊김 → 자기교차 → 면적 0 순서와 reason·message·detail ──
+//     실제 최종 외곽(이음 포함)을 검사해야 한다. 도달하기 어려운 조건은 격리 VM 의 의존성만 제어한다.
+{
+  const SRC = ["designLineTool.js", "designFlare.js", "designJoin.js"].map(f => [f, fs.readFileSync(path.join(__dirname, "..", "..", "js", f), "utf8")]);
+  // 호출마다 새 격리 VM. arc = {호출순번: 호 변형} — extractArcTagged 호출 순서는 A맞댐·A나머지·B맞댐·B나머지(1~4).
+  function isolated(o) {
+    const sb = { window: {}, console: { log() {}, warn() {} }, Math, JSON, Object, Array, isFinite, structuredClone, Error };
+    sb.globalThis = sb;
+    vm.createContext(sb);
+    SRC.forEach(([f, code]) => vm.runInContext(code, sb, { filename: f }));
+    const real = sb.window.designLineTool; let n = 0;
+    sb.window.designLineTool = Object.assign({}, real, { extractArcTagged(...args) {
+      const arc = real.extractArcTagged(...args), edit = o.arc && o.arc[++n];
+      return edit ? edit(arc) : arc;
+    } });
+    if (o.bridge) {
+      const FL = sb.window.designFlare;
+      sb.window.designFlare = Object.assign({}, FL, { fairBridge: (...args) => o.bridge(FL.fairBridge(...args)) });
+    }
+    return sb.window.designJoin;
+  }
+  const caught = (fn) => { try { fn(); } catch (e) { return e; } return null; };
+  const hasNo = (e) => !!e && !Object.prototype.hasOwnProperty.call(e, "detail");
+  const is = (e, reason) => !!e && e.reason === reason && e.message === "designJoin: " + reason;
+  const keys = (e) => e && e.detail ? Object.keys(e.detail).join() : "";
+  const gapIs = (e, at, gapCm) => is(e, "join-discontinuous") && keys(e) === "at,gapCm" && e.detail.at === at && near(e.detail.gapCm, gapCm, 1e-9);
+  const zeroIs = (e, area, tol) => is(e, "zero-area") && keys(e) === "side,areaCm2" && e.detail.side === "joined" && near(e.detail.areaCm2, area, tol);
+  const chain = (...pts) => () => pts.slice(1).map((p, i) => ({ seg: L(pts[i], p), source: "outline" }));
+  const shiftFrom = (i, dx) => (arc) => { arc[i].seg.from = { x: arc[i].seg.from.x + dx, y: arc[i].seg.from.y }; return arc; };
+  const PIV = { x: 10, y: 0 };                 // A 봉제선 시작 = pivotAt "start" → 외곽은 A·B·이음 순
+  const sq = (chord, bOutline) => ({
+    joinPairId: "s", spread: { pivot: PIV, chordCm: chord },
+    a: { pairId: "s", start: { x: 10, y: 0 }, end: { x: 10, y: 10 }, piece: { outline: [
+      L([0, 0], [10, 0]), L([10, 0], [10, 10]), L([10, 10], [0, 10]), L([0, 10], [0, 0])], construction: [] } },
+    b: { pairId: "s", start: { x: 10, y: 10 }, end: { x: 10, y: 0 }, piece: { outline: bOutline || [
+      L([10, 0], [20, 0]), L([20, 0], [20, 10]), L([20, 10], [10, 10]), L([10, 10], [10, 0])], construction: [] } }
+  });
+  const hook = () => sq(1, [
+    L([10, 10], [10, 0], "armhole"), L([10, 0], [14, 0]), L([14, 0], [14, 12]), L([14, 12], [-2, 12]),
+    L([-2, 12], [-2, 8]), L([-2, 8], [5, 8]), L([5, 8], [5, 10]), L([5, 10], [10, 10])
+  ]);
+  const run = (o, s, bridge) => caught(() => isolated(o).buttSpread(s || sq(1), { bridge: bridge || "smooth" }));
+  const moveEnd = (k, dx) => (seg) => { seg[k] = { x: seg[k].x + dx, y: seg[k].y }; return seg; };
+  // 이음만 고리로 꼰다 — 직선 이음 외곽에는 교차가 없다.
+  const loop = (seg) => {
+    const dx = seg.to.x - seg.from.x, dy = seg.to.y - seg.from.y, up = 5;
+    seg.c1 = { x: seg.to.x + 3 * dx, y: seg.to.y + 3 * dy + up }; seg.c2 = { x: seg.from.x - 3 * dx, y: seg.from.y - 3 * dy + up };
+    return seg;
+  };
+  const sliver = () => ({ 2: chain([10, 10], [10, 0]), 4: chain([10, 0], [10, 10]) });
+  const eight = () => ({ 2: chain([10, 10], [10, 0]), 4: chain([10, 0], [11, 0], [9, 10], [10, 10]) });
+  const TINY = 0.0005, tinyArea = 0.5 * 10 * TINY;    // 봉제선 10 × 벌림 0.0005 쐐기
+
+  ok(J(isolated({}).buttSpread(fixture(), OPT)) === J(r1), "8: 제어 없는 격리 VM = 기존 결과");
+  ok(run({}) === null && run({}, null, "line") === null, "8: (대조군) 정상 형상은 통과");
+  ok(gapIs(run({ arc: { 2: shiftFrom(1, 0.005) } }), 0, 0.005), "8: 내부 끊김 — at·gapCm");
+  ok(gapIs(run({ bridge: moveEnd("from", 0.005) }), 5, 0.005), "8: 이음 시작 끊김 — 실제 최종 외곽을 검사");
+  ok(gapIs(run({ bridge: moveEnd("to", 0.005) }), 6, 0.005), "8: 마지막(이음)→첫 세그먼트 끊김");
+  ok(run({ arc: { 2: shiftFrom(2, 1e-4) } }) === null, "8: 간격 = CLOSE_EPS 는 통과");
+  ok(gapIs(run({ arc: { 2: shiftFrom(2, 1.01e-4) } }), 1, 1.01e-4), "8: 간격 > CLOSE_EPS 는 거부");
+  const cross = caught(() => G.buttSpread(hook(), OPT));
+  ok(is(cross, "self-intersection") && hasNo(cross), "8: 자기교차(실제 형상) — 상세 없음");
+  const looped = run({ bridge: loop });
+  ok(is(looped, "self-intersection") && hasNo(looped), "8: 최종 이음만 교차해도 거부 — 직선 외곽 검사로 대체 불가");
+  ok(zeroIs(run({ arc: sliver() }, sq(TINY)), tinyArea, 1e-5), "8: 면적 0(smooth) — side·areaCm2, no-spread 보다 먼저");
+  ok(zeroIs(run({ arc: sliver() }, sq(TINY), "line"), tinyArea, 1e-9), "8: 면적 0(line) — side·areaCm2");
+  // B 나머지를 A 안쪽으로 기울여 외곽 방향을 뒤집는다: 폭(기울임 − 벌림) × 10 / 2
+  const flipped = (lean) => run({ arc: { 2: chain([10, 10], [10, 0]), 4: chain([10, 0], [10 - lean, 10]) } }, sq(TINY), "line");
+  ok(zeroIs(flipped(0.002), 0.0075, 1e-6), "8: 역방향 외곽도 절대 면적으로 보고");
+  ok(is(flipped(0.003), "area-not-conserved"), "8: MIN_AREA 초과면 다음 면적 보존 검사로 간다");
+  ok(is(caught(() => G.buttSpread(sq(TINY), OPT)), "no-spread"), "8: 외곽이 정상이면 작은 쐐기는 그대로 no-spread");
+  ok(gapIs(run({ arc: { 2: shiftFrom(1, 0.005) } }, hook()), 0, 0.005), "8: 순서 — 끊김+자기교차 → 끊김");
+  ok(gapIs(run({ arc: sliver(), bridge: moveEnd("to", 0.005) }, sq(TINY)), 2, 0.005), "8: 순서 — 끊김+면적 0 → 끊김");
+  const both = run({ arc: eight() }, sq(TINY));
+  ok(is(both, "self-intersection") && hasNo(both), "8: 순서 — 자기교차+면적 0 → 자기교차");
+}
+
 console.log("══════════════════════════════════════════════");
 console.log(`designJoinSpreadCheck: ${PASS} PASS / ${FAIL} FAIL`);
 if (FAIL) { fails.forEach(f => console.log("  ✗ " + f)); process.exit(1); }
