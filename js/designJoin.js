@@ -415,7 +415,7 @@
       var seg = { kind: "line", from: bp, to: bq };
       if (kind === "smooth") {
         var FL = (typeof window !== "undefined") && window.designFlare;
-        if (!FL || typeof FL.fairBridge !== "function") fail("designFlare-missing");
+        if (!FL || typeof FL.fairBridge !== "function" || typeof FL.tangentAtEnd !== "function" || typeof FL.tangentAtStart !== "function") fail("designFlare-missing");
         seg = FL.fairBridge(bp, bq, FL.tangentAtEnd(prev), FL.tangentAtStart(next));
       }
       if (opts.bridgeEdge) seg.edge = opts.bridgeEdge;
@@ -432,6 +432,8 @@
 
     // 직선 이음 외곽의 면적을 두 조각의 면적과 봉제선 표본으로 계산한 쐐기 면적의 합과 비교한다.
     // 2e-3 cm²는 기존 최소 허용오차다.
+    // smooth 이음은 밑단 접선을 따라 휘어 면적이 늘거나 줄므로 보존 검산 대상이 아니다. 차이는 bridgeAreaCm2 로
+    // 보고하고, 휨 깊이는 fairBridge 의 핸들(현의 1/3) 때문에 현의 1/4 이하다.
     var wedgePts = (pivotAt === "start" ? sampA : sampA.slice().reverse())
       .concat((pivotAt === "start" ? sampB : sampB.slice().reverse()));
     var wA = 0;

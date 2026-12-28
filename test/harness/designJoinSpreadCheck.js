@@ -175,6 +175,10 @@ ok(typeof G.buttJoin === "function", "7: buttJoin 유지");
       const FL = sb.window.designFlare;
       sb.window.designFlare = Object.assign({}, FL, { fairBridge: (...args) => o.bridge(FL.fairBridge(...args)) });
     }
+    if (o.drop) {
+      sb.window.designFlare = Object.assign({}, sb.window.designFlare);
+      delete sb.window.designFlare[o.drop];
+    }
     return sb.window.designJoin;
   }
   const caught = (fn) => { try { fn(); } catch (e) { return e; } return null; };
@@ -231,6 +235,37 @@ ok(typeof G.buttJoin === "function", "7: buttJoin 유지");
   ok(gapIs(run({ arc: sliver(), bridge: moveEnd("to", 0.005) }, sq(TINY)), 2, 0.005), "8: 순서 — 끊김+면적 0 → 끊김");
   const both = run({ arc: eight() }, sq(TINY));
   ok(is(both, "self-intersection") && hasNo(both), "8: 순서 — 자기교차+면적 0 → 자기교차");
+
+  // ── 9. smooth 이음의 의존 함수 — 하나라도 없으면 정리된 거부, 직선 이음은 의존하지 않는다 ──
+  ["fairBridge", "tangentAtEnd", "tangentAtStart"].forEach((name) => {
+    const e = run({ drop: name });
+    ok(is(e, "designFlare-missing") && hasNo(e), "9: " + name + " 없음 → designFlare-missing");
+    ok(run({ drop: name }, null, "line") === null, "9: " + name + " 없어도 직선 이음은 통과");
+  });
+
+  // ── 10. 곡선 이음이 안쪽으로 휘는 경우 — 면적은 줄 수 있고(정상), 깊이는 현의 1/4 이하다 ──
+  //     밑단이 far 끝으로 내려오면(rise > 0) 접선을 따라 곡선이 외곽 안쪽으로 들어간다.
+  const inward = (rise) => {
+    const s = sq(1);
+    s.a.piece.outline = [L([0, 0], [10, 0]), L([10, 0], [10, 10]), L([10, 10], [0, 10 + rise]), L([0, 10 + rise], [0, 0])];
+    s.b.piece.outline = [L([10, 0], [20, 0]), L([20, 0], [20, 10 + rise]), L([20, 10 + rise], [10, 10]), L([10, 10], [10, 0])];
+    return s;
+  };
+  const depthOf = (res) => {     // 현에서 곡선까지의 최대 수직 거리
+    const br = T.outlinePrimsToSegs(res.outline).find(q => q.kind === "cubic");
+    const ch = D(br.from, br.to), off = (q) => ((br.to.x - br.from.x) * (q.y - br.from.y) - (br.to.y - br.from.y) * (q.x - br.from.x)) / ch;
+    let m = 0;
+    for (let i = 0; i <= 200; i++) { const t = i / 200; m = Math.max(m, Math.abs(3 * t * (1 - t) * (1 - t) * off(br.c1) + 3 * t * t * (1 - t) * off(br.c2))); }
+    return m;
+  };
+  let prevDepth = 0;
+  [2, 10, 100].forEach((rise) => {
+    const res = G.buttSpread(inward(rise), OPT), depth = depthOf(res), sp = res.spread;
+    ok(sp.bridgeAreaCm2 < 0 && near(areaOf(res.outline), res.areaACm2 + res.areaBCm2 + sp.wedgeAreaCm2 + sp.bridgeAreaCm2, 2e-3), "10: 안쪽 휨(" + rise + ") — 줄어든 면적을 bridgeAreaCm2 로 보고");
+    ok(depth > prevDepth && depth <= sp.bridgeChordCm / 4 + 1e-9, "10: 안쪽 휨(" + rise + ") — 깊이 ≤ 현/4");
+    prevDepth = depth;
+  });
+  ok(prevDepth > 0.24, "10: 가파른 밑단은 한계(현/4) 가까이 간다 — 한계 검사가 비어 있지 않다");
 }
 
 console.log("══════════════════════════════════════════════");
