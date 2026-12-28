@@ -491,6 +491,9 @@ html[data-lang]:not([data-lang="ko"]):not([data-i18n-ready]) [data-i18n]{visibil
 #cv .dep{stroke:var(--ax-ln-dep)}
 #cv .pt-dep,#cv .txt-dep{fill:var(--ax-ln-dep)}
 #cv [data-sleeve-root] .txt-dep{fill:#5D4A9C}
+/* 표시 배율 100% 미만: 좁은 소매산에서 겹치는 보조 라벨만 숨긴다(선·점·치수는 그대로 · js/appleChrome.js showZoom) */
+#cv[data-low-zoom] [data-sleeve-root] .txt-dep,
+#cv[data-low-zoom] [data-sleeve-root] .sleeve-guide-label{visibility:hidden}
 /* 소매 보조·앞/뒤 가이드 */
 #cv .sleeve-culture-aux,#cv .sleeve-culture-aux-copy,#cv .sleeve-sch-culture{stroke:var(--ax-ln-aux)}
 #cv .sleeve-culture-aux-point{fill:var(--ax-ln-aux)}

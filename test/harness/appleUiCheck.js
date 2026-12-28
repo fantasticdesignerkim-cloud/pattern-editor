@@ -88,6 +88,22 @@ const ui = read("js/ui.js");
   ok(!/btnCompleteDraft|btnCompleteSleeve|\.disabled\s*=/.test(ins) && !/checkpoint/i.test(ins), "7: 완료 버튼·체크포인트를 건드리지 않음(게이트 아님)");
 }
 
+// 7b. 낮은 배율(표시 100% 미만)에서만 소매 보조 라벨을 숨긴다 — 표시 전용(선·점·치수·몸판 라벨·요소 자체는 그대로)
+{
+  const first = chrome.slice(0, chrome.indexOf("})();") + 5);   // 확대 알약 IIFE 만 실행
+  const el = () => { const at = {}; return { at, textContent: "", addEventListener() {}, toggleAttribute(k, on) { if (on) at[k] = ""; else delete at[k]; } }; };
+  const els = { cv: el(), zoomPct: el() }, sb = { document: { getElementById: id => els[id] || null }, view: { z: 1 }, Math };
+  let tick = null; sb.setInterval = f => { tick = f; }; sb.window = sb;
+  vm.runInNewContext(first, sb);
+  [[0.79, "79%", true], [0.994, "99%", true], [0.996, "100%", false], [1, "100%", false], [1.25, "125%", false], [0.5, "50%", true]].forEach(([z, txt, low]) => {
+    sb.view.z = z; tick();
+    ok(els.zoomPct.textContent === txt && ("data-low-zoom" in els.cv.at) === low, "7b: 배율 " + txt + " → 보조 라벨 " + (low ? "숨김" : "보임"));
+  });
+  const rules = css.match(/[^{}]*\[data-low-zoom\][^{}]*\{[^}]*\}/g) || [];
+  ok(rules.length === 1 && /#cv\[data-low-zoom\] \[data-sleeve-root\] \.txt-dep,\s*#cv\[data-low-zoom\] \[data-sleeve-root\] \.sleeve-guide-label\{visibility:hidden\}$/.test(rules[0]),
+    "7b: 숨김 대상 = 소매 그룹의 보조 글자 두 종류뿐");
+}
+
 // 8. 문법
 ["js/appleChrome.js", "js/inspectorInsights.js"].forEach(f => { let good = true; try { new vm.Script(read(f), { filename: f }); } catch (e) { good = false; } ok(good, "8: " + f + " 문법"); });
 

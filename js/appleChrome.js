@@ -19,11 +19,11 @@
     showZoom();
   }
   function showZoom() {
-    const el = $("zoomPct");
-    if (el && typeof view !== "undefined") {
-      const t = Math.round(view.z * 100) + "%";
-      if (el.textContent !== t) el.textContent = t;
-    }
+    const el = $("zoomPct"), cv = $("cv");
+    if (typeof view === "undefined") return;
+    const pct = Math.round(view.z * 100), t = pct + "%";
+    if (el && el.textContent !== t) el.textContent = t;
+    if (cv) cv.toggleAttribute("data-low-zoom", pct < 100);   // 소매 보조 라벨 숨김(css/apple.css) — 표시 배율과 같은 값으로 판정
   }
   const zi = $("zoomIn"), zo = $("zoomOut"), zf = $("zoomFit");
   if (zi) zi.addEventListener("click", () => zoomBy(1.12));
