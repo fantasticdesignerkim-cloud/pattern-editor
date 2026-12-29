@@ -1,12 +1,12 @@
 // ══════════════════════════════════════════════
-// i18nSleeveTLabelCheck.js — 소매 Ⓣ 도면 라벨·계산 설명 영·일 표시(2026-12-16 · 표시 전용 · 실제 엔진 · 실제 ko/en/ja 사전)
+// i18nSleeveTLabelCheck.js — 소매 Ⓣ·Ⓤ 도면 라벨 · Ⓣ 계산 설명 영·일 표시(2026-12-16 · Ⓤ 2026-12-29 · 표시 전용 · 실제 엔진 · 실제 ko/en/ja 사전)
 //   B83/W64/BL38 · 박시 몸판 Ⓐ · 소매 52 · 여밈 있음/없음.
 //   §1 새 키: ko/en/ja 모두 있음 · 자리표시자 같음
 //   §2 Ⓣ 몸판 위 제도 라벨(shirtAnno) · 한 장 소매(buildModelT) · 배치(layout — 큰 배율·작은 배율 번호 설명) · 계산 설명(infoLines):
 //      en/ja 한글 0 · ko→en→ja→ko 뒤 ko 글자 그대로 · ko = 종전 표기(대표 줄 원문 비교)
 //      ko 허용 차이(2026-12-16 master 결정)는 확정 용어 정리 하나뿐: 소매 폭 치수 · 소맷부리 설명 줄 · 계산 설명 소매 폭 줄의 «소매 폭» → «소매통» (치수·형상 무관)
 //   §3 형상·상태 불변: 언어를 바꿔도 표시 모델의 좌표(글자 제외)·working.sleeveT·geometry 바이트 동일
-//   §4 Ⓤ(같은 함수 사용)는 모든 언어에서 기존 한국어 그대로(«소매 폭» 포함 — 범위 밖)
+//   §4 Ⓤ 도면 라벨(2026-12-29): en/ja 한글 0 · ko 는 종전 표기(확정 용어 «소매 폭» → «소매통» 2곳만 Ⓣ 와 같이 바뀜) · 좌표·상태 언어 무관. 계산 설명(infoLines)은 아직 한국어(범위 밖)
 //   §5 소매 라인 목록 «원형 소매 기준 (기본)» 옵션 키(ko 원문 · en/ja 한글 없음)
 //   node test/harness/i18nSleeveTLabelCheck.js
 // ══════════════════════════════════════════════
@@ -110,14 +110,25 @@ function view(S, P, line, lang) {
     ok(J(P.working.sleeveT) === st0 && J(P.working.geometry) === g0, "3: " + tag + " 언어 전환 뒤 working.sleeveT·geometry 바이트 동일");
   });
 
-  // §4 Ⓤ 기존 한국어 그대로
+  // §4 Ⓤ 도면 라벨 — Ⓣ 와 같은 키 + Ⓤ 전용 키 4개
+  const UKEYS = Object.keys(D.ko).filter(k => k.indexOf("note.sleeve-u-anno.") === 0);
+  ok(UKEYS.length === 4, "4: Ⓤ 전용 키 4개 (" + UKEYS.length + ")");
+  UKEYS.forEach(k => ok(["en", "ja"].every(L => typeof D[L][k] === "string" && ph(D[L][k]) === ph(D.ko[k]) && !HANGUL.test(D[L][k])), "4: " + k + " en/ja 있음 · 자리표시자 같음 · 한글 없음"));
   const U = build("U", false);
   ok(U.ok, "4: Ⓤ 적용");
-  if (U.ok) { const k = view(U.S, U.P, "U", "ko"), e = view(U.S, U.P, "U", "en"), j = view(U.S, U.P, "U", "ja");
-    const drawn = v => J([v.m, v.annos, v.lay]);
-    ok(drawn(k) === drawn(e) && drawn(k) === drawn(j), "4: Ⓤ 도면 글자·배치 ko/en/ja 동일(기존 표시 유지)");
-    ok(k.texts.some(t => /^소매 폭 \d/.test(t)) && k.texts.some(t => /^소맷부리: 뒤 = 뒤 소매 폭 × /.test(t)), "4: Ⓤ 는 종전 «소매 폭» 표기 그대로");
-    ok(k.texts.some(t => /^셔츠 슬리브 Ⓤ /.test(t)) && k.texts.indexOf("⑥ 소맷부리선 ⟂") >= 0 && k.texts.indexOf("접점") >= 0, "4: Ⓤ ko 종전 표기"); }
+  if (U.ok) { const { S, P } = U, st0 = J(P.working.sleeveU), g0 = J(P.working.geometry);
+    const k = view(S, P, "U", "ko"), e = view(S, P, "U", "en"), j = view(S, P, "U", "ja"), k2 = view(S, P, "U", "ko");
+    const drawn = v => texts([v.m, v.annos, v.lay], []);
+    [["en", e], ["ja", j]].forEach(([L, v]) => { const h = drawn(v).filter(t => HANGUL.test(t)); ok(!h.length && drawn(v).length > 40, "4: Ⓤ " + L + " 도면 한글 0 (" + h.length + ": " + h.slice(0, 3).join(" | ") + ")"); });
+    ok(k.lay.some(r => r.some(l => l.compact)), "4: Ⓤ 작은 배율에서 번호 설명이 생김(머리글 검사 대상)");
+    ok(J([k.m, k.annos, k.lay]) === J([k2.m, k2.annos, k2.lay]), "4: Ⓤ ko→en→ja→ko 뒤 ko 글자·배치 그대로");
+    const KO = drawn(k);
+    ["셔츠 슬리브 Ⓤ 한 장 소매(시안) — Ⓣ 와 같이 몸판 Ⓐ 진동에 겹쳐 제도 · 소매산 낮게(× 1/2) · 앞·뒤 반쪽을 중심선에서 맞댐(P.51 · P.157)",
+      "책 P.51: 1/2 · 경사 ★ 8:1.3 / 8:0.5 · 차이 0.5 · 이세 0 / Ⓣ 승계: 소맷부리 뒤 폭 × 3/4 · 옆 다트 3 / 시안 관례: 소매산 곡률 연속 한 곡선 · 진동 접점 위치",
+      "1.30 (★ 경사)", "0.50 (★ 경사)", "접점", "⑥ 소맷부리선 ⟂"].forEach(s => ok(KO.indexOf(s) >= 0, "4: Ⓤ ko 종전 표기 «" + s.slice(0, 24) + "»"));
+    ok(KO.some(t => /^소매통 \d+\.\d\d \(뒤 \d+\.\d\d · 앞 \d+\.\d\d\)$/.test(t)) && KO.some(t => /^소맷부리: 뒤 = 뒤 소매통 × \d+\.\d\d · ● = 잘라 낸 분량 · 앞 = 앞 소매통 − ●\(뒤와 같은 분량\) → 밑선 앞뒤 \d+\.\d\d \/ \d+\.\d\d$/.test(t)), "4: Ⓤ ko 용어 정리 2곳 «소매통»");
+    ok(noText(k.m) === noText(e.m) && noText(k.m) === noText(j.m) && noText(k.annos) === noText(e.annos) && noText(k.annos) === noText(j.annos), "4: Ⓤ 표시 모델 좌표·구성 언어 무관(글자만 다름)");
+    ok(J(P.working.sleeveU) === st0 && J(P.working.geometry) === g0, "4: 언어 전환 뒤 working.sleeveU·geometry 바이트 동일"); }
   // §5
   ok(D.ko["note.ui.sleeve-family-base"] === "원형 소매 기준 (기본)" && ["en", "ja"].every(L => typeof D[L]["note.ui.sleeve-family-base"] === "string" && !HANGUL.test(D[L]["note.ui.sleeve-family-base"])), "5: «원형 소매 기준 (기본)» 옵션 키 ko 원문 · en/ja 한글 없음");
   const UI = fs.readFileSync(path.join(ROOT, "js", "ui.js"), "utf8");
