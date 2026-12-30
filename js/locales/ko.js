@@ -3874,6 +3874,15 @@
   "note.sleeve-t.info-width": "소매통 뒤 {wb} · 앞 {wf} = {w} · 소맷부리 뒤 {cb} (뒤 폭 × {r}) · ● {cut} · 앞 {cf} (앞 폭 − ●) = {ct}",
   "note.sleeve-t.info-seams": "소매 밑선 뒤 {ub} · 앞 {uf} (차 {ud}) · 맞춤 표시 SP 에서 뒤 ‖ {nb} · 앞 | {nf} · SP 맞닿는 각 {ang}°",
   "note.sleeve-t.info-dart": "앞 AH 다트 → 옆(진동 아랫점 아래 {drop}) {deg}° · 입구 {w} · 뒤 어깨 다트 그대로 · 원본 몸판 완료본 무변경 · 미확인:",
+  "note.sleeve-u.info-title": "셔츠 슬리브 Ⓤ (화면 검토용 시안) · Ⓣ 와 같이 몸판 Ⓐ 진동에 직접 제도 · 소매산을 낮춰(× 1/2) 소매통을 넓힘 — 앞 AH 다트 → 옆 다트 · 한 장 소매 (P.51 · 제도 방법 P.140–141)",
+  "note.sleeve-u.info-cap": "소매산 = 몸판 진동(여유분 줄임 없음): 뒤 {cb} = {ab} · 앞 {cf} = {af} · 이세 {e} · 진동과 차이 실측 뒤 바깥 {bo} · 앞 바깥 {fo} / 안 {fi} (책 0.5 · 0.5 · 0.5)",
+  "note.sleeve-u.info-lineage": "출처 구분 — 책 P.51: {book} / Ⓣ 승계: {inherited} / 시안 관례: {convention}",
+  "note.design-sleeve-t.inherited-1": "옆 다트 위치 3(P.140 «적당하게»)",
+  "note.design-sleeve-t.inherited-2": "소맷부리 뒤 폭 × 3/4 · 앞 = 폭 − ●(P.141 4·7)",
+  "note.design-sleeve-t.inherited-3": "앞뒤 중심선 맞대 한 장(P.157)",
+  "note.design-sleeve-t.convention-1": "소매산 = 맞댄 한 장 전체 곡률 연속 곡선(목표점 3cm)",
+  "note.design-sleeve-t.convention-2": "진동 접점 위치 0.72 / 0.44 · 0.72(도해 참고)",
+  "note.design-sleeve-t.convention-3": "SP 쪽 볼록 기울기 상한 = 중심선 직각",
   // 소매 라인 목록의 «원형 소매 기준» 옵션(catalog 밖 · 2026-12-16 — 값 SLEEVE_BASE·선택 동작 그대로, 글자만)
   "note.ui.sleeve-family-base": "원형 소매 기준 (기본)",
   // 칼라 설정 그룹(DOROBO-INSPECTOR-COLLAR-01 · 표시 전용)

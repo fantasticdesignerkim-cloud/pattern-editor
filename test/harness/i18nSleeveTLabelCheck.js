@@ -6,7 +6,8 @@
 //      en/ja 한글 0 · ko→en→ja→ko 뒤 ko 글자 그대로 · ko = 종전 표기(대표 줄 원문 비교)
 //      ko 허용 차이(2026-12-16 master 결정)는 확정 용어 정리 하나뿐: 소매 폭 치수 · 소맷부리 설명 줄 · 계산 설명 소매 폭 줄의 «소매 폭» → «소매통» (치수·형상 무관)
 //   §3 형상·상태 불변: 언어를 바꿔도 표시 모델의 좌표(글자 제외)·working.sleeveT·geometry 바이트 동일
-//   §4 Ⓤ 도면 라벨(2026-12-29): en/ja 한글 0 · ko 는 종전 표기(확정 용어 «소매 폭» → «소매통» 2곳만 Ⓣ 와 같이 바뀜) · 좌표·상태 언어 무관. 계산 설명(infoLines)은 아직 한국어(범위 밖)
+//   §4 Ⓤ 도면 라벨(2026-12-29): en/ja 한글 0 · ko 는 종전 표기(확정 용어 «소매 폭» → «소매통» 2곳만 Ⓣ 와 같이 바뀜) · 좌표·상태 언어 무관
+//      Ⓤ 계산 설명(infoLines · 2026-12-30): en/ja 는 «…» 책 원문 인용만 한글(i18nKeysCheck §2 규칙) · ko 는 확정 용어(제목 · 폭 줄의 «소매 폭» → «소매통»)만 바뀜 · 차단 줄 포함
 //   §5 소매 라인 목록 «원형 소매 기준 (기본)» 옵션 키(ko 원문 · en/ja 한글 없음)
 //   node test/harness/i18nSleeveTLabelCheck.js
 // ══════════════════════════════════════════════
@@ -129,6 +130,23 @@ function view(S, P, line, lang) {
     ok(KO.some(t => /^소매통 \d+\.\d\d \(뒤 \d+\.\d\d · 앞 \d+\.\d\d\)$/.test(t)) && KO.some(t => /^소맷부리: 뒤 = 뒤 소매통 × \d+\.\d\d · ● = 잘라 낸 분량 · 앞 = 앞 소매통 − ●\(뒤와 같은 분량\) → 밑선 앞뒤 \d+\.\d\d \/ \d+\.\d\d$/.test(t)), "4: Ⓤ ko 용어 정리 2곳 «소매통»");
     ok(noText(k.m) === noText(e.m) && noText(k.m) === noText(j.m) && noText(k.annos) === noText(e.annos) && noText(k.annos) === noText(j.annos), "4: Ⓤ 표시 모델 좌표·구성 언어 무관(글자만 다름)");
     ok(J(P.working.sleeveU) === st0 && J(P.working.geometry) === g0, "4: 언어 전환 뒤 working.sleeveU·geometry 바이트 동일"); }
+  // §4 Ⓤ 계산 설명
+  const IKEYS = Object.keys(D.ko).filter(k => k.indexOf("note.sleeve-u.info-") === 0 || /^note\.design-sleeve-t\.(inherited|convention)-\d$/.test(k)), noQuote = t => t.replace(/«[^»]*»/g, "");
+  ok(IKEYS.length === 9, "4: Ⓤ 계산 설명 키 9개 (" + IKEYS.length + ")");
+  IKEYS.forEach(k => ok(["en", "ja"].every(L => typeof D[L][k] === "string" && ph(D[L][k]) === ph(D.ko[k]) && !HANGUL.test(noQuote(D[L][k]))), "4: " + k + " en/ja 있음 · 자리표시자 같음 · 인용 밖 한글 없음"));
+  if (U.ok) { const { S, P } = U, A = S.W.sleeveUApply, info = L => { I.setLang(L, false); return A.infoLines(P); }, st0 = J(P.working.sleeveU);
+    const k = info("ko"), e = info("en"), j = info("ja");
+    [["en", e], ["ja", j]].forEach(([L, v]) => { const h = v.filter(t => HANGUL.test(noQuote(t))); ok(!h.length && v.length === k.length && k.length === 8, "4: Ⓤ " + L + " 계산 설명 한글 0 (" + h.length + ": " + h.slice(0, 2).join(" | ").slice(0, 160) + ")"); });
+    const nums = t => noQuote(t).match(/[+−-]?\d+\.\d\d/g) || [];
+    ok(k.slice(1, 6).every((t, i) => nums(t).length > 0 && J(nums(t)) === J(nums(e[i + 1])) && J(nums(t)) === J(nums(j[i + 1]))), "4: Ⓤ 계산 설명 수치 = 세 언어 같은 값·같은 순서");
+    ok(k[0] === "셔츠 슬리브 Ⓤ (화면 검토용 시안) · Ⓣ 와 같이 몸판 Ⓐ 진동에 직접 제도 · 소매산을 낮춰(× 1/2) 소매통을 넓힘 — 앞 AH 다트 → 옆 다트 · 한 장 소매 (P.51 · 제도 방법 P.140–141)", "4: Ⓤ ko 제목 줄");
+    ok(/ \/ 안 \d+\.\d\d \(책 0\.5 · 0\.5 · 0\.5\)$/.test(k[3]) && [e[3], j[3]].every(t => /0\.5 · 0\.5 · 0\.5/.test(t)), "4: Ⓤ 책 값 0.5 · 0.5 · 0.5(Ⓣ 의 0.7 이 아님)");
+    ok(/^소매통 뒤 \d+\.\d\d · 앞 \d+\.\d\d = \d+\.\d\d · 소맷부리 뒤 \d+\.\d\d \(뒤 폭 × 0\.75\)/.test(k[4]), "4: Ⓤ ko 폭 줄 «소매통»");
+    ok(/^출처 구분 — 책 P\.51: 소매산 높이 = .* \/ Ⓣ 승계: 옆 다트 위치 3\(P\.140 «적당하게»\) · 소맷부리 뒤 폭 × 3\/4 .* \/ 시안 관례: 소매산 = 맞댄 한 장 전체 곡률 연속 곡선\(목표점 3cm\) · /.test(k[7]), "4: Ⓤ ko 출처 구분 줄 종전 표기");
+    ok(J(P.working.sleeveU) === st0, "4: 계산 설명 언어 전환 뒤 working.sleeveU 바이트 동일");
+    A.reject(P, { reason: "sleeve-length-too-short", text: A.failText({ reason: "sleeve-length-too-short" }) });
+    const bk = info("ko"), be = info("en"), bj = info("ja");
+    ok(bk.length === 2 && /^⚠ 차단: .+ · 화면은 이전 입력·몸판의 형상이라 완료할 수 없습니다 — 입력·몸판을 확인한 뒤 다시 적용하세요$/.test(bk[1]) && [be, bj].every(v => v.length === 2 && !v.some(t => HANGUL.test(noQuote(t)))), "4: Ⓤ 차단 줄 ko 종전 표기 · en/ja 한글 0"); }
   // §5
   ok(D.ko["note.ui.sleeve-family-base"] === "원형 소매 기준 (기본)" && ["en", "ja"].every(L => typeof D[L]["note.ui.sleeve-family-base"] === "string" && !HANGUL.test(D[L]["note.ui.sleeve-family-base"])), "5: «원형 소매 기준 (기본)» 옵션 키 ko 원문 · en/ja 한글 없음");
   const UI = fs.readFileSync(path.join(ROOT, "js", "ui.js"), "utf8");

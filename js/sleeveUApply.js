@@ -88,17 +88,18 @@
 
   function infoLines(project) {
     var w = work(project), s = w && w.sleeveU; if (!s) return [];
-    var lines = ["셔츠 슬리브 Ⓤ (화면 검토용 시안) · Ⓣ 와 같이 몸판 Ⓐ 진동에 직접 제도 · 소매산을 낮춰(× 1/2) 소매 폭을 넓힘 — 앞 AH 다트 → 옆 다트 · 한 장 소매 (P.51 · 제도 방법 P.140–141)"];
-    if (s.blocked) { lines.push("⚠ 차단: " + i18n.fromKo(s.blocked.text) + " · 화면은 이전 입력·몸판의 형상이라 완료할 수 없습니다 — 입력·몸판을 확인한 뒤 다시 적용하세요"); return lines; }
+    // 화면 전용 — 언어를 바꾸면 renderSleeveAInfo 가 다시 부른다. Ⓣ 와 같은 줄은 Ⓣ 키를 그대로 쓴다.
+    var lines = [i18n.t("note.sleeve-u.info-title")];
+    if (s.blocked) { lines.push(i18n.t("note.sleeve-t.info-blocked", { reason: i18n.fromKo(s.blocked.text) })); return lines; }
     var m = s.meta, p = m.settings.inputs, b = m.back, f = m.front, ch = m.capHeight;
-    lines.push("경사: 어깨선 연장 " + f2(p.slopeRunCm) + " 에서 직각 뒤 " + f2(p.backSlopeDropCm) + " / 앞 " + f2(p.frontSlopeDropCm) + " → 중심선 · 소매길이 " + f2(p.sleeveLengthCm));
-    lines.push("소매산 높이 ◉ " + f2(ch.cm) + " = 평균 어깨 길이 " + f2(ch.averageShoulderCm) + " (뒤 " + f2(ch.shoulderHeightsCm.back) + " · 앞 " + f2(ch.shoulderHeightsCm.front) + ", P.137 봉제 상태) × " + f2(ch.ratio));
-    lines.push("소매산 = 몸판 진동(여유분 줄임 없음): 뒤 " + f2(m.cap.back) + " = " + f2(m.armhole.back) + " · 앞 " + f2(m.cap.front) + " = " + f2(m.armhole.front) + " · 이세 " + sgn(m.ease.total) + " · 진동과 차이 실측 뒤 바깥 " + f2(b.deviation.maxOutCm) + " · 앞 바깥 " + f2(f.deviation.maxOutCm) + " / 안 " + f2(f.deviation.maxInCm) + " (책 0.5 · 0.5 · 0.5)");
-    lines.push("소매 폭 뒤 " + f2(b.widthCm) + " · 앞 " + f2(f.widthCm) + " = " + f2(m.widthCm) + " · 소맷부리 뒤 " + f2(m.cuff.back) + " (뒤 폭 × " + f2(m.cuff.ratio) + ") · ● " + f2(m.cuff.cutCm) + " · 앞 " + f2(m.cuff.front) + " (앞 폭 − ●) = " + f2(m.cuff.totalCm));
-    lines.push("소매 밑선 뒤 " + f2(m.seams.underarm.back) + " · 앞 " + f2(m.seams.underarm.front) + " (차 " + sgn(m.seams.underarm.diffCm) + ") · 맞춤 표시 SP 에서 뒤 ‖ " + f2(m.notches.back.sCm) + " · 앞 | " + f2(m.notches.front.sCm) + " · SP 맞닿는 각 " + f2(m.joints.capAtSP) + "°");
-    lines.push("앞 AH 다트 → 옆(진동 아랫점 아래 " + f2(m.frontDart.sideDropCm) + ") " + f2(m.frontDart.angleDeg) + "° · 입구 " + f2(m.frontDart.widthCm) + " · 뒤 어깨 다트 그대로 · 원본 몸판 완료본 무변경 · 미확인: " + m.unconfirmed.map(i18n.fromKo).join(" / "));
-    var lg = m.lineage;
-    if (lg) lines.push("출처 구분 — 책 P.51: " + lg.book.map(i18n.fromKo).join(" · ") + " / Ⓣ 승계: " + lg.inherited.map(i18n.fromKo).join(" · ") + " / 시안 관례: " + lg.convention.map(i18n.fromKo).join(" · "));
+    lines.push(i18n.t("note.sleeve-t.info-slope", { run: f2(p.slopeRunCm), b: f2(p.backSlopeDropCm), f: f2(p.frontSlopeDropCm), len: f2(p.sleeveLengthCm) }));
+    lines.push(i18n.t("note.sleeve-t.info-cap-height", { h: f2(ch.cm), avg: f2(ch.averageShoulderCm), b: f2(ch.shoulderHeightsCm.back), f: f2(ch.shoulderHeightsCm.front), r: f2(ch.ratio) }));
+    lines.push(i18n.t("note.sleeve-u.info-cap", { cb: f2(m.cap.back), ab: f2(m.armhole.back), cf: f2(m.cap.front), af: f2(m.armhole.front), e: sgn(m.ease.total), bo: f2(b.deviation.maxOutCm), fo: f2(f.deviation.maxOutCm), fi: f2(f.deviation.maxInCm) }));
+    lines.push(i18n.t("note.sleeve-t.info-width", { wb: f2(b.widthCm), wf: f2(f.widthCm), w: f2(m.widthCm), cb: f2(m.cuff.back), r: f2(m.cuff.ratio), cut: f2(m.cuff.cutCm), cf: f2(m.cuff.front), ct: f2(m.cuff.totalCm) }));
+    lines.push(i18n.t("note.sleeve-t.info-seams", { ub: f2(m.seams.underarm.back), uf: f2(m.seams.underarm.front), ud: sgn(m.seams.underarm.diffCm), nb: f2(m.notches.back.sCm), nf: f2(m.notches.front.sCm), ang: f2(m.joints.capAtSP) }));
+    lines.push(i18n.t("note.sleeve-t.info-dart", { drop: f2(m.frontDart.sideDropCm), deg: f2(m.frontDart.angleDeg), w: f2(m.frontDart.widthCm) }) + " " + m.unconfirmed.map(i18n.fromKo).join(" / "));
+    var lg = m.lineage, join = function (a) { return a.map(i18n.fromKo).join(" · "); };
+    if (lg) lines.push(i18n.t("note.sleeve-u.info-lineage", { book: join(lg.book), inherited: join(lg.inherited), convention: join(lg.convention) }));
     return lines;
   }
 

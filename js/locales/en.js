@@ -3873,6 +3873,15 @@
   "note.sleeve-t.info-width": "Sleeve width back {wb} · front {wf} = {w} · sleeve opening back {cb} (back width × {r}) · ● {cut} · front {cf} (front width − ●) = {ct}",
   "note.sleeve-t.info-seams": "Underarm seam back {ub} · front {uf} (difference {ud}) · notches from SP back ‖ {nb} · front | {nf} · angle where the caps meet at SP {ang}°",
   "note.sleeve-t.info-dart": "Front AH dart → side ({drop} below armhole bottom point) {deg}° · opening {w} · back shoulder dart unchanged · original completed bodice unchanged · unconfirmed:",
+  "note.sleeve-u.info-title": "Shirt sleeve Ⓤ (option for on-screen review) · drafted directly on the armhole of bodice Ⓐ like Ⓣ · lower sleeve cap (× 1/2) for a wider sleeve — front AH dart → side dart · one-piece sleeve (P.51 · drafting method P.140–141)",
+  "note.sleeve-u.info-cap": "Sleeve cap = bodice armhole (no ease drawn in): back {cb} = {ab} · front {cf} = {af} · ease {e} · measured gap from the armhole back outer {bo} · front outer {fo} / inner {fi} (book 0.5 · 0.5 · 0.5)",
+  "note.sleeve-u.info-lineage": "Sources — book P.51: {book} / carried over from Ⓣ: {inherited} / option convention: {convention}",
+  "note.design-sleeve-t.inherited-1": "Side dart position 3 (P.140 «as appropriate»)",
+  "note.design-sleeve-t.inherited-2": "Sleeve opening back width × 3/4 · front = width − ● (P.141 4·7)",
+  "note.design-sleeve-t.inherited-3": "Front and back butted at the center line as one piece (P.157)",
+  "note.design-sleeve-t.convention-1": "Sleeve cap = one curvature-continuous curve over the whole butted piece (target points every 3cm)",
+  "note.design-sleeve-t.convention-2": "Armhole contact positions 0.72 / 0.44 · 0.72 (reference from the diagram)",
+  "note.design-sleeve-t.convention-3": "Convex slope limit toward SP = square to the center line",
   // 소매 라인 목록의 «원형 소매 기준» 옵션(catalog 밖 · 2026-12-16 — 값 SLEEVE_BASE·선택 동작 그대로, 글자만)
   "note.ui.sleeve-family-base": "Block sleeve (default)",
   // 칼라 설정 그룹(DOROBO-INSPECTOR-COLLAR-01 · 표시 전용)

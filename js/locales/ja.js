@@ -3864,6 +3864,15 @@
   "note.sleeve-t.info-width": "袖幅 後ろ {wb} · 前 {wf} = {w} · 袖口 後ろ {cb}(後ろ幅 × {r}) · ● {cut} · 前 {cf}(前幅 − ●) = {ct}",
   "note.sleeve-t.info-seams": "袖下線 後ろ {ub} · 前 {uf}(差 {ud}) · ノッチ SP から 後ろ ‖ {nb} · 前 | {nf} · SP で突き合う角 {ang}°",
   "note.sleeve-t.info-dart": "前 AH ダーツ → 脇(袖ぐり底点の下 {drop}) {deg}° · ダーツ口 {w} · 後ろ肩ダーツはそのまま · 元の完了した身頃は変更なし · 未確認:",
+  "note.sleeve-u.info-title": "シャツスリーブ Ⓤ(画面確認用の試案) · Ⓣ と同様に身頃 Ⓐ の袖ぐりに直接製図 · 袖山を低くして(× 1/2)袖幅を広げる — 前 AH ダーツ → 脇ダーツ · 一枚袖 (P.51 · 製図方法 P.140–141)",
+  "note.sleeve-u.info-cap": "袖山 = 身頃袖ぐり(ゆとり分のいせなし): 後ろ {cb} = {ab} · 前 {cf} = {af} · いせ {e} · 袖ぐりとの差の実測 後ろ外 {bo} · 前外 {fo} / 内 {fi}(本 0.5 · 0.5 · 0.5)",
+  "note.sleeve-u.info-lineage": "出典の区分 — 本 P.51: {book} / Ⓣ を継承: {inherited} / 試案の慣例: {convention}",
+  "note.design-sleeve-t.inherited-1": "脇ダーツの位置 3(P.140 «適当に»)",
+  "note.design-sleeve-t.inherited-2": "袖口 後ろ幅 × 3/4 · 前 = 幅 − ●(P.141 4·7)",
+  "note.design-sleeve-t.inherited-3": "前後を中心線で突き合わせて一枚(P.157)",
+  "note.design-sleeve-t.convention-1": "袖山 = 突き合わせた1枚全体を曲率連続の曲線で(目標点 3cm)",
+  "note.design-sleeve-t.convention-2": "袖ぐり接点の位置 0.72 / 0.44 · 0.72(図を参考)",
+  "note.design-sleeve-t.convention-3": "SP側の凸の傾き上限 = 中心線に直角",
   // 소매 라인 목록의 «원형 소매 기준» 옵션(catalog 밖 · 2026-12-16 — 값 SLEEVE_BASE·선택 동작 그대로, 글자만)
   "note.ui.sleeve-family-base": "原型の袖 (基本)",
   // 칼라 설정 그룹(DOROBO-INSPECTOR-COLLAR-01 · 표시 전용)
