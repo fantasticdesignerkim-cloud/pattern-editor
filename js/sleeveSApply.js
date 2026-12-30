@@ -85,16 +85,23 @@
   }
   function clear(project) { var w = work(project); if (w) w.sleeveS = null; }
 
+  // 저장된 차단 사유(한국어)를 지금 언어로: Ⓡ 단계 거부는 failText 가 붙인 머리말을 떼고 Ⓡ 사유를 찾는다(화면 전용 · 저장 글자는 그대로).
+  function viewReason(text) {
+    var head = "Ⓡ 단계: ";
+    if (typeof text === "string" && text.indexOf(head) === 0) return i18n.t("note.sleeve-s.info-r-stage", { reason: i18n.fromKo(text.slice(head.length)) });
+    return i18n.fromKo(text);
+  }
   function infoLines(project) {
     var w = work(project), s = w && w.sleeveS; if (!s) return [];
-    var lines = ["돌먼 Ⓢ (화면 검토용 시안) · Ⓡ 한 장 소매를 중심선에서 나눠 평행으로 벌리고 가운데 개더 띠 추가 (P.49 하단)"];
-    if (s.blocked) { lines.push("⚠ 차단: " + i18n.fromKo(s.blocked.text) + " · 화면은 이전 입력·몸판의 형상이라 완료할 수 없습니다 — 입력·몸판을 확인한 뒤 다시 적용하세요"); return lines; }
+    // 화면 전용 — 언어를 바꾸면 renderSleeveAInfo 가 다시 부른다.
+    var lines = [i18n.t("note.sleeve-s.info-title")];
+    if (s.blocked) { lines.push(i18n.t("note.sleeve-t.info-blocked", { reason: viewReason(s.blocked.text) })); return lines; }
     var m = s.meta, g = m.gather.cap;
-    lines.push("총 벌림 G " + f2(m.spreadCm) + " (뒤 −" + f2(m.halfShiftCm) + " · 앞 +" + f2(m.halfShiftCm) + " 평행 이동 · 회전·상승 없음) · 소매 폭 " + f2(m.widthCm));
-    lines.push("소매산 개더 구간 " + f2(g.zoneCm) + " = 띠 " + f2(g.addedCm) + " + 띠 바깥 양쪽 각 " + f2(g.sideCm) + "(봉제선 호 길이) · 소맷부리는 전체 둘레 개더");
-    lines.push("소매산 뒤 " + f2(m.cap.back) + " · 앞 " + f2(m.cap.front) + " / 새 몸판 진동 " + f2(m.armhole.total) + " → 결과 차 " + sgn(m.ease.total) + " = Ⓡ 기본 이세 " + sgn(m.ease.baseRCm) + " + 추가 개더 " + f2(m.ease.addedGatherCm));
-    lines.push("소맷부리: 커프스 달림 ● " + f2(m.cuff.attachCm) + " · 직선 산식 2● + G = " + f2(m.cuff.formulaHemCm) + " · 곡선 실측 " + f2(m.cuff.measuredHemCm) + " (Ⓡ " + f2(m.cuff.rMeasuredHemCm) + " + " + f2(m.spreadCm) + ") · 실제 개더 " + f2(m.cuff.gatherActualCm));
-    lines.push("소매 밑선 뒤 " + f2(m.seams.underarm.back) + " · 앞 " + f2(m.seams.underarm.front) + " · 몸판 = Ⓡ 파생 몸판 그대로 · 원래 반쪽 = 강체 평행 이동 · 미확인(Ⓡ 계승): " + m.unconfirmed.map(i18n.fromKo).join(" / "));
+    lines.push(i18n.t("note.sleeve-s.info-spread", { g: f2(m.spreadCm), h: f2(m.halfShiftCm), h2: f2(m.halfShiftCm), w: f2(m.widthCm) }));
+    lines.push(i18n.t("note.sleeve-s.info-gather", { z: f2(g.zoneCm), g: f2(g.addedCm), v: f2(g.sideCm) }));
+    lines.push(i18n.t("note.sleeve-s.info-ease", { cb: f2(m.cap.back), cf: f2(m.cap.front), a: f2(m.armhole.total), e: sgn(m.ease.total), r: sgn(m.ease.baseRCm), g: f2(m.ease.addedGatherCm) }));
+    lines.push(i18n.t("note.sleeve-s.info-cuff", { v: f2(m.cuff.attachCm), h: f2(m.cuff.formulaHemCm), m: f2(m.cuff.measuredHemCm), r: f2(m.cuff.rMeasuredHemCm), g: f2(m.spreadCm), a: f2(m.cuff.gatherActualCm) }));
+    lines.push(i18n.t("note.sleeve-s.info-seams", { ub: f2(m.seams.underarm.back), uf: f2(m.seams.underarm.front) }) + " " + m.unconfirmed.map(i18n.fromKo).join(" / "));
     return lines;
   }
 

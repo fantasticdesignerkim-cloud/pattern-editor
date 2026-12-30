@@ -11,6 +11,7 @@
 //   §6 Ⓥ·Ⓦ 도면 라벨·계산 설명(2026-12-30): §4 와 같은 규칙 · ko 는 확정 용어(«소매 폭» → «소매통» · «카라» → «칼라»)만 바뀜
 //   §7 영어 설명 줄바꿈(2026-12-30): 단어 단위 · 번호 설명 이어 쓰기 · ko/ja 배치 종전
 //   §8 Ⓧ·Ⓨ·Ⓩ 도면 라벨·계산 설명(2026-12-30): §6 과 같은 규칙 · Ⓨ·Ⓩ 는 소매 조각이 없어 몸판 위 라벨만 · 책 수치 밖 경고 줄 포함
+//   §9 Ⓡ·Ⓢ 도면 라벨·계산 설명(2026-12-30): §8 과 같은 규칙 · 뒤 어깨 비교 상자 글자 · 벌림 0(Ⓢ) · Ⓢ 의 «Ⓡ 단계:» 차단 사유 포함
 //   §5 소매 라인 목록 «원형 소매 기준 (기본)» 옵션 키(ko 원문 · en/ja 한글 없음)
 //   node test/harness/i18nSleeveTLabelCheck.js
 // ══════════════════════════════════════════════
@@ -62,14 +63,14 @@ function makeSession() {
   return { W, BW: W.blockWorkflow, DW: W.designWorkflow, DB: W.designBodice, BP: W.bodicePresets, BC: W.bodiceCheckpoint, DLy: W.designLayout };
 }
 const presetOf = (S, sym) => { for (const f of S.BP.families()) for (const v of f.variants) if (v.symbol === sym && v.presetId) return v.presetId; return null; };
-function build(line, placket, lengthCm) {
+function build(line, placket, lengthCm, input) {
   const S = makeSession(), P = S.DW.startFromBlock(S.BW.complete()), body = S.BP.bodyParams(presetOf(S, "A"));
   P.working.parameters.neckline = { mode: "parametric", type: "original", parameters: {} };
   P.working.parameters.body = body;
   P.working.geometry = Object.assign({}, S.DB.computeGeometry(P.referenceGeometry, { body }), { sleeve: P.working.geometry.sleeve });
   P.working.designOutline = null; P.working.frontPlacket = null; S.DLy.ensureLayout(P);
   if (placket) { const pp = { overlapCm: 1.2, facingWidthCm: 1.2, lengthMode: "full" }, r = S.W.designPlacket.compute(S.BC.effectiveOutline(P, "front"), pp); if (r.ok) P.working.frontPlacket = { parameters: pp, outline: r.outline, construction: r.construction }; }
-  const c = S.BC.complete(P).ok, r = S.W["sleeve" + line + "Apply"].apply(P, { sleeveLengthCm: lengthCm || 52 });
+  const c = S.BC.complete(P).ok, r = S.W["sleeve" + line + "Apply"].apply(P, input || { sleeveLengthCm: lengthCm || 52 });
   S.DLy.ensureLayout(P);
   return { S, P, ok: c && r && r.ok };
 }
@@ -216,6 +217,33 @@ function view(S, P, line, lang) {
     A.reject(P, { reason: "input-out-of-range", text: A.failText({ reason: "input-out-of-range" }) });
     const bl = ["ko", "en", "ja"].map(L => { I.setLang(L, false); return A.infoLines(P); });
     ok(/^⚠ 차단: .+ · 화면은 이전 입력·몸판의 형상이라 완료할 수 없습니다 — 입력·몸판을 확인한 뒤 다시 적용하세요$/.test(bl[0][1]) && bl.every(v => v.length === 2) && !bl[1].concat(bl[2]).some(t => HANGUL.test(noQuote(t))), "8: " + tag + " 차단 줄 ko 종전 표기 · en/ja 한글 0");
+  });
+  // §9 Ⓡ·Ⓢ(돌먼 — 몸판 위 제도 라벨은 두 라인이 같은 함수)
+  const DKEYS = Object.keys(D.ko).filter(k => /^note\.sleeve-[rs](-anno\.|\.info-)/.test(k));
+  ok(DKEYS.length > 40, "9: Ⓡ·Ⓢ 키 있음 (" + DKEYS.length + ")");
+  DKEYS.forEach(k => ok(["en", "ja"].every(L => typeof D[L][k] === "string" && ph(D[L][k]) === ph(D.ko[k]) && !HANGUL.test(D[L][k])), "9: " + k + " en/ja 있음 · 자리표시자 같음 · 한글 없음"));
+  [["R", "Ⓡ", {}, ["돌먼 Ⓡ 한 장 소매(시안) — 몸판 Ⓐ 위에서 제도한 앞·뒤 반쪽을 중심선에서 맞댐", "새 SP · 결(중심)", "◎ 앞뒤 중심 맞댐선 — 솔기 아님(한 장)", "소맷부리(개더 → 커프스)", "④ 진동 아랫점(WL)", "⑥ 어깨 다트 닫음 → 진동 쪽 벌림", "⑥ AH 다트 박지 않음 → 진동 여유", "① 어깨 +5.00", "소매통 ", "돌먼 Ⓡ (화면 검토용 시안) · 몸판 Ⓐ 에 직접 제도 — 파생 몸판 + 한 장 소매 (P.49 · 팔꿈치 둘레 기본 P.8)"]],
+    ["S", "Ⓢ", {}, ["돌먼 Ⓢ 한 장 소매(시안) — Ⓡ 를 중심선에서 나눠 평행으로 벌리고 가운데 개더 띠 G 를 덧댐", "G 12.00 (뒤 −6.00 · 앞 +6.00 평행)", "◎ 옛 중심선", "개더 끝 · 띠 밖 6.00", "띠 밖 6.00 · 개더 끝", "소맷부리 전체 개더(→ 커프스)", "소매통 ", "③ 옆 뒤 +3.00"]],
+    ["S", "Ⓢ 벌림 0", { spreadCm: 0 }, ["◎ 앞뒤 중심 맞댐선 — 솔기 아님(G = 0)"]]].forEach(([line, tag, input, fix]) => {
+    const B = build(line, false, 0, input), key = "sleeve" + line;
+    ok(B.ok, "9: " + tag + " 적용"); if (!B.ok) return;
+    const { S, P } = B, A = S.W[key + "Apply"], st0 = J(P.working[key]), g0 = J(P.working.geometry);
+    const see = L => { const v = view(S, P, line, L), sh = SA(S).dolmanBodice(P).back.shoulder.inset; v.box = [sh.title, sh.dev.text].concat(sh.legend); const small = [v.m].concat(v.annos).map(a => SA(S).layout(a, 1)); v.lay.push(small); v.texts = v.texts.concat(v.box, texts(small, [])); return v; };   // 자리가 넓어 배율 1 에서야 번호 설명이 생긴다
+    const k = see("ko"), e = see("en"), j = see("ja"), k2 = see("ko");
+    [["en", e], ["ja", j]].forEach(([L, v]) => { const h = v.texts.filter(t => HANGUL.test(t)); ok(!h.length && v.texts.length > 40, "9: " + tag + " " + L + " 도면·계산 설명 한글 0 (" + h.length + ": " + h.slice(0, 3).join(" | ").slice(0, 160) + ")"); });
+    ok(k.lay.some(r => r.some(l => l.compact)), "9: " + tag + " 작은 배율에서 번호 설명이 생김(머리글 검사 대상)");
+    ok(J([k.texts, k.lay]) === J([k2.texts, k2.lay]), "9: " + tag + " ko→en→ja→ko 뒤 ko 글자·배치 그대로");
+    fix.forEach(s => ok(k.texts.some(t => / $/.test(s) ? t.indexOf(s) === 0 : t === s), "9: " + tag + " ko 종전 표기 «" + s.slice(0, 24) + "»"));
+    ok(k.box[0] === "뒤 어깨 다트 닫힘 비교 ×10 (보정 없음)" && k.box.length === 8, "9: " + tag + " ko 뒤 어깨 비교 상자 종전 표기");
+    ok(!k.texts.some(t => /소매 폭(?!선)|카라/.test(t)), "9: " + tag + " ko 확정 용어(«소매 폭»·«카라» 없음)");
+    const nums = t => t.replace(/P\.\d+([–-]\d+)?/g, "").match(/[+−-]?\d+(\.\d+)?/g) || [];
+    const pairs = v => [].concat(v.m.lines, v.m.dims, v.annos[0].lines, v.annos[1].lines).map(o => o.text).concat(v.box, v.info);
+    [["en", e], ["ja", j]].forEach(([L, v]) => { const a = pairs(k), b = pairs(v), bad = a.filter((t, i) => J(nums(t)) !== J(nums(b[i]))); ok(a.length === b.length && !bad.length, "9: " + tag + " " + L + " 모든 줄의 수치 = ko 와 같은 값·같은 순서 (" + bad.slice(0, 2).join(" | ").slice(0, 160) + ")"); });
+    ok([e, j].every(v => noText(k.m) === noText(v.m) && noText(k.annos) === noText(v.annos)), "9: " + tag + " 표시 모델 좌표·구성 언어 무관(글자만 다름)");
+    ok(J(P.working[key]) === st0 && J(P.working.geometry) === g0, "9: " + tag + " 언어 전환 뒤 working." + key + "·geometry 바이트 동일");
+    const r = { reason: "cuff-corner-conflict" }; r.text = A.failText(r); A.reject(P, r);
+    const bl = ["ko", "en", "ja"].map(L => { I.setLang(L, false); return A.infoLines(P); });
+    ok((line === "S" ? /^⚠ 차단: Ⓡ 단계: 소맷부리를/ : /^⚠ 차단: 소맷부리를/).test(bl[0][1]) && / · 화면은 이전 입력·몸판의 형상이라 완료할 수 없습니다 — 입력·몸판을 확인한 뒤 다시 적용하세요$/.test(bl[0][1]) && bl.every(v => v.length === 2) && !bl[1].concat(bl[2]).some(t => HANGUL.test(t)), "9: " + tag + " 차단 줄 ko 종전 표기 · en/ja 한글 0");
   });
   // §5
   ok(D.ko["note.ui.sleeve-family-base"] === "원형 소매 기준 (기본)" && ["en", "ja"].every(L => typeof D[L]["note.ui.sleeve-family-base"] === "string" && !HANGUL.test(D[L]["note.ui.sleeve-family-base"])), "5: «원형 소매 기준 (기본)» 옵션 키 ko 원문 · en/ja 한글 없음");
