@@ -32,6 +32,9 @@
   // 소매 Ⓣ·Ⓤ 도면 글자(표시 전용 · Ⓣ 2026-12-16 · Ⓤ 2026-12-29): 지금 언어(i18n.t). Ⓤ 는 Ⓣ 키를 같이 쓰고, 글자가 다른 곳만 textU. DXF·인쇄·저장에는 쓰지 않는다.
   function textT(k, p) { return i18n.t("note.sleeve-t-anno." + k, p); }
   function textU(k, p) { return i18n.t("note.sleeve-u-anno." + k, p); }
+  // 소매 Ⓥ·Ⓦ 도면 글자(표시 전용 · 2026-12-30): 두 라인이 같은 글자는 textV, Ⓦ 만의 글자는 textRW(textW 는 글자 너비 함수).
+  function textV(k, p) { return i18n.t("note.sleeve-v-anno." + k, p); }
+  function textRW(k, p) { return i18n.t("note.sleeve-w-anno." + k, p); }
   var DEFAULT_EL = 31.4;
 
   function lineOf(project) {
@@ -795,14 +798,16 @@
     var bx = num(model.blockX) ? model.blockX : 0;   // 설명 블록 가로 기준(기본 = 소매 중심선 x 0, 참고 도안 = 그 도안 중심)
     var nBl = model.lines.filter(function (l) { return l.block !== undefined; }).length;
     // keepOutCm 가 있으면(셔츠 Ⓣ/Ⓤ) 설명 줄도 이 피스 띠 안에: 양쪽 경계가 있으면 띠 너비로 줄을 나눠 가운데 · 한쪽만 있으면 그 경계에 붙여 바깥으로 쓴다.
-    var laneL = -Infinity, laneR = Infinity;
+    var laneL = -Infinity, laneR = Infinity, isEn = !!model.i18n && i18n.lang() === "en";
     keep.forEach(function (k) { if (k.x0 < -1e4 * s) laneL = Math.max(laneL, k.x1 + 4); else if (k.x1 > 1e4 * s) laneR = Math.min(laneR, k.x0 - 4); });   // 띠 경계(겹친 피스 상자는 경계가 아님)
     // 바깥 피스(한쪽 경계만): 바깥쪽 열 너비를 BLOCK_W_PX 로 제한해 줄을 나눈다(설명이 화면 맞춤 범위를 끝없이 넓히지 않게).
     if (keep.length && isFinite(laneR) && !isFinite(laneL)) laneL = laneR - Math.max(BLOCK_W_PX, laneR - bb.minX * s);
-    if (keep.length && isFinite(laneL) && !isFinite(laneR)) laneR = laneL + Math.max(BLOCK_W_PX, bb.maxX * s - laneL);
+    if (keep.length && isFinite(laneL) && !isFinite(laneR)) laneR = laneL + Math.max(isEn ? BLOCK_W_EN_PX : BLOCK_W_PX, bb.maxX * s - laneL);
+    // 영어(번역한 라인만): 설명이 길어 줄이 쌓이면 화면 맞춤이 지나치게 작아진다 — 단어 단위로 줄을 채우고 번호 설명을 이어 쓴다. 다른 언어는 이전과 같다.
+    var flow = isEn && keep.length > 0 && !above && isFinite(laneL) && isFinite(laneR);
     var wrapRow = function (text, cls) {
       if (!(isFinite(laneL) && isFinite(laneR))) return [text];
-      var wmax = Math.max(40, laneR - laneL), f = fsOf(cls), parts = text.split(/(?= · | — | \/ | → |, )/), rows = [], cur = "";
+      var wmax = Math.max(40, laneR - laneL), f = fsOf(cls), parts = text.split(flow ? /(?= )/ : /(?= · | — | \/ | → |, )/), rows = [], cur = "";
       parts.forEach(function (p) { var t = cur + p; if (cur && textW(t, f) > wmax) { rows.push(cur); cur = p.replace(/^ /, ""); } else cur = t; });
       if (cur) rows.push(cur);
       var out = []; rows.forEach(function (r) { while (textW(r, f) > wmax && r.length > 4) { var n = Math.max(2, Math.floor(r.length * wmax / textW(r, f))); out.push(r.slice(0, n)); r = r.slice(n); } out.push(r); });
@@ -829,7 +834,8 @@
     if (legend.length) {
       var labs = legend.map(function (e) { return e.label; }).join("");
       addRow("legend-head", model.i18n ? textT("legend-head", { labels: labs }) : "배율이 작아 일부 설명을 번호(" + labs + ")로 모았습니다 — 확대하면 제자리에 표시됩니다", "label");
-      legend.forEach(function (e) { addRow("legend-" + e.n, e.label + " " + e.text, "ref"); });
+      if (flow) addRow("legend-0", legend.map(function (e) { return e.label + "\u00a0" + e.text; }).join("; "), "ref");   // \u00a0 = 번호가 줄 끝에 혼자 남지 않게
+      else legend.forEach(function (e) { addRow("legend-" + e.n, e.label + " " + e.text, "ref"); });
       var nt = bl.filter(function (l) { return l.cls === "note"; })[0]; if (nt) addRow(nt.id, nt.text, "note");
     }
     blocks.forEach(function (b) { placed.push(boxOf(b.at.x * s + b.dx, b.at.y * s + b.dy, b.anchor, b.text, fsOf(b.cls))); });
@@ -1127,7 +1133,7 @@
   // 셔츠 Ⓣ/Ⓤ 설명 배치용 «다른 피스 몫»(표시 전용 · 피스 좌표 cm): 현재 배치(working.layout)에서 이웃 피스(외곽 ∪ 몸판 제도 범위)와의 간격 한가운데를 경계로,
   //   그 너머 전체(세로 무한)를 이 피스의 설명이 쓰지 않는 자리로 돌려준다 → 피스마다 가로 띠가 나뉘어 글자·번호 표식·리더선·설명 줄이 이웃 피스나 이웃 설명과 겹치지 않는다.
   //   글자는 화면 px 고정이라 작은 배율에서 이웃 피스로 넘쳤다(5b00d15 부터 있던 겹침 — 2026-10-30 보완). Ⓣ/Ⓤ 가 아니거나 배치 정보가 없으면 null(이전 배치 규칙 그대로).
-  var LANE_FAR = 1e5, BLOCK_W_PX = 260;   // 바깥 피스 설명 열 최소 너비(px)
+  var LANE_FAR = 1e5, BLOCK_W_PX = 260, BLOCK_W_EN_PX = 380;   // 바깥 피스 설명 열 최소 너비(px) · 영어는 글이 길어 오른쪽 열(화면 맞춤에 들어가는 소매 쪽)만 넓게
   var COLLAR_PAD_PX = 16;
   // 카라 조각 로컬 bbox(카라 좌표 cm) = 그려지는 카라 geometry(스탠드 ∪ 각 종류의 geometry) 합. 카라 초안이 없으면 null.
   function collarBoxLocal(w) {
@@ -1271,39 +1277,39 @@
     var xs = [], ys = []; g.outline.forEach(function (sg) { ctrl(sg).forEach(function (q) { xs.push(q.x); ys.push(q.y); }); });
     var bb = { minX: Math.min.apply(null, xs), maxX: Math.max.apply(null, xs), minY: Math.min.apply(null, ys), maxY: Math.max.apply(null, ys) };
     var sp = m.sleevePoints, L0 = m.sleeveLengthCm, rg = m.raglan, sc = m.seams, H = m.capHeight.cm;
-    [["back", "뒤 소매", -1, "‖"], ["front", "앞 소매", 1, "|"]].forEach(function (e) {
+    [["back", textV("side-back"), -1, "‖"], ["front", textV("side-front"), 1, "|"]].forEach(function (e) {
       var pc = e[0], q = sp[pc], o = e[2], an = o < 0 ? "end" : "start", r = rg[pc].sleeve;
       add(pc, { x: (q.SP.x + q.U.x) / 2, y: (H + L0) / 2 }, 0, 0, "middle", e[1], "side");
       marks.push({ id: "sp-" + pc, at: P(q.SP), cls: "mark" }); add("sp-" + pc, q.SP, o * 4, -8, an, "SP", "edge");   // 자기 조각 쪽으로(간격 너머 이웃 조각 위에 놓지 않음)
-      add("center-" + pc, { x: q.SP.x, y: L0 * 0.55 }, o * 5, 0, an, "중심 솔기 " + f3(sc.center[pc]), "label");
-      dims.push({ id: "len-" + pc, from: P(q.SP), to: P(q.E), axis: "v", at: q.SP.x, text: "소매길이 " + f2(L0), px: { dx: o * 5, dy: 3 }, anchor: an, cls: "dim" });
+      add("center-" + pc, { x: q.SP.x, y: L0 * 0.55 }, o * 5, 0, an, textV("center", { v: f3(sc.center[pc]) }), "label");
+      dims.push({ id: "len-" + pc, from: P(q.SP), to: P(q.E), axis: "v", at: q.SP.x, text: textT("len", { v: f2(L0) }), px: { dx: o * 5, dy: 3 }, anchor: an, cls: "dim" });
       dims.push({ id: "cap-h-" + pc, from: P(q.SP), to: P(q.W0), axis: "v", at: q.SP.x, text: "◉ " + f2(H), px: { dx: o * 5, dy: 3 }, anchor: an, cls: "dim" });
-      add("width-" + pc, mid(q.W0, q.U), 0, -5, "middle", "소매 폭 " + f2(m.widthCm[pc]), "dim");
+      add("width-" + pc, mid(q.W0, q.U), 0, -5, "middle", textV("width", { v: f2(m.widthCm[pc]) }), "dim");
       marks.push({ id: "n-" + pc, at: P(q.notch), cls: "notch" }); add("n-" + pc, q.notch, -o * 6, 0, o < 0 ? "start" : "end", e[3] + " ①", "dim");
       marks.push({ id: "star-" + pc, at: P(q.star), cls: "notch" }); add("star-" + pc, q.star, -o * 6, 0, o < 0 ? "start" : "end", "★", "dim");
       marks.push({ id: "u-" + pc, at: P(q.U), cls: "mark" });
-      add("rg1-" + pc, mid(q.neck, q.notch), -o * 6, 0, o < 0 ? "start" : "end", "목→① " + f2(r.neckToNotchCm), "label");
+      add("rg1-" + pc, mid(q.neck, q.notch), -o * 6, 0, o < 0 ? "start" : "end", textV("seg-neck", { v: f2(r.neckToNotchCm) }), "label");
       add("rg2-" + pc, mid(q.notch, q.star), -o * 6, 0, o < 0 ? "start" : "end", "①→★ " + f2(r.notchToStarCm), "label");
-      add("rg3-" + pc, mid(q.star, q.U), -o * 6, 0, o < 0 ? "start" : "end", "★→아랫점 " + f2(r.starToUnderarmCm), "label");
-      add("ua-" + pc, mid(q.U, q.C), -o * 6, 0, o < 0 ? "start" : "end", "소매 밑선 " + f2(sc.underarm[pc]), "label");
-      add("cuff-" + pc, mid(q.E, q.C), 0, 14, "middle", "소맷부리 " + f2(sc.cuff[pc]), "edge");
+      add("rg3-" + pc, mid(q.star, q.U), -o * 6, 0, o < 0 ? "start" : "end", textV("seg-under", { v: f2(r.starToUnderarmCm) }), "label");
+      add("ua-" + pc, mid(q.U, q.C), -o * 6, 0, o < 0 ? "start" : "end", textV("ua", { v: f2(sc.underarm[pc]) }), "label");
+      add("cuff-" + pc, mid(q.E, q.C), 0, 14, "middle", textV("cuff", { v: f2(sc.cuff[pc]) }), "edge");
     });
-    if (sp.back.Dm) { marks.push({ id: "dm", at: P(sp.back.Dm), cls: "mark" }); add("dm", sp.back.Dm, -6, -6, "end", "닫은 다트 자리 (L1′·L2 가운데)", "ref"); }
+    if (sp.back.Dm) { marks.push({ id: "dm", at: P(sp.back.Dm), cls: "mark" }); add("dm", sp.back.Dm, -6, -6, "end", textV("dm"), "ref"); }
     lines.concat(dims).forEach(function (it) {   // 뒤 소매 글자는 간격 가운데(x 0) 오른쪽 · 앞 소매 글자는 왼쪽을 피한다 — 작은 배율에서 이웃 조각 위로 넘지 않게(자리가 없으면 번호 설명)
       var back = /-back$/.test(it.id) || it.id === "dm", front = /-front$/.test(it.id);
       if (back) it.keepCm = [{ minX: 0, maxX: LANE_FAR, minY: -LANE_FAR, maxY: LANE_FAR }]; else if (front) it.keepCm = [{ minX: -LANE_FAR, maxX: 0, minY: -LANE_FAR, maxY: LANE_FAR }];
     });
-    var title = "래글런 슬리브 Ⓥ 두 장 소매 — 몸판 Ⓐ 에 소매 달림선을 그려 직접 제도 · 소매 중심선 = 솔기(맞댐 아님) (P.52 · P.142–143)";
+    var title = textV("title");
     var body = [title,
-      "중심 솔기 뒤 " + f3(sc.center.back) + " · 앞 " + f3(sc.center.front) + " — 차 " + (sc.center.diffCm >= 0 ? "+" : "") + f3(sc.center.diffCm) + " cm (기록만 · 보정·허용오차 없음)",
-      "소매 달림선 = 몸판: 뒤 " + f3(rg.back.sleeve.totalCm) + " = " + f3(rg.back.body.totalCm) + " · 앞 " + f3(rg.front.sleeve.totalCm) + " = " + f3(rg.front.body.totalCm),
-      "구간(목 → ① → ★ → 아랫점) 뒤 " + [rg.back.sleeve.neckToNotchCm, rg.back.sleeve.notchToStarCm, rg.back.sleeve.starToUnderarmCm].map(f3).join(" · ") + " / 앞 " + [rg.front.sleeve.neckToNotchCm, rg.front.sleeve.notchToStarCm, rg.front.sleeve.starToUnderarmCm].map(f3).join(" · ") + " (몸판과 같음)",
-      "소매 밑선 뒤 " + f3(sc.underarm.back) + " · 앞 " + f3(sc.underarm.front) + " · 소맷부리 뒤 " + f2(sc.cuff.back) + " · 앞 " + f2(sc.cuff.front) + " (● " + f2(m.cuff.cutCm) + " — 앞도 같은 분량)",
-      "다듬기(이번 시안 설정값): 뒤 어깨 닫은 자리 " + f2(m.fairing.shoulderCm) + " · SP " + f2(m.fairing.spCm) + " · 소맷부리 모서리 " + f2(m.fairing.cuffCm) + "(밑선과 직각) — 정리 전 중심 솔기 뒤 " + f3(m.fairing.before.centerBackCm) + " · 앞 " + f3(m.fairing.before.centerFrontCm),
-      "남색 실선 = 재단선 · 청록 점선 = 기준선(소매 폭선 · 소매 밑 안내선 · 소맷부리선) · ‖ | ① = 몸판과 맞춤 · ★ = 몸판 곡선 반전 시작점"];
+      textV("row-center", { b: f3(sc.center.back), f: f3(sc.center.front), d: (sc.center.diffCm >= 0 ? "+" : "") + f3(sc.center.diffCm) }),
+      textV("row-raglan", { sb: f3(rg.back.sleeve.totalCm), bb: f3(rg.back.body.totalCm), sf: f3(rg.front.sleeve.totalCm), bf: f3(rg.front.body.totalCm) }),
+      textV("row-segs", { b: [rg.back.sleeve.neckToNotchCm, rg.back.sleeve.notchToStarCm, rg.back.sleeve.starToUnderarmCm].map(f3).join(" · "), f: [rg.front.sleeve.neckToNotchCm, rg.front.sleeve.notchToStarCm, rg.front.sleeve.starToUnderarmCm].map(f3).join(" · ") }),
+      textV("row-ua", { ub: f3(sc.underarm.back), uf: f3(sc.underarm.front), cb: f2(sc.cuff.back), cf: f2(sc.cuff.front), cut: f2(m.cuff.cutCm) }),
+      textV("row-fair", { sh: f2(m.fairing.shoulderCm), sp: f2(m.fairing.spCm), cu: f2(m.fairing.cuffCm), b: f3(m.fairing.before.centerBackCm), f: f3(m.fairing.before.centerFrontCm) }),
+      textV("row-note")];
     body.forEach(function (t, i) { add("block-" + i, { x: 0, y: bb.maxY }, 0, 56 + i * 12, "middle", t, i === 0 ? "title" : (i === body.length - 1 ? "note" : "label"), "block"); lines[lines.length - 1].block = i; });
     (g.construction || []).forEach(function (c) { bb.minX = Math.min(bb.minX, c.from.x, c.to.x); bb.maxX = Math.max(bb.maxX, c.from.x, c.to.x); bb.maxY = Math.max(bb.maxY, c.from.y, c.to.y); });
-    var model = { key: "sleeve", line: "V", title: title, lines: lines, dims: dims, leaders: [], zones: [], refs: refs, marks: marks, bbox: bb };
+    var model = { key: "sleeve", line: "V", title: title, lines: lines, dims: dims, leaders: [], zones: [], refs: refs, marks: marks, bbox: bb, i18n: true };   // i18n = layout 번호 설명 머리글도 지금 언어로
     var dx = dolmanExtents(project), ko = shirtKeepOut(project, "sleeve", dx); if (ko) model.keepOutCm = ko;
     return model;
   }
@@ -1319,42 +1325,42 @@
     var xs = [], ys = []; g.outline.forEach(function (sg) { ctrl(sg).forEach(function (q) { xs.push(q.x); ys.push(q.y); }); });
     var bb = { minX: Math.min.apply(null, xs), maxX: Math.max.apply(null, xs), minY: Math.min.apply(null, ys), maxY: Math.max.apply(null, ys) };
     var sp = m.sleevePoints, L0 = m.sleeveLengthCm, rg = m.raglan, sc = m.seams, H = m.capHeight.cm, O = sp.dart.apex, E = sp.butt.to, wb = m.widthBasis;
-    marks.push({ id: "sp", at: P(O), cls: "mark" }); add("sp", O, 6, 12, "start", "SP = 다트 끝", "edge");
-    dims.push({ id: "len", from: P(O), to: P(E), axis: "v", at: 0, text: "소매길이 " + f2(L0), px: { dx: 5, dy: 3 }, anchor: "start", cls: "dim" });
+    marks.push({ id: "sp", at: P(O), cls: "mark" }); add("sp", O, 6, 12, "start", textRW("sp"), "edge");
+    dims.push({ id: "len", from: P(O), to: P(E), axis: "v", at: 0, text: textT("len", { v: f2(L0) }), px: { dx: 5, dy: 3 }, anchor: "start", cls: "dim" });
     dims.push({ id: "cap-h", from: P(O), to: { x: 0, y: H }, axis: "v", at: 0, text: "◉ " + f2(H), px: { dx: -5, dy: 3 }, anchor: "end", cls: "dim" });
-    add("butt", { x: 0, y: L0 * 0.62 }, 5, 0, "start", "맞댄 선(솔기 아님) " + f3(sc.butt.back) + " = " + f3(sc.butt.front), "label");
-    add("dart", { x: (sp.dart.back.x + sp.dart.front.x) / 2, y: bb.minY }, 0, -8, "middle", "어깨 다트 " + f2(sc.dart.angleDeg) + "° · 목 " + f2(sc.dart.neckOpenCm), "label");
-    [["back", "뒤", -1, "‖"], ["front", "앞", 1, "|"]].forEach(function (e) {
+    add("butt", { x: 0, y: L0 * 0.62 }, 5, 0, "start", textRW("butt", { b: f3(sc.butt.back), f: f3(sc.butt.front) }), "label");
+    add("dart", { x: (sp.dart.back.x + sp.dart.front.x) / 2, y: bb.minY }, 0, -8, "middle", textRW("dart", { deg: f2(sc.dart.angleDeg), v: f2(sc.dart.neckOpenCm) }), "label");
+    [["back", textT("side-back"), -1, "‖"], ["front", textT("side-front"), 1, "|"]].forEach(function (e) {
       var pc = e[0], q = sp[pc], o = e[2], an = o < 0 ? "end" : "start", r = rg[pc].sleeve;
       add(pc, { x: q.U.x / 2, y: (H + L0) / 2 }, 0, 0, "middle", e[1], "side");
-      add("leg-" + pc, mid(sp.dart[pc], O), o * 6, 0, an, "다리 " + f3(sc.dart[pc]), "dim");
-      add("width-" + pc, mid(q.W0, q.U), 0, -5, "middle", "소매 폭 " + f2(m.widthCm[pc]), "dim");
+      add("leg-" + pc, mid(sp.dart[pc], O), o * 6, 0, an, textRW("leg", { v: f3(sc.dart[pc]) }), "dim");
+      add("width-" + pc, mid(q.W0, q.U), 0, -5, "middle", textV("width", { v: f2(m.widthCm[pc]) }), "dim");
       marks.push({ id: "n-" + pc, at: P(q.notch), cls: "notch" }); add("n-" + pc, q.notch, -o * 6, 0, o < 0 ? "start" : "end", e[3] + " ①", "dim");
       marks.push({ id: "star-" + pc, at: P(q.star), cls: "notch" }); add("star-" + pc, q.star, -o * 6, 0, o < 0 ? "start" : "end", "★", "dim");
       marks.push({ id: "u-" + pc, at: P(q.U), cls: "mark" });
-      add("rg1-" + pc, mid(q.neck, q.notch), o * 6, 0, an, "목→① " + f2(r.neckToNotchCm), "label");
+      add("rg1-" + pc, mid(q.neck, q.notch), o * 6, 0, an, textV("seg-neck", { v: f2(r.neckToNotchCm) }), "label");
       add("rg2-" + pc, mid(q.notch, q.star), o * 6, 0, an, "①→★ " + f2(r.notchToStarCm), "label");
-      add("rg3-" + pc, mid(q.star, q.U), o * 6, 0, an, "★→아랫점 " + f2(r.starToUnderarmCm), "label");
-      add("ua-" + pc, mid(q.U, q.C), o * 6, 0, an, "소매 밑선 " + f2(sc.underarm[pc]), "label");
-      add("cuff-" + pc, mid(q.E, q.C), 0, 14, "middle", "소맷부리 " + f2(sc.cuff[pc]), "edge");
+      add("rg3-" + pc, mid(q.star, q.U), o * 6, 0, an, textV("seg-under", { v: f2(r.starToUnderarmCm) }), "label");
+      add("ua-" + pc, mid(q.U, q.C), o * 6, 0, an, textV("ua", { v: f2(sc.underarm[pc]) }), "label");
+      add("cuff-" + pc, mid(q.E, q.C), 0, 14, "middle", textV("cuff", { v: f2(sc.cuff[pc]) }), "edge");
     });
-    if (sp.back.Dm) { marks.push({ id: "dm", at: P(sp.back.Dm), cls: "mark" }); add("dm", sp.back.Dm, -6, -6, "end", "닫은 다트 자리", "ref"); }
+    if (sp.back.Dm) { marks.push({ id: "dm", at: P(sp.back.Dm), cls: "mark" }); add("dm", sp.back.Dm, -6, -6, "end", textRW("dm"), "ref"); }
     lines.concat(dims).forEach(function (it) {   // 뒤 글자는 맞댄 선(x 0) 왼쪽 · 앞 글자는 오른쪽 — 다트·맞댄 선 너머 반대 조각 위로 넘지 않게
       var back = /-back$/.test(it.id) || it.id === "dm", front = /-front$/.test(it.id);
       if (back) it.keepCm = [{ minX: 0, maxX: LANE_FAR, minY: -LANE_FAR, maxY: LANE_FAR }]; else if (front) it.keepCm = [{ minX: -LANE_FAR, maxX: 0, minY: -LANE_FAR, maxY: LANE_FAR }];
     });
     var ref = function (v) { return v == null ? "—" : f2(v); };
-    var title = "래글런 슬리브 Ⓦ 한 장 소매 — Ⓥ 와 같이 제도 · 소매산 높이 × 1/2 · 앞뒤 중심선 맞댐(솔기 아님) · 목 ~ SP = 어깨 다트 (P.53 · P.142–143 · P.157)";
+    var title = textRW("title");
     var body = [title,
-      "어깨 다트(끝 = SP) 다리 뒤 " + f3(sc.dart.back) + " · 앞 " + f3(sc.dart.front) + " — 차 " + (sc.dart.diffCm >= 0 ? "+" : "") + f3(sc.dart.diffCm) + " cm (기록만 · 보정 없음) · 각 " + f2(sc.dart.angleDeg) + "° · 목에서 벌어짐 " + f2(sc.dart.neckOpenCm),
-      "맞댄 선 SP → 소맷부리 뒤 " + f3(sc.butt.back) + " = 앞 " + f3(sc.butt.front) + " (같은 직선 · 재단선 아님) · 소매 달림선 = 몸판: 뒤 " + f3(rg.back.sleeve.totalCm) + " = " + f3(rg.back.body.totalCm) + " · 앞 " + f3(rg.front.sleeve.totalCm) + " = " + f3(rg.front.body.totalCm),
-      "구간(목 → ① → ★ → 아랫점) 뒤 " + [rg.back.sleeve.neckToNotchCm, rg.back.sleeve.notchToStarCm, rg.back.sleeve.starToUnderarmCm].map(f3).join(" · ") + " / 앞 " + [rg.front.sleeve.neckToNotchCm, rg.front.sleeve.notchToStarCm, rg.front.sleeve.starToUnderarmCm].map(f3).join(" · ") + " (몸판과 같음)",
-      "소매 밑선 뒤 " + f3(sc.underarm.back) + " · 앞 " + f3(sc.underarm.front) + " · 소맷부리 뒤 " + f2(sc.cuff.back) + " · 앞 " + f2(sc.cuff.front) + " (● " + f2(m.cuff.cutCm) + " — 앞도 같은 분량)",
-      "폭(시안) 뒤 " + f2(m.widthCm.back) + " · 앞 " + f2(m.widthCm.front) + " — 몸판 곡선 반전 기준 " + ref(wb.back.referenceCm) + " / " + ref(wb.front.referenceCm) + " · ◉ " + f2(H) + " = 평균 어깨 길이 " + f2(m.capHeight.averageShoulderCm) + " × " + f2(m.capHeight.ratio) + " · 다듬기: 뒤 어깨 " + f2(m.fairing.shoulderCm) + " · SP 없음 · 소맷부리 " + f2(m.fairing.cuffCm),
-      "남색 실선 = 재단선(열린 어깨 다트 포함) · 청록 점선 = 기준선(맞댄 선 · 소매 폭선 · 소매 밑 안내선 · 소맷부리선) · ‖ | ① = 몸판과 맞춤 · ★ = 몸판 곡선 반전 시작점"];
+      textRW("row-dart", { b: f3(sc.dart.back), f: f3(sc.dart.front), d: (sc.dart.diffCm >= 0 ? "+" : "") + f3(sc.dart.diffCm), deg: f2(sc.dart.angleDeg), v: f2(sc.dart.neckOpenCm) }),
+      textRW("row-butt", { b: f3(sc.butt.back), f: f3(sc.butt.front), sb: f3(rg.back.sleeve.totalCm), bb: f3(rg.back.body.totalCm), sf: f3(rg.front.sleeve.totalCm), bf: f3(rg.front.body.totalCm) }),
+      textV("row-segs", { b: [rg.back.sleeve.neckToNotchCm, rg.back.sleeve.notchToStarCm, rg.back.sleeve.starToUnderarmCm].map(f3).join(" · "), f: [rg.front.sleeve.neckToNotchCm, rg.front.sleeve.notchToStarCm, rg.front.sleeve.starToUnderarmCm].map(f3).join(" · ") }),
+      textV("row-ua", { ub: f3(sc.underarm.back), uf: f3(sc.underarm.front), cb: f2(sc.cuff.back), cf: f2(sc.cuff.front), cut: f2(m.cuff.cutCm) }),
+      textRW("row-width", { b: f2(m.widthCm.back), f: f2(m.widthCm.front), rb: ref(wb.back.referenceCm), rf: ref(wb.front.referenceCm), h: f2(H), avg: f2(m.capHeight.averageShoulderCm), r: f2(m.capHeight.ratio), sh: f2(m.fairing.shoulderCm), cu: f2(m.fairing.cuffCm) }),
+      textRW("row-note")];
     body.forEach(function (t, i) { add("block-" + i, { x: 0, y: bb.maxY }, 0, 56 + i * 12, "middle", t, i === 0 ? "title" : (i === body.length - 1 ? "note" : "label"), "block"); lines[lines.length - 1].block = i; });
     (g.construction || []).forEach(function (c) { bb.minX = Math.min(bb.minX, c.from.x, c.to.x); bb.maxX = Math.max(bb.maxX, c.from.x, c.to.x); bb.maxY = Math.max(bb.maxY, c.from.y, c.to.y); });
-    var model = { key: "sleeve", line: "W", title: title, lines: lines, dims: dims, leaders: [], zones: [], refs: refs, marks: marks, bbox: bb };
+    var model = { key: "sleeve", line: "W", title: title, lines: lines, dims: dims, leaders: [], zones: [], refs: refs, marks: marks, bbox: bb, i18n: true };   // i18n = layout 번호 설명 머리글도 지금 언어로
     var dx = dolmanExtents(project), ko = shirtKeepOut(project, "sleeve", dx); if (ko) model.keepOutCm = ko;
     return model;
   }
@@ -1379,7 +1385,7 @@
     });
     // 확대 상자의 제목·설명은 고정 위치 글자가 아니라 설명 줄로(작은 배율에서 이웃 피스로 넘치지 않게 — 겹치면 이동하거나 번호 설명으로)
     var A = out.back.anno, sh = out.back.shoulder;
-    A.lines.push({ id: "v-sh-title", at: { x: ib.minX, y: ib.minY }, px: { dx: 0, dy: -6 }, anchor: "start", text: "뒤 소매 어깨 ×" + SH_ZOOM + " — 닫은 다트 자리", cls: "ref", group: "v-sh-title" });
+    A.lines.push({ id: "v-sh-title", at: { x: ib.minX, y: ib.minY }, px: { dx: 0, dy: -6 }, anchor: "start", text: textV("shoulder-title", { z: SH_ZOOM }), cls: "ref", group: "v-sh-title" });
     A.lines.push({ id: "v-sh-dev", at: { x: ib.minX, y: ib.maxY }, px: { dx: 0, dy: 12 }, anchor: "start", text: sh.devText, cls: "ref", group: "v-sh-dev" });
     // 맨 왼쪽 피스(옆 피스 없음): 표시 범위 왼쪽 밖은 화면 맞춤에 들어가지 않으므로 그 너머에 글자를 두지 않는다(Ⓥ 만 — 다른 라인 배치 무변경)
     ["back", "front"].forEach(function (pc) {
@@ -1401,7 +1407,7 @@
         source: { minX: c.x - SH_WIN, minY: c.y - SH_WIN, maxX: c.x + SH_WIN, maxY: c.y + SH_WIN },
         lines: lines.map(function (l) { return { id: l.id, cls: l.cls, from: map(l.from), to: map(l.to) }; }),
         dev: { at: map(c), text: "" }, title: "", legend: [] },   // 글자는 설명 줄(raglanBodice)이 맡는다
-      devText: "회색 점선 = 닫은 직후 · 빨강 = 다리 끝 차 " + (Math.round(m.backDart.legGapCm * 1000) / 1000).toFixed(3) + " → 가운데 점 · 검정 = 다듬은 최종선(" + f2(m.fairing.shoulderCm) + ")" };
+      devText: textV("shoulder-dev", { gap: (Math.round(m.backDart.legGapCm * 1000) / 1000).toFixed(3), v: f2(m.fairing.shoulderCm) }) };
   }
   // ── 소매 Ⓥ 몸판 위 제도 공정(표시 전용 · 몸판 좌표 · P.142–143): 앞 ⓪ AH 다트 → 옆 · ① N(목 2/3) · ② 가장 안쪽 ⟂ BL · ③ M(뒤 중간점 / 앞 2/3) ·
   //   ④ 안내선(앞 0.6) · ⑤ 진동 쪽 아래 곡선 · ⑥ 경사 8 ⟂ 3.4 / 4 · ⑦ 소매 중심선 · ⑧ ◉ 소매 폭선 · ⑨ ★ 반전 → 소매 아랫점 · ⑩ 소맷부리 3/4 · ● · ⑪ 소매 밑선 · ⑫ (뒤) 닫는 선.
@@ -1423,38 +1429,38 @@
     if (!back) {
       var fd = m.frontDart; marks.push({ id: "bp", at: P(fd.apex), cls: "mark" });
       leaders.push({ id: "v0", from: P(fd.apex), toAt: P(fd.apex), toPx: { dx: 10, dy: 16 } });
-      add("v0", fd.apex, 12, 24, "start", "⓪ AH 다트 닫음 → 옆 다트 " + f2(fd.angleDeg) + "° (진동 아랫점 아래 " + f2(fd.sideDropCm) + ")", "ref");
+      add("v0", fd.apex, 12, 24, "start", textV("v0", { deg: f2(fd.angleDeg), d: f2(fd.sideDropCm) }), "ref");
     }
-    marks.push({ id: "N", at: P(dl.N), cls: "mark" }); add("v1", dl.N, 0, -9, "middle", "① 목 2/3", "label");
-    add("v2", mid(dl.inner, dl.BL), -o * 6, 0, back ? "end" : "start", "② 가장 안쪽 ⟂ BL", "ref");
-    marks.push({ id: "M", at: P(dl.M), cls: "mark" }); add("v3", dl.M, -o * 7, 4, back ? "end" : "start", back ? "③ M 중간점" : "③ M (BL 에서 2/3)", "label");
-    add("v4", mid(dl.N, dl.M), o * 8, 0, back ? "start" : "end", back ? "④ 안내선" : "④ 안내선 · SP 쪽 " + f2(inp.frontBulgeCm), "ref");
-    marks.push({ id: "J", at: P(dl.J), cls: "mark" }); add("v5", dl.J, -o * 6, 10, back ? "end" : "start", "⑤ 진동 합류 (아랫점 위 " + f2(back ? inp.backLowerJoinCm : inp.frontLowerJoinCm) + ")", "ref");
+    marks.push({ id: "N", at: P(dl.N), cls: "mark" }); add("v1", dl.N, 0, -9, "middle", textV("v1"), "label");
+    add("v2", mid(dl.inner, dl.BL), -o * 6, 0, back ? "end" : "start", textV("v2"), "ref");
+    marks.push({ id: "M", at: P(dl.M), cls: "mark" }); add("v3", dl.M, -o * 7, 4, back ? "end" : "start", textV(back ? "v3-back" : "v3-front"), "label");
+    add("v4", mid(dl.N, dl.M), o * 8, 0, back ? "start" : "end", back ? textV("v4-back") : textV("v4-front", { v: f2(inp.frontBulgeCm) }), "ref");
+    marks.push({ id: "J", at: P(dl.J), cls: "mark" }); add("v5", dl.J, -o * 6, 10, back ? "end" : "start", textV("v5", { v: f2(back ? inp.backLowerJoinCm : inp.frontLowerJoinCm) }), "ref");
     adim("v6r", SP, K, mul(ds, -1), 1.0, "⑥ " + f2(inp.slopeRunCm));
     adim("v6d", K, A, us, 1.0, f2(back ? inp.backSlopeDropCm : inp.frontSlopeDropCm));
     sq("v6sq", K, mul(us, -1), ds);
     var isW = sym === "W";
-    adim("v7", SP, E, up, 3.4, (isW ? "⑦ 소매 중심선(앞뒤 맞댈 선) · 소매길이 " : "⑦ 소매 중심선 · 소매길이 ") + f2(m.sleeveLengthCm));
+    adim("v7", SP, E, up, 3.4, (isW ? textRW : textV)("v7", { v: f2(m.sleeveLengthCm) }));
     adim("v8", SP, W0, up, 1.4, "⑧ ◉ " + f2(m.capHeight.cm));
     sq("v8sq", W0, mul(u, -1), n);
-    add("v8w", mid(W0, U), 0, -4, "middle", "소매 폭선 ⟂ " + f2(m.widthCm[pc]), "ref");
-    marks.push({ id: "star", at: P(dl.star), cls: "notch" }); add("v9s", dl.star, o * 8, 0, back ? "start" : "end", "★ (M 위 " + f2(back ? inp.backStarAboveMCm : inp.frontStarAboveMCm) + ")", "dim");
-    marks.push({ id: "U", at: P(U), cls: "mark" }); add("v9", U, -o * 6, 12, back ? "end" : "start", "⑨ ★ 반전 → 소매 아랫점 · 같은 치수 " + f2(rg.sleeve.starToUnderarmCm), "label");
-    adim("v10", E, C, u, 1.4, "⑩ 소맷부리 " + f2(m.cuff[pc]) + (back ? " (폭 × " + f2(m.cuff.ratio) + ")" : " (폭 − ●)"));
+    add("v8w", mid(W0, U), 0, -4, "middle", textV("v8-width", { v: f2(m.widthCm[pc]) }), "ref");
+    marks.push({ id: "star", at: P(dl.star), cls: "notch" }); add("v9s", dl.star, o * 8, 0, back ? "start" : "end", textV("v9-star", { v: f2(back ? inp.backStarAboveMCm : inp.frontStarAboveMCm) }), "dim");
+    marks.push({ id: "U", at: P(U), cls: "mark" }); add("v9", U, -o * 6, 12, back ? "end" : "start", textV("v9", { v: f2(rg.sleeve.starToUnderarmCm) }), "label");
+    adim("v10", E, C, u, 1.4, back ? textV("v10-back", { v: f2(m.cuff.back), r: f2(m.cuff.ratio) }) : textV("v10-front", { v: f2(m.cuff.front) }));
     adim("v10c", C, G, u, 1.4, "● " + f2(m.cuff.cutCm));
-    add("v11", mid(U, C), -o * 6, 0, back ? "end" : "start", "⑪ 소매 밑선 " + f2(m.seams.underarm[pc]), "label");
+    add("v11", mid(U, C), -o * 6, 0, back ? "end" : "start", textV("v11", { v: f2(m.seams.underarm[pc]) }), "label");
     var nb = m.draftLayer.notches[pc];
     [["nb", nb.body], ["ns", nb.sleeve]].forEach(function (e) { marks.push({ id: e[0], at: P(e[1]), cls: "notch" }); add(e[0], e[1], o * 6, -4, back ? "start" : "end", back ? "‖" : "|", "dim"); });
-    add("rg", dl.M, o * 9, 18, back ? "start" : "end", "몸판 달림선 " + f2(rg.body.totalCm) + " = 소매 " + f2(rg.sleeve.totalCm), "label");
+    add("rg", dl.M, o * 9, 18, back ? "start" : "end", textV("attach", { b: f2(rg.body.totalCm), s: f2(rg.sleeve.totalCm) }), "label");
     if (back) {
       var bd = m.draftLayer.backDart;
       [["T", bd.T, "T"], ["Ap", bd.Ap, "Ap"]].forEach(function (e) { marks.push({ id: e[0], at: P(e[1]), cls: "mark" }); add("pt-" + e[0], e[1], 0, 13, "middle", e[2], "edge"); });
       leaders.push({ id: "v12", from: P(bd.Ap), toAt: P(bd.Ap), toPx: { dx: -10, dy: 18 } });
-      add("v12", bd.Ap, -12, 26, "end", "⑫ 닫는 선: 다트 끝 T → Ap · " + f2(m.backDart.angleDeg) + "° · 몸판 꼬리 메움", "ref");
+      add("v12", bd.Ap, -12, 26, "end", textV("v12", { deg: f2(m.backDart.angleDeg) }), "ref");
     }
-    [["SP", SP, isW ? "SP = 다트 끝" : "SP"], ["E", E, "E"], ["C", C, "C"]].forEach(function (e) { marks.push({ id: e[0], at: P(e[1]), cls: "mark" }); add("pt-" + e[0], e[1], 0, 13, "middle", e[2], "edge"); });
-    if (isW) add("w13", mid(SP, E), o * 8, 16, back ? "start" : "end", "⑬ 앞뒤 중심선 맞댐 → 한 장 · 목 ~ SP = 어깨 다트", "ref");
-    return { key: "dolman-" + pc, line: isW ? "W" : "V", title: "", lines: lines, dims: [], leaders: leaders, zones: [], refs: refs, marks: marks, bbox: bb, blockX: (bb.minX + bb.maxX) / 2, blockTopPx: 52 };
+    [["SP", SP, isW ? textRW("sp") : "SP"], ["E", E, "E"], ["C", C, "C"]].forEach(function (e) { marks.push({ id: e[0], at: P(e[1]), cls: "mark" }); add("pt-" + e[0], e[1], 0, 13, "middle", e[2], "edge"); });
+    if (isW) add("w13", mid(SP, E), o * 8, 16, back ? "start" : "end", textRW("w13"), "ref");
+    return { key: "dolman-" + pc, line: isW ? "W" : "V", title: "", lines: lines, dims: [], leaders: leaders, zones: [], refs: refs, marks: marks, bbox: bb, blockX: (bb.minX + bb.maxX) / 2, blockTopPx: 52, i18n: true };
   }
 
 

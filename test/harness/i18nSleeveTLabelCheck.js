@@ -8,6 +8,8 @@
 //   §3 형상·상태 불변: 언어를 바꿔도 표시 모델의 좌표(글자 제외)·working.sleeveT·geometry 바이트 동일
 //   §4 Ⓤ 도면 라벨(2026-12-29): en/ja 한글 0 · ko 는 종전 표기(확정 용어 «소매 폭» → «소매통» 2곳만 Ⓣ 와 같이 바뀜) · 좌표·상태 언어 무관
 //      Ⓤ 계산 설명(infoLines · 2026-12-30): en/ja 는 «…» 책 원문 인용만 한글(i18nKeysCheck §2 규칙) · ko 는 확정 용어(제목 · 폭 줄의 «소매 폭» → «소매통»)만 바뀜 · 차단 줄 포함
+//   §6 Ⓥ·Ⓦ 도면 라벨·계산 설명(2026-12-30): §4 와 같은 규칙 · ko 는 확정 용어(«소매 폭» → «소매통» · «카라» → «칼라»)만 바뀜
+//   §7 영어 설명 줄바꿈(2026-12-30): 단어 단위 · 번호 설명 이어 쓰기 · ko/ja 배치 종전
 //   §5 소매 라인 목록 «원형 소매 기준 (기본)» 옵션 키(ko 원문 · en/ja 한글 없음)
 //   node test/harness/i18nSleeveTLabelCheck.js
 // ══════════════════════════════════════════════
@@ -147,6 +149,40 @@ function view(S, P, line, lang) {
     A.reject(P, { reason: "sleeve-length-too-short", text: A.failText({ reason: "sleeve-length-too-short" }) });
     const bk = info("ko"), be = info("en"), bj = info("ja");
     ok(bk.length === 2 && /^⚠ 차단: .+ · 화면은 이전 입력·몸판의 형상이라 완료할 수 없습니다 — 입력·몸판을 확인한 뒤 다시 적용하세요$/.test(bk[1]) && [be, bj].every(v => v.length === 2 && !v.some(t => HANGUL.test(noQuote(t)))), "4: Ⓤ 차단 줄 ko 종전 표기 · en/ja 한글 0"); }
+  // §6 Ⓥ·Ⓦ
+  const RKEYS = Object.keys(D.ko).filter(k => /^note\.sleeve-[vw](-anno\.|\.info-)/.test(k));
+  ok(RKEYS.length > 50, "6: Ⓥ·Ⓦ 키 있음 (" + RKEYS.length + ")");
+  RKEYS.forEach(k => ok(["en", "ja"].every(L => typeof D[L][k] === "string" && ph(D[L][k]) === ph(D.ko[k]) && !HANGUL.test(noQuote(D[L][k]))), "6: " + k + " en/ja 있음 · 자리표시자 같음 · 인용 밖 한글 없음"));
+  const KOFIX = { V: ["래글런 슬리브 Ⓥ 두 장 소매 — 몸판 Ⓐ 에 소매 달림선을 그려 직접 제도 · 소매 중심선 = 솔기(맞댐 아님) (P.52 · P.142–143)", "뒤 소매", "닫은 다트 자리 (L1′·L2 가운데)", "③ M (BL 에서 2/3)", "⑫ 닫는 선: 다트 끝 T → Ap · "],
+    W: ["래글런 슬리브 Ⓦ 한 장 소매 — Ⓥ 와 같이 제도 · 소매산 높이 × 1/2 · 앞뒤 중심선 맞댐(솔기 아님) · 목 ~ SP = 어깨 다트 (P.53 · P.142–143 · P.157)", "SP = 다트 끝", "닫은 다트 자리", "⑬ 앞뒤 중심선 맞댐 → 한 장 · 목 ~ SP = 어깨 다트", "⑦ 소매 중심선(앞뒤 맞댈 선) · 소매길이 "] };
+  ["V", "W"].forEach(line => {
+    const tag = line === "V" ? "Ⓥ" : "Ⓦ", B = build(line, false), key = "sleeve" + line;
+    ok(B.ok, "6: " + tag + " 적용"); if (!B.ok) return;
+    const { S, P } = B, A = S.W[key + "Apply"], st0 = J(P.working[key]), g0 = J(P.working.geometry);
+    const k = view(S, P, line, "ko"), e = view(S, P, line, "en"), j = view(S, P, line, "ja"), k2 = view(S, P, line, "ko");
+    [["en", e], ["ja", j]].forEach(([L, v]) => { const h = v.texts.filter(t => HANGUL.test(noQuote(t))); ok(!h.length && v.texts.length > 40, "6: " + tag + " " + L + " 도면·계산 설명 한글 0 (" + h.length + ": " + h.slice(0, 3).join(" | ").slice(0, 160) + ")"); });
+    ok(k.lay.some(r => r.some(l => l.compact)), "6: " + tag + " 작은 배율에서 번호 설명이 생김(머리글 검사 대상)");
+    ok(J([k.texts, k.lay]) === J([k2.texts, k2.lay]), "6: " + tag + " ko→en→ja→ko 뒤 ko 글자·배치 그대로");
+    KOFIX[line].forEach(s => ok(k.texts.some(t => / $/.test(s) ? t.indexOf(s) === 0 : t === s), "6: " + tag + " ko 종전 표기 «" + s.slice(0, 24) + "»"));
+    ok(!k.texts.some(t => /소매 폭(?!선)|카라/.test(t)) && k.texts.some(t => /^소매통 \d+\.\d\d$/.test(t)), "6: " + tag + " ko 확정 용어 «소매통» · «칼라»");
+    const nums = t => t.replace(/P\.\d+/g, "").match(/[+−-]?\d+\.\d+/g) || [];
+    const pairs = v => [].concat(v.m.lines, v.m.dims, v.annos[0].lines, v.annos[1].lines).map(o => o.text).concat(v.info.slice(1));
+    [["en", e], ["ja", j]].forEach(([L, v]) => { const a = pairs(k), b = pairs(v), bad = a.filter((t, i) => J(nums(t)) !== J(nums(b[i]))); ok(a.length === b.length && !bad.length, "6: " + tag + " " + L + " 모든 줄의 수치 = ko 와 같은 값·같은 순서 (" + bad.slice(0, 2).join(" | ").slice(0, 160) + ")"); });
+    ok([e, j].every(v => noText(k.m) === noText(v.m) && noText(k.annos) === noText(v.annos)), "6: " + tag + " 표시 모델 좌표·구성 언어 무관(글자만 다름)");
+    ok(J(P.working[key]) === st0 && J(P.working.geometry) === g0, "6: " + tag + " 언어 전환 뒤 working." + key + "·geometry 바이트 동일");
+    A.reject(P, { reason: "sleeve-length-too-short", text: A.failText({ reason: "sleeve-length-too-short" }) });
+    const bl = ["ko", "en", "ja"].map(L => { I.setLang(L, false); return A.infoLines(P); });
+    ok(/^⚠ 차단: .+ · 화면은 이전 입력·몸판의 형상이라 완료할 수 없습니다 — 입력·몸판을 확인한 뒤 다시 적용하세요$/.test(bl[0][1]) && bl.every(v => v.length === 2) && !bl[1].concat(bl[2]).some(t => HANGUL.test(noQuote(t))), "6: " + tag + " 차단 줄 ko 종전 표기 · en/ja 한글 0");
+  });
+  // §7 영어 설명 줄: 단어 중간에서 끊지 않고 번호 설명을 이어 써 줄 수를 줄인다(화면 맞춤이 지나치게 작아지지 않게) · ko/ja 는 번호마다 한 줄 그대로
+  ["V", "W"].forEach(line => {
+    const { S, P } = build(line, false), isRow = it => /^(block|legend)/.test(it.id);
+    const R = L => { I.setLang(L, false); const db = S.W.sleeveAnnotation.dolmanBodice(P); return [db.back.anno, db.front.anno, SA(S).buildModel(P, { pieces: true })].map(m => [2, 3, 4].map(sc => { const l = SA(S).layout(m, sc); return { m, l, rows: l.items.filter(isRow) }; })); };
+    const KO = R("ko"), EN = R("en"), JA = R("ja"), flat = x => [].concat.apply([], x), sq = t => t.replace(/[\s\u00a0]+/g, " ").trim();
+    ok(flat(EN).every((e, i) => e.rows.length <= flat(KO)[i].rows.length), "7: " + line + " en 설명 줄 수 ≤ ko (" + flat(EN).map(e => e.rows.length).join() + " / " + flat(KO).map(e => e.rows.length).join() + ")");
+    ok(flat(EN).every(e => { const all = sq(e.rows.map(r => r.text).join(" ")); return e.l.legend.every(g => all.indexOf(sq(g.label + " " + g.text)) >= 0) && e.m.lines.filter(l => l.block !== undefined).every(l => all.indexOf(sq(l.text)) >= 0); }), "7: " + line + " en 단어 중간에서 끊기지 않고 모든 설명·번호 설명이 남음");
+    ok([KO, JA].every(X => flat(X).every(e => e.l.legend.every(g => e.rows.some(r => r.id === "legend-" + g.n && r.text.indexOf(g.label + " ") === 0)))), "7: " + line + " ko/ja 번호 설명 = 번호마다 한 줄(종전)");
+  });
   // §5
   ok(D.ko["note.ui.sleeve-family-base"] === "원형 소매 기준 (기본)" && ["en", "ja"].every(L => typeof D[L]["note.ui.sleeve-family-base"] === "string" && !HANGUL.test(D[L]["note.ui.sleeve-family-base"])), "5: «원형 소매 기준 (기본)» 옵션 키 ko 원문 · en/ja 한글 없음");
   const UI = fs.readFileSync(path.join(ROOT, "js", "ui.js"), "utf8");

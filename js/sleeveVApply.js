@@ -96,16 +96,19 @@
 
   function infoLines(project) {
     var w = work(project), s = w && w.sleeveV; if (!s) return [];
-    var lines = ["래글런 슬리브 Ⓥ (김님 확정 시안) · 몸판 Ⓐ 에 소매 달림선을 그리고 직접 제도 · 소매 두 장(중심 = 솔기, 맞댐 아님) · 앞 AH 다트 → 옆 · 뒤 어깨 다트 소매 쪽에서 닫음 (P.52 · 제도 방법 P.142–143 · 닫는다 P.160)"];
-    if (s.blocked) { lines.push("⚠ 차단: " + i18n.fromKo(s.blocked.text) + " · 화면은 이전 입력·몸판의 형상이라 완료할 수 없습니다 — 입력·몸판을 확인한 뒤 다시 적용하세요"); return lines; }
+    // 화면 전용 — 언어를 바꾸면 renderSleeveAInfo 가 다시 부른다.
+    var lines = [i18n.t("note.sleeve-v.info-title")];
+    if (s.blocked) { lines.push(i18n.t("note.sleeve-t.info-blocked", { reason: i18n.fromKo(s.blocked.text) })); return lines; }
     var m = s.meta, p = m.settings.inputs, rb = m.raglan.back, rf = m.raglan.front, sc = m.seams;
-    lines.push("경사: 어깨선 연장 " + f2(p.slopeRunCm) + " 에서 직각 뒤 " + f2(p.backSlopeDropCm) + " / 앞 " + f2(p.frontSlopeDropCm) + " → 중심선 · 소매길이 " + f2(p.sleeveLengthCm) + " · 소매산 높이 ◉ " + f2(m.capHeight.cm) + " = 평균 어깨 길이 " + f2(m.capHeight.averageShoulderCm) + " × " + f2(m.capHeight.ratio));
-    lines.push("소매 달림선(몸판 = 소매): 뒤 " + f3(rb.body.totalCm) + " = " + f3(rb.sleeve.totalCm) + " · 앞 " + f3(rf.body.totalCm) + " = " + f3(rf.sleeve.totalCm) + " · 구간 뒤 목→① " + f3(rb.body.neckToNotchCm) + " · ①→★ " + f3(rb.body.notchToStarCm) + " · ★→아랫점 " + f3(rb.body.starToUnderarmCm) + " / 앞 " + f3(rf.body.neckToNotchCm) + " · " + f3(rf.body.notchToStarCm) + " · " + f3(rf.body.starToUnderarmCm));
-    lines.push("중심 솔기 뒤 " + f3(sc.center.back) + " · 앞 " + f3(sc.center.front) + " (차 " + sgn(sc.center.diffCm, f3) + " — 기록만, 보정 없음) · 소매 밑선 뒤 " + f3(sc.underarm.back) + " · 앞 " + f3(sc.underarm.front) + " · 소맷부리 뒤 " + f2(sc.cuff.back) + " · 앞 " + f2(sc.cuff.front) + " (● " + f2(m.cuff.cutCm) + ")");
-    lines.push("소매 폭 뒤 " + f2(m.widthCm.back) + " · 앞 " + f2(m.widthCm.front) + " · ★ = M 위 뒤 " + f2(p.backStarAboveMCm) + " / 앞 " + f2(p.frontStarAboveMCm) + " · 진동 파임 ★→아랫점 뒤 " + f2(m.lower.back.armholeDigFromStarCm) + " / 앞 " + f2(m.lower.front.armholeDigFromStarCm) + " (M 아래 " + f2(m.lower.back.armholeDigBelowMCm) + " / " + f2(m.lower.front.armholeDigBelowMCm) + ")");
-    lines.push("뒤 어깨 다트: 끝 T → Ap(이등분선 ∩ 안내선) · " + f2(m.backDart.angleDeg) + "° 닫음 · 닫은 다리 끝 차 " + f3(m.backDart.legGapCm) + " → 가운데 점 정리 · 몸판 꼬리 메움 · 앞 AH 다트 → 옆(진동 아랫점 아래 " + f2(m.frontDart.sideDropCm) + ") " + f2(m.frontDart.angleDeg) + "°");
-    lines.push("다듬기(시안 설정값): 뒤 어깨 닫은 자리 " + f2(p.shoulderFairCm) + " · SP " + f2(p.spFairCm) + " · 소맷부리 모서리 " + f2(p.cuffFairCm) + "(밑선과 직각) · 원본 몸판 완료본 무변경");
-    lines.push("출처 구분 — 책: 목 2/3 · 가장 안쪽 ⟂ BL · 뒤 중간점 / 앞 2/3 · 경사 8:3.4 / 8:4 · 앞 0.6 · 3/4 · 소맷부리 뒤 폭 × 3/4(앞 같은 분량) / 이번 확정 시안 설정값: ★ 위치 · 아랫점 폭 · 핸들 · 해제 곡선 · 진동 합류 · 다듬기 폭 — 일반 공식 아님");
+    lines.push(i18n.t("note.sleeve-v.info-slope", { run: f2(p.slopeRunCm), b: f2(p.backSlopeDropCm), f: f2(p.frontSlopeDropCm), len: f2(p.sleeveLengthCm), h: f2(m.capHeight.cm), avg: f2(m.capHeight.averageShoulderCm), r: f2(m.capHeight.ratio) }));
+    lines.push(i18n.t("note.sleeve-v.info-raglan", { bb: f3(rb.body.totalCm), sb: f3(rb.sleeve.totalCm), bf: f3(rf.body.totalCm), sf: f3(rf.sleeve.totalCm),
+      b1: f3(rb.body.neckToNotchCm), b2: f3(rb.body.notchToStarCm), b3: f3(rb.body.starToUnderarmCm), f1: f3(rf.body.neckToNotchCm), f2: f3(rf.body.notchToStarCm), f3: f3(rf.body.starToUnderarmCm) }));
+    lines.push(i18n.t("note.sleeve-v.info-center", { b: f3(sc.center.back), f: f3(sc.center.front), d: sgn(sc.center.diffCm, f3), ub: f3(sc.underarm.back), uf: f3(sc.underarm.front), cb: f2(sc.cuff.back), cf: f2(sc.cuff.front), cut: f2(m.cuff.cutCm) }));
+    lines.push(i18n.t("note.sleeve-v.info-width", { b: f2(m.widthCm.back), f: f2(m.widthCm.front), sb: f2(p.backStarAboveMCm), sf: f2(p.frontStarAboveMCm),
+      db: f2(m.lower.back.armholeDigFromStarCm), df: f2(m.lower.front.armholeDigFromStarCm), mb: f2(m.lower.back.armholeDigBelowMCm), mf: f2(m.lower.front.armholeDigBelowMCm) }));
+    lines.push(i18n.t("note.sleeve-v.info-dart", { deg: f2(m.backDart.angleDeg), gap: f3(m.backDart.legGapCm), d: f2(m.frontDart.sideDropCm), fdeg: f2(m.frontDart.angleDeg) }));
+    lines.push(i18n.t("note.sleeve-v.info-fair", { sh: f2(p.shoulderFairCm), sp: f2(p.spFairCm), cu: f2(p.cuffFairCm) }));
+    lines.push(i18n.t("note.sleeve-v.info-lineage"));
     return lines;
   }
 
