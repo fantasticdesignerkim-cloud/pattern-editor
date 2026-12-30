@@ -85,17 +85,18 @@
 
   function infoLines(project) {
     var w = work(project), s = w && w.sleeveY; if (!s) return [];
-    var lines = ["프렌치 슬리브 Ⓨ (시안) · 소매 붙임선 없이 몸판에서 이어진 짧은 소매 · 별도 소매 조각·덧천 없음 · 앞 AH 다트 → 옆 · 뒤 어깨 다트는 열린 채 (P.55 위)"];
-    if (s.blocked) { lines.push("⚠ 차단: " + i18n.fromKo(s.blocked.text) + " · 화면은 이전 입력·몸판의 형상이라 완료할 수 없습니다 — 입력·몸판을 확인한 뒤 다시 적용하세요"); return lines; }
+    // 화면 전용 — 언어를 바꾸면 renderSleeveAInfo 가 다시 부른다.
+    var lines = [i18n.t("note.sleeve-y.info-title")];
+    if (s.blocked) { lines.push(i18n.t("note.sleeve-t.info-blocked", { reason: i18n.fromKo(s.blocked.text) })); return lines; }
     var m = s.meta, p = m.settings.inputs, sc = m.seams, pb = m.points.back, pf = m.points.front, fd = m.frontDart;
-    lines.push("① 어깨선 연장 " + f2(p.sleeveLengthCm) + " (SP → K · 소매길이) → ② K 에서 연장선 직각으로 " + f2(p.dropCm) + " 내림 → E · 새 어깨선 SP–E (SP 에서 방향 변화 뒤 " + f2(pb.spTurnDeg) + "° / 앞 " + f2(pf.spTurnDeg) + "° — 어깨 전체는 다시 그리지 않음)");
-    lines.push("③ E 에서 새 어깨선에 직각 (뒤 " + f2(pb.angleAtEDeg) + "° / 앞 " + f2(pf.angleAtEDeg) + "°) → ④ 완만한 곡선으로 원래 진동에 접선 합류 J (진동 아랫점에서 호 " + f2(p.joinFromBottomCm) + " · 접선 꺾임 뒤 " + f2(pb.kinkAtJDeg) + "° / 앞 " + f2(pf.kinkAtJDeg) + "°) · J 아래 겨드랑이·옆선은 원래 그대로");
-    lines.push("앞 AH 다트 → 옆: 닫음 " + f2(fd.angleDeg) + "° · 옆 다트 폭 " + f2(fd.widthCm) + " · 진동 아랫점에서 옆선 따라 " + f2(fd.positionFromUnderarmCm) + " (입구 잔차 " + f3(fd.mouthResidualCm) + ")");
-    lines.push("봉제 길이: 어깨(다트 제외 + 연장) 뒤 " + f3(sc.shoulder.back) + " / 앞 " + f3(sc.shoulder.front) + " (차 " + sgn(sc.shoulder.back - sc.shoulder.front, f3) + ") · 옆선(앞 = 옆 다트 닫은 길이) 뒤 " + f3(sc.sideSeam.back) + " / 앞 " + f3(sc.sideSeam.front) + " (차 " + sgn(sc.sideSeam.back - sc.sideSeam.front, f3) + ")");
-    lines.push("새 팔구멍 둘레 " + f2(sc.opening.total) + " = 뒤 " + f2(sc.opening.back) + " (새 곡선 " + f2(sc.newCurve.back) + " + 남긴 진동 " + f2(sc.kept.back) + ") + 앞 " + f2(sc.opening.front) + " (새 곡선 " + f2(sc.newCurve.front) + " + 남긴 진동 " + f2(sc.kept.front) + ") · 원래 진동 " + f2(m.armhole.totalOrigCm) + " (참고)");
-    lines.push("소매산·AH 이세: 적용 안 됨 — 소매 달림선·별도 소매 조각이 없는 몸판 일체형(원래 진동선은 제도 참고선으로만 남음)");
-    lines.push("출처 구분 — 책: 소매길이 5 · 끝 내림 0.5 · 직각 · 원래 진동에 합류 · AH 다트 → 옆 / 구현 관례(설정값): 옆 다트 위치 3 · 합류점 호 3 · 곡선 = 최대 곡률 최소 — 일반 공식 아님 · 3D 착용은 검증하지 않음");
-    s.warnings.forEach(function (t) { lines.push("⚠ " + t); });
+    lines.push(i18n.t("note.sleeve-y.info-shoulder", { len: f2(p.sleeveLengthCm), drop: f2(p.dropCm), b: f2(pb.spTurnDeg), f: f2(pf.spTurnDeg) }));
+    lines.push(i18n.t("note.sleeve-y.info-curve", { b: f2(pb.angleAtEDeg), f: f2(pf.angleAtEDeg), j: f2(p.joinFromBottomCm), kb: f2(pb.kinkAtJDeg), kf: f2(pf.kinkAtJDeg) }));
+    lines.push(i18n.t("note.sleeve-y.info-dart", { deg: f2(fd.angleDeg), w: f2(fd.widthCm), d: f2(fd.positionFromUnderarmCm), res: f3(fd.mouthResidualCm) }));
+    lines.push(i18n.t("note.sleeve-y.info-seams", { b: f3(sc.shoulder.back), f: f3(sc.shoulder.front), d: sgn(sc.shoulder.back - sc.shoulder.front, f3), sb: f3(sc.sideSeam.back), sf: f3(sc.sideSeam.front), sd: sgn(sc.sideSeam.back - sc.sideSeam.front, f3) }));
+    lines.push(i18n.t("note.sleeve-y.info-opening", { v: f2(sc.opening.total), b: f2(sc.opening.back), bc: f2(sc.newCurve.back), bk: f2(sc.kept.back), f: f2(sc.opening.front), fc: f2(sc.newCurve.front), fk: f2(sc.kept.front), o: f2(m.armhole.totalOrigCm) }));
+    lines.push(i18n.t("note.sleeve-y.info-ease"));
+    lines.push(i18n.t("note.sleeve-y.info-lineage"));
+    s.warnings.forEach(function (t) { lines.push("⚠ " + i18n.fromKo(t)); });
     return lines;
   }
 

@@ -90,16 +90,19 @@
 
   function infoLines(project) {
     var w = work(project), s = w && w.sleeveX; if (!s) return [];
-    var lines = ["기모노 슬리브 Ⓧ (시안) · 소매 붙임선 없이 몸판에서 이어진 소매 + 겨드랑이 별도 덧천 · 앞 AH 다트 → 목둘레(옆 이동 불가) · 뒤 어깨 다트는 열린 채 (P.54 · 제도 방법 P.144–145 · 닫는다·벌린다 P.161)"];
-    if (s.blocked) { lines.push("⚠ 차단: " + i18n.fromKo(s.blocked.text) + " · 화면은 이전 입력·몸판의 형상이라 완료할 수 없습니다 — 입력·몸판을 확인한 뒤 다시 적용하세요"); return lines; }
+    // 화면 전용 — 언어를 바꾸면 renderSleeveAInfo 가 다시 부른다.
+    var lines = [i18n.t("note.sleeve-x.info-title")];
+    if (s.blocked) { lines.push(i18n.t("note.sleeve-t.info-blocked", { reason: i18n.fromKo(s.blocked.text) })); return lines; }
     var m = s.meta, p = m.settings.inputs, sc = m.seams, fd = m.frontDart, g = m.gusset, wd = m.widthCm;
-    lines.push("경사: 어깨선 연장 " + f2(p.slopeRunCm) + " 에서 직각 뒤 " + f2(p.backSlopeDropCm) + " / 앞 " + f2(p.frontSlopeDropCm) + " → 소매 중심선(소매 윗선) · 소매길이 " + f2(p.sleeveLengthCm) + " (SP 에서 중심선을 따라) · 중심선 기울기 뒤 " + f2(m.slope.backCenterDeg) + "° / 앞 " + f2(180 - m.slope.frontCenterDeg) + "°");
-    lines.push("앞 AH 다트 → 목둘레: 닫음 " + f2(fd.angleDeg) + "° (입구 잔차 " + f3(fd.mouthResidualCm) + ") · 목 다트 폭 " + f2(fd.neckDartWidthCm) + " · 다리 " + f3(fd.legCm[0]) + " / " + f3(fd.legCm[1]) + " · 목 SNP 에서 " + f2(fd.positionRatio * 100) + "% (구현 관례) · 앞 어깨 기울기 " + f2(180 - m.slope.frontShoulderBeforeDeg) + "° → " + f2(180 - m.slope.frontShoulderAfterDeg) + "°");
-    lines.push("겨드랑이: ★선 ~ 옆선 중점 Ⓑ → ø " + f2(m.phiCm) + " · 앞 Ⓕ = 옆선에서 뒤와 같은 ø · Ⓓ = 옆선 위 BL–WL 중점 · 소매 폭 ☆ 뒤 " + f2(wd.back) + " / 앞 " + f2(wd.front) + " · 소맷부리 뒤 " + f2(m.cuff.back) + " / 앞 " + f2(m.cuff.front) + " (● " + f2(m.cuff.cutCm) + " — 앞도 같은 분량)");
-    lines.push("소매 밑선 뒤 " + f3(sc.underarm.back) + " = 앞 " + f3(sc.underarm.front) + " (구성상 같음) · 상부 봉제선(어깨 다트 닫음 + SP 곡선 + 중심선) 뒤 " + f3(sc.top.back) + " / 앞 " + f3(sc.top.front) + " (차 " + sgn(sc.top.back - sc.top.front, f3) + " — 기록만, 보정 없음) · 옆선 Ⓓ→WL " + f3(sc.sideSeam.back) + " / " + f3(sc.sideSeam.front));
-    lines.push("덧천 맞춤: ① 뒤 몸판쪽 ▣ " + f3(sc.notch.back.bodyEdge) + " = 덧천 " + f3(sc.gusset.backBody) + " · ② 뒤 소매쪽 ▲ " + f3(sc.notch.back.sleeveEdge) + " = " + f3(sc.gusset.backSleeve) + " · ③ 앞 소매쪽 ※ " + f3(sc.notch.front.sleeveEdge) + " = " + f3(sc.gusset.frontSleeve) + " · ④ 앞 몸판쪽 ▣ " + f3(sc.notch.front.bodyEdge) + " = " + f3(sc.gusset.frontBody) + " · 폭선 ø+ø " + f2(g.widthCm) + " · 노치 쐐기 뒤 " + f2(m.notchWedgeDeg.back) + "° / 앞 " + f2(m.notchWedgeDeg.front) + "°");
-    lines.push("소매산·AH 이세: 적용 안 됨 — 소매 달림선이 없는 몸판 일체형(원래 진동선은 제도 참고선으로만 남음) · 소맷부리 둘레 약 " + f2(m.circumference.cuffCm) + " · 팔꿈치 둘레 약 " + f2(m.circumference.elbowCm) + " 는 현 시안의 관찰값(보편 치수 아님)");
-    lines.push("출처 구분 — 책: 8 · 1.6 / 0.7 · 3/4 · ★선–옆선 중점 · BL–WL 중점 · 앞 Ⓕ = 뒤 ø · 덧천 폭선 ø+ø / 구현 관례(설정값): 목 다트 위치 45% · SP 다듬기 2cm — 일반 공식 아님 · 3D 착용은 검증하지 않음(평면 변 길이·형상만)");
+    lines.push(i18n.t("note.sleeve-x.info-slope", { run: f2(p.slopeRunCm), b: f2(p.backSlopeDropCm), f: f2(p.frontSlopeDropCm), len: f2(p.sleeveLengthCm), cb: f2(m.slope.backCenterDeg), cf: f2(180 - m.slope.frontCenterDeg) }));
+    lines.push(i18n.t("note.sleeve-x.info-dart", { deg: f2(fd.angleDeg), res: f3(fd.mouthResidualCm), w: f2(fd.neckDartWidthCm), l1: f3(fd.legCm[0]), l2: f3(fd.legCm[1]), r: f2(fd.positionRatio * 100),
+      s0: f2(180 - m.slope.frontShoulderBeforeDeg), s1: f2(180 - m.slope.frontShoulderAfterDeg) }));
+    lines.push(i18n.t("note.sleeve-x.info-underarm", { o: f2(m.phiCm), b: f2(wd.back), f: f2(wd.front), cb: f2(m.cuff.back), cf: f2(m.cuff.front), cut: f2(m.cuff.cutCm) }));
+    lines.push(i18n.t("note.sleeve-x.info-seams", { ub: f3(sc.underarm.back), uf: f3(sc.underarm.front), tb: f3(sc.top.back), tf: f3(sc.top.front), d: sgn(sc.top.back - sc.top.front, f3), sb: f3(sc.sideSeam.back), sf: f3(sc.sideSeam.front) }));
+    lines.push(i18n.t("note.sleeve-x.info-gusset", { n1: f3(sc.notch.back.bodyEdge), g1: f3(sc.gusset.backBody), n2: f3(sc.notch.back.sleeveEdge), g2: f3(sc.gusset.backSleeve),
+      n3: f3(sc.notch.front.sleeveEdge), g3: f3(sc.gusset.frontSleeve), n4: f3(sc.notch.front.bodyEdge), g4: f3(sc.gusset.frontBody), w: f2(g.widthCm), wb: f2(m.notchWedgeDeg.back), wf: f2(m.notchWedgeDeg.front) }));
+    lines.push(i18n.t("note.sleeve-x.info-ease", { cu: f2(m.circumference.cuffCm), el: f2(m.circumference.elbowCm) }));
+    lines.push(i18n.t("note.sleeve-x.info-lineage"));
     return lines;
   }
 
