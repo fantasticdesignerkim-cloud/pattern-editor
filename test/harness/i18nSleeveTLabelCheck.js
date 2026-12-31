@@ -12,6 +12,7 @@
 //   §7 영어 설명 줄바꿈(2026-12-30): 단어 단위 · 번호 설명 이어 쓰기 · ko/ja 배치 종전
 //   §8 Ⓧ·Ⓨ·Ⓩ 도면 라벨·계산 설명(2026-12-30): §6 과 같은 규칙 · Ⓨ·Ⓩ 는 소매 조각이 없어 몸판 위 라벨만 · 책 수치 밖 경고 줄 포함
 //   §9 Ⓡ·Ⓢ 도면 라벨·계산 설명(2026-12-30): §8 과 같은 규칙 · 뒤 어깨 비교 상자 글자 · 벌림 0(Ⓢ) · Ⓢ 의 «Ⓡ 단계:» 차단 사유 포함
+//   §10 Ⓟ·Ⓠ 도면 라벨·계산 설명(2026-12-31): §8 과 같은 규칙 · 참고 도안(벌리기·잘라내기 전) · Ⓠ 몸판 달림 끝(표시·다트 닫은 기준·보류) · «출발 소매 Ⓐ:» 차단 사유 · 함께 쓰는 줄이 다른 라인(Ⓐ·Ⓜ)에서는 종전 그대로
 //   §5 소매 라인 목록 «원형 소매 기준 (기본)» 옵션 키(ko 원문 · en/ja 한글 없음)
 //   node test/harness/i18nSleeveTLabelCheck.js
 // ══════════════════════════════════════════════
@@ -244,6 +245,55 @@ function view(S, P, line, lang) {
     const r = { reason: "cuff-corner-conflict" }; r.text = A.failText(r); A.reject(P, r);
     const bl = ["ko", "en", "ja"].map(L => { I.setLang(L, false); return A.infoLines(P); });
     ok((line === "S" ? /^⚠ 차단: Ⓡ 단계: 소맷부리를/ : /^⚠ 차단: 소맷부리를/).test(bl[0][1]) && / · 화면은 이전 입력·몸판의 형상이라 완료할 수 없습니다 — 입력·몸판을 확인한 뒤 다시 적용하세요$/.test(bl[0][1]) && bl.every(v => v.length === 2) && !bl[1].concat(bl[2]).some(t => HANGUL.test(t)), "9: " + tag + " 차단 줄 ko 종전 표기 · en/ja 한글 0");
+  });
+  // §10 Ⓟ·Ⓠ(소매 조각 설명 + 오른쪽 참고 도안 + Ⓠ 몸판 달림 끝 글자)
+  const PKEYS = Object.keys(D.ko).filter(k => /^note\.sleeve-[pq](-anno\.|\.info-)/.test(k));
+  ok(PKEYS.length > 60, "10: Ⓟ·Ⓠ 키 있음 (" + PKEYS.length + ")");
+  PKEYS.forEach(k => ok(["en", "ja"].every(L => typeof D[L][k] === "string" && ph(D[L][k]) === ph(D.ko[k]) && !HANGUL.test(D[L][k])), "10: " + k + " en/ja 있음 · 자리표시자 같음 · 한글 없음"));
+  const viewPQ = (S, P, line, lang) => {
+    I.setLang(lang, false);
+    const A = SA(S), v = { m: A.buildModel(P), m0: A.buildModel(P, { pieces: false }), refs: [30, 4].map(s => A.refModel(P, s)), marks: A.bodiceMarks(P), info: S.W["sleeve" + line + "Apply"].infoLines(P) };
+    v.lay = [30, 10, 4, 1].map(s => A.layout(v.m, s)).concat([A.layout(v.refs[0], 30), A.layout(v.refs[1], 1), A.layout(Object.assign({}, v.m, { obstacles: [{ x0: -1e5, x1: 1e5, y0: -1e5, y1: 1e5 }] }), 4)]);   // 마지막 = 자리를 모두 막아 번호 설명으로 모은 배치
+    v.rows = [].concat(v.m.lines, v.m.dims, v.m0.lines, v.refs[0].lines).map(o => o.text).concat(v.marks ? ["back", "front"].filter(p => v.marks[p]).map(p => v.marks[p].text) : [], v.info);
+    v.texts = texts([v.m, v.m0, v.refs, v.marks, v.lay], []).concat(v.info); return v;
+  };
+  const HOLD = P => { P.working.sleeveQ.meta.attach.front = { status: "hold", reachedCm: 5.25 }; };   // 몸판에 위치를 정하지 못한 쪽(글자만 확인)
+  const REFX = o => J(o, (k, v) => (k === "text" || k === "title" || k === "i18n") ? undefined : v);
+  [["P", "Ⓟ", { sleeveLengthCm: 20, flareRatio: 0.7 }, null, ["소매 Ⓟ · 반소매 플레어(절개 5개 · 가운데 SP 대칭 → 중간 → 바깥 · 소맷부리 플레어 = 소매통 × 0.7, P.48) — 화면 검토용 시안", "뒤", "앞", "SP · 소매 중심(결)", "4⊠ 8.98", "중심선(SP 쐐기)", "절개", "기준점", "벌리기 전 절개 도안(참고) — 출발 Ⓐ · 현재 입력", "소매길이 20.00 · 플레어 계수 0.7 (∅ = 소매통 × 계수 · ⊠ = ∅/10)", "점선·음영 = 설명용(재단선 아님) · 남색 실선 = 최종 재단선"], [/^산식: ● = Ⓐ 소매통 32\.07 · /, /국소 오목\/S 굽이 실측\(회전의 귀결\): Pb1 — 승인 범위는 P048 참조$/, /^기준점\(뒤 안쪽\) \+\d+\.\d\d°$/]],
+    ["Q", "Ⓠ", { heightRatio: 0.25 }, null, ["소매 Ⓠ · 캡 슬리브(소매산 높이 × 0.25 수평 · 직선 소맷부리, P.48) — 화면 검토용 시안", "잘라냄", "H × 0.25", "잘라내기 전 도안(참고) — 출발 Ⓐ · 현재 입력", "중심선 점선 고리(책 기호) — 의미 미확정, 형상 계산에 쓰지 않음"], [/^소매 달림 끝 · ● \d+\.\d\d$/, /^남은 AH \d+\.\d\d · 이세 \+/, /^소매길이 \d+\.\d\d$/]],
+    ["Q", "Ⓠ 0.5", { heightRatio: 0.5 }, null, [], [/앞 몸판에 표시\(다트 닫은 봉제 진동 기준\) · 중심선 점선 고리/, /앞 표시\(다트를 닫은 봉제 진동 기준 — 위쪽 조각 위\)/]],
+    ["Q", "Ⓠ 보류", { heightRatio: 0.25 }, HOLD, [], [/앞 표시 보류\(이어진 진동선 5\.25 cm 보다 김 — 판단 필요\)/, /앞 표시 보류\(진동 아랫점에서 이어진 진동선 5\.25 cm 보다 호가 김 — 다트 너머 위치는 판단 필요\)/]]].forEach(([line, tag, input, tweak, fix, pats]) => {
+    const B = build(line, false, 0, input), key = "sleeve" + line;
+    ok(B.ok, "10: " + tag + " 적용"); if (!B.ok) return;
+    const { S, P } = B, A = S.W[key + "Apply"]; if (tweak) tweak(P);
+    const st0 = J(P.working);
+    const k = viewPQ(S, P, line, "ko"), e = viewPQ(S, P, line, "en"), j = viewPQ(S, P, line, "ja"), k2 = viewPQ(S, P, line, "ko");
+    [["en", e], ["ja", j]].forEach(([L, v]) => { const h = v.texts.filter(t => HANGUL.test(t)); ok(!h.length && v.texts.length > 40, "10: " + tag + " " + L + " 도면·참고 도안·계산 설명 한글 0 (" + h.length + ": " + h.slice(0, 3).join(" | ").slice(0, 160) + ")"); });
+    ok(k.lay.some(l => l.compact), "10: " + tag + " 작은 배율에서 번호 설명이 생김(머리글 검사 대상)");
+    ok(J([k.texts, k.lay]) === J([k2.texts, k2.lay]), "10: " + tag + " ko→en→ja→ko 뒤 ko 글자·배치 그대로");
+    fix.forEach(s => ok(k.texts.indexOf(s) >= 0, "10: " + tag + " ko 표기 «" + s.slice(0, 24) + "»"));
+    pats.forEach(r => ok(k.texts.some(t => r.test(t)), "10: " + tag + " ko 표기 " + String(r).slice(0, 40)));
+    ok(!k.texts.some(t => /소매 ?폭(?!선)|카라/.test(t)), "10: " + tag + " ko 확정 용어(«소매 폭»·«카라» 없음)");
+    const nums = t => t.replace(/P\.\d+([–-]\d+)?/g, "").match(/[+−-]?\d+(\.\d+)?/g) || [];
+    [["en", e], ["ja", j]].forEach(([L, v]) => { const bad = k.rows.filter((t, i) => J(nums(t)) !== J(nums(v.rows[i] || ""))); ok(k.rows.length === v.rows.length && !bad.length, "10: " + tag + " " + L + " 모든 줄의 수치 = ko 와 같은 값·같은 순서 (" + bad.slice(0, 2).join(" | ").slice(0, 160) + ")"); });
+    // 영어 설명 줄은 단어 단위로 나눠 한국어보다 넓어지지 않는다(넓으면 «화면 맞춤» 배율이 작아진다) · 낱말은 빠지지 않는다 · ko/ja 는 한 줄 그대로
+    { const em = t => { let w = 0; for (const c of t) w += c.charCodeAt(0) > 255 ? 1 : 0.58; return w; }, blk = v => v.lay[1].items.filter(i => /^block-/.test(i.id)), src = v => v.m.lines.filter(l => l.block !== undefined).map(l => l.text);
+      const wk = Math.max(...blk(k).map(i => em(i.text))), we = Math.max(...blk(e).map(i => em(i.text)));
+      ok(we <= wk && blk(e).length > src(e).length && blk(e).map(i => i.text).join(" ") === src(e).join(" "), "10: " + tag + " en 설명 줄바꿈 — 폭 " + we.toFixed(0) + " ≤ ko " + wk.toFixed(0) + " · 낱말 그대로");
+      ok([k, j].every(v => J(blk(v).map(i => i.text)) === J(src(v))), "10: " + tag + " ko/ja 설명 줄은 나누지 않음"); }
+    ok([e, j].every(v => REFX(k.m) === REFX(v.m) && REFX(k.marks) === REFX(v.marks)), "10: " + tag + " 표시 모델·달림 끝 좌표 언어 무관(글자만 다름)");
+    // 참고 도안은 소매 글자 오른쪽 끝 밖에 놓이므로 가로 자리만 글자 길이를 따른다 — 자리를 뺀 도안은 같다
+    const rel = r => { const d = r.offsetCm, o = JSON.parse(REFX(r)); const w = x => { if (Array.isArray(x)) x.forEach(w); else if (x && typeof x === "object") Object.keys(x).forEach(n => { if (typeof x[n] === "number" && /^(x|minX|maxX|blockX|offsetCm)$/.test(n)) x[n] = +(x[n] - d).toFixed(6); else if (typeof x[n] === "number") x[n] = +x[n].toFixed(6); else w(x[n]); }); }; w(o); return J(o); };
+    ok([e, j].every(v => v.refs.every((r, i) => rel(r) === rel(k.refs[i]))), "10: " + tag + " 참고 도안 모양 언어 무관");
+    ok(J(P.working) === st0, "10: " + tag + " 언어 전환 뒤 working 바이트 동일");
+    const r = { stage: "A", reason: "invalid-sleeve-length" }; r.text = A.failText(r); A.reject(P, r);
+    const bl = ["ko", "en", "ja"].map(L => { I.setLang(L, false); return A.infoLines(P); });
+    ok(/^⚠ 차단: 출발 소매 Ⓐ: .+ · 화면의 소매는 이전 입력·몸판의 형상이라 완료할 수 없습니다 — 입력·몸판을 확인한 뒤 다시 적용하세요$/.test(bl[0][1]) && bl.every(v => v.length === 2) && !bl[1].concat(bl[2]).some(t => HANGUL.test(t)), "10: " + tag + " 차단 줄 ko 종전 표기 · en/ja 한글 0");
+  });
+  // 함께 쓰는 글자: 번역하지 않은 라인은 언어를 바꿔도 종전 글자 그대로
+  [["A", { sleeveLengthCm: 52 }], ["M", { sleeveLengthCm: 20, upperArmCm: 26, riseCm: 0.5 }]].forEach(([line, input]) => {
+    const { S, P, ok: on } = build(line, false, 0, input), see = L => { I.setLang(L, false); return J([SA(S).buildModel(P), SA(S).refModel(P, 10), SA(S).layout(SA(S).buildModel(P), 1)]); };
+    ok(on && see("ko") === see("en") && see("ko") === see("ja") && /소매산 높이/.test(see("en")), "10: 라인 " + line + " 의 글자·배치 언어 무관(종전)");
   });
   // §5
   ok(D.ko["note.ui.sleeve-family-base"] === "원형 소매 기준 (기본)" && ["en", "ja"].every(L => typeof D[L]["note.ui.sleeve-family-base"] === "string" && !HANGUL.test(D[L]["note.ui.sleeve-family-base"])), "5: «원형 소매 기준 (기본)» 옵션 키 ko 원문 · en/ja 한글 없음");

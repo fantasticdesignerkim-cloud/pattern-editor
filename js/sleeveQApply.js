@@ -92,20 +92,27 @@
   }
   function clear(project) { var w = work(project); if (w) w.sleeveQ = null; }
 
+  // 저장된 차단 사유(한국어)를 지금 언어로: Ⓐ 단계 거부는 failText 가 붙인 머리말을 떼고 Ⓐ 사유를 찾는다(화면 전용 · 저장 글자는 그대로).
+  function viewReason(text) {
+    var head = "출발 소매 Ⓐ: ";
+    if (typeof text === "string" && text.indexOf(head) === 0) return i18n.t("note.sleeve-p.info-a-stage", { reason: i18n.fromKo(text.slice(head.length)) });
+    return i18n.fromKo(text);
+  }
   function infoLines(project) {
     var w = work(project), s = w && w.sleeveQ; if (!s) return [];
-    var lines = ["캡 슬리브 Ⓠ (화면 검토용 시안) · 소매 Ⓐ 소매산에서 위팔선 위 H × " + s.parameters.heightRatio + " 높이에 수평 소맷부리선 — 직선 소맷부리 (P.48)"];
-    if (s.blocked) { lines.push("⚠ 차단: " + i18n.fromKo(s.blocked.text) + " · 화면의 소매는 이전 입력·몸판의 형상이라 완료할 수 없습니다 — 입력·몸판을 확인한 뒤 다시 적용하세요"); return lines; }
+    // 화면 전용 — 언어를 바꾸면 renderSleeveAInfo 가 다시 부른다. 차단 줄은 Ⓟ 키를 같이 쓴다.
+    var lines = [i18n.t("note.sleeve-q.info-title", { r: s.parameters.heightRatio })];
+    if (s.blocked) { lines.push(i18n.t("note.sleeve-p.info-blocked", { reason: viewReason(s.blocked.text) })); return lines; }
     var m = s.meta, ex = m.excludedArcCm, at = m.attach;
-    lines.push("높이 비율 " + m.settings.heightRatio + "(기본 1/4 · 허용 1/4 ~ 3/4) · 소매산 높이 H " + f2(m.capHeightCm) + " · 위팔선 위 " + f2(m.capHeightCm * m.settings.heightRatio) + " cm · 기장 입력 없음(출발 Ⓐ 기장과 무관)");
-    lines.push("결과 중심 길이 SP → 소맷부리 = H × (1 − r) " + f2(m.centerLength.spreadCm) + " cm · 직선 소맷부리 " + f2(m.hem.lengthCm) + " cm(수평)");
-    lines.push("소매에서 빠진 호(Ⓐ 아랫점 → 끝점): 뒤 ● " + f2(ex.back) + " · 앞 ∅ " + f2(ex.front) + " cm · 남은 소매산(실측) 뒤 " + f2(m.capLengths.back) + " · 앞 " + f2(m.capLengths.front) + " cm");
+    lines.push(i18n.t("note.sleeve-q.info-height", { r: m.settings.heightRatio, h: f2(m.capHeightCm), v: f2(m.capHeightCm * m.settings.heightRatio) }));
+    lines.push(i18n.t("note.sleeve-q.info-result", { c: f2(m.centerLength.spreadCm), v: f2(m.hem.lengthCm) }));
+    lines.push(i18n.t("note.sleeve-q.info-arc", { b: f2(ex.back), f: f2(ex.front), cb: f2(m.capLengths.back), cf: f2(m.capLengths.front) }));
     if (m.armholeCm) {
-      lines.push("몸판 달림 구간(AH − 빠진 호) 뒤 " + f2(m.sewnArmholeCm.back) + " · 앞 " + f2(m.sewnArmholeCm.front) + " cm · 구간 이세(남은 소매산 − 남은 AH) 뒤 " + sgn(m.easeAfter.back) + " · 앞 " + sgn(m.easeAfter.front) + " cm (전체 AH 앞 " + f2(m.armholeCm.front) + " · 뒤 " + f2(m.armholeCm.back) + " 과 다름)");
+      lines.push(i18n.t("note.sleeve-q.info-sewn", { ab: f2(m.sewnArmholeCm.back), af: f2(m.sewnArmholeCm.front), eb: sgn(m.easeAfter.back), ef: sgn(m.easeAfter.front), tf: f2(m.armholeCm.front), tb: f2(m.armholeCm.back) }));
     }
-    var stTxt = function (e) { return !e ? "-" : e.status === "ok" ? (e.acrossClosedDart ? "표시(다트를 닫은 봉제 진동 기준 — 위쪽 조각 위)" : "표시") : "표시 보류(진동 아랫점에서 이어진 진동선 " + f2(e.reachedCm) + " cm 보다 호가 김 — 다트 너머 위치는 판단 필요)"; };
-    lines.push("몸판 달림 끝(진동 아랫점부터 같은 호 길이): 뒤 " + stTxt(at && at.back) + " · 앞 " + stTxt(at && at.front) + " · 몸판 geometry 무변경");
-    lines.push("중심선 점선 고리(책 기호) — 의미 미확정, 형상 계산에 쓰지 않음");
+    var stTxt = function (e) { return !e ? "-" : e.status === "ok" ? i18n.t(e.acrossClosedDart ? "note.sleeve-q.info-mark-dart" : "note.sleeve-q.info-mark-ok") : i18n.t("note.sleeve-q.info-mark-hold", { v: f2(e.reachedCm) }); };
+    lines.push(i18n.t("note.sleeve-q.info-attach", { b: stTxt(at && at.back), f: stTxt(at && at.front) }));
+    lines.push(i18n.t("note.sleeve-q.info-loop"));
     return lines;
   }
 
