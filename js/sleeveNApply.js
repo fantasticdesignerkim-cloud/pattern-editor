@@ -119,25 +119,31 @@
   }
   function clear(project) { var w = work(project); if (w) w.sleeveN = null; }
 
+  // 저장된 차단 사유(한국어)를 지금 언어로: Ⓐ 단계 거부는 failText 가 붙인 머리말을 떼고 Ⓐ 사유를 찾는다(화면 전용 · 저장 글자는 그대로).
+  function viewReason(text) {
+    var head = "출발 소매 Ⓐ: ";
+    if (typeof text === "string" && text.indexOf(head) === 0) return i18n.t("note.sleeve-p.info-a-stage", { reason: i18n.fromKo(text.slice(head.length)) });
+    return i18n.fromKo(text);
+  }
   function infoLines(project) {
     var w = work(project), s = w && w.sleeveN; if (!s) return [];
-    var lines = ["반소매 퍼프·소맷부리 턱 Ⓝ (화면 검토용 시안) · 소매길이 " + f2(s.parameters.sleeveLengthCm) + " 의 소매 Ⓐ 에 절개 3개(중심선 + 좌우 각 " + f2(s.parameters.cutOffsetCm) + ") — 가운데 SP 대칭 → 바깥 조각을 함께 움직인 기준점에서 회전 (P.47)"];
-    if (s.blocked) { lines.push("⚠ 차단: " + i18n.fromKo(s.blocked.text) + " · 화면의 소매는 이전 입력·몸판의 형상이라 완료할 수 없습니다 — 입력·몸판을 확인한 뒤 다시 적용하세요"); return lines; }
+    // 화면 전용 — 언어를 바꾸면 renderSleeveAInfo 가 다시 부른다.
+    var lines = [i18n.t("note.sleeve-n.info-title", { l: f2(s.parameters.sleeveLengthCm), o: f2(s.parameters.cutOffsetCm) })];
+    if (s.blocked) { lines.push(i18n.t("note.sleeve-p.info-blocked", { reason: viewReason(s.blocked.text) })); return lines; }
     var m = s.meta, st = m.settings, op = m.spread.openedCm, hm = m.hem, rd = m.redraw, rt = m.rotationDeg, fo = m.folded, tk = m.tucks;
-    lines.push("설정(책 기본값 — 수정 가능, 산식 아님): 절개 중심선 좌우 각 " + f2(st.cutOffsetCm) + " · 벌림(소맷부리 현) 가운데 " + f2(st.centerTuckCm) + " · 양옆 각 " + f2(st.sideTuckCm) + " · 박기 끝 " + f2(st.stitchEndCm) + " cm · 커프스·개더 없음");
-    lines.push("이동: 가운데 두 조각 SP 대칭 ±" + f2(rt.center) + "° → 바깥 조각 추가 뒤 " + f2(rt.backOuterRelative) + "° · 앞 " + f2(rt.frontOuterRelative) + "°(함께 운반된 기준점 중심) · 실제 벌림(현) 뒤 " + f2(op.back) + " · 가운데 " + f2(op.center) + " · 앞 " + f2(op.front));
-    lines.push("턱: 중심 쪽으로 접음 — 양옆 = 바깥 조각 절개 변을 가운데 조각 변에 얹음(겹은 바깥 조각 아래) · 가운데 = 두 반쪽이 중심선에서 맞닿음(겹은 각 조각 아래) · 겹 폭 "
-      + ["back-side", "center-back", "center-front", "front-side"].map(function (k) { return f2(tk[k].layerWidthCm); }).join(" / ") + " cm");
-    lines.push("박기 끝 " + f2(st.stitchEndCm) + ": 소맷부리 ~ 박기 끝 띠에서 다리가 맞붙어 접힌 채 박힘(접은 상태) · 그 위는 풀려 볼륨 · 재단선 모양은 박기 끝 길이와 무관 · 박음 모양은 책에 없어 만들지 않음");
-    lines.push("소맷부리(최종 geometry 실측) 재단(펼침) " + f2(hm.cutCm) + " · 봉제(턱 접음) " + f2(hm.sewnCm) + " cm (턱에 숨는 길이 " + f2(hm.hiddenCm) + ") · 참고 산식 W + 가운데 + 양옆 = " + f2(hm.formulaCutCm) + " · W " + f2(hm.formulaSewnCm));
-    lines.push("접은 상태 소맷부리 = Ⓐ 직선(정리할 꺾임 없음 · 파임 " + f2(fo.cutCm) + " · 덧댐 " + f2(fo.addedCm) + ") → 좌표 역변환으로 펼친 재단선 · 접힘 중간선 꺾임 " + hm.kinkDeg.filter(function (v) { return v > 1e-6; }).map(f2).join(" / ") + "°");
-    lines.push("소매산 국소 재제도(잠정 — 책 규칙 아님): 기준점 꺾임 뒤 " + f2(rd.ellChosenCm.Pb) + " · SP " + f2(rd.ellChosenCm.SP) + " · 앞 " + f2(rd.ellChosenCm.Pf) + " cm(그 밖은 원래 소매산 그대로) · 소매산 개더 없음");
-    lines.push("길이: 입력 소매길이(SP → 출발 밑단) " + f2(m.centerLength.inputCm) + " · 벌린 뒤 중심 길이(새 꼭대기 → 소맷부리, 실측) " + f2(m.centerLength.spreadCm) + " cm");
+    lines.push(i18n.t("note.sleeve-n.info-settings", { o: f2(st.cutOffsetCm), c: f2(st.centerTuckCm), s: f2(st.sideTuckCm), e: f2(st.stitchEndCm) }));
+    lines.push(i18n.t("note.sleeve-n.info-move", { c: f2(rt.center), b: f2(rt.backOuterRelative), f: f2(rt.frontOuterRelative), ob: f2(op.back), oc: f2(op.center), of: f2(op.front) }));
+    lines.push(i18n.t("note.sleeve-n.info-tuck", { w: ["back-side", "center-back", "center-front", "front-side"].map(function (k) { return f2(tk[k].layerWidthCm); }).join(" / ") }));
+    lines.push(i18n.t("note.sleeve-n.info-stitch", { e: f2(st.stitchEndCm) }));
+    lines.push(i18n.t("note.sleeve-n.info-hem", { c: f2(hm.cutCm), s: f2(hm.sewnCm), h: f2(hm.hiddenCm), f: f2(hm.formulaCutCm), w: f2(hm.formulaSewnCm) }));
+    lines.push(i18n.t("note.sleeve-n.info-folded", { c: f2(fo.cutCm), a: f2(fo.addedCm), k: hm.kinkDeg.filter(function (v) { return v > 1e-6; }).map(f2).join(" / ") }));
+    lines.push(i18n.t("note.sleeve-n.info-redraft", { b: f2(rd.ellChosenCm.Pb), sp: f2(rd.ellChosenCm.SP), f: f2(rd.ellChosenCm.Pf) }));
+    lines.push(i18n.t("note.sleeve-n.info-length", { l: f2(m.centerLength.inputCm), v: f2(m.centerLength.spreadCm) }));
     var BC = window.bodiceCheckpoint, DS = window.designSleeve, bodice = BC && BC.latest(project);
     var prim = (DS && w.geometry && w.geometry.sleeve) ? DS.capPrimitives(w.geometry.sleeve) : null;
     if (bodice && sewnAH(bodice) && prim) {
       var ah = sewnAH(bodice), tf = prim.lengths.front - ah.front, tb = prim.lengths.back - ah.back;
-      lines.push("소매산(최종 실측) 앞 " + f2(prim.lengths.front) + " · 뒤 " + f2(prim.lengths.back) + " · 총 " + f2(prim.lengths.total) + " cm · AH 앞 " + f2(ah.front) + " · 뒤 " + f2(ah.back) + " · 이세 앞 " + sgn(tf) + " · 뒤 " + sgn(tb) + " · 총 " + sgn(tf + tb) + " cm");
+      lines.push(i18n.t("note.sleeve-p.info-cap", { f: f2(prim.lengths.front), b: f2(prim.lengths.back), t: f2(prim.lengths.total), af: f2(ah.front), ab: f2(ah.back), ef: sgn(tf), eb: sgn(tb), et: sgn(tf + tb) }));
     }
     return lines;
   }

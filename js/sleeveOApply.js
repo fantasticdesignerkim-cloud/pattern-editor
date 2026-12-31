@@ -110,24 +110,31 @@
   }
   function clear(project) { var w = work(project); if (w) w.sleeveO = null; }
 
+  // 저장된 차단 사유(한국어)를 지금 언어로: Ⓐ 단계 거부는 failText 가 붙인 머리말을 떼고 Ⓐ 사유를 찾는다(화면 전용 · 저장 글자는 그대로).
+  function viewReason(text) {
+    var head = "출발 소매 Ⓐ: ";
+    if (typeof text === "string" && text.indexOf(head) === 0) return i18n.t("note.sleeve-p.info-a-stage", { reason: i18n.fromKo(text.slice(head.length)) });
+    return i18n.fromKo(text);
+  }
   function infoLines(project) {
     var w = work(project), s = w && w.sleeveO; if (!s) return [];
     var st0 = s.parameters;
-    var lines = ["턱트 슬리브 Ⓞ (화면 검토용 시안) · 소매길이 " + f2(st0.sleeveLengthCm) + " 의 소매 Ⓐ 에 평행 절개 4개(중심에서 ±" + f2(st0.innerOffsetCm) + " · ±" + f2(st0.innerOffsetCm + st0.cutSpacingCm) + ", 중심선은 자르지 않음) — 평행 벌림 (P.47)"];
-    if (s.blocked) { lines.push("⚠ 차단: " + i18n.fromKo(s.blocked.text) + " · 화면의 소매는 이전 입력·몸판의 형상이라 완료할 수 없습니다 — 입력·몸판을 확인한 뒤 다시 적용하세요"); return lines; }
+    // 화면 전용 — 언어를 바꾸면 renderSleeveAInfo 가 다시 부른다.
+    var lines = [i18n.t("note.sleeve-o.info-title", { l: f2(st0.sleeveLengthCm), i: f2(st0.innerOffsetCm), o: f2(st0.innerOffsetCm + st0.cutSpacingCm) })];
+    if (s.blocked) { lines.push(i18n.t("note.sleeve-p.info-blocked", { reason: viewReason(s.blocked.text) })); return lines; }
     var m = s.meta, st = m.settings, sh = m.spread.shiftCm, hm = m.hem, cp = m.cap, fo = m.folded;
-    lines.push("설정(책 기본값 — 수정 가능, 산식 아님): 안쪽 절개 중심에서 좌우 각 " + f2(st.innerOffsetCm) + "(가운데 띠 " + f2(2 * st.innerOffsetCm) + ") · 절개 간격 " + f2(st.cutSpacingCm) + " · 틈마다 벌림 " + f2(st.spreadCm) + " · 소맷부리 박기 끝 " + f2(st.stitchEndCm) + " cm");
-    lines.push("이동(평행 · 회전 없음): 가운데 띠(SP·중심선) 고정 · 안쪽 띠 " + f2(sh.backInner) + " / +" + f2(sh.frontInner) + " · 바깥 조각 " + f2(sh.backOuter) + " / +" + f2(sh.frontOuter) + " cm · 소매폭 " + f2(m.widthCm) + " → " + f2(m.widthAfterCm));
-    lines.push("턱: 소매산·소맷부리 모두 바깥쪽(소매 밑선 쪽)으로 접음 — 접는 선 = 중심 쪽 조각의 절개 변 → 바깥 조각 변에 얹음 · 겹(각 " + f2(st.spreadCm / 2) + ")은 중심 쪽 조각 아래 (Ⓝ 은 반대 방향)");
-    lines.push("박기 끝: 소맷부리에서 " + f2(st.stitchEndCm) + " · 소매산 쪽 박음 길이 = 미지정(책에 수치 없음 — 임의 수치·박음 모양 없음) · 재단선 모양은 박기 끝 길이와 무관");
-    lines.push("소매산(최종 geometry 실측) 재단(펼침) " + f2(cp.cutCm) + " · 봉제(턱 접음) " + f2(cp.sewnCm) + " cm (턱에 숨는 길이 " + f2(cp.hidden.total) + ") · Ⓐ 소매산 " + (m.capLengthsA ? f2(m.capLengthsA.total) : "-") + " · 소매산 개더 없음");
-    lines.push("소맷부리(최종 geometry 실측) 재단(펼침) " + f2(hm.cutCm) + " · 봉제(턱 접음) " + f2(hm.sewnCm) + " cm · 참고 W + 틈 합 = " + f2(hm.formulaCutCm) + " · W " + f2(hm.formulaSewnCm));
-    lines.push("접은 상태 = Ⓐ 선(정리할 꺾임 없음 · 파임 " + f2(fo.cutCm) + " · 덧댐 " + f2(fo.addedCm) + ") → 거울/평행 역변환으로 펼친 재단선 · 소맷부리는 직선 · 소매산 턱 입구는 접기로 정해진 모양");
-    lines.push("길이: 입력 소매길이(SP → 출발 밑단) " + f2(m.centerLength.inputCm) + " · 가운데 띠 고정이라 중심 길이 " + f2(m.centerLength.spreadCm) + " cm");
+    lines.push(i18n.t("note.sleeve-o.info-settings", { i: f2(st.innerOffsetCm), b: f2(2 * st.innerOffsetCm), g: f2(st.cutSpacingCm), s: f2(st.spreadCm), e: f2(st.stitchEndCm) }));
+    lines.push(i18n.t("note.sleeve-o.info-move", { bi: f2(sh.backInner), fi: f2(sh.frontInner), bo: f2(sh.backOuter), fo: f2(sh.frontOuter), w: f2(m.widthCm), wa: f2(m.widthAfterCm) }));
+    lines.push(i18n.t("note.sleeve-o.info-tuck", { v: f2(st.spreadCm / 2) }));
+    lines.push(i18n.t("note.sleeve-o.info-stitch", { e: f2(st.stitchEndCm) }));
+    lines.push(i18n.t("note.sleeve-o.info-cap-cut", { c: f2(cp.cutCm), s: f2(cp.sewnCm), h: f2(cp.hidden.total), a: m.capLengthsA ? f2(m.capLengthsA.total) : "-" }));
+    lines.push(i18n.t("note.sleeve-o.info-hem", { c: f2(hm.cutCm), s: f2(hm.sewnCm), f: f2(hm.formulaCutCm), w: f2(hm.formulaSewnCm) }));
+    lines.push(i18n.t("note.sleeve-o.info-folded", { c: f2(fo.cutCm), a: f2(fo.addedCm) }));
+    lines.push(i18n.t("note.sleeve-o.info-length", { l: f2(m.centerLength.inputCm), v: f2(m.centerLength.spreadCm) }));
     var BC = window.bodiceCheckpoint, bodice = BC && BC.latest(project);
     if (bodice && sewnAH(bodice)) {
       var ah = sewnAH(bodice), tf = cp.sewn.front - ah.front, tb = cp.sewn.back - ah.back;
-      lines.push("소매산(턱 접음) 앞 " + f2(cp.sewn.front) + " · 뒤 " + f2(cp.sewn.back) + " · AH 앞 " + f2(ah.front) + " · 뒤 " + f2(ah.back) + " · 이세 앞 " + sgn(tf) + " · 뒤 " + sgn(tb) + " · 총 " + sgn(tf + tb) + " cm");
+      lines.push(i18n.t("note.sleeve-o.info-cap", { f: f2(cp.sewn.front), b: f2(cp.sewn.back), af: f2(ah.front), ab: f2(ah.back), ef: sgn(tf), eb: sgn(tb), et: sgn(tf + tb) }));
     }
     return lines;
   }
