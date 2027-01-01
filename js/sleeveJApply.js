@@ -97,24 +97,31 @@
   }
   function clear(project) { var w = work(project); if (w) w.sleeveJ = null; }
 
+  // 저장된 차단 사유(한국어)를 지금 언어로: Ⓐ 단계 거부는 failText 가 붙인 머리말을 떼고 Ⓐ 사유를 찾는다(화면 전용 · 저장 글자는 그대로).
+  function viewReason(text) {
+    var head = "출발 소매 Ⓐ: ";
+    if (typeof text === "string" && text.indexOf(head) === 0) return i18n.t("note.sleeve-p.info-a-stage", { reason: i18n.fromKo(text.slice(head.length)) });
+    return i18n.fromKo(text);
+  }
   function infoLines(project) {
     var w = work(project), s = w && w.sleeveJ; if (!s) return [];
-    var lines = ["퍼프 소매 Ⓙ (화면 검토용 시안) · 소매 Ⓐ 중심선을 잘라 두 반쪽을 좌우 ∅/2 씩 평행 이동(회전 없음) — 기준 = 틈 가운데(원래 중심선) (P.45)"];
-    if (s.blocked) { lines.push("⚠ 차단: " + i18n.fromKo(s.blocked.text) + " · 화면의 소매는 이전 입력·몸판의 형상이라 완료할 수 없습니다 — 입력·몸판을 확인한 뒤 다시 적용하세요"); return lines; }
+    // 화면 전용 — 언어를 바꾸면 renderSleeveAInfo 가 다시 부른다.
+    var lines = [i18n.t("note.sleeve-j.info-title")];
+    if (s.blocked) { lines.push(i18n.t("note.sleeve-p.info-blocked", { reason: viewReason(s.blocked.text) })); return lines; }
     var m = s.meta, fo = m.formula, hm = m.hem;
-    lines.push("커프스 달림 ● = 손바닥 둘레 " + f2(m.cuff.palmCm) + " + 3 = " + f2(m.cuff.lengthCm) + " cm · 폭 " + f2(m.cuff.widthCm) + " cm (치수 정보 — 커프스 조각 없음)");
-    lines.push("산식: ■ = Ⓐ 소맷부리 " + f2(m.widthCm) + " − ● = " + f2(fo.square) + " · ∅ = 0.7● − ■ = " + f2(fo.spread) + " (좌우 ∅/2 = " + f2(fo.spread / 2) + " · 개더 계수 0.7 = 책 설정 · 책 «9 정도»는 예시)");
-    lines.push("소맷부리(평행 벌림 후 직선 — 곡선화 안 함) " + f2(hm.lengthCm) + " cm = 1.7● · 개더 " + f2(hm.gatherCm) + " cm (커프스 ● 대비 ×" + f2(1 + hm.gatherRatio) + ") · 도해의 물결 = 개더 표시(재단선 아님)");
-    lines.push("소매산 상승 " + f2(m.rise.cm) + " cm(설정값 — 개더 계수 0.7 과 별개) · 틈 위 국소 재제도(잠정 구간 양쪽 " + f2(m.redraw.ellCm) + " cm, 그 밖은 원래 소매산 그대로) · 소매길이 입력 " + f2(m.centerLength.inputCm) + " · 꼭대기→소맷부리 " + f2(m.centerLength.spreadCm));
+    lines.push(i18n.t("note.sleeve-j.info-cuff", { p: f2(m.cuff.palmCm), c: f2(m.cuff.lengthCm), w: f2(m.cuff.widthCm) }));
+    lines.push(i18n.t("note.sleeve-j.info-formula", { w: f2(m.widthCm), q: f2(fo.square), s: f2(fo.spread), h: f2(fo.spread / 2) }));
+    lines.push(i18n.t("note.sleeve-j.info-hem", { v: f2(hm.lengthCm), g: f2(hm.gatherCm), r: f2(1 + hm.gatherRatio) }));
+    lines.push(i18n.t("note.sleeve-j.info-rise", { r: f2(m.rise.cm), e: f2(m.redraw.ellCm), l: f2(m.centerLength.inputCm), v: f2(m.centerLength.spreadCm) }));
     var BC = window.bodiceCheckpoint, DS = window.designSleeve, bodice = BC && BC.latest(project);
     var prim = (DS && w.geometry && w.geometry.sleeve) ? DS.capPrimitives(w.geometry.sleeve) : null;
     if (bodice && sewnAH(bodice) && prim) {
       var ah = sewnAH(bodice), ca = m.capLengthsA, tf = prim.lengths.front - ah.front, tb = prim.lengths.back - ah.back;
-      lines.push("소매산(최종 실측) 앞 " + f2(prim.lengths.front) + " · 뒤 " + f2(prim.lengths.back) + " · 총 " + f2(prim.lengths.total) + " cm · AH 앞 " + f2(ah.front) + " · 뒤 " + f2(ah.back));
+      lines.push(i18n.t("note.sleeve-l.info-cap", { f: f2(prim.lengths.front), b: f2(prim.lengths.back), t: f2(prim.lengths.total), af: f2(ah.front), ab: f2(ah.back) }));
       if (ca) {
-        lines.push("Ⓐ 실측 이세 앞 " + sgn(ca.front - ah.front) + " · 뒤 " + sgn(ca.back - ah.back) + " · 총 " + sgn(ca.total - ah.front - ah.back) + " + 추가 개더(최종 − Ⓐ 소매산) 앞 " + sgn(prim.lengths.front - ca.front) + " · 뒤 " + sgn(prim.lengths.back - ca.back) + " · 총 " + sgn(prim.lengths.total - ca.total));
+        lines.push(i18n.t("note.sleeve-m.info-ease", { ef: sgn(ca.front - ah.front), eb: sgn(ca.back - ah.back), et: sgn(ca.total - ah.front - ah.back), gf: sgn(prim.lengths.front - ca.front), gb: sgn(prim.lengths.back - ca.back), gt: sgn(prim.lengths.total - ca.total) }));
       }
-      lines.push("최종 소매산 − AH = 이세 + 개더 총량 앞 " + sgn(tf) + " · 뒤 " + sgn(tb) + " · 총 " + sgn(tf + tb) + " cm");
+      lines.push(i18n.t("note.sleeve-m.info-total", { f: sgn(tf), b: sgn(tb), t: sgn(tf + tb) }));
     }
     return lines;
   }
