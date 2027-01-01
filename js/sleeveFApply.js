@@ -103,26 +103,33 @@
   }
   function clear(project) { var w = work(project); if (w) w.sleeveF = null; }
 
+  // 저장된 차단 사유(한국어)를 지금 언어로: Ⓐ 단계 거부는 failText 가 붙인 머리말을 떼고 Ⓐ 사유를 찾는다(화면 전용 · 저장 글자는 그대로).
+  function viewReason(text) {
+    var head = "출발 소매 Ⓐ: ";
+    if (typeof text === "string" && text.indexOf(head) === 0) return i18n.t("note.sleeve-p.info-a-stage", { reason: i18n.fromKo(text.slice(head.length)) });
+    return i18n.fromKo(text);
+  }
   // 화면 표시용 줄(패턴명 · 턱 분량·실제 벌림 · 턱 방향 · 소매폭/소맷부리 · AH/봉제 소매산/재단 소매산/이세 geometry 실측).
   function infoLines(project) {
     var w = work(project), s = w && w.sleeveF; if (!s) return [];
-    var lines = ["턱 소매 Ⓕ · 소매 Ⓐ 에서 중심선과 평행한 절개 4개(±1·±3cm)를 소맷부리 기준점으로 잘라서 소매산을 벌림 (P.43)"];
-    if (s.blocked) { lines.push("⚠ 차단: " + i18n.fromKo(s.blocked.text) + " · 화면의 소매는 이전 입력·몸판의 형상이라 완료할 수 없습니다 — 입력·몸판을 확인한 뒤 다시 적용하세요"); return lines; }
+    // 화면 전용 — 언어를 바꾸면 renderSleeveAInfo 가 다시 부른다.
+    var lines = [i18n.t("note.sleeve-f.info-title")];
+    if (s.blocked) { lines.push(i18n.t("note.sleeve-p.info-blocked", { reason: viewReason(s.blocked.text) })); return lines; }
     var m = s.meta, tk = m.tuck, op = tk.tucks;
-    lines.push("턱 분량 각 " + f2(tk.perTuckCm) + " × 4 = " + f2(tk.totalCm) + " cm (실제 뒤 바깥 " + f2(op["back-outer"].openedCm) + " · 뒤 안 " + f2(op["back-inner"].openedCm) + " · 앞 안 " + f2(op["front-inner"].openedCm) + " · 앞 바깥 " + f2(op["front-outer"].openedCm) + ")");
-    lines.push("턱 방향: 바깥쪽으로 접음 · 소매 중심 쪽 천이 위 · 박기 끝 미확정(표시 안 함)");
-    lines.push("소매폭 " + f2(m.widthCm) + " → " + f2(m.widthAfterCm) + " cm · 소매산 높이 그대로 · 소매길이 " + f2(m.sleeveLengthCm));
-    lines.push("소맷부리(자연 곡선, 기준점·양 끝 그대로) " + f2(m.hemCm) + " cm · Ⓐ " + f2(m.hem.sleeveACm) + " · 차 " + (m.hem.diffFromSleeveACm >= 0 ? "+" : "") + m.hem.diffFromSleeveACm.toFixed(4) + " cm");
-    if (s.warnings.indexOf("inner-tuck-layers-overlap") >= 0) lines.push("⚠ 턱 분량이 2cm 를 넘어 안쪽 두 턱의 접힌 천이 가운데 띠 아래에서 겹칩니다(두께 확인)");
+    lines.push(i18n.t("note.sleeve-f.info-tuck", { v: f2(tk.perTuckCm), t: f2(tk.totalCm), bo: f2(op["back-outer"].openedCm), bi: f2(op["back-inner"].openedCm), fi: f2(op["front-inner"].openedCm), fo: f2(op["front-outer"].openedCm) }));
+    lines.push(i18n.t("note.sleeve-f.info-direction"));
+    lines.push(i18n.t("note.sleeve-f.info-width", { w: f2(m.widthCm), wa: f2(m.widthAfterCm), l: f2(m.sleeveLengthCm) }));
+    lines.push(i18n.t("note.sleeve-f.info-hem", { v: f2(m.hemCm), a: f2(m.hem.sleeveACm), d: (m.hem.diffFromSleeveACm >= 0 ? "+" : "") + m.hem.diffFromSleeveACm.toFixed(4) }));
+    if (s.warnings.indexOf("inner-tuck-layers-overlap") >= 0) lines.push(i18n.t("note.sleeve-f.info-overlap"));
     var BC = window.bodiceCheckpoint, SF = window.designSleeveF, bodice = BC && BC.latest(project);
     var lens = (SF && w.geometry && w.geometry.sleeve) ? SF.capLengthsOf(w.geometry.sleeve) : null;
     if (bodice && sewnAH(bodice)) {
       var ah = sewnAH(bodice);
-      lines.push("AH 앞 " + f2(ah.front) + " · 뒤 " + f2(ah.back) + " · 총 " + f2(ah.front + ah.back) + " cm");
+      lines.push(i18n.t("note.sleeve-f.info-ah", { f: f2(ah.front), b: f2(ah.back), t: f2(ah.front + ah.back) }));
       if (lens) {
         var ef = lens.sewn.front - ah.front, eb = lens.sewn.back - ah.back;
-        lines.push("소매산(턱 접음·봉제) 앞 " + f2(lens.sewn.front) + " · 뒤 " + f2(lens.sewn.back) + " · 총 " + f2(lens.sewn.total) + " cm · 재단선(펼침) 총 " + f2(lens.cut.total) + " cm");
-        lines.push("이세(턱 접은 소매산 실측) 앞 " + sgn(ef) + " · 뒤 " + sgn(eb) + " · 총 " + sgn(ef + eb) + " cm");
+        lines.push(i18n.t("note.sleeve-f.info-cap", { f: f2(lens.sewn.front), b: f2(lens.sewn.back), t: f2(lens.sewn.total), c: f2(lens.cut.total) }));
+        lines.push(i18n.t("note.sleeve-f.info-ease", { f: sgn(ef), b: sgn(eb), t: sgn(ef + eb) }));
       }
     }
     return lines;

@@ -68,7 +68,7 @@ const bodice = P.working.bodiceResult, snap = { bodice: J(bodice), ref: J(P.refe
   ok(L.length === 8 && /^턱 소매 Ⓕ/.test(L[0]), "3: 표시 줄 8줄 " + L.length);
   ok(/^턱 분량 각 1\.50 × 4 = 6\.00 cm \(실제 뒤 바깥 1\.50 · 뒤 안 1\.50 · 앞 안 1\.50 · 앞 바깥 1\.50\)$/.test(L[1]), "3: 턱 분량·실제: " + L[1]);
   ok(/바깥쪽으로 접음 · 소매 중심 쪽 천이 위 · 박기 끝 미확정/.test(L[2]), "3: 턱 방향(김님)·박기 끝 미확정");
-  ok(/^소매폭 32\.07 → 36\.48 cm · 소매산 높이 그대로/.test(L[3]), "3: 소매폭: " + L[3]);
+  ok(/^소매통 32\.07 → 36\.48 cm · 소매산 높이 그대로/.test(L[3]), "3: 소매통: " + L[3]);
   ok(L[4] === "소맷부리(자연 곡선, 기준점·양 끝 그대로) " + f2(m.hemCm) + " cm · Ⓐ 32.07 · 차 +" + m.hem.diffFromSleeveACm.toFixed(4) + " cm" && /\+0\.000[0-9]/.test(L[4]), "3: 소맷부리 곡선·Ⓐ 와 차 표시: " + L[4]);
   const ef = lens.sewn.front - AH.front, eb = lens.sewn.back - AH.back;
   ok(L[6].indexOf("소매산(턱 접음·봉제) 앞 " + f2(lens.sewn.front)) === 0 && L[6].indexOf("재단선(펼침) 총 " + f2(lens.cut.total)) > 0, "3: 봉제·재단 소매산 구분: " + L[6]);

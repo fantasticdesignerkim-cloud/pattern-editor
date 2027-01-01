@@ -103,29 +103,36 @@
   }
   function clear(project) { var w = work(project); if (w) w.sleeveG = null; }
 
+  // 저장된 차단 사유(한국어)를 지금 언어로: Ⓐ 단계 거부는 failText 가 붙인 머리말을 떼고 Ⓐ 사유를 찾는다(화면 전용 · 저장 글자는 그대로).
+  function viewReason(text) {
+    var head = "출발 소매 Ⓐ: ";
+    if (typeof text === "string" && text.indexOf(head) === 0) return i18n.t("note.sleeve-p.info-a-stage", { reason: i18n.fromKo(text.slice(head.length)) });
+    return i18n.fromKo(text);
+  }
   // 화면 표시용 줄(패턴명 · 턱·★ · 소매산 높이 · b 단차 · AH/봉제 소매산/재단 소매산/이세 geometry 실측).
   function infoLines(project) {
     var w = work(project), s = w && w.sleeveG; if (!s) return [];
-    var lines = ["턱 소매 Ⓖ · 소매 Ⓐ 의 소매산 높이 2등분 위만 a·b 절개 — 가운데 ★ 상승 → a 벌림 → 좌우 ☆ 기준 b 벌림 (P.43)"];
-    if (s.blocked) { lines.push("⚠ 차단: " + i18n.fromKo(s.blocked.text) + " · 화면의 소매는 이전 입력·몸판의 형상이라 완료할 수 없습니다 — 입력·몸판을 확인한 뒤 다시 적용하세요"); return lines; }
+    // 화면 전용 — 언어를 바꾸면 renderSleeveAInfo 가 다시 부른다.
+    var lines = [i18n.t("note.sleeve-g.info-title")];
+    if (s.blocked) { lines.push(i18n.t("note.sleeve-p.info-blocked", { reason: viewReason(s.blocked.text) })); return lines; }
     var m = s.meta, tk = m.tuck.tucks, sb = m.sides.back, sf = m.sides.front;
-    lines.push("턱 분량 각 " + f2(m.tuck.perTuckCm) + " × 4 (실제 a 뒤 " + f2(tk["back-a"].openedCm) + " · 앞 " + f2(tk["front-a"].openedCm) + " · b 뒤 " + f2(tk["back-b"].openedCm) + " · 앞 " + f2(tk["front-b"].openedCm) + ") · ★ " + f2(m.star.cm) + " (독립 입력)");
-    lines.push("고정 중심 O(중심선 × 위팔선) · 펼친 중심 길이 SP′→소맷부리 " + f2(m.sleeveLengthCm - m.sp.y) + " cm = 입력 소매길이 " + f2(m.sleeveLengthCm) + " + ★ " + f2(m.star.cm) + " (길이 보정 안 함, 김님)");
-    lines.push("소매산 높이 " + f2(m.capHeightBeforeCm) + " → " + f2(m.capHeightAfterCm) + " cm · 바깥 회전(☆) 뒤 " + f2(Math.abs(sb.betaDeg)) + "° · 앞 " + f2(Math.abs(sf.betaDeg)) + "° · 소맷부리 그대로");
+    lines.push(i18n.t("note.sleeve-g.info-tuck", { v: f2(m.tuck.perTuckCm), ab: f2(tk["back-a"].openedCm), af: f2(tk["front-a"].openedCm), bb: f2(tk["back-b"].openedCm), bf: f2(tk["front-b"].openedCm), s: f2(m.star.cm) }));
+    lines.push(i18n.t("note.sleeve-g.info-center", { v: f2(m.sleeveLengthCm - m.sp.y), l: f2(m.sleeveLengthCm), s: f2(m.star.cm) }));
+    lines.push(i18n.t("note.sleeve-g.info-height", { b: f2(m.capHeightBeforeCm), a: f2(m.capHeightAfterCm), rb: f2(Math.abs(sb.betaDeg)), rf: f2(Math.abs(sf.betaDeg)) }));
     var eb = sb.underarmExtension, ef = sf.underarmExtension;
-    lines.push("진동밑 연장(위팔선 따라 바깥 — 시안, 김님 확인 대기) 뒤 " + f2(eb.cm) + " · 앞 " + f2(ef.cm) + " cm → 소매폭 " + f2(m.widthCm) + " → " + f2(m.widthAfterCm) +
-      " · 옆선 뒤 " + f2(m.seams.backCm) + " / 앞 " + f2(m.seams.frontCm) + " (차 " + m.seams.diffCm.toFixed(3) + ") · 연장 전 봉제 소매산 뒤 " + f2(eb.sewnBeforeCm) + " · 앞 " + f2(ef.sewnBeforeCm));
-    lines.push("b 턱 단차(접을 때) 뒤 " + f2(sb.bLegs.stepCm) + " · 앞 " + f2(sf.bLegs.stepCm) + " cm → 턱 접은 상태에서 진동밑~b 위끝 재제도로 정리 · 틈은 종이 덧댐");
-    lines.push("턱 방향: 바깥쪽으로 접음 · 소매 중심 쪽 천이 위 · 박기 끝 미확정(표시 안 함)");
+    lines.push(i18n.t("note.sleeve-g.info-ext", { eb: f2(eb.cm), ef: f2(ef.cm), w: f2(m.widthCm), wa: f2(m.widthAfterCm),
+      b: f2(m.seams.backCm), f: f2(m.seams.frontCm), d: m.seams.diffCm.toFixed(3), sb: f2(eb.sewnBeforeCm), sf: f2(ef.sewnBeforeCm) }));
+    lines.push(i18n.t("note.sleeve-g.info-step", { b: f2(sb.bLegs.stepCm), f: f2(sf.bLegs.stepCm) }));
+    lines.push(i18n.t("note.sleeve-f.info-direction"));
     var BC = window.bodiceCheckpoint, SG = window.designSleeveG, bodice = BC && BC.latest(project);
     var lens = (SG && w.geometry && w.geometry.sleeve) ? SG.capLengthsOf(w.geometry.sleeve) : null;
     if (bodice && sewnAH(bodice)) {
       var ah = sewnAH(bodice);
-      lines.push("AH 앞 " + f2(ah.front) + " · 뒤 " + f2(ah.back) + " · 총 " + f2(ah.front + ah.back) + " cm");
+      lines.push(i18n.t("note.sleeve-f.info-ah", { f: f2(ah.front), b: f2(ah.back), t: f2(ah.front + ah.back) }));
       if (lens) {
         var ef = lens.sewn.front - ah.front, eb = lens.sewn.back - ah.back;
-        lines.push("소매산(턱 접음·봉제) 앞 " + f2(lens.sewn.front) + " · 뒤 " + f2(lens.sewn.back) + " · 총 " + f2(lens.sewn.total) + " cm · 재단선(펼침) 총 " + f2(lens.cut.total) + " cm");
-        lines.push("이세(턱 접은 소매산 실측) 앞 " + sgn(ef) + " · 뒤 " + sgn(eb) + " · 총 " + sgn(ef + eb) + " cm");
+        lines.push(i18n.t("note.sleeve-f.info-cap", { f: f2(lens.sewn.front), b: f2(lens.sewn.back), t: f2(lens.sewn.total), c: f2(lens.cut.total) }));
+        lines.push(i18n.t("note.sleeve-f.info-ease", { f: sgn(ef), b: sgn(eb), t: sgn(ef + eb) }));
       }
     }
     return lines;
