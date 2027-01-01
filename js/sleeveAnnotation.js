@@ -38,7 +38,7 @@
   // 소매 Ⓡ·Ⓢ 도면 글자(표시 전용 · 2026-12-30): Ⓢ 는 Ⓡ 키를 같이 쓰고, 글자가 다른 곳만 textS. Ⓣ 와 같은 글자는 textT.
   function textR(k, p) { return i18n.t("note.sleeve-r-anno." + k, p); }
   function textS(k, p) { return i18n.t("note.sleeve-s-anno." + k, p); }
-  // 소매 Ⓟ·Ⓠ 도면 글자(표시 전용 · 2026-12-31): Ⓠ 는 같은 글자에 Ⓟ 키를 같이 쓰고, 글자가 다른 곳만 textQ. «뒤·앞»·소매길이·번호 머리글은 textT. 함께 쓰는 줄은 번역한 라인(Ⓙ~Ⓠ)에서만 번역한다(tr).
+  // 소매 Ⓟ·Ⓠ 도면 글자(표시 전용 · 2026-12-31): Ⓠ 는 같은 글자에 Ⓟ 키를 같이 쓰고, 글자가 다른 곳만 textQ. «뒤·앞»·소매길이·번호 머리글은 textT. 함께 쓰는 줄은 번역한 라인(Ⓗ~Ⓠ)에서만 번역한다(tr).
   function textP(k, p) { return i18n.t("note.sleeve-p-anno." + k, p); }
   function textQ(k, p) { return i18n.t("note.sleeve-q-anno." + k, p); }
   // 소매 Ⓝ·Ⓞ 도면 글자(표시 전용 · 2026-12-31): Ⓟ 와 같은 글자는 textP, Ⓞ 가 Ⓝ 과 같은 글자는 textN 을 같이 쓴다.
@@ -50,6 +50,9 @@
   // 소매 Ⓙ·Ⓚ 도면 글자(표시 전용 · 2027-01-01): Ⓜ·Ⓟ·Ⓝ 과 같은 글자는 textM·textP·textN, Ⓚ 가 Ⓙ 와 같은 글자는 textJ 를 같이 쓴다.
   function textJ(k, p) { return i18n.t("note.sleeve-j-anno." + k, p); }
   function textK(k, p) { return i18n.t("note.sleeve-k-anno." + k, p); }
+  // 소매 Ⓗ·Ⓘ 도면 글자(표시 전용 · 2027-01-01): Ⓙ·Ⓜ·Ⓝ·Ⓟ 와 같은 글자는 textJ·textM·textN·textP, Ⓘ 가 Ⓗ 와 같은 글자는 textH 를 같이 쓴다.
+  function textH(k, p) { return i18n.t("note.sleeve-h-anno." + k, p); }
+  function textI(k, p) { return i18n.t("note.sleeve-i-anno." + k, p); }
   // 소매 Ⓧ·Ⓨ·Ⓩ 도면 글자(표시 전용 · 2026-12-30): 라인마다 제 키, 같은 글자는 앞 라인 키를 같이 쓴다.
   function textX(k, p) { return i18n.t("note.sleeve-x-anno." + k, p); }
   function textY(k, p) { return i18n.t("note.sleeve-y-anno." + k, p); }
@@ -132,7 +135,7 @@
     if (!g || !Array.isArray(g.outline) || !m || st.blocked || !DS || !BC) return null;   // 차단 중에는 낡은 형상에 설명을 붙이지 않는다
     var bodice = BC.latest(project), prim = key0(L) === "O" ? primF(g, window.designSleeveO) : key0(L) === "F" ? primF(g, window.designSleeveF) : key0(L) === "G" ? primF(g, window.designSleeveG) : DS.capPrimitives(g);
     if (!prim || !bodice || !sewnAH(bodice)) return null;
-    var AH = sewnAH(bodice), key = L.key, hemY = m.sleeveLengthCm, tr = /^[J-Q]$/.test(key);   // tr = 지금 언어로 나오는 라인(그 밖의 라인은 종전 글자)
+    var AH = sewnAH(bodice), key = L.key, hemY = m.sleeveLengthCm, tr = /^[H-Q]$/.test(key);   // tr = 지금 언어로 나오는 라인(그 밖의 라인은 종전 글자)
     if (!num(hemY)) return null;
     var xs = [], ys = [];
     g.outline.forEach(function (s) { ctrl(s).forEach(function (q) { xs.push(q.x); ys.push(q.y); }); });
@@ -155,7 +158,7 @@
     // 소매길이: 오른쪽 치수선
     var dimX = 0;   // 소매 중심선 위(오른쪽 여백을 쓰지 않는다 — 소매는 맨 오른쪽 조각이라 fit 에서 잘린다)
     // Ⓖ: O(중심선 × 위팔선) 고정·★ 위로 → 펼친 중심 길이 SP′→소맷부리 = 입력 소매길이 + ★(김님 2026-10-11: 길이 보정 안 함). 입력값과 구분해 표시.
-    if ((key === "H" || key === "J" || key === "K" || key === "L" || key === "M" || key === "N" || key === "P") && num(m.centerLength && m.centerLength.spreadCm)) dim("len", { x: 0, y: m.sp.y }, { x: 0, y: m.sp.y + m.centerLength.spreadCm }, "v", dimX, tr ? textP("len", { v: f2(m.centerLength.spreadCm), l: f2(hemY) }) : "SP→소맷부리(중심) " + f2(m.centerLength.spreadCm) + " (입력 소매길이 " + f2(hemY) + ")", { dx: -5, dy: 3 }, "end", "dim");
+    if ((key === "H" || key === "J" || key === "K" || key === "L" || key === "M" || key === "N" || key === "P") && num(m.centerLength && m.centerLength.spreadCm)) dim("len", { x: 0, y: m.sp.y }, { x: 0, y: m.sp.y + m.centerLength.spreadCm }, "v", dimX, tr ? (key === "H" ? textH : textP)("len", { v: f2(m.centerLength.spreadCm), l: f2(hemY) }) : "SP→소맷부리(중심) " + f2(m.centerLength.spreadCm) + " (입력 소매길이 " + f2(hemY) + ")", { dx: -5, dy: 3 }, "end", "dim");
     else dim("len", { x: 0, y: m.sp.y }, { x: 0, y: hemY }, "v", dimX, tr ? textT("len", { v: f2(hemY) }) : key === "G" ? "SP′→소맷부리 " + f2(hemY - m.sp.y) + " (입력 소매길이 " + f2(hemY) + " + ★)" : "소매길이 " + f2(hemY), { dx: -5, dy: 3 }, "end", "dim");
     // 소매산 길이·이세(geometry 실측) — SP 위쪽 두 블록 + 호 중점에서 리더선
     var backMid = arcMid(prim.backPrimitives), frontMid = arcMid(prim.frontPrimitives);
@@ -168,7 +171,7 @@
     add("cap-front-2", sp, 12, -22, "start", tr ? easeText("ease", { a: f2(AHs.front), e: sg(ef) }) : "AH " + f2(AHs.front) + " · 이세 " + sg(ef), "ref", "cap-front");
     leaders.push({ id: "cap-back", from: P(backMid), toAt: sp, toPx: { dx: -14, dy: -18 } });
     leaders.push({ id: "cap-front", from: P(frontMid), toAt: sp, toPx: { dx: 14, dy: -18 } });
-    var lengthsLine = tr ? (key === "L" ? textL : key === "N" ? textN : key === "O" ? textO : easeText)(/^[JKM]$/.test(key) ? "row-cap-total" : "row-cap", { c: f2(prim.lengths.total), a: f2(AHs.front + AHs.back), e: sg(eb + ef) }) : "소매산 총 " + f2(prim.lengths.total) + " · AH 총 " + f2(AHs.front + AHs.back) + " · 이세(실측) 총 " + sg(eb + ef);
+    var lengthsLine = tr ? (key === "H" ? textH : key === "I" ? textI : key === "L" ? textL : key === "N" ? textN : key === "O" ? textO : easeText)(/^[JKM]$/.test(key) ? "row-cap-total" : "row-cap", { c: f2(prim.lengths.total), a: f2(AHs.front + AHs.back), e: sg(eb + ef) }) : "소매산 총 " + f2(prim.lengths.total) + " · AH 총 " + f2(AHs.front + AHs.back) + " · 이세(실측) 총 " + sg(eb + ef);
 
     // ── 라인별 ──
     var title, body = [], below = { x: 0, y: maxY };
@@ -207,9 +210,9 @@
         paperZones.push({ id: "paper-upper", pts: up, cls: "paper" });
         ["backOuter", "backInner", "frontInner", "frontOuter"].forEach(function (k) { if (m.rigid[k]) paperZones.push({ id: "paper-" + k, pts: m.rigid[k].map(P), cls: "paper" }); });
       }
-      title = "소매 Ⓗ · 퍼프(EL 아래 절개 · 소맷부리 개더, P.44) — 화면 검토용 시안";
+      title = textH("title");
       dim("drop", m.drop.from, m.drop.to, "v", m.drop.from.x, "★ " + f2(m.drop.cm), { dx: 5, dy: 3 }, "start", "dim");
-      add("el", { x: m.sides.front.star.x, y: m.elY }, 6, -4, "start", "EL " + f2(m.elbowLengthCm) + " (위는 Ⓐ 그대로)", "label", "el");
+      add("el", { x: m.sides.front.star.x, y: m.elY }, 6, -4, "start", textH("el", { v: f2(m.elbowLengthCm) }), "label", "el");
       zones.push({ id: "fill-center", pts: m.fill.centerGap.map(P), cls: "zone" });
       ["back", "front"].forEach(function (sid) {
         var isB = sid === "back", inn = cByRole("cut-b-inner-" + sid), out = cByRole("cut-b-outer-" + sid);
@@ -218,17 +221,17 @@
           add("open-b-" + sid, { x: (inn.to.x + out.to.x) / 2, y: (inn.to.y + out.to.y) / 2 }, 0, 14, "middle", "∅/3 " + f2(isB ? m.openedCm.bBack : m.openedCm.bFront), "dim", "open-b-" + sid);
         }
         marks.push({ id: "star-" + sid, at: P(m.sides[sid].star), cls: "notch" });
-        add("star-" + sid, m.sides[sid].star, isB ? -6 : 6, 12, isB ? "end" : "start", "☆ 기준점(바깥 " + f2(isB ? m.rotationDeg.outerBack : m.rotationDeg.outerFront) + "°)", "ref", "star-" + sid);
+        add("star-" + sid, m.sides[sid].star, isB ? -6 : 6, 12, isB ? "end" : "start", textH("star", { v: f2(isB ? m.rotationDeg.outerBack : m.rotationDeg.outerFront) }), "ref", "star-" + sid);
       });
       var aB = cByRole("cut-a-back"), aF = cByRole("cut-a-front");
       if (aB && aF) { zones.push({ id: "wedge-a", pts: [P(aB.from), P(aB.to), P(aF.to)], cls: "zone" }); add("open-a", { x: (aB.to.x + aF.to.x) / 2, y: (aB.to.y + aF.to.y) / 2 }, 0, 14, "middle", "∅/3 " + f2(m.openedCm.a), "dim", "open-a"); }
-      add("fill-note", { x: 0, y: m.elY }, 0, 26, "middle", "음영 = 벌어진 틈(종이 덧댐)", "ref", "open-note");
-      rows([title, "커프스 달림 ● = 손바닥 " + f2(m.cuff.palmCm) + " + 3 = " + f2(m.cuff.lengthCm) + " · 폭 " + f2(m.cuff.widthCm) + " (치수 정보 — 커프스 조각 없음)",
-        "■ = Ⓐ 소맷부리 " + f2(m.widthCm) + " − ● = " + f2(fo.square) + " · ∅ = ● − ■ = " + f2(fo.spread) + " · 절개마다 " + f2(fo.perCut),
-        "소맷부리(최종 곡선 실측) " + f2(hh.lengthCm) + " · 여유 산식 2● " + f2(hh.formulaHemCm) + " · 개더 " + f2(hh.gatherCm) + " · truing 파임 최대 " + hh.fair.maxCutCm.toFixed(2) + " · 덧댐 최대 " + hh.fair.maxOutwardCm.toFixed(2) + (hh.fair.largeDeviationNote ? " · 1cm 초과(Ⓗ 승인 범위)" : ""),
-        "★ 가운데 내림 " + f2(m.drop.cm) + " · EL " + f2(m.elbowLengthCm) + " · 옆선 ☆ 에서 꺾임 뒤 " + f2(m.sideSeamKinkDeg.back) + "° · 앞 " + f2(m.sideSeamKinkDeg.front) + "°",
-        lengthsLine + " (소매산 = Ⓐ — 소맷부리 개더와 별개)",
-        (paperZones.length ? "녹색 = 원래 종이(아래변 = 원래 밑단 — 남색선 밖 녹색 = 파낸 곳) · 음영 = 벌어진 틈(덧댄 종이) · " : "점선·음영 = 설명용(재단선 아님) · ") + "남색 실선 = 최종 재단선"]);
+      add("fill-note", { x: 0, y: m.elY }, 0, 26, "middle", textH("fill-note"), "ref", "open-note");
+      rows([title, textJ("row-cuff", { p: f2(m.cuff.palmCm), c: f2(m.cuff.lengthCm), w: f2(m.cuff.widthCm) }),
+        textH("row-formula", { w: f2(m.widthCm), q: f2(fo.square), s: f2(fo.spread), g: f2(fo.perCut) }),
+        textH("row-hem", { v: f2(hh.lengthCm), f: f2(hh.formulaHemCm), g: f2(hh.gatherCm), c: hh.fair.maxCutCm.toFixed(2), o: hh.fair.maxOutwardCm.toFixed(2) }) + (hh.fair.largeDeviationNote ? " · " + textH("row-hem-over") : ""),
+        textH("row-drop", { d: f2(m.drop.cm), e: f2(m.elbowLengthCm), b: f2(m.sideSeamKinkDeg.back), f: f2(m.sideSeamKinkDeg.front) }),
+        lengthsLine,
+        paperZones.length ? textH("row-note-paper") : textP("row-note")]);
       zones = paperZones.concat(zones);   // 종이 조각을 먼저(아래) 그리고 틈 음영을 그 위에
     } else if (key === "Q") {
       var hpQ = m.hemPoints, exQ = m.excludedArcCm, stQ = m.settings, atQ = m.attach;
@@ -445,7 +448,7 @@
       zones = paperJ.concat(zones);
     } else if (key === "I") {
       var fi = m.flare, hi2 = m.hem, he2 = m.hemPoints, consI = g.construction || [], cR = function (r) { return consI.filter(function (c) { return c.role === r; })[0]; };
-      title = "소매 Ⓘ · 퍼프(소매산 기준점 절개 3개 · 소맷부리 개더, P.44) — 화면 검토용 시안";
+      title = textI("title");
       // 원래 종이 4조각(엔진 meta.rigid.pieces 그대로 — 표시 전용) · 틈 3개(덧댄 종이) · 남색 = 최종 재단선
       var showPcI = !opts || opts.pieces !== false, paperI = [];
       if (showPcI && m.rigid && m.rigid.pieces) ["backOuter", "backCenter", "frontCenter", "frontOuter"].forEach(function (k) { paperI.push({ id: "paper-" + k, pts: m.rigid.pieces[k].map(P), cls: "paper" }); });
@@ -457,16 +460,16 @@
       dim("open-center", he2.backCenterMid, he2.frontCenterMid, "h", hemY + 2.2, "∅/3 " + f2(fi.openedCm.center), { dx: 0, dy: 11 }, "middle", "dim");
       dim("open-front", he2.frontCenterOuter, he2.frontInner, "h", hemY + 2.2, "∅/3 " + f2(fi.openedCm.front), { dx: 0, dy: 11 }, "middle", "dim");
       marks.push({ id: "pivot-sp", at: P(m.pivots.sp), cls: "notch" });
-      add("pivot-sp", m.pivots.sp, 0, -8, "middle", "SP 기준(가운데 대칭 ±" + f2(m.rotationDeg.center) + "°)", "ref", "pivot-sp");
+      add("pivot-sp", m.pivots.sp, 0, -8, "middle", textP("pivot-sp", { v: f2(m.rotationDeg.center) }), "ref", "pivot-sp");
       [["back", m.pivots.back, -5, "end"], ["front", m.pivots.front, 5, "start"]].forEach(function (a2) {
         marks.push({ id: "pivot-" + a2[0], at: P(a2[1]), cls: "notch" });
-        add("pivot-" + a2[0], a2[1], a2[2], 14, a2[3], "기준점(" + (a2[0] === "back" ? "뒤" : "앞") + ") +" + f2(m.rotationDeg[a2[0] + "OuterRelative"]) + "°", "ref", "axis-" + a2[0]);
+        add("pivot-" + a2[0], a2[1], a2[2], 14, a2[3], textN("pivot-" + a2[0], { v: f2(m.rotationDeg[a2[0] + "OuterRelative"]) }), "ref", "axis-" + a2[0]);
       });
-      rows([title, "커프스 달림 ● = 손바닥 " + f2(m.cuff.palmCm) + " + 3 = " + f2(m.cuff.lengthCm) + " · 폭 " + f2(m.cuff.widthCm) + " (치수 정보 — 커프스 조각 없음)",
-        "■ = Ⓐ 소맷부리 " + f2(m.widthCm) + " − ● = " + f2(m.formula.square) + " · ∅ = ● − ■ = " + f2(m.formula.spread) + " · 틈마다 " + f2(m.formula.perCut) + " · O 는 중심선 절개로 갈라짐(기준 = SP)",
-        "소맷부리(최종 곡선 실측) " + f2(hi2.lengthCm) + " · 여유 산식 2● " + f2(hi2.formulaHemCm) + " · 개더 " + f2(hi2.gatherCm) + " · truing 파임 최대 " + hi2.fair.maxCutCm.toFixed(2) + " · 덧댐 최대 " + hi2.fair.maxOutwardCm.toFixed(2),
-        lengthsLine + " · 소매산 꺾임 3곳 재제도(잠정 ℓ)",
-        (paperI.length ? "녹색 = 원래 종이 4조각(아래변 = 원래 밑단) · 음영 = 벌어진 틈(덧댄 종이) · " : "점선·음영 = 설명용(재단선 아님) · ") + "남색 실선 = 최종 재단선"]);
+      rows([title, textJ("row-cuff", { p: f2(m.cuff.palmCm), c: f2(m.cuff.lengthCm), w: f2(m.cuff.widthCm) }),
+        textI("row-formula", { w: f2(m.widthCm), q: f2(m.formula.square), s: f2(m.formula.spread), g: f2(m.formula.perCut) }),
+        textH("row-hem", { v: f2(hi2.lengthCm), f: f2(hi2.formulaHemCm), g: f2(hi2.gatherCm), c: hi2.fair.maxCutCm.toFixed(2), o: hi2.fair.maxOutwardCm.toFixed(2) }),
+        lengthsLine,
+        paperI.length ? textI("row-note-paper") : textP("row-note")]);
       zones = paperI.concat(zones);
     } else if (key === "G") {
       var tg = m.tuck, TG = tg.tucks, SB = m.sides.back, SF2 = m.sides.front;
@@ -823,8 +826,8 @@
     // 바깥 피스(한쪽 경계만): 바깥쪽 열 너비를 BLOCK_W_PX 로 제한해 줄을 나눈다(설명이 화면 맞춤 범위를 끝없이 넓히지 않게).
     if (keep.length && isFinite(laneR) && !isFinite(laneL)) laneL = laneR - Math.max(BLOCK_W_PX, laneR - bb.minX * s);
     if (keep.length && isFinite(laneL) && !isFinite(laneR)) laneR = laneL + Math.max(isEn && model.line !== "X" ? BLOCK_W_EN_PX : BLOCK_W_PX, bb.maxX * s - laneL);   // Ⓧ 덧천은 좁은 조각이라 열을 넓히면 화면 맞춤 배율이 오히려 작아진다
-    // Ⓙ~Ⓠ 영어: 피할 피스가 없어 줄이 한없이 길어진다 — 설명 블록 중심에 고정 너비 열을 준다(참고 도안·다른 언어는 이전과 같다).
-    if (isEn && !keep.length && !above && /^[J-Q]$/.test(model.line)) { laneL = bx * s - BLOCK_W_EN_WIDE_PX / 2; laneR = bx * s + BLOCK_W_EN_WIDE_PX / 2; }
+    // Ⓗ~Ⓠ 영어: 피할 피스가 없어 줄이 한없이 길어진다 — 설명 블록 중심에 고정 너비 열을 준다(참고 도안·다른 언어는 이전과 같다).
+    if (isEn && !keep.length && !above && /^[H-Q]$/.test(model.line)) { laneL = bx * s - BLOCK_W_EN_WIDE_PX / 2; laneR = bx * s + BLOCK_W_EN_WIDE_PX / 2; }
     // 영어(번역한 라인만): 설명이 길어 줄이 쌓이면 화면 맞춤이 지나치게 작아진다 — 단어 단위로 줄을 채우고 번호 설명을 이어 쓴다. 다른 언어는 이전과 같다.
     var flow = isEn && !above && isFinite(laneL) && isFinite(laneR);
     var wrapRow = function (text, cls) {
@@ -880,16 +883,8 @@
     if (kind === "L") return [textP("ref-title"), textL("ref-inputs", { l: f2(pr.sleeveLengthCm), a: f2(pr.upperArmCm) }), textL("ref-step-1", { c: f2(m.flare.centerCm), s: f2(m.flare.sideCm) }), textL("ref-step-2"), textL("ref-note")];
     if (kind === "K") return [textP("ref-title"), textJ("ref-inputs", { l: f2(pr.sleeveLengthCm), p: f2(pr.palmCircumferenceCm), r: f2(pr.riseCm) }), textK("ref-step-1", { p: f2(m.formula.parallelEachSideCm) }), textK("ref-step-2", { g: f2(m.formula.perCut) }), textK("ref-note")];
     if (kind === "J") return [textP("ref-title"), textJ("ref-inputs", { l: f2(pr.sleeveLengthCm), p: f2(pr.palmCircumferenceCm), r: f2(pr.riseCm) }), textJ("ref-step-1", { h: f2(m.formula.spread / 2) }), textJ("ref-step-2"), textJ("ref-note")];
-    if (kind === "I") return ["벌리기 전 절개 도안(참고) — 출발 Ⓐ · 현재 입력",
-      "소매길이 " + f2(pr.sleeveLengthCm) + " · 손바닥 " + f2(pr.palmCircumferenceCm),
-      "① 가운데 두 조각을 SP 기준 좌우로 → ② 바깥 두 조각을 함께 움직인 기준점(절개선 × 소매산)에서",
-      "→ 소맷부리에서 틈마다 ∅/3 " + f2(m.formula.perCut) + " · 중심선이 잘려 O 는 갈라짐",
-      "회색 점선 = 참고 도안(재단선 아님) · 완성 Ⓘ 는 왼쪽 남색 실선"];
-    return ["벌리기 전 절개 도안(참고) — 출발 Ⓐ · 현재 입력",
-      "소매길이 " + f2(pr.sleeveLengthCm) + " · EL " + f2(pr.elbowLengthCm) + " · 손바닥 " + f2(pr.palmCircumferenceCm) + " · ★ " + f2(pr.dropCm),
-      "① 가운데 두 조각 ★ " + f2(m.drop.cm) + " 아래로 → ② a 를 중심선 위 기준점에서 벌림(∅/3 " + f2(m.formula.perCut) + ")",
-      "→ ③ 바깥 두 조각을 ☆ 에서 돌려 b 벌림(∅/3) · EL 위는 고정",
-      "회색 점선 = 참고 도안(재단선 아님) · 완성 Ⓗ 는 왼쪽 남색 실선"];
+    if (kind === "I") return [textP("ref-title"), textI("ref-inputs", { l: f2(pr.sleeveLengthCm), p: f2(pr.palmCircumferenceCm) }), textI("ref-step-1"), textI("ref-step-2", { g: f2(m.formula.perCut) }), textI("ref-note")];
+    return [textP("ref-title"), textH("ref-inputs", { l: f2(pr.sleeveLengthCm), e: f2(pr.elbowLengthCm), p: f2(pr.palmCircumferenceCm), d: f2(pr.dropCm) }), textH("ref-step-1", { d: f2(m.drop.cm), g: f2(m.formula.perCut) }), textH("ref-step-2"), textH("ref-note")];
   }
   function refModel(project, scale, opts) {
     var w = project && project.working, kind = w && w.sleeveQ ? "Q" : w && w.sleeveP ? "P" : w && w.sleeveO ? "O" : w && w.sleeveN ? "N" : w && w.sleeveM ? "M" : w && w.sleeveL ? "L" : w && w.sleeveK ? "K" : w && w.sleeveJ ? "J" : w && w.sleeveI ? "I" : "H", st = w && (w.sleeveQ || w.sleeveP || w.sleeveO || w.sleeveN || w.sleeveM || w.sleeveL || w.sleeveK || w.sleeveJ || w.sleeveI || w.sleeveH), g = w && w.geometry && w.geometry.sleeve, SAA = window.sleeveAApply;
@@ -965,8 +960,8 @@
         var top = { x: e[1], y: e[0] === "center" ? sp.y : capY(e[1]) };
         refs.push({ id: "ref-cut-" + e[0], from: T(top), to: T({ x: e[1], y: hemY }), cls: "tick" });
         marks.push({ id: "ref-pivot-" + e[0], at: T(top), cls: "notch" });
-        add("ref-cut-" + e[0], { x: e[1], y: (top.y + hemY) / 2 }, e[0] === "back" ? -4 : 4, 0, e[0] === "back" ? "end" : "start", kind !== "I" ? (e[0] === "center" ? textN("ref-center") : textP("ref-cut")) : e[0] === "center" ? "중심선" : "절개", "label");
-        add("ref-pivot-" + e[0], top, e[0] === "back" ? -6 : 6, -4, e[0] === "back" ? "end" : "start", e[0] === "center" ? "SP" : kind !== "I" ? textP("ref-pivot") : "기준점", "label");
+        add("ref-cut-" + e[0], { x: e[1], y: (top.y + hemY) / 2 }, e[0] === "back" ? -4 : 4, 0, e[0] === "back" ? "end" : "start", e[0] === "center" ? textN("ref-center") : textP("ref-cut"), "label");
+        add("ref-pivot-" + e[0], top, e[0] === "back" ? -6 : 6, -4, e[0] === "back" ? "end" : "start", e[0] === "center" ? "SP" : textP("ref-pivot"), "label");
       });
     } else {
     // EL · a · b (절개선 = 청록 가는 실선) · ☆
@@ -979,7 +974,7 @@
     add("ref-el", { x: Uf.x, y: yEl }, 6, -4, "start", "EL " + f2(pr.elbowLengthCm), "label");
     add("ref-star-back", { x: Ub.x, y: yEl }, -6, 4, "end", "☆", "label");
     add("ref-star-front", { x: Uf.x, y: yEl }, 6, 12, "start", "☆", "label");
-    add("ref-a", { x: X0, y: (yEl + hemY) / 2 }, 4, 0, "start", "a(중심선)", "label");
+    add("ref-a", { x: X0, y: (yEl + hemY) / 2 }, 4, 0, "start", textH("ref-a"), "label");
     add("ref-b-back", { x: xb, y: (yEl + hemY) / 2 }, -4, 0, "end", "b", "label");
     add("ref-b-front", { x: xf, y: (yEl + hemY) / 2 }, 4, 0, "start", "b", "label");
     }
