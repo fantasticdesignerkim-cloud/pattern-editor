@@ -63,7 +63,7 @@ const bodice = P.working.bodiceResult, snap = { bodice: J(bodice), ref: J(P.refe
 {
   const L = SEA.infoLines(P), m = P.working.sleeveE.meta, AH = bodice.armholeLengths, prim = DS.capPrimitives(P.working.geometry.sleeve);
   ok(L.length === 8 && /^플레어 소매 Ⓔ/.test(L[0]), "3: 표시 줄 8줄");
-  ok(/^플레어 ∅ = 소매폭 32\.07 × 1 = 32\.07 · 틈마다 10\.69 \(실제 뒤 10\.69 · 가운데 10\.69 · 앞 10\.69\)$/.test(L[1]), "3: 산식·실제 세 틈: " + L[1]);
+  ok(/^플레어 ∅ = 소매통 32\.07 × 1 = 32\.07 · 틈마다 10\.69 \(실제 뒤 10\.69 · 가운데 10\.69 · 앞 10\.69\)$/.test(L[1]), "3: 산식·실제 세 틈: " + L[1]);
   ok(/^회전 가운데 ±5\.90°\(SP 대칭\) · 바깥 누적 뒤 19\.16° · 앞 19\.15°/.test(L[2]), "3: 회전: " + L[2]);
   ok(/^소매산: 꺾임 3곳/.test(L[4]), "3: 소매산 재제도 줄");
   const ef = prim.lengths.front - AH.front, eb = prim.lengths.back - AH.back;

@@ -70,7 +70,7 @@ const bodice = P.working.bodiceResult, snap = { bodice: J(bodice), src: J(P.sour
 {
   const L = SDA.infoLines(P), m = P.working.sleeveD.meta, AH = bodice.armholeLengths, prim = DS.capPrimitives(P.working.geometry.sleeve);
   ok(L.length === 8 && L[0] === "플레어 소매 Ⓓ · 소매 Ⓐ 에서 절개 2개를 기준점 중심으로 잘라서 벌림 (P.42)", "3: 표시 줄 8줄 · 패턴명");
-  ok(L[1] === "플레어 ∅ = 소매폭 " + f2(m.widthCm) + " × 0.5 = " + f2(m.flare.totalCm) + " · 절개마다 " + f2(m.flare.perCutCm) + " (실제 뒤 " + f2(m.flare.openedCm.back) + " · 앞 " + f2(m.flare.openedCm.front) + ")" && /16\.03/.test(L[1]), "3: 플레어 산식·실제 벌림: " + L[1]);
+  ok(L[1] === "플레어 ∅ = 소매통 " + f2(m.widthCm) + " × 0.5 = " + f2(m.flare.totalCm) + " · 절개마다 " + f2(m.flare.perCutCm) + " (실제 뒤 " + f2(m.flare.openedCm.back) + " · 앞 " + f2(m.flare.openedCm.front) + ")" && /16\.03/.test(L[1]), "3: 플레어 산식·실제 벌림: " + L[1]);
   ok(/^소맷부리\(곡선\) 48\.\d\d cm \(벌리기 전 32\.07\)/.test(L[3]) && /^소매산: 기준점 꺾임을 자연스럽게 다시 그림/.test(L[4]), "3: 소맷부리·소매산 줄");
   const ef = prim.lengths.front - AH.front, eb = prim.lengths.back - AH.back;
   ok(L[7] === "이세(실측) 앞 " + sg(ef) + " · 뒤 " + sg(eb) + " · 총 " + sg(ef + eb) + " cm", "3: 이세 = geometry 실측");
@@ -123,7 +123,7 @@ let RES = null;
   ok(D(db.from, M.hemPoints.backInner) === 0 && D(db.to, M.hemPoints.centerBack) === 0, "6: 벌림 치수선 끝점 = 실제 밑단 끝점");
   ok(m.zones.filter(z => /^open-/.test(z.id)).length === 2 && m.zones.every(z => z.cls === "zone"), "6: 벌린 틈 음영(처리 과정)");
   ok(/^기준점\(뒤\) 회전 9\.\d\d°$/.test(T(m, "pivot-back")) && m.marks.some(x => x.id === "pivot-front"), "6: 기준점 표식·회전각");
-  ok(m.lines.find(l => l.id === "block-1").text === "플레어 ∅ = 소매폭 " + f2(M.widthCm) + " × 0.5 = " + f2(M.flare.totalCm) + " · 절개마다 ∅/2 " + f2(M.flare.perCutCm), "6: 산식 줄");
+  ok(m.lines.find(l => l.id === "block-1").text === "플레어 ∅ = 소매통 " + f2(M.widthCm) + " × 0.5 = " + f2(M.flare.totalCm) + " · 절개마다 ∅/2 " + f2(M.flare.perCutCm), "6: 산식 줄");
   ok(!/rigid|provisional|compensation/.test(J(m)), "6: 내부 감사 값 미표시");
 }
 

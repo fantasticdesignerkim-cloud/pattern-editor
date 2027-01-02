@@ -99,25 +99,32 @@
   }
   function clear(project) { var w = work(project); if (w) w.sleeveD = null; }
 
+  // 저장된 차단 사유(한국어)를 지금 언어로: Ⓐ 단계 거부는 failText 가 붙인 머리말을 떼고 Ⓐ 사유를 찾는다(화면 전용 · 저장 글자는 그대로).
+  function viewReason(text) {
+    var head = "출발 소매 Ⓐ: ";
+    if (typeof text === "string" && text.indexOf(head) === 0) return i18n.t("note.sleeve-p.info-a-stage", { reason: i18n.fromKo(text.slice(head.length)) });
+    return i18n.fromKo(text);
+  }
   // 화면 표시용 줄(패턴명 · 플레어 산식·실제 벌림 · 소맷부리 · 소매산 재제도 · AH/소매산/이세 geometry 실측).
   function infoLines(project) {
     var w = work(project), s = w && w.sleeveD; if (!s) return [];
-    var lines = ["플레어 소매 Ⓓ · 소매 Ⓐ 에서 절개 2개를 기준점 중심으로 잘라서 벌림 (P.42)"];
-    if (s.blocked) { lines.push("⚠ 차단: " + i18n.fromKo(s.blocked.text) + " · 화면의 소매는 이전 입력·몸판의 형상이라 완료할 수 없습니다 — 입력·몸판을 확인한 뒤 다시 적용하세요"); return lines; }
+    // 화면 전용 — 언어를 바꾸면 renderSleeveAInfo 가 다시 부른다.
+    var lines = [i18n.t("note.sleeve-d.info-title")];
+    if (s.blocked) { lines.push(i18n.t("note.sleeve-p.info-blocked", { reason: viewReason(s.blocked.text) })); return lines; }
     var m = s.meta, fl = m.flare;
-    lines.push("플레어 ∅ = 소매폭 " + f2(m.widthCm) + " × 0.5 = " + f2(fl.totalCm) + " · 절개마다 " + f2(fl.perCutCm) + " (실제 뒤 " + f2(fl.openedCm.back) + " · 앞 " + f2(fl.openedCm.front) + ")");
-    lines.push("옆 조각 회전(기준점 중심) 뒤 " + f2(m.rotationDeg.back) + "° · 앞 " + f2(m.rotationDeg.front) + "° · 소매길이 " + f2(m.sleeveLengthCm));
-    lines.push("소맷부리(곡선) " + f2(m.hemCm) + " cm (벌리기 전 " + f2(m.hemBeforeCm) + ") · 옆선 앞 " + f2(m.seams.frontCm) + " / 뒤 " + f2(m.seams.backCm));
-    lines.push("소매산: 기준점 꺾임을 자연스럽게 다시 그림(잠정 구간 뒤 " + f2(m.redraw.ellChosenCm.Pb) + " · 앞 " + f2(m.redraw.ellChosenCm.Pf) + "cm)");
+    lines.push(i18n.t("note.sleeve-d.info-flare", { w: f2(m.widthCm), t: f2(fl.totalCm), g: f2(fl.perCutCm), ob: f2(fl.openedCm.back), of: f2(fl.openedCm.front) }));
+    lines.push(i18n.t("note.sleeve-d.info-rotation", { b: f2(m.rotationDeg.back), f: f2(m.rotationDeg.front), l: f2(m.sleeveLengthCm) }));
+    lines.push(i18n.t("note.sleeve-d.info-hem", { v: f2(m.hemCm), p: f2(m.hemBeforeCm), f: f2(m.seams.frontCm), b: f2(m.seams.backCm) }));
+    lines.push(i18n.t("note.sleeve-d.info-redraw", { b: f2(m.redraw.ellChosenCm.Pb), f: f2(m.redraw.ellChosenCm.Pf) }));
     var BC = window.bodiceCheckpoint, DS = window.designSleeve, bodice = BC && BC.latest(project);
     var prim = (DS && w.geometry && w.geometry.sleeve) ? DS.capPrimitives(w.geometry.sleeve) : null;
     if (bodice && sewnAH(bodice)) {
       var ah = sewnAH(bodice);
-      lines.push("AH 앞 " + f2(ah.front) + " · 뒤 " + f2(ah.back) + " · 총 " + f2(ah.front + ah.back) + " cm");
+      lines.push(i18n.t("note.sleeve-f.info-ah", { f: f2(ah.front), b: f2(ah.back), t: f2(ah.front + ah.back) }));
       if (prim) {
         var ef = prim.lengths.front - ah.front, eb = prim.lengths.back - ah.back;
-        lines.push("소매산 앞 " + f2(prim.lengths.front) + " · 뒤 " + f2(prim.lengths.back) + " · 총 " + f2(prim.lengths.total) + " cm");
-        lines.push("이세(실측) 앞 " + sgn(ef) + " · 뒤 " + sgn(eb) + " · 총 " + sgn(ef + eb) + " cm");
+        lines.push(i18n.t("note.sleeve-d.info-cap", { f: f2(prim.lengths.front), b: f2(prim.lengths.back), t: f2(prim.lengths.total) }));
+        lines.push(i18n.t("note.sleeve-d.info-ease", { f: sgn(ef), b: sgn(eb), t: sgn(ef + eb) }));
       }
     }
     return lines;
